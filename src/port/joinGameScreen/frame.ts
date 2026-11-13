@@ -118,8 +118,8 @@ export function drawPlayerRows(screen: CJoinGameScreen, comm: GameCommunication 
                 }
                 if (cbyte(entry.getPlayerName(), 0) !== 0) {
                     if (entry.isDemoPlayer() !== 0) {
-                        // Original bug: the original can overflow the 0x54-byte stack buffer here (unbounded sprintf of a
-                        // packet string)
+                        // Original bug: the original can overflow the 0x54-byte stack buffer here (unbounded sprintf of
+                        // a packet string)
                         const entryName = entry.getPlayerName();
                         text = format(G.stringTable.getString(TEXT_GROUP.JOIN_GAME, 2), entryName);   // "%s (demo)"
                     } else {
@@ -198,8 +198,8 @@ export function prunePlayersWithoutPing(screen: CJoinGameScreen, comm: GameCommu
         if (entry.getPlayerId() !== screen.playerSlotId) {
             const playerId = entry.getPlayerId();
             if ((comm as GameCommunication).getPlayerPing(playerId) === 0) {
-                // Original bug: this deletes the list's first entry, not the one without a slot (sub_4449f0 goes to the first
-                // item).
+                // Original bug: this deletes the list's first entry, not the one without a slot (sub_4449f0 goes to the
+                // first item).
                 playerList.deleteFirstItem();
                 entry = playerList.getFirstOrNextItem(1);
                 if (entry === 0) {

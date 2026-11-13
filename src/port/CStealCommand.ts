@@ -51,8 +51,8 @@ export class CStealCommand extends CUnitOrderCommand {
         if (actor.isAlive()) {
             const dest = this.destination;
             if (dest && isWithinOneCell(actor, dest)) {
-                // A destination owned by another player is robbed. One with the thief's own owner gets the carried money
-                // (if it is a depot); an ownerless destination does nothing for an owned thief.
+                // A destination owned by another player is robbed. One with the thief's own owner gets the carried
+                // money (if it is a depot); an ownerless destination does nothing for an owned thief.
                 if ((this.destination as CMapObject).getOwner() &&
                     (this.destination as CMapObject).getOwner() !== actor.getOwner()) {
                     this.stealFromDestination();

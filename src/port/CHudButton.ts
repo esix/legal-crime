@@ -98,8 +98,8 @@ export class CHudButton {
     drawTooltipText() {
         const font = G.app.getFont(FONT.ARIAL16);
         const text = this.tooltipText;
-        // The first line is cut back to a space until it fits; it stops being cut at TOOLTIP_MIN_LINE_LENGTH characters,
-        // fitting or not and even inside a word. The character at the cut is not drawn.
+        // The first line is cut back to a space until it fits; it stops being cut at TOOLTIP_MIN_LINE_LENGTH
+        // characters, fitting or not and even inside a word. The character at the cut is not drawn.
         let line1Len = text.length;
         while (line1Len > TOOLTIP_MIN_LINE_LENGTH && textWidth(font, text, line1Len) > TOOLTIP_MAX_LINE_WIDTH) {
             do {

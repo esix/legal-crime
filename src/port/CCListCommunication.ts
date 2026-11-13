@@ -201,8 +201,8 @@ export class CCListCommunication {
         }
         // ---- each licence server
         for (;;) {
-            // Same 16-byte copy as in continueWithoutLicence: address fields field-wise, the trailing 8 bytes zeroed into
-            // sin_zero.
+            // Same 16-byte copy as in continueWithoutLicence: address fields field-wise, the trailing 8 bytes zeroed
+            // into sin_zero.
             // Divergence: in the original those heap bytes are whatever operator new left there.
             addrItem.copyAddressTo(this.licenceServerAddress);
             this.licenceServerAddress.sinZero.fill(0);            // sin_zero
@@ -225,8 +225,8 @@ export class CCListCommunication {
                 for (;;) {
                     let received: CDatagram | 0;
                     // handle every message received (until a challenge was answered)
-                    // Original bug: the receive runs before the hasResponse test, so after an answered challenge the next
-                    // datagram is received and then dropped (never handled nor deleted).
+                    // Original bug: the receive runs before the hasResponse test, so after an answered challenge the
+                    // next datagram is received and then dropped (never handled nor deleted).
                     while ((received = this.receiveDatagram()) !== 0 && !hasResponse) {
                         const type = received.getMessageType();
                         if (type === DATAGRAM_TYPE.LICENCE_CHALLENGE) {
@@ -591,8 +591,8 @@ export class CCListCommunication {
         for (;;) {
             if (this.lockQueues()) {
                 if (resendCounter > 40) {
-                    // re-send the discovery request; while no counts have arrived, every fourth time to the next discovery
-                    // server
+                    // re-send the discovery request; while no counts have arrived, every fourth time to the next
+                    // discovery server
                     hostRetry = (hostRetry + 1) | 0;
                     if (expectedAddrs < 1 && hostRetry > 3) {
                         hostRetry = 0;

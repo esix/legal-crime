@@ -268,8 +268,8 @@ export class CBusinessBuilding extends CStaticObject {
                 const ownerPlayer = this.owner as CPlayer;
                 const ownerName = ownerPlayer.getName();
                 const fmt = G.stringTable.getString(TEXT_GROUP.BUSINESS, 0x16);   // "%s founds a %s."
-                // Original bug: the unbounded sprintf can overflow the 0x100-byte buffer here; the port formats into a JS
-                // string, so nothing is overwritten.
+                // Original bug: the unbounded sprintf can overflow the 0x100-byte buffer here; the port formats into a
+                // JS string, so nothing is overwritten.
                 const message = format(fmt, ownerName, name);
                 const pos = this.getPosition();
                 postGameMessage(MESSAGE_KIND.WARNING, pos, message);
@@ -321,8 +321,8 @@ export class CBusinessBuilding extends CStaticObject {
                     this.world.removeFromCategoryList(this, WORLD_LIST.LOCAL_BUILDINGS);
                     const typeName = this.getTypeName();
                     const fmt = G.stringTable.getString(TEXT_GROUP.BUSINESS, 0);   // "'%s' is lost."
-                    // Original bug: the unbounded sprintf can overflow the 0x100-byte buffer here; the port formats into a
-                    // JS string, so nothing is overwritten.
+                    // Original bug: the unbounded sprintf can overflow the 0x100-byte buffer here; the port formats
+                    // into a JS string, so nothing is overwritten.
                     const message = format(fmt, typeName);
                     postGameMessage(MESSAGE_KIND.WARNING, this.cellPos, message);
                     changed = true;
@@ -469,8 +469,8 @@ export class CBusinessBuilding extends CStaticObject {
     getRepairCost() {
         const propertyValue = this.getPropertyValue();
         const maxHp = this.getMaxHitPoints();
-        // an unsigned divide in the original; price (0..7500000) and max HP (500..1500) fit in 31 bits for every business
-        // type, so the signed quotient is the same
+        // an unsigned divide in the original; price (0..7500000) and max HP (500..1500) fit in 31 bits for every
+        // business type, so the signed quotient is the same
         const q = (propertyValue / maxHp) | 0;
         const d = crtUint32ToDouble(q);
         const quotient = crtLoadDouble(d);
@@ -746,7 +746,8 @@ export class CBusinessBuilding extends CStaticObject {
                 }
                 const gridX = int16(x - centerX + radius);
                 const gridY = int16(y - centerY + radius);
-                // The original does no bounds check on this index; cbyte throws if it falls outside the 964-byte buffer.
+                // The original does no bounds check on this index; cbyte throws if it falls outside the 964-byte
+                // buffer.
                 const idx = ((2 * radius + 1) * gridY) + gridX;
                 if (cbyte(G.businessVisionGrid, idx) === 0) {
                     continue;
@@ -822,7 +823,8 @@ export class CBusinessBuilding extends CStaticObject {
         const category = this.getBusinessCategory();
         let result = -1;
         if (category === BUSINESS_CATEGORY.FORTIFICATION) {
-            // (The original replaces only the low 16 bits of the -1; the only caller, CMapObject.attack, reads only those.)
+            // (The original replaces only the low 16 bits of the -1; the only caller, CMapObject.attack, reads only
+            // those.)
             result = UNIT_TYPES[UNIT_TYPE.PISTOL_MAN].hitChance;
         }
         return result;

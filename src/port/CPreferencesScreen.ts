@@ -191,9 +191,9 @@ export class CPreferencesScreen {
         backBuffer.drawSurface(this.backgroundSurface, srcRect, 0, 0);
         const hovered = this.hoveredButton;
         if (hovered >= 0) {
-            // drawSurface destination x / y. For hoveredButton >= 2 the original would blit with them unwritten, but that
-            // cannot happen: hoveredButton is written only by the ctor (-1) and handleMouseMove (-1/0/1). 0 is only a
-            // placeholder.
+            // drawSurface destination x / y. For hoveredButton >= 2 the original would blit with them unwritten, but
+            // that cannot happen: hoveredButton is written only by the ctor (-1) and handleMouseMove (-1/0/1). 0 is
+            // only a placeholder.
             let dstX = 0;
             let dstY = 0;
             if (hovered === 0) {

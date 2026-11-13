@@ -90,8 +90,9 @@ export class CUpgradeBusinessCommand extends CCommand {
                 }
                 return 1;
             }
-            // true: the favour requirement is met. Slum tier 0 needs no favour; the other types spend their permit favour.
-            // If that fails (DISTRICT_CLASS.ANY has no permit at all), only ILLEGAL_KIND.SUPPORT goes on, without a favour.
+            // true: the favour requirement is met. Slum tier 0 needs no favour; the other types spend their permit
+            // favour. If that fails (DISTRICT_CLASS.ANY has no permit at all), only ILLEGAL_KIND.SUPPORT goes on,
+            // without a favour.
             let take = BUSINESS_TYPES[this.newBusinessType].districtClass === DISTRICT_CLASS.SLUM && getBusinessValueTier(this.newBusinessType) === 0;
             if (!take) {
                 take = findFavourLadderStep(PERMIT_FAVOURS, () => BUSINESS_TYPES[this.newBusinessType].districtClass, this.newBusinessType,
@@ -116,10 +117,10 @@ export class CUpgradeBusinessCommand extends CCommand {
         if (this.targetBuilding === 0) {
             return 1;
         }
-        // Original bug: the rows with needsFavour are center value tier 2, so the start already spent PERMIT_CENTER_TIER2
-        // and this spends it again. If that fails, the event ends without converting, finishing or clearing
-        // currentCommand: the building stays locked and earns nothing (onIncomeSlotEvent wants no current command), and
-        // the money is gone.
+        // Original bug: the rows with needsFavour are center value tier 2, so the start already spent
+        // PERMIT_CENTER_TIER2 and this spends it again. If that fails, the event ends without converting, finishing or
+        // clearing currentCommand: the building stays locked and earns nothing (onIncomeSlotEvent wants no current
+        // command), and the money is gone.
         if (BUSINESS_TYPES[this.newBusinessType].needsFavour !== 0) {
             const player = this.getIssuingPlayer() as CPlayer;   // no test in the original (0 if the player was eliminated)
             if (!player.spendFavoursFor(FAVOUR.PERMIT_CENTER_TIER2)) {

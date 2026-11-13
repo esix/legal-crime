@@ -201,7 +201,8 @@ function clickGameMenu(screen: CGameScreen, x: number, y: number, menuHover: num
     // menu item: message
     if (menuOpen && x >= MENU_ITEMS.message.left && x <= MENU_ITEMS.message.right && y >= MENU_ITEMS.message.top && y <= MENU_ITEMS.message.bottom) {
         screen.hoveredMenuButton = noButton;
-        // (the original first deletes an open messageSendWindow here; there is none: an open window takes the click above)
+        // (the original first deletes an open messageSendWindow here; there is none: an open window takes the click
+        // above)
         openSubWindow(screen, "messageSendWindow", new CMessageSendWindow().initMessSend(screen.world));
         return 0;
     }
@@ -290,8 +291,8 @@ function clickRecruitPanel(screen: CGameScreen, x: number, y: number, localPlaye
                 screen.recruitButtonSlot = slot;
                 screen.recruitIconSprite = (screen.hudButtons[FIRST_SMALL_BUTTON + k].getSpriteIndex() + 1) | 0;
                 const commandCode = screen.hudButtons[FIRST_SMALL_BUTTON + k].getCommandCode();
-                // getCommandCode returns only 16 bits (the original's upper half is stale); every possible callee reads only
-                // the low 16 bits.
+                // getCommandCode returns only 16 bits (the original's upper half is stale); every possible callee reads
+                // only the low 16 bits.
                 (localPlayer as CLocalPlayer).orderRecruit(commandCode);
                 screen.recruitOrderTick = readTickCount() >>> 0;
             }
@@ -351,8 +352,8 @@ function clickCommandButtons(screen: CGameScreen, x: number, y: number): number 
             }
             const btn = screen.hudButtons[k];
             const commandCode = btn.getCommandCode();
-            // getCommandCode returns only 16 bits (the original's upper half is stale); every possible callee reads only
-            // the low 16 bits.
+            // getCommandCode returns only 16 bits (the original's upper half is stale); every possible callee reads
+            // only the low 16 bits.
             if (unit.needsTargetCell(commandCode)) {
                 playGameSound(SOUND.CLICK, 0);
                 btn.setPressed(1);
@@ -365,8 +366,8 @@ function clickCommandButtons(screen: CGameScreen, x: number, y: number): number 
                 if ((unit as CMapObject | 0) !== 0) {   // always true (tested above); the cast lets the redundant test compile
                     const issueBtn = screen.hudButtons[k];
                     do {
-                        // getCommandCode returns only 16 bits (the original's upper half is stale); every possible callee reads
-                        // only the low 16 bits.
+                        // getCommandCode returns only 16 bits (the original's upper half is stale); every possible
+                        // callee reads only the low 16 bits.
                         unit.issueHudCommand(issueBtn.getCommandCode());
                         unit = selection.seek(LIST_OP.NEXT, 0);
                     } while (unit);
@@ -447,8 +448,8 @@ function clickMinimap(screen: CGameScreen, x: number, y: number): number {
     let unit = selList.seek(LIST_OP.FIRST, 0);
     if (!big) {
         while (unit) {
-            // armedCommand is passed as the command id here; for a map wider than 100 cells the original instead uses it
-            // as a HUD button index (below)
+            // armedCommand is passed as the command id here; for a map wider than 100 cells the original instead uses
+            // it as a HUD button index (below)
             unit.issueHudCommandAtCell(screen.armedCommand, clickPos);
             unit = selList.seek(LIST_OP.NEXT, 0);
         }
@@ -459,11 +460,11 @@ function clickMinimap(screen: CGameScreen, x: number, y: number): number {
     }
     while (unit) {
         // Original bug: armedCommand, a command id, is used as a HUD button index, and that button's code is issued (a
-        // cleared button keeps its last code). Ids 0..2 sit on their own buttons. FORCE_GO_TO (5) reads large button 5 and
-        // issues PATROL; FORCE_ATTACK (6) reads recruit slot 0 and issues GO_TO; PATROL (8) reads recruit slot 2 and issues
-        // EXTORT once the Thompson button has been filled (on the cell object, with no kind test, see
-        // issueHudCommandAtCell), GO_TO before that. A new targeted id 13..17 issues what that recruit button holds: GO_TO
-        // while unfilled, and 14 becomes PATROL once the thief button has been filled.
+        // cleared button keeps its last code). Ids 0..2 sit on their own buttons. FORCE_GO_TO (5) reads large button 5
+        // and issues PATROL; FORCE_ATTACK (6) reads recruit slot 0 and issues GO_TO; PATROL (8) reads recruit slot 2
+        // and issues EXTORT once the Thompson button has been filled (on the cell object, with no kind test, see
+        // issueHudCommandAtCell), GO_TO before that. A new targeted id 13..17 issues what that recruit button holds:
+        // GO_TO while unfilled, and 14 becomes PATROL once the thief button has been filled.
         const bi = int16(screen.armedCommand);
         // Original bug: an index outside 0..17 addresses memory outside the 18 hudButtons elements; the port throws.
         if (bi < 0 || bi >= 18) throw new Error("clickLowerHud: hudButtons index " + bi + " is outside its 18 elements");

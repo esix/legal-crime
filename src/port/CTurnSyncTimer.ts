@@ -80,8 +80,8 @@ export class CTurnSyncTimer extends CGameObject {
                     this.isLocalTurnDone = 1;
                 }
             }
-            // getCommStatus is 0 on the peer-to-peer comm and the send window (2 by default) on a server comm: this means
-            // "on a server comm the local turn ends at once".
+            // getCommStatus is 0 on the peer-to-peer comm and the send window (2 by default) on a server comm: this
+            // means "on a server comm the local turn ends at once".
             if (this.isLocalTurnDone === 0 && queryCommStatus() !== 0) {
                 this.world.markLocalTurnDoneAndBroadcastNext();
                 this.isLocalTurnDone = 1;

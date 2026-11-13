@@ -54,8 +54,8 @@ export class CDemoTimeoutCommand extends CCommand {
             } else {
                 const limitName = loser.getName();
                 const limitFmt = G.stringTable.getString(TEXT_GROUP.COMMANDS, 8);   // "%s's demo limit is up !"
-                // Original bug: the unbounded sprintf can overflow the 0x100-byte stack buffer here; the port formats into
-                // a JS string, so nothing is overwritten.
+                // Original bug: the unbounded sprintf can overflow the 0x100-byte stack buffer here; the port formats
+                // into a JS string, so nothing is overwritten.
                 let message = format(limitFmt, limitName);
                 postGameMessage(MESSAGE_KIND.ELIMINATED, msgPos, message);
                 const eliminatedName = loser.getName();

@@ -106,7 +106,8 @@ export function drawBusiness(building: CBusinessBuilding, tileDrawer: CTileSet, 
         tileDrawer.drawSprite(brownoutSprite, x, (y + BUILDING_Y_OFFSET) | 0, -1);
         return;
     }
-    // While collectorActive is 0 (its owner's collector was lost) the local player's own building is drawn with frame 0.
+    // While collectorActive is 0 (its owner's collector was lost) the local player's own building is drawn with frame
+    // 0.
     const frame = (relation === RELATION.SELF && building.collectorActive === 0) ? 0 : building.buildingAnimFrame;
     const sprite = isLegal ? sprites.legal : pickIllegalBuildingSprite(building, sprites.illegal);
     tileDrawer.drawSprite(sprite, x, (y + BUILDING_Y_OFFSET) | 0, frame);

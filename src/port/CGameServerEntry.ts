@@ -158,8 +158,8 @@ export class CGameServerEntry extends CRefItem {
      * after deleting the packet.
      */
     refreshHostFromPacket(packet: CDatagram) {
-        // Original bug: in the original the port and host are uninitialised locals when readServerEntryHost fails; 0 and
-        // "" here.
+        // Original bug: in the original the port and host are uninitialised locals when readServerEntryHost fails; 0
+        // and "" here.
         const addr = new SockAddrIn();
         const hostPort = packet.readServerEntryHost() ?? { port: 0, hostName: "" };
         if (!this.resolvesToOwnAddress(addr, hostPort.hostName, hostPort.port)) {

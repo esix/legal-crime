@@ -279,8 +279,8 @@ export class CJoinGameScreen {
             }
             case CONTROL_MSG.GAME_SETTINGS: {
                 // A field the message does not reach keeps its value.
-                // Original bug: the allied-victory flag is an uninitialised local in the original when it is not reached; 0
-                // here.
+                // Original bug: the allied-victory flag is an uninitialised local in the original when it is not
+                // reached; 0 here.
                 const settings = packet.readGameSettingsMessage();
                 this.gameType = settings.gameType ?? this.gameType;
                 this.maxPlayers = settings.maxPlayers ?? this.maxPlayers;
@@ -349,8 +349,8 @@ export class CJoinGameScreen {
             return;
         }
         // a comm object: every HANDSHAKE_POLL_MS, the player info once the host gave a slot. Before that, one
-        // CONTROL_MSG.JOIN_REQUEST, which nothing reads on peer-to-peer (comm.start already queued the real join), until
-        // pollAttempts passes 25
+        // CONTROL_MSG.JOIN_REQUEST, which nothing reads on peer-to-peer (comm.start already queued the real join),
+        // until pollAttempts passes 25
         if (G.app.hasInfoWindow()) {
             return;
         }

@@ -92,8 +92,8 @@ function formatArmedCommandText(screen: CGameScreen, hovered: CMapObject, texts:
     if (screen.armedCommand <= -1) return null;
     // Original bug: armedCommand, a command id, is used as a HUD button index, on every map. Ids 0..2 sit on their own
     // buttons. FORCE_ATTACK (6) reads recruit slot 0 and shows GO_TO's text, FORCE_GO_TO (5) reads large button 5
-    // (PATROL) and shows none, PATROL (8) reads recruit slot 2 and shows EXTORT's text, or GO_TO's before that button is
-    // filled.
+    // (PATROL) and shows none, PATROL (8) reads recruit slot 2 and shows EXTORT's text, or GO_TO's before that button
+    // is filled.
     // An index >= 18 addresses memory past the 18 hudButtons elements; the port throws.
     if (screen.armedCommand >= 18) throw new Error("drawMessagesAndTooltips: hudButtons index " + screen.armedCommand + " is past its 18 elements");
     const t = int16(screen.hudButtons[screen.armedCommand].getCommandCode());
@@ -282,8 +282,8 @@ function drawMapHoverLabel(screen: CGameScreen, cursor: Point) {
         } else {
             if (hovered.getKind() === KIND.POLICE_STATION) {
                 ({ x: labelX, y: labelY } = hoverLabelPosition(screen, hovered));
-                // Original bug: the unbounded sprintf can overflow the 0x54-byte textBuf here; the port formats into a JS
-                // string, so nothing is overwritten.
+                // Original bug: the unbounded sprintf can overflow the 0x54-byte textBuf here; the port formats into a
+                // JS string, so nothing is overwritten.
                 textBuf = format("%s", hovered.getTypeName());
                 if (!isInsideMapView(screen, labelX, labelY)) break L_tail;
                 tail = TEXT_COLOR.MINT + ALIGN_CENTER;

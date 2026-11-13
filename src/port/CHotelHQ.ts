@@ -194,8 +194,8 @@ export class CHotelHQ extends CStaticObject {
         } else {
             const ownerName = this.owner.getName();
             const fmt = G.stringTable.getString(TEXT_GROUP.HQ, 1);   // "You've just conquered %s's headquarters."
-            // Original bug: the unbounded sprintf can overflow the 0x100-byte stack buffer here; the port formats into a
-            // JS string, so nothing is overwritten.
+            // Original bug: the unbounded sprintf can overflow the 0x100-byte stack buffer here; the port formats into
+            // a JS string, so nothing is overwritten.
             const message = format(fmt, ownerName);
             postGameMessage(MESSAGE_KIND.INFO, this.cellPos, message);
             this.updateRelation();
@@ -382,8 +382,8 @@ export class CHotelHQ extends CStaticObject {
             const owner = this.getOwner() as CPlayer;
             const ownerName = owner.getName();
             const fmt = G.stringTable.getString(TEXT_GROUP.HQ, 0x26);   // "%s's headquater has been destroyed!"
-            // Original bug: the unbounded sprintf can overflow the 0x100-byte stack buffer here; the port formats into a
-            // JS string, so nothing is overwritten.
+            // Original bug: the unbounded sprintf can overflow the 0x100-byte stack buffer here; the port formats into
+            // a JS string, so nothing is overwritten.
             const message = format(fmt, ownerName);
             postGameMessage(MESSAGE_KIND.INFO, this.cellPos, message);
         }

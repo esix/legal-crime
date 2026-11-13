@@ -106,8 +106,8 @@ export function attemptBusinessCapture(building: CBusinessBuilding, attacker: CC
             if (attackerOwner === building.world.getLocalPlayer()) {
                 const name = building.getTypeName();
                 const fmt = G.stringTable.getString(TEXT_GROUP.BUSINESS, 0x17);   // "%s owner calls the cops !"
-                // Original bug: the unbounded sprintf can overflow the 0x100-byte buffer here; the port formats into a JS
-                // string, so nothing is overwritten.
+                // Original bug: the unbounded sprintf can overflow the 0x100-byte buffer here; the port formats into a
+                // JS string, so nothing is overwritten.
                 const message = format(fmt, name);
                 const pos = building.getPosition();
                 postGameMessage(MESSAGE_KIND.WARNING, pos, message);

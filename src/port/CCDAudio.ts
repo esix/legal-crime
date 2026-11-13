@@ -121,9 +121,10 @@ export class CCDAudio {
      * Called during app window init. Returns 1 on success, 0 on failure.
      */
     openDevice(): 0 | 1 {
-        // MCI_OPEN_PARMS.dwCallback (+0x0), lpstrElementName (+0xc), lpstrAlias (+0x10) are never written (stack garbage
-        // in the original) and never read: the only flag passed is 0x2000 (MCI_OPEN_TYPE), without
-        // MCI_NOTIFY (0x1), MCI_OPEN_ELEMENT (0x200) or MCI_OPEN_ALIAS (0x400) that would make MCI read them. Kept as 0.
+        // MCI_OPEN_PARMS.dwCallback (+0x0), lpstrElementName (+0xc), lpstrAlias (+0x10) are never written (stack
+        // garbage in the original) and never read: the only flag passed is 0x2000 (MCI_OPEN_TYPE), without
+        // MCI_NOTIFY (0x1), MCI_OPEN_ELEMENT (0x200) or MCI_OPEN_ALIAS (0x400) that would make MCI read them. Kept as
+        // 0.
         const openParms = { deviceId: 0, deviceType: "cdaudio" }; // MCI_OPEN_PARMS
         let err = mciSendCommandA(0, MCI_OPEN, MCI_OPEN_TYPE, openParms);
         if (err !== 0) {
@@ -136,8 +137,8 @@ export class CCDAudio {
         wr32(setParms, 4, MCI_FORMAT_TMSF);   // dwTimeFormat
         err = mciSendCommandA(this.deviceId, MCI_SET, MCI_SET_TIME_FORMAT, setParms);
         if (err === 0) {
-            // MCI_STATUS_PARMS.dwCallback (+0x0) and dwTrack (+0xc) are never written (stack garbage) and never read: flags
-            // 0x100 (MCI_STATUS_ITEM) only, no MCI_NOTIFY (0x1) or MCI_TRACK (0x10). Kept as 0.
+            // MCI_STATUS_PARMS.dwCallback (+0x0) and dwTrack (+0xc) are never written (stack garbage) and never read:
+            // flags 0x100 (MCI_STATUS_ITEM) only, no MCI_NOTIFY (0x1) or MCI_TRACK (0x10). Kept as 0.
             const statusParms = new Uint8Array(0x10); // MCI_STATUS_PARMS
             wr32(statusParms, 8, MCI_STATUS_NUMBER_OF_TRACKS);   // dwItem
             err = mciSendCommandA(this.deviceId, MCI_STATUS, MCI_STATUS_ITEM, statusParms);

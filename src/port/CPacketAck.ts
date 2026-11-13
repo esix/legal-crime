@@ -441,7 +441,8 @@ export class CPacketAck extends CPacket {
      * count; no caller reads that.)
      */
     readControlPlayerId(): number {
-        // Original bug: the id is an uninitialised local in the original (garbage if sscanf does not assign it); 0 here.
+        // Original bug: the id is an uninitialised local in the original (garbage if sscanf does not assign it); 0
+        // here.
         return (scanText(this.payload.subarray(1), "%*d %*ld %u").values[0] ?? 0) & 0xff;
     }
 
