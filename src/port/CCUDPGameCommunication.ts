@@ -588,7 +588,7 @@ export class CCUDPGameCommunication extends CGameCommunication implements GameCo
 
     // Original: sub_459bb0 at 0x459bb0
     /**
-     * Disconnect slot, broadcast drop notice, discard its pending turn packets.
+     * Disconnects the slot, broadcasts a drop notice, discards its pending turn packets.
      *
      * The slot is marked disconnected with the drop reason; the drop notice (slot id, turn sequence, reason) goes out
      * only if this player's own slot is in the game. Returns 0.

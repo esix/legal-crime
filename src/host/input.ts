@@ -130,7 +130,7 @@ function toggleFullscreen(): void {
 }
 
 /**
- * Install the DOM listeners.
+ * Installs the DOM listeners.
  *
  * Mouse down on the canvas; move/up on the window so that positions outside the canvas clamp to the screen edge (the
  * original popup covers the whole 800x600 screen). Keyboard on the window (the fullscreen popup always has the focus

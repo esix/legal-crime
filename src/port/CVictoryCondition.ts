@@ -21,13 +21,16 @@ import type { CPlayer, CWorld } from "./classes.ts";
 // vtable 0x491370
 export class CVictoryCondition {
     // Original: sub_4635c4 at 0x4635c4
-    /** Episode end condition: returns 1 when this goal/condition is satisfied in the world. */
+    /** Returns 1 when this goal/condition is satisfied in the world: the episode end condition. */
     isEpisodeEndMet(world: CWorld): 0 | 1 {
       return 0;
     }
 
     // Original: sub_4635d0 at 0x4635d0
-    /** Given the local player, nonzero selects SUCCESSTEXT, zero selects FAILURETEXT. */
+    /**
+     * Returns 1 if the condition counts as a victory for the given player (the local player): nonzero selects
+     * SUCCESSTEXT, zero selects FAILURETEXT.
+     */
     isVictoryFor(player: CPlayer | 0): 0 | 1 {
       return 0;
     }

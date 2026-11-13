@@ -23,8 +23,12 @@ import type { PackedPos } from "./world/pos.ts";
 // </imports>
 import type { CBusinessBuilding, CCharacter, CCommand, CLocalPlayer, CWorld } from "./classes.ts";
 
-// Indices of aiParams. Source of truth: the reads in updatePlan, assignUnitOrder, orderIdleUnits and
-// applyBribeAllocation; the defaults are set in initAIPlayer and overwritten per difficulty by applyDifficulty.
+/**
+ * Indices of aiParams.
+ *
+ * Source of truth: the reads in updatePlan, assignUnitOrder, orderIdleUnits and applyBribeAllocation; the defaults are
+ * set in initAIPlayer and overwritten per difficulty by applyDifficulty.
+ */
 const AI_PARAM = {
     /** Nonzero: open businesses while the cash is above CASH_RESERVE. */
     OPEN_BUSINESSES: 0,
@@ -255,7 +259,7 @@ export class CAIPlayer extends CPlayer {
 
     // Original: sub_4618d0 at 0x4618d0
     /**
-     * Order a unit to attack targets, hunt businesses, or return to the recruit base.
+     * Orders a unit to attack targets, hunt businesses, or return to the recruit base.
      *
      * Gives an idle AI unit an order: attack foreignUnitTarget, attack the local player's recruit base (by
      * isInLocalPlayerAttackPhase, then by isAttackingWeakerLocalPlayer; both skip an allied local player; all
@@ -342,7 +346,7 @@ export class CAIPlayer extends CPlayer {
 
     // Original: sub_461bd7 at 0x461bd7
     /**
-     * Choose the best recruitable unit type available from current favours.
+     * Chooses the best recruitable unit type available from current favours.
      *
      * Thompson man, hit man, shotgun man or pistol man, the first whose recruit favour the player has; else thug.
      */
@@ -477,7 +481,7 @@ export class CAIPlayer extends CPlayer {
 
     // Original: sub_461f24 at 0x461f24
     /**
-     * Carry out plan flags: recruit best/thug if the recruit base is idle, then open a business.
+     * Carries out plan flags: recruits best/thug if the recruit base is idle, then opens a business.
      *
      * Executes the plan flags set by updatePlan.
      */
@@ -733,7 +737,7 @@ export class CAIPlayer extends CPlayer {
 
     // Original: sub_4626b5 at 0x4626b5
     /**
-     * Overwrite AI tuning parameters according to the difficulty level.
+     * Overwrites AI tuning parameters according to the difficulty level.
      *
      * Only the low word of level is read. Sets the AI parameters of DIFFICULTY_PRESETS[level] through setAiParam, in
      * order; other levels change nothing.

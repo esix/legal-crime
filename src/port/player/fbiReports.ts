@@ -30,7 +30,7 @@ const TIMED_EFFECT_DAYS = [28, 7, 7, 7, 7, 7, 7, 7];
 
 // Original: sub_431542 at 0x431542
 /**
- * Fire periodic favour-unlocked effects (intel reports, conversions) whose intervals have elapsed.
+ * Fires the periodic favour-unlocked effects (intel reports, conversions) whose intervals have elapsed.
  *
  * Slot i fires event code TIMED_EFFECT_ACTIONS[i] every TIMED_EFFECT_DAYS[i] days, if the player has the favours
  * for it. The original dispatches the action through a jump table (indexed by action - REVEAL_BUSINESS) to the

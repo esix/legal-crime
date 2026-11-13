@@ -59,7 +59,7 @@ export class CNetPlayerSlot extends CRefItem {
 
     // Original: sub_45ac57 at 0x45ac57
     /**
-     * Stamp seq/sender/ack, queue in outgoing list; send PING / PING_REPLY immediately.
+     * Stamps seq/sender/ack, queues in the outgoing list; sends PING / PING_REPLY immediately.
      *
      * The stamp is (next send seq, local player id, last in-order seq); the send sequence then advances modulo
      * 0xffffffff. A CONTROL_MSG.PING or PING_REPLY also goes straight to the communication object G.udpGameComm.
@@ -156,7 +156,7 @@ export class CNetPlayerSlot extends CRefItem {
 
     // Original: sub_45ae60 at 0x45ae60
     /**
-     * Record receive, process ack, insert in order, answer pings.
+     * Records the receive, processes the ack, inserts in order, answers pings.
      *
      * The receive tick is recorded and the packet's ack field acknowledged. A packet not yet delivered is inserted in
      * order into the received list and the last in-order seq advanced over the in-order run; one already delivered (seq
@@ -272,7 +272,7 @@ export class CNetPlayerSlot extends CRefItem {
 
     // Original: sub_45b130 at 0x45b130
     /**
-     * Iterate archived turn list: first if restart nonzero, else next.
+     * Iterates the archived turn list: first if restart nonzero, else next.
      *
      * Returns 0 if there is no item.
      */
@@ -423,7 +423,7 @@ export class CNetPlayerSlot extends CRefItem {
 
     // Original: sub_45b2e0 at 0x45b2e0
     /**
-     * Match echoed ping timestamp, store round-trip time sample.
+     * Matches the echoed ping timestamp, stores a round-trip time sample.
      *
      * Finds the first pingSentTicks entry equal to timestamp; stores (now - entry) into the same index of
      * roundTripSamples and resets the entry to NO_PING_STAMP.
@@ -544,7 +544,7 @@ export class CNetPlayerSlot extends CRefItem {
     }
 
     // Original: sub_45b5a0 at 0x45b5a0
-    /** Record turn sequence byte at which the player dropped. */
+    /** Records the turn sequence byte at which the player dropped. */
     setDropTurn(turn: number) {
       const turnByte = turn & 0xff;
       this.dropTurn = int8(turnByte);

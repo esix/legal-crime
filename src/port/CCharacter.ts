@@ -767,6 +767,8 @@ export class CCharacter extends CMobileObject {
 
     // Original: sub_42ece0 at 0x42ece0
     /**
+     * Returns 1 if the unit may be deleted, 0 if it is inactive.
+     *
      * An inactive unit (markForRemoval) is never deleted: its HP is set to 0 and the delete queue, which asks this
      * after removing the entry, drops it.
      */

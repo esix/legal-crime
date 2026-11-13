@@ -465,7 +465,7 @@ export class CCUDPGameServerComm implements GameCommunication {
 
     // Original: sub_466395 at 0x466395
     /**
-     * Match echoed ping timestamp, store round-trip time sample.
+     * Matches the echoed ping timestamp, stores a round-trip time sample.
      *
      * Finds the pingSentTicks slot equal to the echoed timestamp; stores now - stamp into the matching
      * roundTripSamples slot and resets the pingSentTicks slot to NO_PING_STAMP.

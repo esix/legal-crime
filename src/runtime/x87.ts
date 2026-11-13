@@ -220,8 +220,8 @@ export function toDouble(a: X87): number {
 }
 
 /**
- * fst/fstp dword: round the 64-bit significand ONCE to binary32 (RN-even, CW 0x13BF), including
- * gradual underflow to a denormal and overflow to inf (both masked).
+ * fst/fstp dword: rounds the 64-bit significand ONCE to binary32 (RN-even, CW 0x13BF), including gradual underflow to a
+ * denormal and overflow to inf (both masked).
  *
  * Never use Math.fround(toDouble(a)) instead: it rounds twice. Returns the binary32 value as a JS number.
  */
@@ -331,7 +331,7 @@ export function div(a: X87, b: X87): X87 {
     return fromScaled(sign, q, (a.e - 63) - (b.e - 63) - 66, r !== B0);
 }
 
-/** fabs: clear the sign bit (exact; also applies to zero / inf). */
+/** fabs: clears the sign bit (exact; also applies to zero / inf). */
 export function abs(a: X87): X87 {
     if (a.k === 3) return a;
     return new X87(a.k, 0, a.m, a.e);

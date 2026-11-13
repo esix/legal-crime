@@ -193,7 +193,7 @@ function addTroop(type: unknown, count: unknown = 1) {
 }
 
 /**
- * Win: destroy every rival's HQ through the game's own damage path, which eliminates the owner; the last
+ * Wins the game: destroys every rival's HQ through the game's own damage path, which eliminates the owner; the last
  * elimination makes the game post its own victory message.
  */
 function win() {

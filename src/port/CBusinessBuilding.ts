@@ -122,8 +122,10 @@ export class CBusinessBuilding extends CStaticObject {
 
     // Original: sub_420ed5 at 0x420ed5
     /**
-     * BUSINESS_EVENT.SCAN: refresh the collector flag, scan around, heal 5 HP (unless owned and illegal) and
-     * reschedule.
+     * Handles the building's timer events.
+     *
+     * BUSINESS_EVENT.SCAN: refreshes the collector flag, scans around, heals 5 HP (unless owned and illegal) and
+     * reschedules.
      *
      * BUSINESS_EVENT.INCOME_SLOT: income tick (onIncomeSlotEvent). BUSINESS_EVENT.WEEKLY_RESET: weekly reset of the
      * income percentage. Returns 1.
@@ -766,7 +768,7 @@ export class CBusinessBuilding extends CStaticObject {
     }
 
     // Original: sub_4237b0 at 0x4237b0
-    /** Returns 1 iff lastDamageTime + one game hour >= now (unsigned). */
+    /** Returns 1 if lastDamageTime + one game hour >= now (unsigned). */
     isInCombat(): 0 | 1 {
       const interval = getMinutesPerHour();
       const expiry = addGameTime(this.lastDamageTime.value, interval);

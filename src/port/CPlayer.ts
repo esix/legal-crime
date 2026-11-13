@@ -332,7 +332,7 @@ export class CPlayer extends CGameObject {
     }
 
     // Original: sub_4310f6 at 0x4310f6
-    /** If requirements met, subtract the action's favour-point cost and return 1; else 0. */
+    /** Returns 1 if the requirements are met, after subtracting the action's favour-point cost; else 0. */
     spendFavoursFor(actionId: number): 0 | 1 {
       if (this.hasFavoursFor(actionId)) {
         const cost = fromDouble(FAVOUR_ACTIONS[actionId].points);
@@ -518,7 +518,7 @@ export class CPlayer extends CGameObject {
 
     // Original: sub_431fd3 at 0x431fd3
     /**
-     * Populate the recruit buttons with the unit types the player has the favours for, and their prices.
+     * Populates the recruit buttons with the unit types the player has the favours for, and their prices.
      *
      * menu and reserved are not read.
      */
@@ -749,7 +749,7 @@ export class CPlayer extends CGameObject {
 
     // Original: sub_432a35 at 0x432a35
     /**
-     * Timestamp the start of an FBI raid on this player.
+     * Timestamps the start of an FBI raid on this player.
      *
      * The raid's only effect: while isFbiRaidActive, the hourly PLAYER_EVENT.ECONOMY of a local player shows the FBI
      * banner, and the banner (CGameScreen.isBannerShown) blocks that human's map and HUD input until an ECONOMY event
@@ -762,7 +762,7 @@ export class CPlayer extends CGameObject {
 
     // Original: sub_432a61 at 0x432a61
     /**
-     * Reduce the cumulative bribe totals by 25%, for every body except the politician.
+     * Reduces the cumulative bribe totals by 25%, for every body except the politician.
      *
      * bribeTotals[i] = ftol(bribeTotals[i] * 0.75) for every body i except BRIBE_BODY.POLITICIAN.
      */
