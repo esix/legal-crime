@@ -19,12 +19,12 @@ export class CUnitTypeEliminatedCondition extends CVictoryCondition {
       if (unit === 0) {
         return 1;
       }
-      do {
+      while (unit !== 0) {
         if ((unit.getUnitType() | 0) === this.unitType && unit.isAlive()) {
           return 0;
         }
         unit = objList.seek(LIST_OP.NEXT, 0);
-      } while (unit !== 0);
+      }
       return 1;
     }
 

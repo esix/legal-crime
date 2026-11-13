@@ -44,14 +44,12 @@ export class CMsgLog {
       }
       let msgItem: CMessageLogEntry | 0 = new CMessageLogEntry().initMessageLogEntry(text, location, kind);
       this.messages.insertItem(LIST_INSERT.BACK, msgItem);
-      if (int16(this.messages.getCount()) > 20) {
-        do {
-          msgItem = this.messages.moveFirst();
-          this.messages.removeCurrent();
-          if (msgItem !== 0) {
-            msgItem.destroy(1);
-          }
-        } while (int16(this.messages.getCount()) > 20);
+      while (int16(this.messages.getCount()) > 20) {
+        msgItem = this.messages.moveFirst();
+        this.messages.removeCurrent();
+        if (msgItem !== 0) {
+          msgItem.destroy(1);
+        }
       }
     }
 

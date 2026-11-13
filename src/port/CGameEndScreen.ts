@@ -460,25 +460,21 @@ export class CGameEndScreen {
       }
       // widened to every sample of every player (the getter is called again for each test and store)
       let cur = 0;
-      if ((stats.getCounter(STATS_COUNTER.PLAYER_COUNT) | 0) > cur) {
-        do {
-          let sample = 0;
-          if ((stats.getCounter(STATS_COUNTER.SAMPLE_COLUMN) | 0) > sample) {
-            do {
-              const scanMode = this.graphMode;
-              if (scanMode === GRAPH_MODE.INCOME || scanMode === GRAPH_MODE.CASH || scanMode === GRAPH_MODE.UNITS) {
-                if ((sampleOf(stats, scanMode, cur, sample) | 0) < graphMin) {
-                  graphMin = sampleOf(stats, scanMode, cur, sample);
-                }
-                if ((sampleOf(stats, scanMode, cur, sample) | 0) > graphMax) {
-                  graphMax = sampleOf(stats, scanMode, cur, sample);
-                }
-              }
-              sample = (sample + 1) | 0;
-            } while ((stats.getCounter(STATS_COUNTER.SAMPLE_COLUMN) | 0) > sample);
+      while ((stats.getCounter(STATS_COUNTER.PLAYER_COUNT) | 0) > cur) {
+        let sample = 0;
+        while ((stats.getCounter(STATS_COUNTER.SAMPLE_COLUMN) | 0) > sample) {
+          const scanMode = this.graphMode;
+          if (scanMode === GRAPH_MODE.INCOME || scanMode === GRAPH_MODE.CASH || scanMode === GRAPH_MODE.UNITS) {
+            if ((sampleOf(stats, scanMode, cur, sample) | 0) < graphMin) {
+              graphMin = sampleOf(stats, scanMode, cur, sample);
+            }
+            if ((sampleOf(stats, scanMode, cur, sample) | 0) > graphMax) {
+              graphMax = sampleOf(stats, scanMode, cur, sample);
+            }
           }
-          cur = (cur + 1) | 0;
-        } while ((stats.getCounter(STATS_COUNTER.PLAYER_COUNT) | 0) > cur);
+          sample = (sample + 1) | 0;
+        }
+        cur = (cur + 1) | 0;
       }
       {
         const minPlus5 = (graphMin + 5) | 0;

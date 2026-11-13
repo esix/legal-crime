@@ -310,12 +310,12 @@ export abstract class CStaticObject extends CMapObject {
       if (occupant === 0) {
         return count;
       }
-      do {
+      while (occupant !== 0) {
         if (occupant.isAlive()) {
           count = count + 1;
         }
         occupant = list.seek(LIST_OP.NEXT, 0);
-      } while (occupant !== 0);
+      }
       return count;
     }
 

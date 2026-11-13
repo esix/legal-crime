@@ -364,10 +364,8 @@ function assignUnitGroup(screen: CGameScreen, groupIdx: number) {
       (entry as CCharacter).getUnitType() !== UNIT_TYPE.COLLECTOR) {   // a mobile of the local player is a CCharacter
     playGameSound(SOUND.CLICK, 0);
     const grp = screen.unitGroups[groupIdx];
-    if (grp.seek(LIST_OP.FIRST, 0) !== 0) {
-      do {
-        grp.removeCurrent();
-      } while (grp.seek(LIST_OP.FIRST, 0) !== 0);
+    while (grp.seek(LIST_OP.FIRST, 0) !== 0) {
+      grp.removeCurrent();
     }
     if ((entry as CMapObject | 0) !== 0) {   // always true (tested above); the cast lets the redundant test compile
       const targetGroup = screen.unitGroups[groupIdx];
@@ -410,10 +408,8 @@ function assignUnitGroup(screen: CGameScreen, groupIdx: number) {
   }
   playGameSound(SOUND.CLICK, 0);
   const staticGroup = screen.unitGroups[groupIdx];
-  if (staticGroup.seek(LIST_OP.FIRST, 0) !== 0) {
-    do {
-      staticGroup.removeCurrent();
-    } while (staticGroup.seek(LIST_OP.FIRST, 0) !== 0);
+  while (staticGroup.seek(LIST_OP.FIRST, 0) !== 0) {
+    staticGroup.removeCurrent();
   }
   screen.unitGroups[groupIdx].insert(LIST_INSERT.BACK, entry);
   screen.selectedGroupNumber = -1;

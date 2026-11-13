@@ -757,12 +757,12 @@ function refreshTitleFromGameList(screen: CNewGameScreen) {
   if (session === 0) {
     return;
   }
-  do {
+  while (session !== 0) {
     if (session.getSessionId() === screen.registeredSessionId) {
       screen.titleText = cString(session.getSessionDescription());
     }
     session = gameList.getFirstOrNextItem(0);
-  } while (session !== 0);
+  }
 }
 
 /**

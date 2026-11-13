@@ -304,13 +304,13 @@ export class CCUDPGameCommunication extends CGameCommunication implements GameCo
       if (slot === 0) {
         return 0;
       }
-      do {
+      while (slot !== 0) {
         const slotAddr = slot.getAddress();
         if ((address.sinAddr >>> 0) === (slotAddr.sinAddr >>> 0) && address.sinPort === slotAddr.sinPort) {
           return slot;
         }
         slot = slots.moveNext();
-      } while (slot !== 0);
+      }
       return 0;
     }
 
@@ -326,13 +326,13 @@ export class CCUDPGameCommunication extends CGameCommunication implements GameCo
       if (slot === 0) {
         return 0;
       }
-      do {
+      while (slot !== 0) {
         const id = slot.getPlayerId();
         if (id === (playerId & 0xff)) {
           return slot;
         }
         slot = slots.moveNext();
-      } while (slot !== 0);
+      }
       return 0;
     }
 

@@ -224,12 +224,12 @@ export class CPlayer extends CGameObject {
       if (unit === 0) {
         return 0;
       }
-      do {
+      while (unit !== 0) {
         if (unit.getOwner() === this && unit.getUnitType() !== UNIT_TYPE.COLLECTOR) {
           return 1;
         }
         unit = list.seek(LIST_OP.NEXT, 0);
-      } while (unit !== 0);
+      }
       return 0;
     }
 

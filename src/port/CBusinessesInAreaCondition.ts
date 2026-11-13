@@ -36,7 +36,7 @@ export class CBusinessesInAreaCondition extends CVictoryCondition {
       if (obj === 0) {
         return 0;
       }
-      do {
+      while (obj !== 0) {
         const pos = obj.getPosition();
         if (obj.getKind() === KIND.BUSINESS && obj.getOwner() === this.player) {
           let kindMatches = false;
@@ -57,7 +57,7 @@ export class CBusinessesInAreaCondition extends CVictoryCondition {
           }
         }
         obj = objList.seek(LIST_OP.NEXT, 0);
-      } while (obj !== 0);
+      }
       return 0;
     }
 

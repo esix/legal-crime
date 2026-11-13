@@ -439,7 +439,7 @@ function clickMinimap(screen: CGameScreen, x: number, y: number): number {
   if (!unit) {
     return markTargetCell(screen, clickPos);
   }
-  do {
+  while (unit) {
     // Original bug: armedCommand, a command id, is used as a HUD button index, and that button's code is issued (a
     // cleared button keeps its last code). Ids 0..2 sit on their own buttons. FORCE_GO_TO (5) reads large button 5 and
     // issues PATROL; FORCE_ATTACK (6) reads recruit slot 0 and issues GO_TO; PATROL (8) reads recruit slot 2 and issues
@@ -454,7 +454,7 @@ function clickMinimap(screen: CGameScreen, x: number, y: number): number {
     // the low 16 bits.
     unit.issueHudCommandAtCell(commandCode, clickPos);
     unit = selList.seek(LIST_OP.NEXT, 0);
-  } while (unit);
+  }
   return markTargetCell(screen, clickPos);
 }
 
@@ -546,11 +546,11 @@ function clickMapView(screen: CGameScreen, x: number, y: number): number {
   if (!unit) {
     return markTargetCell(screen, clickPos);
   }
-  do {
+  while (unit) {
     // armedCommand is passed as the command id here, as on the minimap of a map up to 100 cells wide
     unit.issueHudCommandAtCell(screen.armedCommand, clickPos);
     unit = selList.seek(LIST_OP.NEXT, 0);
-  } while (unit);
+  }
   return markTargetCell(screen, clickPos);
 }
 
@@ -853,11 +853,11 @@ export function onRightButtonDown(screen: CGameScreen, mouseX: number, mouseY: n
     if (unit === 0) {
       return;
     }
-    do {
+    while (unit !== 0) {
       const target = screen.world.getStaticObjectAt(packPos(cellX, cellY));
       unit.issueOrderOnTarget(target, shiftHeld);
       unit = screen.selectionList.seek(LIST_OP.NEXT, 0);
-    } while (unit !== 0);
+    }
     return;
   }
   // inside the view rectangle? (signed)
@@ -879,8 +879,8 @@ export function onRightButtonDown(screen: CGameScreen, mouseX: number, mouseY: n
   if (unit === 0) {
     return;
   }
-  do {
+  while (unit !== 0) {
     unit.issueOrderOnTarget(clickedObj, shiftHeld);
     unit = screen.selectionList.seek(LIST_OP.NEXT, 0);
-  } while (unit !== 0);
+  }
 }

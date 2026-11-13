@@ -236,7 +236,7 @@ export class CCollectorCommand extends CUnitOrderCommand {
       if (!obj) {
         return best;
       }
-      do {
+      while (obj) {
         const objOwner = obj.getOwner();
         const actorOwner = this.actor.getOwner();
         if (objOwner === actorOwner) {
@@ -256,7 +256,7 @@ export class CCollectorCommand extends CUnitOrderCommand {
           }
         }
         obj = list.seek(LIST_OP.NEXT, 0);
-      } while (obj);
+      }
       return best;
     }
 

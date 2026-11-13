@@ -515,11 +515,11 @@ function isCellFreeOfIdleUnits(character: CCharacter, cellObject: CStaticObject)
   if (unit === 0) {
     return isFree;
   }
-  do {
+  while (unit !== 0) {
     if (unit !== character && unit.getCurrentCommand() === 0 && unit.isAlive()) {
       isFree = 0;
     }
     unit = list.seek(LIST_OP.NEXT, 0);
-  } while (unit !== 0);
+  }
   return isFree;
 }

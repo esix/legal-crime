@@ -53,14 +53,14 @@ export function findNearestPoliceStation(world: CWorld, from: CMapObject): CPoli
   if (station === 0) {
     return nearest;
   }
-  do {
+  while (station !== 0) {
     const distance = from.getDistanceTo(station);
     if (distance < bestDist) {
       bestDist = distance;
       nearest = station;
     }
     station = stations.seek(LIST_OP.NEXT, 0);
-  } while (station !== 0);
+  }
   return nearest;
 }
 

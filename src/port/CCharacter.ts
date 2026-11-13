@@ -435,12 +435,12 @@ export class CCharacter extends CMobileObject {
       if (unit === 0) {
         return 0;
       }
-      do {
+      while (unit !== 0) {
         if (unit !== this && unit.isInCombat()) {
           return 1;
         }
         unit = list.seek(LIST_OP.NEXT, 0);
-      } while (unit !== 0);
+      }
       return 0;
     }
 

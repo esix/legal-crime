@@ -19,12 +19,12 @@ export class CPlayerEliminatedCondition extends CVictoryCondition {
       if (unit === 0) {
         return 1;
       }
-      do {
+      while (unit !== 0) {
         if (unit.getOwner() === this.player) {
           return 0;
         }
         unit = objList.seek(LIST_OP.NEXT, 0);
-      } while (unit !== 0);
+      }
       return 1;
     }
 

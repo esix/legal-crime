@@ -390,12 +390,12 @@ export class CCListCommunication {
       if (item === 0) {
         return 0;
       }
-      do {
+      while (item !== 0) {
         if (item.isActive !== 0) {
           return item.getSockAddr();
         }
         item = list.moveNext();
-      } while (item !== 0);
+      }
       return 0;
     }
 

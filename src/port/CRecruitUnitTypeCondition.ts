@@ -20,12 +20,12 @@ export class CRecruitUnitTypeCondition extends CVictoryCondition {
       if (unit === 0) {
         return 0;
       }
-      do {
+      while (unit !== 0) {
         if ((unit.getUnitType() | 0) === this.unitType) {
           return 1;
         }
         unit = objList.seek(LIST_OP.NEXT, 0);
-      } while (unit !== 0);
+      }
       return 0;
     }
 

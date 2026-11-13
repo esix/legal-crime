@@ -22,7 +22,7 @@ export class CCaptureInDistrictCondition extends CVictoryCondition {
       if (obj === 0) {
         return 0;
       }
-      do {
+      while (obj !== 0) {
         if (obj.getKind() === KIND.BUSINESS && obj.getOwner() === this.player) {
           if ((obj as CBusinessBuilding).getIllegalKind() !== ILLEGAL_KIND.LEGAL &&
               ((obj as CBusinessBuilding).getIllegalKind() | 0) !== ILLEGAL_KIND.SUPPORT &&
@@ -31,7 +31,7 @@ export class CCaptureInDistrictCondition extends CVictoryCondition {
           }
         }
         obj = objList.seek(LIST_OP.NEXT, 0);
-      } while (obj !== 0);
+      }
       return 0;
     }
 

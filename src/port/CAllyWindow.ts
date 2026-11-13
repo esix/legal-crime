@@ -239,13 +239,13 @@ export class CAllyWindow {
           if (item === 0) {
             return 1;
           }
-          do {
+          while (item !== 0) {
             // left of the split: enemy, right of it: ally (one copy per side in the original)
             const relation = (item.getIconX() | 0) < SPLIT_X ? RELATION.ENEMY : RELATION.ALLY;
             const cmd = new CSetAllianceCommand().initSetAllianceCommand(this.world, item.getPlayer() as CPlayer, relation);
             this.world.issueCommand(cmd);
             item = okList.moveNext();
-          } while (item !== 0);
+          }
           return 1;
         }
         if (clickX > CANCEL_BUTTON.left && clickX < CANCEL_BUTTON.right) {
@@ -258,14 +258,14 @@ export class CAllyWindow {
       if (item === 0) {
         return 0;
       }
-      do {
+      while (item !== 0) {
         if ((item.getIconX() | 0) < clickX && ((item.getIconX() + ICON_SIZE) | 0) > clickX &&
             (item.getIconY() | 0) < clickY && ((item.getIconY() + ICON_SIZE) | 0) > clickY) {
           this.draggedItem = item;
           return 0;
         }
         item = hitList.moveNext();
-      } while (item !== 0);
+      }
       return 0;
     }
 
