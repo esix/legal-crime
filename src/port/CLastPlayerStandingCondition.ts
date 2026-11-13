@@ -10,8 +10,12 @@ import type { CPlayer, CWorld } from "./classes.ts";
 
 export class CLastPlayerStandingCondition extends CVictoryCondition {
     // Original: sub_463f97 at 0x463f97
-    // Counts the alive players (WORLD_LIST.PLAYERS) as a 16-bit value. Returns 1 if none are alive, or if exactly one
-    // is alive and the list holds more than one player; else 0.
+    /**
+     * Counts the alive players (WORLD_LIST.PLAYERS) as a 16-bit value.
+     *
+     * Returns 1 if none are alive, or if exactly one
+     * is alive and the list holds more than one player; else 0.
+     */
     isEpisodeEndMet(world: CWorld): 0 | 1 {
       let aliveCount = 0;
       const objList = world.getCategoryList(WORLD_LIST.PLAYERS);
@@ -36,7 +40,7 @@ export class CLastPlayerStandingCondition extends CVictoryCondition {
     }
 
     // Original: sub_464010 at 0x464010
-    // Returns 1 if the player is alive, else 0.
+    /** Returns 1 if the player is alive, else 0. */
     isVictoryFor(player: CPlayer | 0): 0 | 1 {
       const alive = (player as CPlayer).isAlive();
       return alive !== 0 ? 1 : 0;           // CPlayer.alive is 0 or 1

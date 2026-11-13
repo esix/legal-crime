@@ -410,7 +410,7 @@ export class CDatagram extends CRefItem {
     payloadLength = 0;                 // +0x108
     peerAddress = new Int8Array(16);   // +0x10c int8[16], the 16 bytes of a SOCKADDR_IN
     // Original: sub_442140 at 0x442140
-    // Deleting destructor.
+    /** Deleting destructor. */
     destroy(flags: number) {
         this.destructDatagram();
         if ((flags & 1) !== 0) {
@@ -897,8 +897,12 @@ export class CDatagram extends CRefItem {
       this.payloadLength = length | 0;
     }
 
-    // The text of the payload field that starts at byte `start` and holds at most `maxLength` characters (up to its
-    // NUL). The readers below read their text fields this way (memmove or strcpy, then a NUL at the field end).
+    /**
+     * The text of the payload field that starts at byte `start` and holds at most `maxLength` characters (up to its
+     * NUL).
+     *
+     * The readers below read their text fields this way (memmove or strcpy, then a NUL at the field end).
+     */
     payloadText(start: number, maxLength = 0x100) {
       return cString(this.payload.subarray(start, start + Math.max(maxLength, 0)));
     }

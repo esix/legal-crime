@@ -16,7 +16,11 @@ import type { CPlayer, CWorld } from "./classes.ts";
 // vtable 0x483ee8
 export class CGiveMoneyCommand extends CCommand {
     // Original: sub_4294b0 at 0x4294b0
-    // Execute. The event code is not used.
+    /**
+     * Execute.
+     *
+     * The event code is not used.
+     */
     onTimerEvent(eventCode: number) {
       const payer = this.getIssuingPlayer();
       const payee = this.world.getObjectById(this.targetId(0)) as CPlayer | 0;

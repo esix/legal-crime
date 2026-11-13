@@ -19,7 +19,11 @@ const BRIBE_ALLOCATION_HOURS = 30;
 export class CLocalPlayer extends CPlayer {
 
     // Original: sub_438437 at 0x438437
-    // vtable slot +0x24. Schedules the first bribe allocation within the first BRIBE_ALLOCATION_HOURS.
+    /**
+     * Schedules the first bribe allocation, then runs the CPlayer base.
+     *
+     * vtable slot +0x24. Schedules the first bribe allocation within the first BRIBE_ALLOCATION_HOURS.
+     */
     onAddedToWorld() {
       const now = this.world.getGameTimeValue();
       // Divergence: the dividend is (uint32)this, the heap address of the object. JS objects have no address; 0 is
@@ -33,7 +37,11 @@ export class CLocalPlayer extends CPlayer {
     }
 
     // Original: sub_438490 at 0x438490
-    // vtable slot +0x2c. eventCode is compared as a 16-bit value.
+    /**
+     * Issues the periodic bribe allocation (LOCAL_PLAYER_EVENT.BRIBE_ALLOCATION); other events go to the CPlayer base.
+     *
+     * vtable slot +0x2c. eventCode is compared as a 16-bit value.
+     */
     onTimerEvent(eventCode: number) {
       if (int16(eventCode) !== LOCAL_PLAYER_EVENT.BRIBE_ALLOCATION) {
         // the base class result is returned (not 1)

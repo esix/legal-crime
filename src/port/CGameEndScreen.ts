@@ -67,7 +67,7 @@ const GRAPH_MODE = { INCOME: 0, CASH: 1, UNITS: 2 };
 const INCOME_GRAPH_MIN = -90000;
 const DEFAULT_CASH_GRAPH_MAX = 200000;
 
-// The history sample of a player at a column for a graph mode (INCOME, CASH or UNITS): one getter call.
+/** The history sample of a player at a column for a graph mode (INCOME, CASH or UNITS): one getter call. */
 function sampleOf(stats: CAppStats, mode: number, player: number, column: number): number {
     if (mode === GRAPH_MODE.INCOME) {
         return stats.getIncomeSample(player, column);
@@ -272,8 +272,11 @@ export class CGameEndScreen {
       showGameEndText(text);
     }
 
-    // drawScreen, part 1: the win animation (one of three, every 250 ms, restarted at random) or the loss animation.
-    // srcRect is drawScreen's blit rectangle, reused.
+    /**
+     * drawScreen, part 1: the win animation (one of three, every 250 ms, restarted at random) or the loss animation.
+     *
+     * srcRect is drawScreen's blit rectangle, reused.
+     */
     private drawEndAnimation(backBuffer: Surface, srcRect: Rect) {
       if (this.animId === -1) {
         if (G.app.isGameWon() !== 0) {
@@ -335,8 +338,10 @@ export class CGameEndScreen {
       }
     }
 
-    // drawScreen, part 2: the graph-mode tab strip, its picture chosen by graphMode (any other mode blits whatever
-    // srcRect last held).
+    /**
+     * drawScreen, part 2: the graph-mode tab strip, its picture chosen by graphMode (any other mode blits whatever
+     * srcRect last held).
+     */
     private drawGraphTabs(backBuffer: Surface, srcRect: Rect) {
       const tabMode = this.graphMode;
       if (tabMode === GRAPH_MODE.INCOME) {
@@ -358,9 +363,13 @@ export class CGameEndScreen {
       backBuffer.drawSurface(this.buttonSurface, srcRect, 40, 145);
     }
 
-    // drawScreen, part 3: the chat message log (expiring old messages first) and, in a network game, the "Message:"
-    // label of the chat box. The original draws the messages in ARIAL16_BOLD at x 5 from y 5, 16 apart, at most
-    // 700 wide, and the label in ARIAL16_BOLD yellow at (5, 575), at most 91 wide.
+    /**
+     * drawScreen, part 3: the chat message log (expiring old messages first) and, in a network game, the "Message:"
+     * label of the chat box.
+     *
+     * The original draws the messages in ARIAL16_BOLD at x 5 from y 5, 16 apart, at most
+     * 700 wide, and the label in ARIAL16_BOLD yellow at (5, 575), at most 91 wide.
+     */
     private drawMessageLog(text: GameEndText, commObj: GameCommunication | 0) {
       const msgLog = this.chatLog;
       msgLog.expireOldMessages();
@@ -388,9 +397,11 @@ export class CGameEndScreen {
       }
     }
 
-    // drawScreen, part 4: the history graph of graphMode: the value range over every player's samples, the y-axis
-    // labels and lines, then per player (last first) the legend entry, the polyline and, in a network game, the
-    // name in the list of players whose ping is positive.
+    /**
+     * drawScreen, part 4: the history graph of graphMode: the value range over every player's samples, the y-axis
+     * labels and lines, then per player (last first) the legend entry, the polyline and, in a network game, the
+     * name in the list of players whose ping is positive.
+     */
     private drawHistoryGraph(backBuffer: Surface, stats: CAppStats, commObj: GameCommunication | 0, text: GameEndText) {
       const { graphMin, graphMax } = this.graphValueRange(stats);
       this.drawGraphAxis(backBuffer, graphMin, graphMax, text);
@@ -424,7 +435,7 @@ export class CGameEndScreen {
       }
     }
 
-    // drawHistoryGraph: the graph's range: graphMode's starting range, widened to every sample of every player.
+    /** drawHistoryGraph: the graph's range: graphMode's starting range, widened to every sample of every player. */
     private graphValueRange(stats: CAppStats) {
       let graphMin = 0;
       let graphMax = 10;
@@ -478,15 +489,19 @@ export class CGameEndScreen {
       return { graphMin, graphMax };
     }
 
-    // drawHistoryGraph: the labels of the y axis' two ends and the axis. The original draws the labels in ARIAL14
-    // yellow, right-aligned on x 238, at most 80 wide: min at y 450, max at y 180.
+    /**
+     * drawHistoryGraph: the labels of the y axis' two ends and the axis.
+     *
+     * The original draws the labels in ARIAL14
+     * yellow, right-aligned on x 238, at most 80 wide: min at y 450, max at y 180.
+     */
     private drawGraphAxis(backBuffer: Surface, graphMin: number, graphMax: number, text: GameEndText) {
       text.axisMin = format("%ld", graphMin);
       text.axisMax = format("%ld", graphMax);
       drawLine(backBuffer, 241, GRAPH.top, 241, GRAPH.bottom, AXIS_COLOR);
     }
 
-    // drawHistoryGraph: the line and label of value 0, when 0 is on the graph.
+    /** drawHistoryGraph: the line and label of value 0, when 0 is on the graph. */
     private drawGraphZeroLine(backBuffer: Surface, graphMin: number, graphMax: number, minD: number, maxD: number,
         text: GameEndText) {
       if (graphMin < 0 && graphMax > 0) {
@@ -513,8 +528,11 @@ export class CGameEndScreen {
       }
     }
 
-    // drawHistoryGraph: where every player's line starts: graphMode's start value on the graph, clamped to it.
-    // (The original tests the three modes one after the other; graphMode is never anything else.)
+    /**
+     * drawHistoryGraph: where every player's line starts: graphMode's start value on the graph, clamped to it.
+     *
+     * (The original tests the three modes one after the other; graphMode is never anything else.)
+     */
     private graphStartY(minD: number, rangeD: number) {
       let lineY: number;
       if (this.graphMode === GRAPH_MODE.INCOME) {
@@ -536,7 +554,7 @@ export class CGameEndScreen {
       return crtFtolOf(lineY);
     }
 
-    // drawHistoryGraph: one player's legend entry and polyline.
+    /** drawHistoryGraph: one player's legend entry and polyline. */
     private drawPlayerLine(backBuffer: Surface, stats: CAppStats, player: number, legendY: number, startY: number, minD: number, rangeD: number,
         text: GameEndText) {
       // Player lines: solid for players 0-10, dotted for 11-21, dashed after that. The original draws them with the

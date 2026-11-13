@@ -14,7 +14,11 @@ import type { CPlayer, CWorld } from "./classes.ts";
 // vtable 0x483f74
 export class CDemoTimeoutCommand extends CCommand {
     // Original: sub_429658 at 0x429658
-    // Execute. The event code is not used.
+    /**
+     * Execute.
+     *
+     * The event code is not used.
+     */
     onTimerEvent(eventCode: number) {
       const loser = this.world.getObjectById(this.targetId(0)) as CPlayer | 0;
       if (loser) {

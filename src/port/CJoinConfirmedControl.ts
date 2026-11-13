@@ -14,7 +14,11 @@ export class CJoinConfirmedControl extends CAssignPlayerNumberControl {
     }
 
     // Original: sub_404a17 at 0x404a17
-    // Execute. The event code is not used.
+    /**
+     * Execute.
+     *
+     * The event code is not used.
+     */
     onTimerEvent(eventCode: number) {
       const localPlayer = this.world.getLocalPlayerNumber();
       if (localPlayer === this.playerNumber) {

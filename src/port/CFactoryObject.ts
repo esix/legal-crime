@@ -15,7 +15,7 @@ export const FACTORY_EVENT = {
 // vtable 0x475f30
 export class CFactoryObject extends CGameObject {
     // Original: sub_404aa0 at 0x404aa0
-    // Returns the object kind.
+    /** Returns the object kind. */
     getKind() {
       return KIND.FACTORY_OBJECT;
     }

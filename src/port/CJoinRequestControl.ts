@@ -21,7 +21,11 @@ export class CJoinRequestControl extends CControl {
     }
 
     // Original: sub_404810 at 0x404810
-    // Execute. The event code is never read.
+    /**
+     * Execute.
+     *
+     * The event code is never read.
+     */
     onTimerEvent(eventCode: number) {
       this.world.addNetworkPlayer(this.sessionId);
       return 1;

@@ -14,7 +14,7 @@ export class CKickedGameEntry extends CRefItem {
     port = 0;        // +0x1c int16
     timestamp = 0;   // +0x20
     // Original: sub_464370 at 0x464370
-    // Deleting destructor.
+    /** Deleting destructor. */
     destroy(flags: number) {
             setClass(this, CKickedGameEntry);
             this.destructRefItem();

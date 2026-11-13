@@ -30,7 +30,7 @@ export class CGameSetupPlayer extends CRefItem {
     selectedFlag = 0;    // +0x5c
     clientId = 0;        // +0x60
     // Original: sub_444d20 at 0x444d20
-    // Deleting destructor (vtable slot +0).
+    /** Deleting destructor (vtable slot +0). */
     destroy(flags: number) {
         setClass(this, CGameSetupPlayer);
         this.destructRefItem();
@@ -151,7 +151,7 @@ export class CGameSetupPlayer extends CRefItem {
         this.selectedFlag = selected | 0;
     }
 
-    // Stores the fields a player-info message reached (a field it did not reach keeps its value).
+    /** Stores the fields a player-info message reached (a field it did not reach keeps its value). */
     applyPlayerInfo(info: ReturnType<CPacket["readPlayerInfoMessage"]>) {
       this.playerId = info.playerSlot ?? this.playerId;
       this.readyFlag = info.readyFlag ?? this.readyFlag;

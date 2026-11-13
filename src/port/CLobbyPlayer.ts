@@ -18,7 +18,7 @@ export class CLobbyPlayer extends CRefItem {
     presentMark = 0;   // +0x70
     isValid = 0;       // +0x74
     // Original: sub_45fce0 at 0x45fce0
-    // Deleting destructor.
+    /** Deleting destructor. */
     destroy(flags: number) {
             setClass(this, CLobbyPlayer);
             this.destructRefItem();

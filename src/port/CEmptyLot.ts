@@ -19,13 +19,13 @@ export class CEmptyLot extends CStaticObject {
     }
 
     // Original: sub_409450 at 0x409450
-    // The "FRPL" tag.
+    /** The "FRPL" tag. */
     getSaveTag() {
       return MAP_OBJECT_TAG_FREE_LOT;
     }
 
     // Original: sub_409460 at 0x409460
-    // shiftHeld is never read.
+    /** shiftHeld is never read. */
     drawInfoPanel(surface: CTileSet, shiftHeld: number) {
       clearLargeHudButtons();
       // CEmptyLotSprite overrides getSpriteId.
@@ -39,7 +39,7 @@ export class CEmptyLot extends CStaticObject {
     }
 
     // Original: sub_420a80 at 0x420a80
-    // Sprite index.
+    /** Sprite index. */
     getSpriteId() {
       return BUILDING_PORTRAIT.GROUND;
     }

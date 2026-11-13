@@ -20,7 +20,7 @@ export class CGameServerEntry extends CRefItem {
     isValid = 0;                  // +0xb8
     address = new SockAddrIn();   // +0xbc SOCKADDR_IN
     // Original: sub_45f290 at 0x45f290
-    // Deleting destructor.
+    /** Deleting destructor. */
     destroy(flags: number) {
             setClass(this, CGameServerEntry);
             this.destructRefItem();

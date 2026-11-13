@@ -16,7 +16,7 @@ export class CGameInput_Packet extends CGameInput {
     packetData = new Int8Array(260);   // +0x0c int8[260]
     readCursor = 0;                    // +0x110
     // Original: sub_404f58 at 0x404f58
-    // Fetches the next packet into packetData.
+    /** Fetches the next packet into packetData. */
     beginRead(): 0 | 1 {
         const packet = this.comm.receiveGamePacket();
         if (packet === 0) {
@@ -42,9 +42,12 @@ export class CGameInput_Packet extends CGameInput {
         return;
     }
 
-    // Parses the number at the cursor with format and moves the cursor past its token.
-    // Original bug: when there is no number the original leaves the caller's variable unchanged (an uninitialised
-    // local in most callers); 0 here.
+    /**
+     * Parses the number at the cursor with format and moves the cursor past its token.
+     *
+     * Original bug: when there is no number the original leaves the caller's variable unchanged (an uninitialised
+     * local in most callers); 0 here.
+     */
     private readNumber(format: " %d " | " %ld "): number {
         const value = scanText(this.packetData.subarray(this.readCursor), format).values[0] ?? 0;
         this.readCursor = (this.readCursor + measureNextToken(this.packetData.subarray(this.readCursor))) | 0;
@@ -52,7 +55,7 @@ export class CGameInput_Packet extends CGameInput {
     }
 
     // Original: sub_405012 at 0x405012
-    // (The original stores the value through a pointer and returns the token length.)
+    /** (The original stores the value through a pointer and returns the token length.) */
     readInt8(): number {
         return int8(this.readNumber(" %d "));
     }
@@ -68,8 +71,12 @@ export class CGameInput_Packet extends CGameInput {
     }
 
     // Original: sub_405101 at 0x405101
-    // Reads a length-prefixed string: skips spaces (while cursor < 0xff, signed) and returns the text after the
-    // length byte. (The original copies it into the caller's buffer and returns the length.)
+    /**
+     * Reads a length-prefixed string: skips spaces (while cursor < 0xff, signed) and returns the text after the
+     * length byte.
+     *
+     * (The original copies it into the caller's buffer and returns the length.)
+     */
     readString(): string {
         let pos = this.readCursor;
         if (this.packetData[pos] === 0x20 && pos < 0xff) {

@@ -122,8 +122,10 @@ export class CHotelHQ extends CStaticObject {
     hotelNameIndex = 0;                 // +0x4c int16
 
     // Original: sub_4150d2 at 0x4150d2
-    // Starts at full HP, schedules the periodic event and joins WORLD_LIST.BUILDINGS (and LOCAL_BUILDINGS when the
-    // local player owns it).
+    /**
+     * Starts at full HP, schedules the periodic event and joins WORLD_LIST.BUILDINGS (and LOCAL_BUILDINGS when the
+     * local player owns it).
+     */
     onAddedToWorld() {
       super.onAddedToWorld();
       this.hitPoints = this.getMaxHitPoints() & 0xffff;
@@ -145,8 +147,12 @@ export class CHotelHQ extends CStaticObject {
     }
 
     // Original: sub_415160 at 0x415160
-    // Periodic event: the local player's HQ scans its surroundings, then the event is rescheduled after the base
-    // interval. The event code is not read.
+    /**
+     * Periodic event: the local player's HQ scans its surroundings, then the event is rescheduled after the base
+     * interval.
+     *
+     * The event code is not read.
+     */
     onTimerEvent(eventCode: number) {
       if (this.isOwnedByLocalPlayer()) {
         this.scanSurroundings();
@@ -156,8 +162,10 @@ export class CHotelHQ extends CStaticObject {
     }
 
     // Original: sub_4151c5 at 0x4151c5
-    // A change of owner (the HQ was taken) posts a message and eliminates the current owner; the owner field is not
-    // changed.
+    /**
+     * A change of owner (the HQ was taken) posts a message and eliminates the current owner; the owner field is not
+     * changed.
+     */
     setOwner(owner: CPlayer | 0) {
       const oldOwner = this.owner;
       if (oldOwner === owner) {
@@ -200,7 +208,7 @@ export class CHotelHQ extends CStaticObject {
     }
 
     // Original: sub_4152b8 at 0x4152b8
-    // Returns the type name.
+    /** Returns the type name. */
     getTypeName() {
       if (this.isNameRevealed !== 0) {
         return HOTEL_NAMES[int16(this.hotelNameIndex)];
@@ -209,7 +217,7 @@ export class CHotelHQ extends CStaticObject {
     }
 
     // Original: sub_4152f0 at 0x4152f0
-    // shiftHeld is not read.
+    /** shiftHeld is not read. */
     drawInfoPanel(surface: CTileSet, shiftHeld: number) {
       // Original bug: the unbounded sprintf calls below can overflow the 0x100-byte stack buffers; an overflow of the
       // button text buffer would run into the repair text buffer. The port formats into JS strings, so nothing is
@@ -268,9 +276,13 @@ export class CHotelHQ extends CStaticObject {
     }
 
     // Original: sub_415d24 at 0x415d24
-    // A clicked HUD button (BUILDING_COMMAND id, read as int16). REPAIR starts a repair command; the panel's other
-    // commands are wrapped in a CObjectActionCommand, so that they run in step in network games, and come back
-    // unchanged as onObjectAction(commandId, issuing player).
+    /**
+     * A clicked HUD button (BUILDING_COMMAND id, read as int16).
+     *
+     * REPAIR starts a repair command; the panel's other
+     * commands are wrapped in a CObjectActionCommand, so that they run in step in network games, and come back
+     * unchanged as onObjectAction(commandId, issuing player).
+     */
     issueHudCommand(commandId: number) {
       const owner = this.owner;
       if (!owner.isAlive()) {
@@ -300,8 +312,12 @@ export class CHotelHQ extends CStaticObject {
     }
 
     // Original: sub_415e07 at 0x415e07
-    // Draws the ground sprite, then the HQ overlay for relations 0..2 (MAP_SPRITE.HQ_BROWNOUT while the block's
-    // brownout runs). animate is not read.
+    /**
+     * Draws the ground sprite, then the HQ overlay for relations 0..2 (MAP_SPRITE.HQ_BROWNOUT while the block's
+     * brownout runs).
+     *
+     * animate is not read.
+     */
     draw(tileDrawer: CTileSet, x: number, y: number, cellPos: PackedPos, animate: number) {
       const parent = this.parentBlock as CCityBlock;
       const cellSprite = parent.getCellSpriteIndex(cellPos);
@@ -332,7 +348,7 @@ export class CHotelHQ extends CStaticObject {
     }
 
     // Original: sub_415ed7 at 0x415ed7
-    // Returns 1 when the object at the cell is closer than 2.1, else 0.
+    /** Returns 1 when the object at the cell is closer than 2.1, else 0. */
     isInRangeOfCell(cellPos: PackedPos): 0 | 1 {
       const target = this.world.getStaticObjectAt(cellPos);
       const distance = this.getDistanceTo(target);
@@ -340,7 +356,7 @@ export class CHotelHQ extends CStaticObject {
     }
 
     // Original: sub_415f20 at 0x415f20
-    // killer is not read.
+    /** killer is not read. */
     onDestroyed(killer: CMapObject | 0) {
       playGameSound(SOUND.CRASH, 0);
       const localPlayer = this.world.getLocalPlayer();
@@ -371,8 +387,12 @@ export class CHotelHQ extends CStaticObject {
     }
 
     // Original: sub_415ff0 at 0x415ff0
-    // Runs a HUD command that issueHudCommand sent through a CObjectActionCommand. commandId (the BUILDING_COMMAND id)
-    // is read as a 16-bit value; sender is the acting player.
+    /**
+     * Runs a HUD command that issueHudCommand sent through a CObjectActionCommand.
+     *
+     * commandId (the BUILDING_COMMAND id)
+     * is read as a 16-bit value; sender is the acting player.
+     */
     onObjectAction(commandId: number, sender: CPlayer | 0) {
       const code = commandId & 0xffff;
       // The original uses the sender without a NULL test.
@@ -447,10 +467,14 @@ export class CHotelHQ extends CStaticObject {
       }
     }
 
-    // Helper (not an original function): a LEGALIZE_* command of onObjectAction, the same code for each of
-    // the three kinds. Legalizes the kind's next level (0 → 1 → 2 → 3) if the sender can pay its
-    // LEGALIZE_FAVOURS entry, and announces it. The original tests the levels in order, reading the level again
-    // before each test.
+    /**
+     * Helper (not an original function): a LEGALIZE_* command of onObjectAction, the same code for each of
+     * the three kinds.
+     *
+     * Legalizes the kind's next level (0 → 1 → 2 → 3) if the sender can pay its
+     * LEGALIZE_FAVOURS entry, and announces it. The original tests the levels in order, reading the level again
+     * before each test.
+     */
     legalizeNextLevel(player: CPlayer, entry: LegalizeKind) {
       for (let level = 0; level < 3; level++) {
         if (this.world.getLegalizationLevel(entry.kind) === level &&

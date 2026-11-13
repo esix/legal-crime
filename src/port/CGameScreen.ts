@@ -211,8 +211,10 @@ export class CGameScreen {
       return this;
     }
 
-    // initGameScreen: constructs the embedded members (the HUD buttons, the selection list, the message log and the
-    // unit groups).
+    /**
+     * initGameScreen: constructs the embedded members (the HUD buttons, the selection list, the message log and the
+     * unit groups).
+     */
     private constructMembers() {
       // Construct the 6 large buttons (elements 0..5).
       crtVecCtor(this.hudButtons, 0x78, 6, (button: CHudButton) => button.initHudButton(), 0);
@@ -227,8 +229,10 @@ export class CGameScreen {
       crtVecCtor(this.unitGroups, 0x14, selectionOps.UNIT_GROUP_COUNT, (list: CObList<CMapObject>) => list.initObList(), 0);
     }
 
-    // initGameScreen: gives each HUD button its id (its index) and rectangle: 43 square for the large ones, 30 for
-    // the small ones.
+    /**
+     * initGameScreen: gives each HUD button its id (its index) and rectangle: 43 square for the large ones, 30 for
+     * the small ones.
+     */
     private layOutHudButtons() {
       // Large buttons.
       let i = 0;
@@ -244,7 +248,7 @@ export class CGameScreen {
       } while (i < 18);
     }
 
-    // initGameScreen: the colour table's ten entries.
+    /** initGameScreen: the colour table's ten entries. */
     private fillColorTable() {
       this.colorTable[0] = 0xf2;
       this.colorTable[1] = 7;
@@ -258,8 +262,10 @@ export class CGameScreen {
       this.colorTable[9] = 0xfd;
     }
 
-    // initGameScreen: the map view rectangle, inset by the config's viewInset at the left and right and by half of it
-    // at the top and bottom; the width is at least MAP_VIEW.MIN_WIDTH, the height MIN_HEIGHT..FULL_HEIGHT.
+    /**
+     * initGameScreen: the map view rectangle, inset by the config's viewInset at the left and right and by half of it
+     * at the top and bottom; the width is at least MAP_VIEW.MIN_WIDTH, the height MIN_HEIGHT..FULL_HEIGHT.
+     */
     private initMapViewRect() {
       const viewInset = G.app.getConfig().getViewInset();
       this.mapViewLeft = viewInset | 0;
@@ -627,7 +633,7 @@ export class CGameScreen {
 
 }
 
-// runFrame: drops dead or invisible units from the selection.
+/** runFrame: drops dead or invisible units from the selection. */
 function pruneSelection(screen: CGameScreen) {
   const selection = screen.selectionList;
   let selected = selection.seek(LIST_OP.FIRST, 0);
@@ -652,7 +658,7 @@ function pruneSelection(screen: CGameScreen) {
   }
 }
 
-// runFrame: drops dead units from the unit groups.
+/** runFrame: drops dead units from the unit groups. */
 function pruneUnitGroups(screen: CGameScreen) {
   const groups = screen.unitGroups;
   let gi = 0;
@@ -671,13 +677,15 @@ function pruneUnitGroups(screen: CGameScreen) {
   } while (gi < selectionOps.UNIT_GROUP_COUNT);
 }
 
-// The map's width plus height in cells (its diamond's diagonal), from the two getters in this order.
+/** The map's width plus height in cells (its diamond's diagonal), from the two getters in this order. */
 function mapDiagonalCells(screen: CGameScreen): number {
   return int16(screen.world.getMapWidth()) + int16(screen.world.getMapHeight());
 }
 
-// runFrame: edge scrolling (EDGE_SCROLL_*: edgeScrollSpeed is pixels per frame); the view scrolls in edgeScrollDirX /
-// edgeScrollDirY, clamped to the map.
+/**
+ * runFrame: edge scrolling (EDGE_SCROLL_*: edgeScrollSpeed is pixels per frame); the view scrolls in edgeScrollDirX /
+ * edgeScrollDirY, clamped to the map.
+ */
 function updateEdgeScroll(screen: CGameScreen) {
   const now = readTickCount();
   // The divisors below (getTicksPerSecond) are never 0: given the values the application ever stores, they are
@@ -724,7 +732,7 @@ function updateEdgeScroll(screen: CGameScreen) {
   }
 }
 
-// runFrame: advances the animation of every character (WORLD_LIST.CHARACTERS).
+/** runFrame: advances the animation of every character (WORLD_LIST.CHARACTERS). */
 function advanceCharacterAnimations(screen: CGameScreen) {
   const chars = screen.world.getCategoryList(WORLD_LIST.CHARACTERS);
   for (let character = chars.seek(LIST_OP.FIRST, 0); character !== 0; character = chars.seek(LIST_OP.NEXT, 0)) {
@@ -734,8 +742,12 @@ function advanceCharacterAnimations(screen: CGameScreen) {
   }
 }
 
-// The sync window's panel (SyncWin.bmp, loaded on first use). (The original's copies for the sync window and the FBI
-// raid banner.)
+/**
+ * The sync window's panel (SyncWin.bmp, loaded on first use).
+ *
+ * (The original's copies for the sync window and the FBI
+ * raid banner.)
+ */
 function drawSyncPanel(screen: CGameScreen, backBuffer: Surface, blitRect: Rect) {
   if (screen.syncSurface === 0) {
     screen.loadSyncWindow();
@@ -750,8 +762,12 @@ function drawSyncPanel(screen: CGameScreen, backBuffer: Surface, blitRect: Rect)
   }
 }
 
-// The sync panel's two blood meters, barHeight (0..210) pixels high, in the current blood animation frame, and its
-// text (as HTML). (The original's copies for the sync window and the FBI raid banner.)
+/**
+ * The sync panel's two blood meters, barHeight (0..210) pixels high, in the current blood animation frame, and its
+ * text (as HTML).
+ *
+ * (The original's copies for the sync window and the FBI raid banner.)
+ */
 function drawBloodMeter(screen: CGameScreen, backBuffer: Surface, blitRect: Rect, barHeight: number, text: CText) {
   const frameLeft = Math.imul(screen.bloodAnimFrame, 60);
   blitRect.left = frameLeft;
@@ -766,8 +782,10 @@ function drawBloodMeter(screen: CGameScreen, backBuffer: Surface, blitRect: Rect
   showSyncPanelText(cString(text));
 }
 
-// runFrame, the tail: the network sync window ("Waiting player!", after 5 s without a new sync phase) or the FBI
-// raid banner, each with the blood meter; a new sync phase or an open info window restarts the wait.
+/**
+ * runFrame, the tail: the network sync window ("Waiting player!", after 5 s without a new sync phase) or the FBI
+ * raid banner, each with the blood meter; a new sync phase or an open info window restarts the wait.
+ */
 function updateSyncWait(screen: CGameScreen, backBuffer: Surface, blitRect: Rect) {
   L_restartSyncWait: {
     if (screen.isSyncWindowShown !== 0) {

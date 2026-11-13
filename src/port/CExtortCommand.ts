@@ -14,8 +14,10 @@ import type { CBusinessBuilding, CCharacter, CWorld } from "./classes.ts";
 export class CExtortCommand extends CUnitOrderCommand {
     attemptCount = 0;   // +0x60 int16, failed capture attempts
     // Original: sub_428c11 at 0x428c11
-    // Called when the unit arrives: if within one cell of the building it attempts the capture, and on a failed
-    // attempt attacks and reschedules itself.
+    /**
+     * Called when the unit arrives: if within one cell of the building it attempts the capture, and on a failed
+     * attempt attacks and reschedules itself.
+     */
     finishCommand() {
       const actor = this.actor as CCharacter;
       if (!actor.isAlive()) {
@@ -45,8 +47,12 @@ export class CExtortCommand extends CUnitOrderCommand {
     }
 
     // Original: sub_428cd5 at 0x428cd5
-    // Deliberately skips this class's finishCommand (the capture attempt): it calls CUnitOrderCommand's directly,
-    // where the inherited cancelCommand would run the virtual one. Do not simplify it to the inherited version.
+    /**
+     * Deliberately skips this class's finishCommand (the capture attempt): it calls CUnitOrderCommand's directly,
+     * where the inherited cancelCommand would run the virtual one.
+     *
+     * Do not simplify it to the inherited version.
+     */
     cancelCommand() {
       this.world.unregisterObject(this);
       super.finishCommand();

@@ -21,7 +21,7 @@ export class CLobbyChatLine extends CRefItem {
     messageId = 0;                      // +0x134
     lines: string[] = [];               // not in the original: the wrapped lines as strings
     // Original: sub_45f980 at 0x45f980
-    // Deleting destructor.
+    /** Deleting destructor. */
     destroy(flags: number) {
             setClass(this, CLobbyChatLine);
             this.destructRefItem();
