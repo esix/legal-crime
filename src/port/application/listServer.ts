@@ -173,13 +173,21 @@ export function dispatchListCommPackets(app: CApp): void {
     tickMenusAndNetwork(app);
 }
 
-/** Helper (not an original function): the shared tail of the info windows that did not open: deletes the new window. */
+/**
+ * Deletes a new info window that did not open.
+ *
+ * Split from: dispatchListCommPackets (sub_41d8f0), the shared tail of the info windows that did not open.
+ */
 function discardNewInfoWindow(infoWin: CInfoWindow) {
     infoWin.destroyInfoWindow();
     crtOperatorDelete(infoWin);
 }
 
-/** Helper (not an original function): deletes the open info window and clears the pointer. */
+/**
+ * Deletes the open info window and clears the pointer.
+ *
+ * Split from: dispatchListCommPackets (sub_41d8f0).
+ */
 function deleteInfoWindow(app: CApp) {
     const openWindow = app.infoWindow;
     if (openWindow !== 0) {
@@ -190,13 +198,19 @@ function deleteInfoWindow(app: CApp) {
 }
 
 /**
- * Helper (not an original function): a new CInfoWindow with the title string TEXT_GROUP.APP / strId and an OK button.
+ * Creates a new CInfoWindow with the title string TEXT_GROUP.APP / strId and an OK button.
+ *
+ * Split from: dispatchListCommPackets (sub_41d8f0).
  */
 function newInfoWindow(strId: number) {
     return new CInfoWindow().initInfoWindow(G.stringTable.getString(TEXT_GROUP.APP, strId), 1);
 }
 
-/** Helper (not an original function): GAME_DELETED: the error window, while a join is pending. */
+/**
+ * Opens the GAME_DELETED error window, while a join is pending.
+ *
+ * Split from: dispatchListCommPackets (sub_41d8f0).
+ */
 function showGameDeletedWindow(app: CApp) {
     if (app.isJoinPending !== 0) {
         const win = newInfoWindow(0x27);             // "Error!"
@@ -211,7 +225,9 @@ function showGameDeletedWindow(app: CApp) {
 }
 
 /**
- * Helper (not an original function): VERSION_TOO_OLD: the error window, whose OK button quits, unless a window is open.
+ * Opens the VERSION_TOO_OLD error window, whose OK button quits, unless a window is open.
+ *
+ * Split from: dispatchListCommPackets (sub_41d8f0).
  */
 function showVersionTooOldWindow(app: CApp) {
     if (app.infoWindow === 0) {
@@ -232,7 +248,11 @@ function showVersionTooOldWindow(app: CApp) {
     }
 }
 
-/** Helper (not an original function): a licence message (licenceWindows): its window replaces the open one. */
+/**
+ * Shows the window of a licence message (licenceWindows), which replaces the open one.
+ *
+ * Split from: dispatchListCommPackets (sub_41d8f0).
+ */
 function showLicenceWindow(app: CApp, licenceWindow: ReturnType<typeof licenceWindows>[number]) {
     deleteInfoWindow(app);
     const win = newInfoWindow(licenceWindow.title);
@@ -247,11 +267,13 @@ function showLicenceWindow(app: CApp, licenceWindow: ReturnType<typeof licenceWi
 }
 
 /**
- * Helper (not an original function): SERVER_PRESENCE, the answer to SERVER_LOGIN (step 3 of the session order in
- * CGameCommunication.ts): an online status shows the player count on the start-net screen and connects the list server
- * link, whose address becomes the sender's.
+ * Handles SERVER_PRESENCE, the answer to SERVER_LOGIN (step 3 of the session order in CGameCommunication.ts): an online
+ * status shows the player count on the start-net screen and connects the list server link, whose address becomes the
+ * sender's.
  *
  * The link then handles the reply.
+ *
+ * Split from: dispatchListCommPackets (sub_41d8f0).
  */
 function handleServerPresence(app: CApp, message: CDatagram) {
     const reply = message.readServerPresence();

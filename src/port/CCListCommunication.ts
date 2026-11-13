@@ -307,8 +307,10 @@ export class CCListCommunication {
     }
 
     /**
-     * Helper (not an original function): without LCData.bin: copies the first licence server's address to
-     * licenceServerAddress and sets the low word of G.versionAndUnlicensedFlag (the unlicensed flag) to 1.
+     * Continues without LCData.bin: copies the first licence server's address to licenceServerAddress and sets the low
+     * word of G.versionAndUnlicensedFlag (the unlicensed flag) to 1.
+     *
+     * Split from: CCListCommunication.runLicenceHandshake (sub_4405f8).
      */
     private continueWithoutLicence(): void {
       const addrItem = this.licenceServerList.moveFirst();
@@ -323,7 +325,9 @@ export class CCListCommunication {
     }
 
     /**
-     * Helper (not an original function): reads the licence id and the six licence words from LCData.bin, and closes it.
+     * Reads the licence id and the six licence words from LCData.bin, and closes it.
+     *
+     * Split from: CCListCommunication.runLicenceHandshake (sub_4405f8).
      */
     private readLicenceFile(licenceFile: TextFile, licenceWords: Int32Array): void {
       const [licenceId, ...words] = licenceFile.scanValues("%ld \n %lu \n %lu \n %lu \n %lu \n %lu \n %lu").values;
@@ -339,7 +343,9 @@ export class CCListCommunication {
     }
 
     /**
-     * Helper (not an original function): queues a CONNECT_STATUS message for the screens, when the mutex can be taken.
+     * Queues a CONNECT_STATUS message for the screens, when the mutex can be taken.
+     *
+     * Split from: CCListCommunication.runLicenceHandshake (sub_4405f8).
      */
     private postConnectStatus(connectStatus: number): void {
       const msg = new CDatagram().initDatagram();
@@ -560,10 +566,12 @@ export class CCListCommunication {
     }
 
     /**
-     * Helper (not an original function): phase 1 of the network thread: the discovery of the list and licence servers
-     * (step 1 of the session order in CGameCommunication.ts).
+     * Runs phase 1 of the network thread: the discovery of the list and licence servers (step 1 of the session order in
+     * CGameCommunication.ts).
      *
      * Sets isRunning.
+     *
+     * Split from: CCListCommunication.runNetworkThread (sub_4412e3).
      */
     private runDiscoveryPhase(): void {
       let discoveryDone = false;
@@ -651,8 +659,9 @@ export class CCListCommunication {
     }
 
     /**
-     * Helper (not an original function): points discoveryServerAddress at the config's server serverIdx, by name or
-     * dotted quad.
+     * Points discoveryServerAddress at the config's server serverIdx, by name or dotted quad.
+     *
+     * Split from: CCListCommunication.runNetworkThread (sub_4412e3), by way of runDiscoveryPhase.
      */
     private resolveDiscoveryServer(serverIdx: number): void {
       // Original bug: the original can overflow discoveryServerHostName (char[0x100]) here.
@@ -669,8 +678,10 @@ export class CCListCommunication {
     }
 
     /**
-     * Helper (not an original function): the main loop of the network thread, while isRunning: the queues under the
-     * mutex, then the keep-alive and the repeated licence check reply.
+     * Runs the main loop of the network thread, while isRunning: the queues under the mutex, then the keep-alive and
+     * the repeated licence check reply.
+     *
+     * Split from: CCListCommunication.runNetworkThread (sub_4412e3).
      */
     private runMainLoop(): void {
       let lastKeepAlive = -KEEPALIVE_PERIOD_MS;                // so the first keep-alive is due at once
@@ -712,8 +723,10 @@ export class CCListCommunication {
     }
 
     /**
-     * Helper (not an original function): sends the outgoing queue (to the local list server when it has a port, else to
-     * the list servers); a message that cannot be sent is logged and dropped, and ends the sending for this round.
+     * Sends the outgoing queue (to the local list server when it has a port, else to the list servers); a message that
+     * cannot be sent is logged and dropped, and ends the sending for this round.
+     *
+     * Split from: CCListCommunication.runNetworkThread (sub_4412e3), by way of runMainLoop.
      */
     private sendOutgoingQueue(): void {
       let msg: CDatagram | 0 = this.outgoingQueue.moveFirst();
@@ -738,8 +751,10 @@ export class CCListCommunication {
     }
 
     /**
-     * Helper (not an original function): handles every message received: a LICENCE_CHECK is answered, a LICENCE_REPLY
-     * clears challengeWord, and the others go to the incoming queue.
+     * Handles every message received: a LICENCE_CHECK is answered, a LICENCE_REPLY clears challengeWord, and the others
+     * go to the incoming queue.
+     *
+     * Split from: CCListCommunication.runNetworkThread (sub_4412e3), by way of runMainLoop.
      */
     private handleReceivedMessages(): void {
       let msg: CDatagram | 0;
@@ -762,7 +777,11 @@ export class CCListCommunication {
       }
     }
 
-    /** Helper (not an original function): every list server is marked inactive until its next LIST_SERVER_STATUS. */
+    /**
+     * Marks every list server inactive until its next LIST_SERVER_STATUS.
+     *
+     * Split from: CCListCommunication.runNetworkThread (sub_4412e3), by way of runMainLoop.
+     */
     private markListServersInactive(): void {
       let listServer = this.listServerList.moveFirst();
       while (listServer !== 0) {
@@ -772,8 +791,9 @@ export class CCListCommunication {
     }
 
     /**
-     * Helper (not an original function): the KEEPALIVE, to the local list server when it has a port, else to the list
-     * servers.
+     * Sends the KEEPALIVE, to the local list server when it has a port, else to the list servers.
+     *
+     * Split from: CCListCommunication.runNetworkThread (sub_4412e3), by way of runMainLoop.
      */
     private sendKeepAliveToListServers(): void {
       const msg = new CDatagram().initDatagram();
@@ -1075,8 +1095,9 @@ export class CCListCommunication {
 }
 
 /**
- * Helper (not an original function): the checksum of the licence file: the first five licence words, modulo
- * LICENCE_CHECKSUM_MODULUS.
+ * Returns the checksum of the licence file: the first five licence words, modulo LICENCE_CHECKSUM_MODULUS.
+ *
+ * Split from: CCListCommunication.runLicenceHandshake (sub_4405f8).
  */
 function licenceChecksum(licenceWords: Int32Array): number {
   let checksum = 0;

@@ -661,7 +661,11 @@ export class CNetPlayerSlot extends CRefItem {
     // The two constructors differ only in how they fill peerAddress; these are their common first and last steps.
 
     /**
-     * initSlotBegin: the CRefItem and CList constructors, the ids (bytes), the sequence numbers and the receive tick.
+     * Starts the construction of a slot: the CRefItem and CList constructors, the ids (bytes), the sequence numbers and
+     * the receive tick.
+     *
+     * Split from: CNetPlayerSlot.initNetPlayerSlotFromHost (sub_45aa34) and initNetPlayerSlot (sub_45ab40), which each
+     * have a copy.
      */
     initSlotBegin(id: number, senderId: number) {
       this.initRefItem(0);                               // CRefItem ctor
@@ -679,7 +683,12 @@ export class CNetPlayerSlot extends CRefItem {
       this.turnAckCount = 0;
     }
 
-    /** initSlotEnd: in game and connected, no drop yet, and the ping ring reset. */
+    /**
+     * Ends the construction of a slot: in game and connected, no drop yet, and the ping ring reset.
+     *
+     * Split from: CNetPlayerSlot.initNetPlayerSlotFromHost (sub_45aa34) and initNetPlayerSlot (sub_45ab40), which each
+     * have a copy.
+     */
     initSlotEnd() {
       this.inGameFlag = 1;
       this.connectedFlag = 1;

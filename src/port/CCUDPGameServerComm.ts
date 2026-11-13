@@ -267,7 +267,11 @@ export class CCUDPGameServerComm implements GameCommunication {
       } while (this.isThreadRunning !== 0);
     }
 
-    /** Helper (not an original function): one round of the network thread, with the mutex held. */
+    /**
+     * Runs one round of the network thread, with the mutex held.
+     *
+     * Split from: CCUDPGameServerComm.runThreadLoop (sub_465b81).
+     */
     private runRound(): void {
       if (this.isPingEnabled !== 0 && (readTickCount() | 0) > ((this.lastPingTick + PING_INTERVAL_MS) | 0)) {
         let ping = new CPacketAck().initPacketAck();

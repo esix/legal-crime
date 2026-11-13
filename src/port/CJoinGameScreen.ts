@@ -380,11 +380,12 @@ export class CJoinGameScreen {
 }
 
 /**
- * Helper (not an original function): the shared tail of handleNetworkPacket (at 0x418b10) when opening an info
- * window failed.
+ * Deletes the info window when opening it failed.
  *
  * Divergence: the original carries operator delete's leftover value (p - 4) onward as handleNetworkPacket's result;
  * the port returns nothing. No caller reads that result.
+ *
+ * Split from: CJoinGameScreen.handleNetworkPacket (sub_4187d7), its shared tail at 0x418b10.
  */
 function discardPacketInfoWindow(infoWin: CInfoWindow) {
   infoWin.destroyInfoWindow();
@@ -392,8 +393,9 @@ function discardPacketInfoWindow(infoWin: CInfoWindow) {
 }
 
 /**
- * Helper (not an original function): the shared tail of updateJoinHandshake (at 0x418eec) when opening an info
- * window failed.
+ * Deletes the info window when opening it failed.
+ *
+ * Split from: CJoinGameScreen.updateJoinHandshake (sub_418b30), its shared tail at 0x418eec.
  */
 function discardHandshakeInfoWindow(infoWin: CInfoWindow) {
   infoWin.destroyInfoWindow();
@@ -401,12 +403,15 @@ function discardHandshakeInfoWindow(infoWin: CInfoWindow) {
 }
 
 /**
- * Helper (not an original function): when there is a comm object, sends the host a NOTICE with the player's name and
- * the leaving text: TEXT_GROUP.JOIN_GAME string textIdWithSlot and the slot id when the player has a slot, else
- * string textIdNoSlot and 0.
+ * Sends the host a NOTICE with the player's name and the leaving text, when there is a comm object:
+ * TEXT_GROUP.JOIN_GAME string textIdWithSlot and the slot id when the player has a slot, else string textIdNoSlot and
+ * 0.
  *
  * A packet the comm does not take is deleted. (The leave button and the KICK_PLAYER message of handleMouseDown /
  * handleNetworkPacket.)
+ *
+ * Split from: CJoinGameScreen.handleMouseDown (sub_418500) and handleNetworkPacket (sub_4187d7), which each have a
+ * copy.
  */
 function sendLeavingNotice(screen: CJoinGameScreen, comm: GameCommunication | 0, textIdWithSlot: number,
   textIdNoSlot: number) {
@@ -429,9 +434,10 @@ function sendLeavingNotice(screen: CJoinGameScreen, comm: GameCommunication | 0,
 }
 
 /**
- * Helper (not an original function): before there is a comm object: asks the list server for the chosen game's address
- * (the JOIN_REQUEST datagram of step 5 of the session order in CGameCommunication.ts), or the error window once
- * pollAttempts has passed 5.
+ * Before there is a comm object, asks the list server for the chosen game's address (the JOIN_REQUEST datagram of step
+ * 5 of the session order in CGameCommunication.ts), or opens the error window once pollAttempts has passed 5.
+ *
+ * Split from: CJoinGameScreen.updateJoinHandshake (sub_418b30).
  */
 function pollForHostAddressOrGiveUp(screen: CJoinGameScreen, listComm: CCListCommunication | 0, gameList: CGameList) {
   // no comm object yet: ask the list server for the chosen game's address every ADDRESS_POLL_MS, and give up
@@ -473,8 +479,10 @@ function pollForHostAddressOrGiveUp(screen: CJoinGameScreen, listComm: CCListCom
 }
 
 /**
- * Helper (not an original function): a joiner with a slot: its PLAYER_INFO through the comm (on peer-to-peer, to every
- * slot), and every 17th time a prune of the player list.
+ * For a joiner with a slot, sends its PLAYER_INFO through the comm (on peer-to-peer, to every slot), and every 17th
+ * time prunes the player list.
+ *
+ * Split from: CJoinGameScreen.updateJoinHandshake (sub_418b30).
  */
 function sendPlayerInfoAndPrune(screen: CJoinGameScreen, comm: GameCommunication, packet: CPacket, config: CAppConfig, listComm: CCListCommunication | 0) {
   const myClientId = (listComm as CCListCommunication).getClientId();
@@ -496,8 +504,10 @@ function sendPlayerInfoAndPrune(screen: CJoinGameScreen, comm: GameCommunication
 }
 
 /**
- * Helper (not an original function): a joiner without a slot yet: the CONTROL_MSG.JOIN_REQUEST until one was sent, and
- * the error window once pollAttempts has passed 25.
+ * For a joiner without a slot yet, sends the CONTROL_MSG.JOIN_REQUEST until one was sent, and opens the error window
+ * once pollAttempts has passed 25.
+ *
+ * Split from: CJoinGameScreen.updateJoinHandshake (sub_418b30).
  */
 function sendJoinRequestOrGiveUp(screen: CJoinGameScreen, comm: GameCommunication, packet: CPacket) {
   if (screen.pollAttempts > 25) {

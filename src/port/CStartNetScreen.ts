@@ -660,10 +660,12 @@ export function prepareStartNetScreen(screen: CStartNetScreen): 0 | 1 {
 }
 
 /**
- * Helper (not an original function): a click in the open server list selects that row's server and closes the list.
+ * Handles a click in the open server list: selects that row's server and closes the list.
  *
  * A newly selected server, while in the lobby, starts the lobby leave (leaveState 0) and the SERVER_SELECT_LOCK_MS
  * before the list opens again.
+ *
+ * Split from: CStartNetScreen.handleMouseDown (sub_435f75).
  */
 function selectServerRow(screen: CStartNetScreen, mouseY: number): number {
   let index = screen.serverScrollBar.getValue();
@@ -700,8 +702,10 @@ function selectServerRow(screen: CStartNetScreen, mouseY: number): number {
 }
 
 /**
- * Helper (not an original function): a click in the game list marks that row's game as the chosen session
- * (hasChosenSession) and clears the others.
+ * Handles a click in the game list: marks that row's game as the chosen session (hasChosenSession) and clears the
+ * others.
+ *
+ * Split from: CStartNetScreen.handleMouseDown (sub_435f75).
  */
 function chooseSessionRow(screen: CStartNetScreen, gameList: CGameList, mouseY: number): number {
   let index = screen.sessionScrollBar.getValue();
@@ -731,11 +735,12 @@ function chooseSessionRow(screen: CStartNetScreen, gameList: CGameList, mouseY: 
 }
 
 /**
- * Helper (not an original function): a click on one of the three buttons (START_NET_BUTTON): hosting needs the list
- * server connection.
+ * Handles a click on one of the three buttons (START_NET_BUTTON): hosting needs the list server connection.
  *
  * Draws the pressed sprite straight to the screen and starts the lobby leave (leaveState = 0); the screen's caller acts
  * on chosenButton (button + 1) once the leave has ended.
+ *
+ * Split from: CStartNetScreen.handleMouseDown (sub_435f75).
  */
 function pressButtonAndLeaveLobby(screen: CStartNetScreen, i: number, primary: Surface): number {
   let spriteRow: number = BUTTON_SPRITE.BACK_PRESSED;
@@ -763,8 +768,10 @@ function pressButtonAndLeaveLobby(screen: CStartNetScreen, i: number, primary: S
 }
 
 /**
- * Helper (not an original function): a click on a column header of the game list sets the sort mode; the host column
- * toggles between host name and location.
+ * Handles a click on a column header of the game list: sets the sort mode; the host column toggles between host name
+ * and location.
+ *
+ * Split from: CStartNetScreen.handleMouseDown (sub_435f75).
  */
 function clickSortHeader(gameList: CGameList, headerX: number, mouseY: number): number {
   // sort mode buttons

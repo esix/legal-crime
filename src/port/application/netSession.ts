@@ -68,11 +68,12 @@ export function startNetSession(app: CApp, isHost: number) {
 }
 
 /**
- * Helper (not an original function): the host's side of a session (step 4 of the session order in
- * CGameCommunication.ts): creates the comm object (server comm or peer-to-peer comm, per shouldUseServerComm), starts
- * it, then the new-game screen.
+ * Runs the host's side of a session (step 4 of the session order in CGameCommunication.ts): creates the comm object
+ * (server comm or peer-to-peer comm, per shouldUseServerComm), starts it, then the new-game screen.
  *
  * Returns 0, 4 (no socket), 5 (the comm did not start) or 6 (no new-game screen).
+ *
+ * Split from: startNetSession (sub_41c250).
  */
 function hostNetSession(app: CApp): number {
     app.isJoinPending = 0;
@@ -122,12 +123,13 @@ function hostNetSession(app: CApp): number {
 }
 
 /**
- * Helper (not an original function): the joiner's side of a session (step 5 of the session order in
- * CGameCommunication.ts): takes the chosen game from the game list and checks it against G.versionAndUnlicensedFlag
- * (low word a flag, high word the version), then sends the JOIN_REQUEST datagram and opens the join screen, or shows a
- * CInfoWindow error.
+ * Runs the joiner's side of a session (step 5 of the session order in CGameCommunication.ts): takes the chosen game
+ * from the game list and checks it against G.versionAndUnlicensedFlag (low word a flag, high word the version), then
+ * sends the JOIN_REQUEST datagram and opens the join screen, or shows a CInfoWindow error.
  *
  * Returns 0 (also after the error window), 1 (no chosen game, or the error window did not open) or 7 (no join screen).
+ *
+ * Split from: startNetSession (sub_41c250).
  */
 function joinNetSession(app: CApp): number {
     const session = app.gameList.findChosenSession();
@@ -178,7 +180,11 @@ function joinNetSession(app: CApp): number {
     return 0;
 }
 
-/** Helper (not an original function): the shared tail of the two error windows: deletes the window, then returns 1. */
+/**
+ * Deletes the window, then returns 1.
+ *
+ * Split from: startNetSession (sub_41c250), by way of joinNetSession: the shared tail of the two error windows.
+ */
 function discardFailedInfoWindow(infoWin: CInfoWindow | 0) {
     if (infoWin === 0) {
         return 1;
@@ -188,7 +194,11 @@ function discardFailedInfoWindow(infoWin: CInfoWindow | 0) {
     return 1;
 }
 
-/** Helper (not an original function): the error window of a game this player was kicked from. */
+/**
+ * Opens the error window of a game this player was kicked from.
+ *
+ * Split from: startNetSession (sub_41c250), by way of joinNetSession.
+ */
 function showKickedFromGameWindow(app: CApp): number {
     // CInfoWindow with the APP strings 9..0xd
     const newWindow = new CInfoWindow();
@@ -206,7 +216,11 @@ function showKickedFromGameWindow(app: CApp): number {
     return 0;
 }
 
-/** Helper (not an original function): the error window of a game of another version (the APP strings 0xe..0x14). */
+/**
+ * Opens the error window of a game of another version (the APP strings 0xe..0x14).
+ *
+ * Split from: startNetSession (sub_41c250), by way of joinNetSession.
+ */
 function showVersionMismatchWindow(app: CApp) {
     const newWindow = new CInfoWindow();
     const str = G.stringTable.getString(TEXT_GROUP.APP, 0xe);   // "Error!"
@@ -474,10 +488,12 @@ export function createNetworkGameWorld(app: CApp) {
 }
 
 /**
- * Helper (not an original function): a joiner's world, built on receipt of START_GAME (step 6 of the session order in
- * CGameCommunication.ts): moves the join screen's player slots to the player list and deletes the screen.
+ * Builds a joiner's world on receipt of START_GAME (step 6 of the session order in CGameCommunication.ts): moves the
+ * join screen's player slots to the player list and deletes the screen.
  *
  * Returns 0, or 6 when the world failed.
+ *
+ * Split from: createNetworkGameWorld (sub_41e140).
  */
 function createJoinerWorld(app: CApp): number {
     const str = G.stringTable.getString(TEXT_GROUP.APP, 0x42);   // "Game starting! Building city! Please Wait!"
@@ -506,11 +522,13 @@ function createJoinerWorld(app: CApp): number {
 }
 
 /**
- * Helper (not an original function): the host's world (step 6 of the session order in CGameCommunication.ts): tells the
- * servers, sends START_GAME to the players, then issues the map's setup control and a CAddPlayerControl per
- * player, and deletes the new-game screen.
+ * Builds the host's world (step 6 of the session order in CGameCommunication.ts): tells the servers, sends START_GAME
+ * to the players, then issues the map's setup control and a CAddPlayerControl per player, and deletes the new-game
+ * screen.
  *
  * Returns 0, 3 when the map did not load or 6 when START_GAME could not be sent.
+ *
+ * Split from: createNetworkGameWorld (sub_41e140).
  */
 function createHostWorld(app: CApp): number {
     const map = (app.newGameScreen as CNewGameScreen).getSelectedMapName(0);
@@ -549,8 +567,10 @@ function createHostWorld(app: CApp): number {
 }
 
 /**
- * Helper (not an original function): LIST_REMOVE through the link when the game is registered and the list server
- * connected, and GAME_STARTED through the list comm, to the licence server.
+ * Sends LIST_REMOVE through the link when the game is registered and the list server connected, and GAME_STARTED
+ * through the list comm, to the licence server.
+ *
+ * Split from: createNetworkGameWorld (sub_41e140), by way of createHostWorld.
  */
 function tellServersGameStarted(app: CApp) {
     const sessionId = (app.newGameScreen as CNewGameScreen).getRegisteredSessionId();
@@ -569,8 +589,9 @@ function tellServersGameStarted(app: CApp) {
 }
 
 /**
- * Helper (not an original function): moves the new-game screen's player entries to the player list, issuing a
- * CAddPlayerControl for each.
+ * Moves the new-game screen's player entries to the player list, issuing a CAddPlayerControl for each.
+ *
+ * Split from: createNetworkGameWorld (sub_41e140), by way of createHostWorld.
  */
 function addSetupPlayersToWorld(app: CApp) {
     const entryList = (app.newGameScreen as CNewGameScreen).getPlayerEntryList();
