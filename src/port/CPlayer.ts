@@ -322,7 +322,7 @@ export class CPlayer extends CGameObject {
       // Original bug: no range check. Rows 0..0x35 of FAVOUR_ACTIONS all hold body 1..4, inside the 5-element arrays;
       // only an actionId > 0x35 (the bytes after the table are other data) would index past bribeTotals /
       // favourPoints.
-      let result;
+      let result: 0 | 1;
       if (minTotal > this.bribeTotals[body]) {
         result = 0;
       } else if (this.favourPoints[body] >= FAVOUR_ACTIONS[actionId].points) {

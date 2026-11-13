@@ -213,7 +213,7 @@ export class CTextWidget extends CTextWidgetBase {
      * Signed compares.
      */
     containsPoint(x: number, y: number) {
-        let inside;
+        let inside: 0 | 1;
         if (this.x > (x | 0)
             || ((this.x + this.width) | 0) < (x | 0)
             || this.y > (y | 0)

@@ -741,7 +741,7 @@ export class CPacket extends CRefItem {
     isSetupControl() {
       // Original bug: the type is an uninitialised local (garbage if sscanf does not assign it); 0 here.
       const type = (scanText(this.payload.subarray(1), "%d").values[0] ?? 0) & 0xffff;
-      let result: number;
+      let result: 0 | 1;
       if (type === FACTORY_ID.MAP_SETUP ||
           type === FACTORY_ID.MAP_BLOCK_CHUNK ||
           type === FACTORY_ID.MAP_START_POINT_CHUNK ||
