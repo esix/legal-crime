@@ -63,8 +63,10 @@ export function rebalanceSliders(screen: CGameScreen, changedIndex: number, push
   }
 }
 
-// rebalanceSliders: converts the five slider pixel values to percentages in percents; returns the sum of all but the
-// changed one (float32).
+/**
+ * rebalanceSliders: converts the five slider pixel values to percentages in percents; returns the sum of all but the
+ * changed one (float32).
+ */
 function slidersToPercents(screen: CGameScreen, changedIndex: number, percents: number[]): number {
   let total = 0;
   let i = 0;
@@ -83,8 +85,10 @@ function slidersToPercents(screen: CGameScreen, changedIndex: number, percents: 
   return total;
 }
 
-// rebalanceSliders: scales the other four percentages so that they sum to remaining (100 minus the changed one), or,
-// when their sum (total) is not positive, gives each a quarter of remaining.
+/**
+ * rebalanceSliders: scales the other four percentages so that they sum to remaining (100 minus the changed one), or,
+ * when their sum (total) is not positive, gives each a quarter of remaining.
+ */
 function rescaleOtherSliders(changedIndex: number, percents: number[], total: number, remaining: number) {
   let st;
   let shareBefore = 0;
@@ -127,8 +131,10 @@ function rescaleOtherSliders(changedIndex: number, percents: number[], total: nu
   }
 }
 
-// rebalanceSliders: sums the five percentages again and adds what is missing to 100 to the slider after the changed
-// one (slider 0 after slider 4).
+/**
+ * rebalanceSliders: sums the five percentages again and adds what is missing to 100 to the slider after the changed
+ * one (slider 0 after slider 4).
+ */
 function addRoundingRemainder(changedIndex: number, percents: number[]) {
   let st;
   let total = 0;
@@ -150,7 +156,7 @@ function addRoundingRemainder(changedIndex: number, percents: number[]) {
   }
 }
 
-// rebalanceSliders: converts the percentages of all but the changed slider back to pixel values in sliderValues.
+/** rebalanceSliders: converts the percentages of all but the changed slider back to pixel values in sliderValues. */
 function percentsToSliders(screen: CGameScreen, changedIndex: number, percents: number[]) {
   const values = screen.sliderValues;
   let i = 0;
@@ -166,8 +172,12 @@ function percentsToSliders(screen: CGameScreen, changedIndex: number, percents: 
   } while (i < 5);
 }
 
-// A slider's pixel value px, in curve segment `segment`, as a percentage (float32). Segment 0 starts at 0 pixels and
-// 0%, so the original skips its subtraction and addition. (The original's five copies, one per segment.)
+/**
+ * A slider's pixel value px, in curve segment `segment`, as a percentage (float32).
+ *
+ * Segment 0 starts at 0 pixels and
+ * 0%, so the original skips its subtraction and addition. (The original's five copies, one per segment.)
+ */
 function sliderPixelsToPercent(px: number, segment: number): number {
   let st = fromInt32(px);
   if (segment !== 0) {
@@ -181,8 +191,12 @@ function sliderPixelsToPercent(px: number, segment: number): number {
   return toFloat32(st);
 }
 
-// The inverse: a percentage in curve segment `segment` as a slider pixel value, truncated to int32 (crtFtol). (The
-// original's five copies.)
+/**
+ * The inverse: a percentage in curve segment `segment` as a slider pixel value, truncated to int32 (crtFtol).
+ *
+ * (The
+ * original's five copies.)
+ */
 function sliderPercentToPixels(percent: number, segment: number): number {
   let st = fromDouble(percent);
   if (segment !== 0) {

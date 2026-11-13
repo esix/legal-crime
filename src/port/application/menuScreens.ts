@@ -69,7 +69,11 @@ const EXIT_PRESSED = 1;
 // be opened, else 0. Choosing quit returns 0: the session ends later, through INFO_WINDOW_MODE.LEAVE_GAME.
 const INFO_WINDOW_FAILED = 1;
 
-// Opens a new main menu; when it cannot be opened, posts WM_CLOSE to hwnd. Returns true when it opened.
+/**
+ * Opens a new main menu; when it cannot be opened, posts WM_CLOSE to hwnd.
+ *
+ * Returns true when it opened.
+ */
 export function openMainMenuOrClose(app: CApp, hwnd: Hwnd): boolean {
     const menu = new CMainMenuScreen().initMainMenu();
     app.mainMenu = menu;
@@ -80,8 +84,12 @@ export function openMainMenuOrClose(app: CApp, hwnd: Hwnd): boolean {
     return false;
 }
 
-// Stops and deletes the list-server communication object, if there is one. (The original re-reads the field after
-// stop().)
+/**
+ * Stops and deletes the list-server communication object, if there is one.
+ *
+ * (The original re-reads the field after
+ * stop().)
+ */
 export function deleteListCommunication(app: CApp) {
     if (app.listCommunication) {
         app.listCommunication.stop();
@@ -93,10 +101,14 @@ export function deleteListCommunication(app: CApp) {
     }
 }
 
-// Starts the list-server communication (unless it runs already), then replaces the current screen by the start-net
-// screen: creates it, clears the screen, lets closeOldScreen delete the old one and prepares the new one. On any
-// failure posts WM_CLOSE to hwnd. (Inlined three times in the original: after the licence screen, the main menu's
-// multiplayer button and a network game's end screen.)
+/**
+ * Starts the list-server communication (unless it runs already), then replaces the current screen by the start-net
+ * screen: creates it, clears the screen, lets closeOldScreen delete the old one and prepares the new one.
+ *
+ * On any
+ * failure posts WM_CLOSE to hwnd. (Inlined three times in the original: after the licence screen, the main menu's
+ * multiplayer button and a network game's end screen.)
+ */
 function openStartNetWithListServer(app: CApp, hwnd: Hwnd, closeOldScreen: () => void) {
     if (app.listCommunication === 0) {
         const listComm = new CCListCommunication().initListCommunication(NET_PORT.DISCOVERY_SERVER);
@@ -115,9 +127,13 @@ function openStartNetWithListServer(app: CApp, hwnd: Hwnd, closeOldScreen: () =>
     postCloseToHwnd(hwnd);
 }
 
-// Creates the world of a single-player episode (G.selectedScenario) and starts loading it; on failure logs the
-// error (logLine is the original's __LINE__) and posts WM_CLOSE to hwnd. (The scenario screen's start button and
-// the game menu's restart item.)
+/**
+ * Creates the world of a single-player episode (G.selectedScenario) and starts loading it; on failure logs the
+ * error (logLine is the original's __LINE__) and posts WM_CLOSE to hwnd.
+ *
+ * (The scenario screen's start button and
+ * the game menu's restart item.)
+ */
 export function startSinglePlayerEpisode(app: CApp, hwnd: Hwnd, logLine: number) {
     const str = G.stringTable.getString(TEXT_GROUP.APP, 0x43);   // "Initializing single player game. Please, wait!"
     app.clearScreen(1, str, 0);
@@ -189,7 +205,7 @@ export function handleScenarioScreenClick(app: CApp, hwnd: Hwnd, x: number, y: n
     }
 }
 
-// Deletes the main menu screen.
+/** Deletes the main menu screen. */
 function closeMainMenu(app: CApp) {
     if (app.mainMenu) {
         app.mainMenu.destroyMainMenuScreen();

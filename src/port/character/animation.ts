@@ -79,8 +79,10 @@ const IDLE_VOICE_SOUNDS = [
 ];
 
 // Original: sub_42e660 at 0x42e660..0x42e8c5
-// Animation tick: advances animFrame per animation class; idle units occasionally fidget and the local
-// player's idle units sometimes say a random line.
+/**
+ * Animation tick: advances animFrame per animation class; idle units occasionally fidget and the local
+ * player's idle units sometimes say a random line.
+ */
 export function advanceAnimation(character: CCharacter, tileSet: CTileSet, force: number): void {
   if (character.stepCountdown > 0) {
     character.stepCountdown = int16(character.stepCountdown - 1);
@@ -165,8 +167,12 @@ function startIdleFidget(character: CCharacter) {
 }
 
 // Original: sub_42e8d0 at 0x42e8d0..0x42eb6b
-// Draws the unit at (drawX, drawY) with its walk offset; attacking units pick their frame from the
-// per-type attack tables or the shot effect counter. animate is never read.
+/**
+ * Draws the unit at (drawX, drawY) with its walk offset; attacking units pick their frame from the
+ * per-type attack tables or the shot effect counter.
+ *
+ * animate is never read.
+ */
 export function drawMobile(character: CCharacter, tileSet: CTileSet, drawX: number, drawY: number, animate: number) {
   let baseY = drawY;
   if (character.getAnimationKind() === ANIMATION_KIND.DYING) {

@@ -114,7 +114,11 @@ function canStartDisguise(character: CCharacter): 0 | 1 {
 }
 
 // Original: sub_42c0c0 at 0x42c0c0..0x42c16f
-// Command request; commandId is a 16-bit value. (The original switches on a jump table for commands 0..12.)
+/**
+ * Command request; commandId is a 16-bit value.
+ *
+ * (The original switches on a jump table for commands 0..12.)
+ */
 export function issueHudCommand(character: CCharacter, commandId: number) {
   const cmd = int16(commandId);
   if (!character.canExecuteCommand(cmd)) {
@@ -169,9 +173,13 @@ export function isEnemyAt(character: CCharacter, pos: PackedPos): 0 | 1 {
 }
 
 // Original: sub_42c1f6 at 0x42c1f6..0x42c501
-// Command on a target cell (commandId 16-bit, cellPos packed). The target is the cell's first occupant,
-// or the cell object itself.
-// GO_TO, which picks one of four commands, is issued by issueGoToCommand.
+/**
+ * Command on a target cell (commandId 16-bit, cellPos packed).
+ *
+ * The target is the cell's first occupant,
+ * or the cell object itself.
+ * GO_TO, which picks one of four commands, is issued by issueGoToCommand.
+ */
 export function issueHudCommandAtCell(character: CCharacter, commandId: number, cellPos: PackedPos) {
   const cellObj = character.world.getStaticObjectAt(cellPos);
   const occupant = cellObj.getFirstOccupant();
@@ -234,9 +242,11 @@ export function issueHudCommandAtCell(character: CCharacter, commandId: number, 
   }
 }
 
-// issueHudCommandAtCell, UNIT_COMMAND.GO_TO: boards a Cadillac target (a unit that is not a Cadillac), steals (a
-// thief), extorts a business the unit's owner does not own (when the unit has an owner with its racket economy
-// enabled), or else moves there (ORDER_ACTION.MOVE_ENGAGE, a terrorist ORDER_ACTION.MOVE).
+/**
+ * issueHudCommandAtCell, UNIT_COMMAND.GO_TO: boards a Cadillac target (a unit that is not a Cadillac), steals (a
+ * thief), extorts a business the unit's owner does not own (when the unit has an owner with its racket economy
+ * enabled), or else moves there (ORDER_ACTION.MOVE_ENGAGE, a terrorist ORDER_ACTION.MOVE).
+ */
 function issueGoToCommand(character: CCharacter, targetObj: CStaticObject | CMobileObject, cellObj: CStaticObject) {
   let boardCar = false;
   if (targetObj.getKind() === KIND.CHARACTER) {
@@ -277,12 +287,15 @@ function issueGoToCommand(character: CCharacter, targetObj: CStaticObject | CMob
 }
 
 // Original: sub_42c503 at 0x42c503
-// Actions (16-bit UNIT_COMMAND ids): STAND_GROUND cancels the current command, DISGUISE starts a disguise
-// (costs favours), ASK_COPS_TO_ARREST has the police arrest the unit (sender spends favours), PAY_SNITCH lets
-// sender buy the unit for SNITCH_PRICE.
-// Original quirk: the third arrest tier only tests hasFavoursFor(FAVOUR.ARREST_HIGH) and never
-// spends it, so an arrest that falls through to it (any unit type whose own tier was not paid, e.g. a thug or
-// pistol man whose sender lacks ARREST_LOW) is free.
+/**
+ * Actions (16-bit UNIT_COMMAND ids): STAND_GROUND cancels the current command, DISGUISE starts a disguise
+ * (costs favours), ASK_COPS_TO_ARREST has the police arrest the unit (sender spends favours), PAY_SNITCH lets
+ * sender buy the unit for SNITCH_PRICE.
+ *
+ * Original quirk: the third arrest tier only tests hasFavoursFor(FAVOUR.ARREST_HIGH) and never
+ * spends it, so an arrest that falls through to it (any unit type whose own tier was not paid, e.g. a thug or
+ * pistol man whose sender lacks ARREST_LOW) is free.
+ */
 export function onObjectAction(character: CCharacter, commandId: number, sender: CPlayer | 0) {
   const code = commandId & 0xffff;
   if (code === UNIT_COMMAND.STAND_GROUND) {
@@ -400,8 +413,11 @@ export function issueOrderOnTarget(character: CCharacter, target: CMapObject, mo
   character.issueHudCommandAtCell(UNIT_COMMAND.EXTORT, target.getPosition());
 }
 
-// The shared start of canExecuteCommand and hasCommandButton (the original has two copies): 1 if the unit can take a
-// command at all: not a collector, alive, and its host is neither a KIND.CHARACTER (a car) nor a KIND.COP (a police car).
+/**
+ * The shared start of canExecuteCommand and hasCommandButton (the original has two copies): 1 if the unit can take a
+ * command at all: not a collector, alive, and its host is neither a KIND.CHARACTER (a car) nor a KIND.COP (a police
+ * car).
+ */
 function isCommandableUnit(character: CCharacter): 0 | 1 {
   if (character.unitType === UNIT_TYPE.COLLECTOR) return 0;
   if (!character.isAlive()) return 0;
@@ -410,8 +426,10 @@ function isCommandableUnit(character: CCharacter): 0 | 1 {
   return 1;
 }
 
-// The other shared test (also two copies): getMaxDamage against the unit itself is its damage against a person, so 0
-// means a unit that cannot fight, which refuses ATTACK, EXTORT and PATROL.
+/**
+ * The other shared test (also two copies): getMaxDamage against the unit itself is its damage against a person, so 0
+ * means a unit that cannot fight, which refuses ATTACK, EXTORT and PATROL.
+ */
 function refusedAsNonFighter(character: CCharacter, cmd: number) {
   if (character.getMaxDamage(character) === 0) {
     if (cmd === UNIT_COMMAND.ATTACK || cmd === UNIT_COMMAND.EXTORT || cmd === UNIT_COMMAND.PATROL) return true;
@@ -474,8 +492,11 @@ export function hasCommandButton(character: CCharacter, commandId: number): 0 | 
 }
 
 // Original: sub_42cef8 at 0x42cef8..0x42d24d
-// Selection / order acknowledgement voice for the 16-bit SOUND_EVENTs; other events go to the base class.
-// (The per-type sounds are four jump-table switches in the original: the *_SOUNDS tables.)
+/**
+ * Selection / order acknowledgement voice for the 16-bit SOUND_EVENTs; other events go to the base class.
+ *
+ * (The per-type sounds are four jump-table switches in the original: the *_SOUNDS tables.)
+ */
 export function playEventSound(character: CCharacter, eventId: number) {
   const evt = int16(eventId);
   if (evt === SOUND_EVENT.SELECTED) {
@@ -503,8 +524,12 @@ export function playEventSound(character: CCharacter, eventId: number) {
 }
 
 // Original: sub_42d2c1 at 0x42d2c1..0x42d5e3
-// Command panel plus portrait (a dying unit shows its death sprite). shiftHeld selects the alternate
-// buttons.
+/**
+ * Command panel plus portrait (a dying unit shows its death sprite).
+ *
+ * shiftHeld selects the alternate
+ * buttons.
+ */
 export function drawInfoPanel(character: CCharacter, surface: CTileSet, shiftHeld: number) {
   // Button sprites come from COMMAND_BUTTON_SPRITES[command][unit type].
   if (character.isOwnedByLocalPlayer()) {
@@ -537,7 +562,11 @@ export function drawInfoPanel(character: CCharacter, surface: CTileSet, shiftHel
 }
 
 // Original: sub_42d5e8 at 0x42d5e8..0x42d886
-// Command panel without portrait. shiftHeld selects the alternate buttons.
+/**
+ * Command panel without portrait.
+ *
+ * shiftHeld selects the alternate buttons.
+ */
 export function drawGroupPanel(character: CCharacter, surface: CTileSet, shiftHeld: number) {
   // Button sprites come from COMMAND_BUTTON_SPRITES[command][unit type].
   if (character.isOwnedByLocalPlayer()) {
@@ -559,8 +588,10 @@ export function drawGroupPanel(character: CCharacter, surface: CTileSet, shiftHe
 }
 
 // Original: sub_42d890 at 0x42d890
-// Commands 0..8 but STAND_GROUND (3) and UNIT_COMMAND.EMPTY (7) need a target cell, if the unit can execute them
-// (canExecuteCommand); the others (STAND_GROUND, DISGUISE, ASK_COPS_TO_ARREST, PAY_SNITCH) are issued at once.
+/**
+ * Commands 0..8 but STAND_GROUND (3) and UNIT_COMMAND.EMPTY (7) need a target cell, if the unit can execute them
+ * (canExecuteCommand); the others (STAND_GROUND, DISGUISE, ASK_COPS_TO_ARREST, PAY_SNITCH) are issued at once.
+ */
 export function needsTargetCell(character: CCharacter, commandId: number): 0 | 1 {
   if (!character.canExecuteCommand(commandId)) return 0;
   const cmd = int16(commandId);

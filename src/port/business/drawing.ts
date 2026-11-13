@@ -62,8 +62,10 @@ export const BUILDING_Y_OFFSET = -30;
 const UNOWNED_Y_OFFSET = -15;
 
 // Original: sub_422276 at 0x422276
-// Draws the ground sprite, then the building sprite for its relation / category, advancing the animation frame
-// when animate is set.
+/**
+ * Draws the ground sprite, then the building sprite for its relation / category, advancing the animation frame
+ * when animate is set.
+ */
 export function drawBusiness(building: CBusinessBuilding, tileDrawer: CTileSet, x: number, y: number, cellPos: PackedPos, animate: number) {
   const parent = building.parentBlock as CCityBlock;
   const groundSprite = parent.getCellSpriteIndex(cellPos);
@@ -110,16 +112,24 @@ export function drawBusiness(building: CBusinessBuilding, tileDrawer: CTileSet, 
   tileDrawer.drawSprite(sprite, x, (y + BUILDING_Y_OFFSET) | 0, frame);
 }
 
-// Helper (not an original function): the animation step of draw(): the next frame of spriteId, wrapping at its frame
-// count. faultAddress is the original's idiv site, for the divide fault.
+/**
+ * Helper (not an original function): the animation step of draw(): the next frame of spriteId, wrapping at its frame
+ * count.
+ *
+ * faultAddress is the original's idiv site, for the divide fault.
+ */
 function advanceBuildingAnimFrame(building: CBusinessBuilding, surface: CTileSet, spriteId: number, faultAddress: number) {
   const nextFrame = (building.buildingAnimFrame + 1) | 0;
   building.buildingAnimFrame = irem32(nextFrame, surface.getTileFrameCount(spriteId), faultAddress);
 }
 
-// Helper (not an original function): the category ladder that draw() repeats for each relation of an illegal
-// business (0x422aac is the shared copy for the block's brownout). Picks the sprite by business category, then by
-// illegal kind.
+/**
+ * Helper (not an original function): the category ladder that draw() repeats for each relation of an illegal
+ * business (0x422aac is the shared copy for the block's brownout).
+ *
+ * Picks the sprite by business category, then by
+ * illegal kind.
+ */
 function pickIllegalBuildingSprite(building: CBusinessBuilding, sprites: IllegalBuildingSprites) {
   const category = BUSINESS_TYPES[building.displayedBusinessType].category;
   if (category === BUSINESS_CATEGORY.TRAINING_CENTER) {

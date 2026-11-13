@@ -29,21 +29,21 @@ const CURSOR_BY_COMMAND = [CURSOR.ATTACK, CURSOR.EXTORT, CURSOR.GOTO, CURSOR.ATT
 
 // The shared tails of the original (0x412421, 0x412884, 0x412ee7), called by the click handlers below.
 
-// Deletes the CInfoWindow and returns 1.
+/** Deletes the CInfoWindow and returns 1. */
 function discardInfoWindow(infoWindow: CInfoWindow) {
   infoWindow.destroyInfoWindow();
   crtOperatorDelete(infoWindow);
   return 1;
 }
 
-// No command armed: scrolls the map view to the clicked cell; returns 0.
+/** No command armed: scrolls the map view to the clicked cell; returns 0. */
 function scrollToClickedCell(screen: CGameScreen, clickPos: PackedPos) {
   playGameSound(SOUND.CLICK, 0);
   centerViewOnCell(screen, clickPos);
   return 0;
 }
 
-// Clears the armed command and marks the object at the target cell; returns 0.
+/** Clears the armed command and marks the object at the target cell; returns 0. */
 function markTargetCell(screen: CGameScreen, clickPos: PackedPos) {
   screen.armedCommand = -1;
   screen.markedObject = screen.world.getStaticObjectAt(clickPos);
@@ -51,8 +51,12 @@ function markTargetCell(screen: CGameScreen, clickPos: PackedPos) {
   return 0;
 }
 
-// The restart and quit menu items: opens the "Exit game!" / "** Are you sure? **" confirmation window, whose answer
-// acts as mode (an INFO_WINDOW_MODE); returns the click's result. (The original's two copies.)
+/**
+ * The restart and quit menu items: opens the "Exit game!" / "** Are you sure? **" confirmation window, whose answer
+ * acts as mode (an INFO_WINDOW_MODE); returns the click's result.
+ *
+ * (The original's two copies.)
+ */
 function openExitConfirmWindow(mode: number): number {
   const confirmWindow = new CInfoWindow().initInfoWindow(G.stringTable.getString(TEXT_GROUP.GAME_SCREEN, 0x52), 2);   // "Exit game"
   if (!confirmWindow.openWindow()) {
@@ -64,8 +68,12 @@ function openExitConfirmWindow(mode: number): number {
   return 0;
 }
 
-// Dragging a budget slider: sets the active slider to the mouse x (clamped to the slider track) and rebalances the
-// others. (The original's copies in onMouseButtonUp and onMouseMove.)
+/**
+ * Dragging a budget slider: sets the active slider to the mouse x (clamped to the slider track) and rebalances the
+ * others.
+ *
+ * (The original's copies in onMouseButtonUp and onMouseMove.)
+ */
 function dragActiveSlider(screen: CGameScreen, mx: number) {
   let value = (mx - SLIDERS[0].left) | 0;
   if (value < 0) {
@@ -79,15 +87,23 @@ function dragActiveSlider(screen: CGameScreen, mx: number) {
   rebalanceSliders(screen, screen.activeSlider, 1);
 }
 
-// Whether (x, y) lies in the map view (left / top inclusive, right / bottom exclusive, signed). (The original's
-// copies in onMouseButtonUp and onMouseMove.)
+/**
+ * Whether (x, y) lies in the map view (left / top inclusive, right / bottom exclusive, signed).
+ *
+ * (The original's
+ * copies in onMouseButtonUp and onMouseMove.)
+ */
 function isInMapView(screen: CGameScreen, x: number, y: number): boolean {
   return !(x < screen.mapViewLeft) && !(((screen.mapViewLeft + screen.mapViewWidth) | 0) <= x)
       && !(y < screen.mapViewTop) && !(((screen.mapViewTop + screen.mapViewHeight) | 0) <= y);
 }
 
-// Sets the rubber band's end point to the mouse position clamped to the map view. (The original's copies in
-// onMouseButtonUp and onMouseMove.)
+/**
+ * Sets the rubber band's end point to the mouse position clamped to the map view.
+ *
+ * (The original's copies in
+ * onMouseButtonUp and onMouseMove.)
+ */
 function setRubberBandEndInView(screen: CGameScreen, mx: number, mouseY: number) {
   screen.rubberBandEndX = mx;
   if (mx < screen.mapViewLeft) {
@@ -120,7 +136,11 @@ const MENU_HOVER_ZONES = [
   { item: MENU_ITEMS.quit, hover: MENU_HOVER.QUIT },
 ];
 
-// onLeftButtonDown, part 1: an open sub-window takes the click. Returns true when one is open.
+/**
+ * onLeftButtonDown, part 1: an open sub-window takes the click.
+ *
+ * Returns true when one is open.
+ */
 function clickOpenWindow(screen: CGameScreen, mouseX: number, mouseY: number): boolean {
   if (screen.infoWindow) {
     if (screen.infoWindow.handleMouseDown(mouseX, mouseY) !== 0) {
@@ -145,8 +165,12 @@ function clickOpenWindow(screen: CGameScreen, mouseX: number, mouseY: number): b
   return false;
 }
 
-// onLeftButtonDown, part 2: the menu button and the items of the open game menu. Returns the click's result, or
-// null when the click is not on them.
+/**
+ * onLeftButtonDown, part 2: the menu button and the items of the open game menu.
+ *
+ * Returns the click's result, or
+ * null when the click is not on them.
+ */
 function clickGameMenu(screen: CGameScreen, x: number, y: number, menuHover: number): number | null {
   // the menu button (signed compares)
   if (x >= HUD.menuButton.left && x <= HUD.menuButton.right && y >= HUD.menuButton.top && y <= HUD.menuButton.bottom) {
@@ -208,8 +232,10 @@ function clickGameMenu(screen: CGameScreen, x: number, y: number, menuHover: num
   return null;
 }
 
-// onLeftButtonDown, part 3: a click below the map view (y > HUD.minimap.top): the recruit buttons, the budget
-// sliders, the large command buttons and the minimap.
+/**
+ * onLeftButtonDown, part 3: a click below the map view (y > HUD.minimap.top): the recruit buttons, the budget
+ * sliders, the large command buttons and the minimap.
+ */
 function clickLowerHud(screen: CGameScreen, x: number, y: number, localPlayer: CLocalPlayer | 0): number {
   // ---- lower HUD panel / minimap ----
   // the recruit panel: the small (recruit) buttons
@@ -228,8 +254,10 @@ function clickLowerHud(screen: CGameScreen, x: number, y: number, localPlayer: C
   return clickMinimap(screen, x, y);
 }
 
-// clickLowerHud, the recruit panel: a click on the pending recruit's button cancels it, a click on another small
-// button orders that recruit.
+/**
+ * clickLowerHud, the recruit panel: a click on the pending recruit's button cancels it, a click on another small
+ * button orders that recruit.
+ */
 function clickRecruitPanel(screen: CGameScreen, x: number, y: number, localPlayer: CLocalPlayer | 0): number {
   const recruitSlot = screen.recruitButtonSlot;
   if (!(recruitSlot < 0)) {
@@ -275,7 +303,7 @@ function clickRecruitPanel(screen: CGameScreen, x: number, y: number, localPlaye
   return 0;
 }
 
-// clickLowerHud, the budget panel: a click on a slider sets its value and rebalances the others.
+/** clickLowerHud, the budget panel: a click on a slider sets its value and rebalances the others. */
 function clickBudgetSliders(screen: CGameScreen, x: number, y: number): number {
   let sliderIndex = 0;                                            // index into SLIDER_HIT_RECTS
   for (;;) {
@@ -297,8 +325,10 @@ function clickBudgetSliders(screen: CGameScreen, x: number, y: number): number {
   }
 }
 
-// clickLowerHud, the selection panel: a click on a large button arms its command (it needs a target cell) or issues
-// it to every selected object at once.
+/**
+ * clickLowerHud, the selection panel: a click on a large button arms its command (it needs a target cell) or issues
+ * it to every selected object at once.
+ */
 function clickCommandButtons(screen: CGameScreen, x: number, y: number): number {
   let shouldDisarm = true;
   const selection = screen.selectionList;
@@ -349,7 +379,7 @@ function clickCommandButtons(screen: CGameScreen, x: number, y: number): number 
   return 0;
 }
 
-// clickLowerHud, the minimap: scrolls the view to the clicked cell, or issues the armed command there.
+/** clickLowerHud, the minimap: scrolls the view to the clicked cell, or issues the armed command there. */
 function clickMinimap(screen: CGameScreen, x: number, y: number): number {
   if (x < HUD.minimap.left) {
     return 0;
@@ -433,11 +463,15 @@ function clickMinimap(screen: CGameScreen, x: number, y: number): number {
   return markTargetCell(screen, clickPos);
 }
 
-// The map cell under the minimap point (x, y). The minimap shows the map as a diamond centred in HUD.minimap: one
-// pixel per cell for a map up to 100 cells wide, one pixel per two cells for a wider one (big). Returns the cell
-// packed (x | y << 16; the left click clamps it, the right click range-checks it), or null when the point lies right
-// of or below the diamond's box. getMapWidth / getMapHeight are called in the original's order. (The original has
-// four copies: left and right click, each for both map sizes.)
+/**
+ * The map cell under the minimap point (x, y).
+ *
+ * The minimap shows the map as a diamond centred in HUD.minimap: one
+ * pixel per cell for a map up to 100 cells wide, one pixel per two cells for a wider one (big). Returns the cell
+ * packed (x | y << 16; the left click clamps it, the right click range-checks it), or null when the point lies right
+ * of or below the diamond's box. getMapWidth / getMapHeight are called in the original's order. (The original has
+ * four copies: left and right click, each for both map sizes.)
+ */
 function minimapPointToCell(screen: CGameScreen, x: number, y: number, big: boolean): PackedPos | null {
   const minimapWidth = (HUD.minimap.right - HUD.minimap.left) | 0;
   const diamondSize = big ? int16(screen.world.getMapWidth())
@@ -472,8 +506,10 @@ function minimapPointToCell(screen: CGameScreen, x: number, y: number, big: bool
   return packPos((localY - cellY) | 0, cellY);
 }
 
-// onLeftButtonDown, part 4: a message icon, then the map view: start a rubber band, or issue the armed command at
-// the clicked object.
+/**
+ * onLeftButtonDown, part 4: a message icon, then the map view: start a rubber band, or issue the armed command at
+ * the clicked object.
+ */
 function clickMapView(screen: CGameScreen, x: number, y: number): number {
   // click on a message icon
   if (!(x <= 5) && !(x >= 21) && !(y <= HUD.menuButton.bottom)) {
@@ -616,9 +652,11 @@ export function onMouseButtonUp(screen: CGameScreen, mouseX: number, mouseY: num
   screen.rubberBandState = 0;
 }
 
-// onMouseButtonUp, rubberBandState 1 (a click): selects only the object under the cursor, if any (a road or empty lot
-// clears the selection); with Shift it toggles it instead when it is the local player's unit and the selection is empty
-// or starts with one.
+/**
+ * onMouseButtonUp, rubberBandState 1 (a click): selects only the object under the cursor, if any (a road or empty lot
+ * clears the selection); with Shift it toggles it instead when it is the local player's unit and the selection is empty
+ * or starts with one.
+ */
 function finishClickSelection(screen: CGameScreen, mx: number, mouseY: number, keyFlags: number) {
   let clicked = findObjectAtScreen(screen, mx, uint16(mouseY), 0);
   if (clicked !== 0) {
@@ -654,8 +692,10 @@ function finishClickSelection(screen: CGameScreen, mx: number, mouseY: number, k
   }
 }
 
-// onMouseButtonUp, rubberBandState 2 (a drag): orders the band's corners and turns them into map coordinates, then
-// selects the local player's units inside it, collectors excepted (the selection stays as it is when there are none).
+/**
+ * onMouseButtonUp, rubberBandState 2 (a drag): orders the band's corners and turns them into map coordinates, then
+ * selects the local player's units inside it, collectors excepted (the selection stays as it is when there are none).
+ */
 function finishRubberBandSelection(screen: CGameScreen, mx: number, mouseY: number) {
   let selectedAny = false;
   // rubber-band end point, clamped to the view rectangle

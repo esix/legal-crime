@@ -46,8 +46,12 @@ export function isFightVisible(host: CMapObject, other: CMapObject): boolean {
 }
 
 // Original: sub_42b750 at 0x42b750
-// Returns 1 if the target lies inside the vision mask, is within the unit type's range (float32 at
-// UNIT_TYPES[type].range) and is alive; else 0. A unit on foot in a cell with combat never qualifies.
+/**
+ * Returns 1 if the target lies inside the vision mask, is within the unit type's range (float32 at
+ * UNIT_TYPES[type].range) and is alive; else 0.
+ *
+ * A unit on foot in a cell with combat never qualifies.
+ */
 export function isTargetInRange(character: CCharacter, target: CMapObject | 0): 0 | 1 {
   const host = character.hostObject;
   if (host.getKind() !== KIND.CHARACTER) {
@@ -94,9 +98,13 @@ export function isTargetInRange(character: CCharacter, target: CMapObject | 0): 
 }
 
 // Original: sub_42b8a3 at 0x42b8a3
-// killer is the attacker or 0. Plays the death sound, transfers the carried money to the killer's owner
-// with a message, schedules CHARACTER_EVENT.DEATH_ANIMATION and moves the unit to the back of its host's occupant
-// list (unless the host is a character: a car). A terrorist instead attacks its host when killed by someone.
+/**
+ * Handles the unit's death.
+ *
+ * killer is the attacker or 0. Plays the death sound, transfers the carried money to the killer's owner
+ * with a message, schedules CHARACTER_EVENT.DEATH_ANIMATION and moves the unit to the back of its host's occupant
+ * list (unless the host is a character: a car). A terrorist instead attacks its host when killed by someone.
+ */
 export function onDestroyed(character: CCharacter, killer: CMapObject | 0): void {
   if (character.unitType === UNIT_TYPE.TERRORIST) {
     if (killer !== 0) {
@@ -168,8 +176,10 @@ export function onDestroyed(character: CCharacter, killer: CMapObject | 0): void
 }
 
 // Original: sub_42bc00 at 0x42bc00
-// Applies the base-class damage, resets the attack counters, plays a "hurt" voice (CollectorHit*.wav) for
-// the local player's collector when HP drops through half of max HP, and records the time of the hit in lastHitTime.
+/**
+ * Applies the base-class damage, resets the attack counters, plays a "hurt" voice (CollectorHit*.wav) for
+ * the local player's collector when HP drops through half of max HP, and records the time of the hit in lastHitTime.
+ */
 export function adjustHitPoints(character: CCharacter, delta: number, source: CMapObject | 0) {
   const oldHp = character.hitPoints;              // u16
   CMobileObject.prototype.adjustHitPoints.call(character, delta, source);
@@ -200,8 +210,10 @@ export function adjustHitPoints(character: CCharacter, delta: number, source: CM
 }
 
 // Original: sub_42bd15 at 0x42bd15
-// Counts attack ticks (attackTickCount, fireAnimCounter), fires through the base class when the fire
-// interval and reload time have passed, then faces the target (actionState 5..8).
+/**
+ * Counts attack ticks (attackTickCount, fireAnimCounter), fires through the base class when the fire
+ * interval and reload time have passed, then faces the target (actionState 5..8).
+ */
 export function attack(character: CCharacter, target: CMapObject): void {
   let host = character.getHostObject();
   if (host.getKind() === KIND.CHARACTER) {
@@ -317,7 +329,7 @@ function attackFacing(deltaX: number, deltaY: number): number {
 }
 
 // Original: sub_42c890 at 0x42c890
-// A recently-fired UNIT_TYPE.HITMAN uses a fixed value against units on foot.
+/** A recently-fired UNIT_TYPE.HITMAN uses a fixed value against units on foot. */
 export function getMinDamage(character: CCharacter, target: CMapObject) {
   if (target && target.getKind() === KIND.CHARACTER && (target as CCharacter).getUnitType() !== UNIT_TYPE.CADILLAC) {
     if (character.getUnitType() === UNIT_TYPE.HITMAN) {
@@ -334,7 +346,7 @@ export function getMinDamage(character: CCharacter, target: CMapObject) {
 }
 
 // Original: sub_42c960 at 0x42c960
-// A recently-fired UNIT_TYPE.HITMAN uses a fixed value against units on foot.
+/** A recently-fired UNIT_TYPE.HITMAN uses a fixed value against units on foot. */
 export function getMaxDamage(character: CCharacter, target: CMapObject) {
   if (target && target.getKind() === KIND.CHARACTER && (target as CCharacter).getUnitType() !== UNIT_TYPE.CADILLAC) {
     if (character.getUnitType() === UNIT_TYPE.HITMAN) {

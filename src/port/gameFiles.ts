@@ -25,7 +25,7 @@ function claimSlot() {
     return true;
 }
 
-// The text-mode bytes of a file: up to the first ^Z, without CRs.
+/** The text-mode bytes of a file: up to the first ^Z, without CRs. */
 function textModeBytes(bytes: Uint8Array) {
     const out = new Uint8Array(bytes.length);
     let n = 0;

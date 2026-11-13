@@ -55,13 +55,15 @@ export const UNIT_NAME_TEXT = [1, 2, 3, 4, 5, 7, 0xb, 6, 8, 9, 0xb, 0xa, 0x57];
 // named by district); any other kind: 0x18 "Unknown".
 const ILLEGAL_KIND_NAME_TEXT = [0, 0x13, 0x14, 0x15, 0x16, 0x17];
 
-// Shows a line of the info panel's text column (an HTML label).
+/** Shows a line of the info panel's text column (an HTML label). */
 function drawInfoText(text: CText | 0, row: number, font: number, color: number) {
   showShadowedText(text, INFO_TEXT_X, row, INFO_TEXT_WIDTH, font, color);
 }
 
-// Draws the status line (the unit or business type) at the colour of the relation; relations above maxRelation
-// draw in MINT.
+/**
+ * Draws the status line (the unit or business type) at the colour of the relation; relations above maxRelation
+ * draw in MINT.
+ */
 function drawStatusLine(text: string, relation: number, maxRelation: number) {
   const color = ugt(relation, maxRelation) ? TEXT_COLOR.MINT : STATUS_COLOR_BY_RELATION[relation];
   if (color !== NO_STATUS_LINE) {
@@ -69,7 +71,7 @@ function drawStatusLine(text: string, relation: number, maxRelation: number) {
   }
 }
 
-// drawSelectionInfo: the status line of a unit or a business, or the HQ lines.
+/** drawSelectionInfo: the status line of a unit or a business, or the HQ lines. */
 function drawStatusLines(screen: CGameScreen, localPlayer: CLocalPlayer | 0, selected: CMapObject) {
   let textBuf: string;
   let sharePercent: number;
@@ -144,7 +146,7 @@ function drawStatusLines(screen: CGameScreen, localPlayer: CLocalPlayer | 0, sel
   }
 }
 
-// drawSelectionInfo: the health bar.
+/** drawSelectionInfo: the health bar. */
 function drawHealthBar(backBuf: Surface, selected: CMapObject) {
   let healthPercent: number;
   let barColor: number;
@@ -175,7 +177,10 @@ function drawHealthBar(backBuf: Surface, selected: CMapObject) {
   fillRect(backBuf, boxRect.left, boxRect.top, boxRect.right, boxRect.bottom, barColor);
 }
 
-// drawSelectionInfo: the local player's own object: salary or income, uncollected income and market share, carried money.
+/**
+ * drawSelectionInfo: the local player's own object: salary or income, uncollected income and market share, carried
+ * money.
+ */
 function drawOwnObjectDetails(localPlayer: CLocalPlayer | 0, selected: CMapObject) {
   let textBuf: string;
   // selected, typed for the branches below that find it a unit or a business
@@ -219,7 +224,7 @@ function drawOwnObjectDetails(localPlayer: CLocalPlayer | 0, selected: CMapObjec
   }
 }
 
-// drawSelectionInfo: another player's object, once seen: its owner.
+/** drawSelectionInfo: another player's object, once seen: its owner. */
 function drawOwnerLine(screen: CGameScreen, selected: CMapObject) {
   let textBuf: string;
   const owner = selected.getOwner();
@@ -234,7 +239,7 @@ function drawOwnerLine(screen: CGameScreen, selected: CMapObject) {
   }
 }
 
-// drawSelectionInfo: the progress bar of the command running in the local player's own business (not a recruit).
+/** drawSelectionInfo: the progress bar of the command running in the local player's own business (not a recruit). */
 function drawCommandProgress(screen: CGameScreen, backBuf: Surface, selected: CMapObject) {
   if (selected.getKind() !== KIND.BUSINESS) {
     return;

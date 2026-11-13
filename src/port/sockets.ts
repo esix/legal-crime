@@ -118,10 +118,14 @@ export function listCommNetworkThreadMain(owner: CCListCommunication): void {
   return; // unreachable
 }
 
-// The network objects' socket opening (the original repeats it in CCUDPGameCommunication.openSocket,
-// CCUDPGameServerComm.openSocket and CCListCommunication.start): WSAStartup(1.1), then a UDP socket stored in
-// owner.socket. Returns 0, or the failure code 1 (WSAStartup failed), 2 (not Winsock 1.1; after WSACleanup) or 3 (no
-// socket; after WSACleanup).
+/**
+ * The network objects' socket opening (the original repeats it in CCUDPGameCommunication.openSocket,
+ * CCUDPGameServerComm.openSocket and CCListCommunication.start): WSAStartup(1.1), then a UDP socket stored in
+ * owner.socket.
+ *
+ * Returns 0, or the failure code 1 (WSAStartup failed), 2 (not Winsock 1.1; after WSACleanup) or 3 (no
+ * socket; after WSACleanup).
+ */
 export function startUdpSocket(owner: { socket: number }, wsaData: Uint8Array): number {
     const rc = WSAStartup(0x101, wsaData);
     if (rc !== 0) {
@@ -141,8 +145,10 @@ export function startUdpSocket(owner: { socket: number }, wsaData: Uint8Array): 
     return 0;
 }
 
-// gethostname, then gethostbyname of it (the same three network objects): this machine's HOSTENT, or 0 when either
-// call fails.
+/**
+ * gethostname, then gethostbyname of it (the same three network objects): this machine's HOSTENT, or 0 when either
+ * call fails.
+ */
 export function lookupLocalHost(): HostEnt | 0 {
     const hostNameBuf = new Uint8Array(0x100);
     if ((gethostname(hostNameBuf, 0xff) | 0) === -1) {
@@ -151,16 +157,22 @@ export function lookupLocalHost(): HostEnt | 0 {
     return gethostbyname(hostNameBuf);
 }
 
-// The test the network code makes before resolving a host: a host that starts with a digit is a dotted IPv4 address
-// (inet_addr), anything else a name (gethostbyname).
+/**
+ * The test the network code makes before resolving a host: a host that starts with a digit is a dotted IPv4 address
+ * (inet_addr), anything else a name (gethostbyname).
+ */
 export function isDottedQuad(host: string): boolean {
     const ch = csbyte(host, 0);
     return !(ch < 0x30 || ch > 0x39);
 }
 
-// Resolves host into addr as CGameSessionInfo and CGameServerEntry do it (the original repeats it): a name is looked
-// up first (returns 0 when gethostbyname fails, addr untouched); then sinFamily = AF_INET and sinAddr is the name's
-// first address (h_length bytes, setSinAddr) or inet_addr of the dotted address. Returns 1. The port is the caller's.
+/**
+ * Resolves host into addr as CGameSessionInfo and CGameServerEntry do it (the original repeats it): a name is looked
+ * up first (returns 0 when gethostbyname fails, addr untouched); then sinFamily = AF_INET and sinAddr is the name's
+ * first address (h_length bytes, setSinAddr) or inet_addr of the dotted address.
+ *
+ * Returns 1. The port is the caller's.
+ */
 export function resolveHostInto(addr: SockAddrIn, host: string): 0 | 1 {
     let hostEnt: HostEnt | 0 = 0;                     // set only on the gethostbyname path, read only there
     if (!isDottedQuad(host)) {

@@ -80,32 +80,36 @@ interface CrtScanState {
 // Byte operands
 // ===================================================================================
 
-// char* operand -> a Uint8Array view starting at the pointed-to byte.
+/** char* operand -> a Uint8Array view starting at the pointed-to byte. */
 function crtByteView(p: CharPtr | 0): CrtBytes {
     const v = crtTypedView(p);
     if (v instanceof Uint8Array) return v;
     return new Uint8Array(v.buffer, v.byteOffset, v.byteLength);
 }
-// char* operand -> a typed array starting at the pointed-to byte.
+/** char* operand -> a typed array starting at the pointed-to byte. */
 function crtTypedView(p: CharPtr | 0): ArrayBufferView {
     if (typeof p === 'string') return crtStringBytes(p);                   // JS string (read-only)
     if (ArrayBuffer.isView(p)) return p;
     throw new Error('crt: operand is not a byte buffer or string');
 }
 
-// A JS string as a read-only char* operand: its cp1251 bytes and the NUL.
+/** A JS string as a read-only char* operand: its cp1251 bytes and the NUL. */
 function crtStringBytes(s: string): CrtBytes {
     const b: CrtBytes = new Uint8Array(s.length + 1);
     b.set(encodeCp1251(s));
     b.readOnly = true;
     return b;
 }
-// A block operand of memmove / memset: a typed array, as a byte view. Anything else throws, a JS string (read-only) too.
+/**
+ * A block operand of memmove / memset: a typed array, as a byte view.
+ *
+ * Anything else throws, a JS string (read-only) too.
+ */
 function crtBlockBytes(p: ArrayBufferView | 0): CrtBytes {
     if (ArrayBuffer.isView(p)) return crtByteView(p);
     throw new Error('crt: block operand is not a byte buffer');
 }
-// View of the typed array `arr` starting at byte offset `rel` (keeps the element type when aligned).
+/** View of the typed array `arr` starting at byte offset `rel` (keeps the element type when aligned). */
 function crtTypedAt(arr: CrtTypedArray, rel: number): ArrayBufferView {
     const bpe = arr.BYTES_PER_ELEMENT;
     if (rel % bpe === 0) return arr.subarray(rel / bpe);
@@ -116,7 +120,7 @@ function crtTypedAt(arr: CrtTypedArray, rel: number): ArrayBufferView {
 // Byte writes
 // ===================================================================================
 
-// b[i] = v, refusing a read-only string and a write outside the buffer.
+/** b[i] = v, refusing a read-only string and a write outside the buffer. */
 function crtWr(b: CrtBytes, i: number, v: number): void {
     if (b.readOnly) throw new Error('crt: write to a read-only JS string');
     // Divergence: a write past the end overflows the destination in the original; JS has no adjacent memory, so it
@@ -151,7 +155,7 @@ function crtStrSink(b: CrtBytes, who: string): { put(i: number, v: number): void
         },
     };
 }
-// Byte length up to the NUL (strlen, sub_469274).
+/** Byte length up to the NUL (strlen, sub_469274). */
 function crtStrlenB(b: CrtBytes): number {
     let n = 0;
     while (cbyte(b, n) !== 0) n++;
@@ -368,7 +372,7 @@ const PF_NEAR = 0x2000;         // 'N'
 const PF_FAR = 0x4000;          // 'F'
 const PF_LONGLONG = 0x8000;     // 'll'
 
-// sub_469e18(flags, isNeg): sign prefix string.
+/** sub_469e18(flags, isNeg): sign prefix string. */
 function crtSignPrefix(flags: number, isNeg: boolean | number): string {
     if (isNeg) return "-";
     if (flags & PF_PLUS) return "+";
@@ -376,8 +380,10 @@ function crtSignPrefix(flags: number, isNeg: boolean | number): string {
     return "";
 }
 
-// x87 double multiply as the library does it: fld qword; fmul qword (64-bit significand, RN,
-// CW 0x13BF); fstp qword (second rounding to a double).
+/**
+ * x87 double multiply as the library does it: fld qword; fmul qword (64-bit significand, RN,
+ * CW 0x13BF); fstp qword (second rounding to a double).
+ */
 function crtMulD(a: number, b: number): number { return toDouble(mul(fromDouble(a), fromDouble(b))); }
 
 // The library's power-of-ten tables (two identical copies, used by the float formatter and by strtod):
@@ -398,7 +404,7 @@ function crtBitsDbl(lo: number, hi: number): number {
     return dv.getFloat64(0, true);
 }
 
-// sub_470dac(&sign, &decpt, ndigits, x, buf, mode): returns { digits:[bytes], decpt, sign }.
+/** sub_470dac(&sign, &decpt, ndigits, x, buf, mode): returns { digits:[bytes], decpt, sign }. */
 function crtFloatDigits(x: number, ndigits: number, mode: number): { digits: number[], decpt: number, sign: number } {
     let sign = 0;
     // fld qword x; jae / jp skip (only CF set and PF clear -> x < 0)
@@ -470,7 +476,7 @@ function crtFloatDigits(x: number, ndigits: number, mode: number): { digits: num
     return { digits: buf, decpt: decExp, sign };
 }
 
-// sub_46d134 float hook: returns { prefix, bytes:[...] }.
+/** sub_46d134 float hook: returns { prefix, bytes:[...] }. */
 function crtFloatHook(conv: number, flags: number, prec: number, x: number): { prefix: string, bytes: number[] } {
     if (!(flags & PF_PRECISION)) prec = 6;
     const [lo, hi] = crtDblBits(x);
@@ -515,7 +521,11 @@ function crtFloatHook(conv: number, flags: number, prec: number, x: number): { p
     return { prefix, bytes: out };
 }
 
-// _doprnt (sub_4695b8): putc(c) returns -1 on error. Returns the character count or -1.
+/**
+ * _doprnt (sub_4695b8): putc(c) returns -1 on error.
+ *
+ * Returns the character count or -1.
+ */
 function crtDoprnt(putc: (c: number) => number, fmt: CharPtr | 0, args: unknown[]): number {
     const F = crtByteView(fmt);
     let fi = 0, ai = 0, count = 0;
@@ -726,7 +736,7 @@ export function printf(fmt: CharPtr | 0, ...args: unknown[]): number {
 // The game reads through scanFields (file streams, gameFiles.ts) and scanText (sscanf).
 // ===================================================================================
 
-// strtod (sub_472638) on a NUL-terminated JS byte array; returns ST0 as an X87 value.
+/** strtod (sub_472638) on a NUL-terminated JS byte array; returns ST0 as an X87 value. */
 function crtStrtod(s: number[]): X87 {
     const at = (i: number) => (i < s.length ? int8(s[i]) : 0);
     const nicmp = (p: number, pattern: string, n: number) => {                        // sub_472af0: case-insensitive, n chars
@@ -842,7 +852,7 @@ function crtStrtod(s: number[]): X87 {
     return isNeg ? neg(fromDouble(value)) : fromDouble(value); // fld qword value; fchs if neg
 }
 
-// scanf float hook sub_46d4e8(state): returns 1 (converted) or 0.
+/** scanf float hook sub_46d4e8(state): returns 1 (converted) or 0. */
 function crtScanFloat(st: CrtScanState): 0 | 1 {
     if (st.width > 0x41) st.width = 0x41;
     const buf: number[] = [];
@@ -912,7 +922,7 @@ function crtScanFloat(st: CrtScanState): 0 | 1 {
     return 1;
 }
 
-// scanset sub_46ac04(state): returns the matched flag (0/1).
+/** scanset sub_46ac04(state): returns the matched flag (0/1). */
 function crtScanset(st: CrtScanState): number {
     const tbl = new Uint8Array(256);                          // [esp+0x19..]; table[-1] = 0 (0x46ac76)
     let lo = 0, hi = 0;                                       // [0x11b] / [0x11c] = 0 (0x46ac16)
@@ -964,7 +974,7 @@ function crtScanset(st: CrtScanState): number {
     return matched;
 }
 
-// _doscan (sub_46a428)(ungetc, getc, ctx, fmt, args): returns the assignment count or -1.
+/** _doscan (sub_46a428)(ungetc, getc, ctx, fmt, args): returns the assignment count or -1. */
 function crtDoscan(ungetc: (c: number) => void, getc: () => number, fmt: CharPtr | 0, args: CrtScanArg[]): number {
     const st: CrtScanState = { F: crtByteView(fmt), fi: 0, nread: 0, nassigned: 0, width: 0, flags: 0, ch: 0x20,
                  dst: 0, dstB: 0, getc };
@@ -1154,7 +1164,7 @@ type ScanResultOf<T extends unknown[]> =
     | { count: T["length"]; values: T }
     | { count: FewerFields<T>; values: { [K in keyof T]: T[K] | undefined } };
 
-// The kind of each assigning conversion of a scanf format, in order: 'number' or 'text'.
+/** The kind of each assigning conversion of a scanf format, in order: 'number' or 'text'. */
 function conversionKinds(format: string): ('number' | 'text')[] {
     const kinds: ('number' | 'text')[] = [];
     let i = 0;
@@ -1180,12 +1190,17 @@ function conversionKinds(format: string): ('number' | 'text')[] {
     return kinds;
 }
 
-// scanf over a character source (getc returns -1 at the end; ungetc pushes the last character back), with the
-// format's conversions read into fresh variables. Returns { count, values }: values has one entry per assigning
-// conversion, a number (%d, %ld, %u, %f...) or a string (%s, %c, %[...]), undefined where nothing was assigned;
-// count is what scanf returns, the number of fields assigned or -1 when the input ended first. A string field
-// gets a buffer of textCapacity bytes, which must hold the rest of the input and a NUL. (A %c field that the end
-// of the input cuts short is not counted, so it reads as undefined.) The result type follows the format: see ScanResult.
+/**
+ * scanf over a character source (getc returns -1 at the end; ungetc pushes the last character back), with the
+ * format's conversions read into fresh variables.
+ *
+ * Returns { count, values }: values has one entry per assigning
+ * conversion, a number (%d, %ld, %u, %f...) or a string (%s, %c, %[...]), undefined where nothing was assigned;
+ * count is what scanf returns, the number of fields assigned or -1 when the input ended first. A string field
+ * gets a buffer of textCapacity bytes, which must hold the rest of the input and a NUL. (A %c field that the end
+ * of the input cuts short is not counted, so it reads as undefined.) The result type follows the format: see
+ * ScanResult.
+ */
 export function scanFields<F extends string>(getc: () => number, ungetc: (c: number) => void, format: F, textCapacity: number): ScanResult<F> {
     const kinds = conversionKinds(format);
     const values: (number | string | undefined)[] = new Array(kinds.length).fill(undefined);
@@ -1341,7 +1356,7 @@ export function crtFloorOf(x: number): X87 {
     return crtFloor(lo, hi);
 }
 
-// double classification sub_46c5c9: 0 normal/denormal, 1 zero, 2 inf, 3 sNaN, 4 qNaN.
+/** double classification sub_46c5c9: 0 normal/denormal, 1 zero, 2 inf, 3 sNaN, 4 qNaN. */
 function crtFpClass(x: number): number {
     const [lo, hi] = crtDblBits(x);
     if ((hi & 0x7fffffff) === 0 && lo === 0) return 1;
@@ -1350,7 +1365,7 @@ function crtFpClass(x: number): number {
     return (((hi & 0x7ffff) | lo) !== 0) ? 3 : 2;
 }
 
-// sub_469f58: y is an odd integer — y == truncf((float)y) and |fmod(t, 2)| == 1.
+/** sub_469f58: y is an odd integer — y == truncf((float)y) and |fmod(t, 2)| == 1. */
 function crtIsOddInt(y: number): 0 | 1 {
     const f = Math.fround(y);                                 // fld qword y
     // sub_46babc(f): rint with RC = chop (0x46bac4 push 0xc00), fstp dword, fld dword (0x46bad7..0x46bae4).
@@ -1612,10 +1627,14 @@ export function crtMul64(aLow: number, aHigh: number, bLow: number, bHigh: numbe
     return crtLmul(bHigh, aHigh, aLow, bLow);
 }
 
-// unsigned 64/64 divide core sub_46cb48 (quotient EDX:EAX, remainder ECX:EBX). Ported
-// literally. Original quirk: `jcxz` has a 0x67 prefix, so only CX (16 bits) selects
-// the 32-bit-divisor path, and `cwd` (66 99) clears only DX, leaving EDX's upper 16 bits in the
-// quotient register. Returns [quot.lo, quot.hi, rem.lo, rem.hi].
+/**
+ * unsigned 64/64 divide core sub_46cb48 (quotient EDX:EAX, remainder ECX:EBX).
+ *
+ * Ported
+ * literally. Original quirk: `jcxz` has a 0x67 prefix, so only CX (16 bits) selects
+ * the 32-bit-divisor path, and `cwd` (66 99) clears only DX, leaving EDX's upper 16 bits in the
+ * quotient register. Returns [quot.lo, quot.hi, rem.lo, rem.hi].
+ */
 function crtUDiv64(dvdLo: number, dvdHi: number, divHi: number, divLo: number): [number, number, number, number] {
     dvdLo >>>= 0; dvdHi >>>= 0; divHi >>>= 0; divLo >>>= 0;
     if ((divHi & 0xffff) === 0) {                               // jcxz 0x46cb2a
@@ -1735,8 +1754,10 @@ export function crtExit(exitCode: number): never {
     throw new HostExit(exitCode, 'Capone exit (crtExit: ExitProcess)');
 }
 
-// abort (0x46eae0): the default SIGABRT action writes "abnormal program termination" to stderr (here the
-// browser console) and exits with code 1 (no atexit handlers).
+/**
+ * abort (0x46eae0): the default SIGABRT action writes "abnormal program termination" to stderr (here the
+ * browser console) and exits with code 1 (no atexit handlers).
+ */
 function crtAbort(): never {
     console.error("\nabnormal program termination\n");
     throw new HostExit(1, 'Capone abort (0x46eae0: abnormal program termination)');

@@ -228,8 +228,11 @@ export function onKeyDown(screen: CGameScreen, keyCode: number, unused1: number)
 
 // The recruit and large-button hotkeys of onKeyDown each ran their own copy of one of these two blocks in the
 // original.
-// onKeyDown, recruit hotkey: orders the unit of small button FIRST_SMALL_BUTTON + slot unless a recruit is pending
-// (localPlayer is the local player when the key came).
+
+/**
+ * onKeyDown, recruit hotkey: orders the unit of small button FIRST_SMALL_BUTTON + slot unless a recruit is pending
+ * (localPlayer is the local player when the key came).
+ */
 function orderRecruitSlot(screen: CGameScreen, localPlayer: CLocalPlayer | 0, slot: number) {
   if (!(screen.recruitButtonSlot < 0)) {
     return;
@@ -247,8 +250,12 @@ function orderRecruitSlot(screen: CGameScreen, localPlayer: CLocalPlayer | 0, sl
   screen.hudButtons[FIRST_SMALL_BUTTON + slot].setPressed(1);
 }
 
-// onKeyDown, large-button hotkey: arms the command of large button buttonIndex for the local player's selected unit
-// and sets cursor cursorIndex. Unlike a click it does not ask needsTargetCell.
+/**
+ * onKeyDown, large-button hotkey: arms the command of large button buttonIndex for the local player's selected unit
+ * and sets cursor cursorIndex.
+ *
+ * Unlike a click it does not ask needsTargetCell.
+ */
 function armLargeButton(screen: CGameScreen, buttonIndex: number, cursorIndex: number) {
   const unit = screen.selectionList.seek(LIST_OP.FIRST, 0);
   if (unit === 0) {
@@ -270,7 +277,7 @@ function armLargeButton(screen: CGameScreen, buttonIndex: number, cursorIndex: n
   G.app.setCursor(cursorIndex);
 }
 
-// onKeyDown, 'H': centres the view on the local player's first HQ.
+/** onKeyDown, 'H': centres the view on the local player's first HQ. */
 function centerViewOnFirstHq(screen: CGameScreen) {
   // the first HQ of WORLD_LIST.LOCAL_BUILDINGS
   const list = screen.world.getCategoryList(WORLD_LIST.LOCAL_BUILDINGS);
@@ -292,8 +299,10 @@ function centerViewOnFirstHq(screen: CGameScreen) {
   playGameSound(SOUND.CLICK, 0);
 }
 
-// onKeyDown, 'D': issues large button 4's command to the first selected object, if it is one of the local player's
-// units.
+/**
+ * onKeyDown, 'D': issues large button 4's command to the first selected object, if it is one of the local player's
+ * units.
+ */
 function issueUnitButton4(screen: CGameScreen) {
   const selected = screen.selectionList.seek(LIST_OP.FIRST, 0);
   if (selected === 0) {
@@ -315,7 +324,9 @@ function issueUnitButton4(screen: CGameScreen) {
   G.app.setCursor(CURSOR.ARROW);
 }
 
-// onKeyDown, 'R': issues large button 5's command to the one selected business, if it is the local player's and idle.
+/**
+ * onKeyDown, 'R': issues large button 5's command to the one selected business, if it is the local player's and idle.
+ */
 function issueBusinessButton5(screen: CGameScreen) {
   // selection count
   if (screen.selectionList.items.getCount() !== 1) {
@@ -342,8 +353,10 @@ function issueBusinessButton5(screen: CGameScreen) {
   selected.issueHudCommand(btnR.getCommandCode());
 }
 
-// onKeyDown, Ctrl+'0'..'9': assigns the selection to unit group groupIdx (own units except collectors,
-// removed from the other groups; or one building).
+/**
+ * onKeyDown, Ctrl+'0'..'9': assigns the selection to unit group groupIdx (own units except collectors,
+ * removed from the other groups; or one building).
+ */
 function assignUnitGroup(screen: CGameScreen, groupIdx: number) {
   let entry = screen.selectionList.seek(LIST_OP.FIRST, 0);
   if (entry === 0) {
@@ -411,8 +424,10 @@ function assignUnitGroup(screen: CGameScreen, groupIdx: number) {
   screen.selectedGroupNumber = -1;
 }
 
-// onKeyDown, '0'..'9' without Ctrl: selects unit group groupIdx (a building group centres the view on it; Shift
-// also centres on the first unit).
+/**
+ * onKeyDown, '0'..'9' without Ctrl: selects unit group groupIdx (a building group centres the view on it; Shift
+ * also centres on the first unit).
+ */
 function recallUnitGroup(screen: CGameScreen, groupIdx: number) {
   if (int16(screen.unitGroups[groupIdx].items.getCount()) <= 0) {
     return;

@@ -26,7 +26,7 @@ const DEFAULT_KEEPALIVE_MS = 1500;
 const DEFAULT_SEND_WINDOW = 2;
 const COMM_SETUP_SLEEP_MS = 100;          // the pause after opening the socket
 
-// The default tuning of a peer-to-peer comm (the original repeats these five calls in two places).
+/** The default tuning of a peer-to-peer comm (the original repeats these five calls in two places). */
 function applyDefaultTuning(comm: CCUDPGameCommunication) {
     comm.setRetryTimeout(0, DEFAULT_RETRY0_MS);
     comm.setRetryTimeout(1, DEFAULT_RETRY1_MS);
@@ -35,8 +35,10 @@ function applyDefaultTuning(comm: CCUDPGameCommunication) {
     comm.setSendWindow(DEFAULT_SEND_WINDOW);
 }
 
-// The tuning from the config (the original repeats it in two places); sendWindowSetting is the comm setting read for
-// the send window, which differs between them.
+/**
+ * The tuning from the config (the original repeats it in two places); sendWindowSetting is the comm setting read for
+ * the send window, which differs between them.
+ */
 function applyConfigTuning(comm: CCUDPGameCommunication, config: CAppConfig, sendWindowSetting: number) {
     let r = config.getCommSetting(COMM_SETTING.RETRY0_MS);
     comm.setRetryTimeout(0, r);
@@ -65,9 +67,13 @@ export function startNetSession(app: CApp, isHost: number) {
     return joinNetSession(app);
 }
 
-// Helper (not an original function): the host's side of a session (step 4 of the session order in
-// CGameCommunication.ts): creates the comm object (server comm or peer-to-peer comm, per shouldUseServerComm), starts
-// it, then the new-game screen. Returns 0, 4 (no socket), 5 (the comm did not start) or 6 (no new-game screen).
+/**
+ * Helper (not an original function): the host's side of a session (step 4 of the session order in
+ * CGameCommunication.ts): creates the comm object (server comm or peer-to-peer comm, per shouldUseServerComm), starts
+ * it, then the new-game screen.
+ *
+ * Returns 0, 4 (no socket), 5 (the comm did not start) or 6 (no new-game screen).
+ */
 function hostNetSession(app: CApp): number {
     app.isJoinPending = 0;
     app.clearScreen(1, 0, 0);
@@ -115,11 +121,15 @@ function hostNetSession(app: CApp): number {
     return 0;
 }
 
-// Helper (not an original function): the joiner's side of a session (step 5 of the session order in
-// CGameCommunication.ts): takes the chosen game from the game list and checks it against G.versionAndUnlicensedFlag
-// (low word a flag, high word the version), then sends the JOIN_REQUEST datagram and opens the join screen, or shows a
-// CInfoWindow error. Returns 0 (also after the error window), 1 (no chosen game, or the error window did not open) or 7
-// (no join screen).
+/**
+ * Helper (not an original function): the joiner's side of a session (step 5 of the session order in
+ * CGameCommunication.ts): takes the chosen game from the game list and checks it against G.versionAndUnlicensedFlag
+ * (low word a flag, high word the version), then sends the JOIN_REQUEST datagram and opens the join screen, or shows a
+ * CInfoWindow error.
+ *
+ * Returns 0 (also after the error window), 1 (no chosen game, or the error window did not open) or 7
+ * (no join screen).
+ */
 function joinNetSession(app: CApp): number {
     const session = app.gameList.findChosenSession();
     if (!session) {
@@ -169,7 +179,7 @@ function joinNetSession(app: CApp): number {
     return 0;
 }
 
-// Helper (not an original function): the shared tail of the two error windows: deletes the window, then returns 1.
+/** Helper (not an original function): the shared tail of the two error windows: deletes the window, then returns 1. */
 function discardFailedInfoWindow(infoWin: CInfoWindow | 0) {
     if (!infoWin) {
         return 1;
@@ -179,7 +189,7 @@ function discardFailedInfoWindow(infoWin: CInfoWindow | 0) {
     return 1;
 }
 
-// Helper (not an original function): the error window of a game this player was kicked from.
+/** Helper (not an original function): the error window of a game this player was kicked from. */
 function showKickedFromGameWindow(app: CApp): number {
     // CInfoWindow with the APP strings 9..0xd
     const newWindow = new CInfoWindow();
@@ -197,7 +207,7 @@ function showKickedFromGameWindow(app: CApp): number {
     return 0;
 }
 
-// Helper (not an original function): the error window of a game of another version (the APP strings 0xe..0x14).
+/** Helper (not an original function): the error window of a game of another version (the APP strings 0xe..0x14). */
 function showVersionMismatchWindow(app: CApp) {
     const newWindow = new CInfoWindow();
     const str = G.stringTable.getString(TEXT_GROUP.APP, 0xe);   // "Error!"
@@ -464,9 +474,13 @@ export function createNetworkGameWorld(app: CApp) {
     return createHostWorld(app);
 }
 
-// Helper (not an original function): a joiner's world, built on receipt of START_GAME (step 6 of the session order in
-// CGameCommunication.ts): moves the join screen's player slots to the player list and deletes the screen. Returns 0, or
-// 6 when the world failed.
+/**
+ * Helper (not an original function): a joiner's world, built on receipt of START_GAME (step 6 of the session order in
+ * CGameCommunication.ts): moves the join screen's player slots to the player list and deletes the screen.
+ *
+ * Returns 0, or
+ * 6 when the world failed.
+ */
 function createJoinerWorld(app: CApp): number {
     const str = G.stringTable.getString(TEXT_GROUP.APP, 0x42);   // "Game starting! Building city! Please Wait!"
     app.clearScreen(1, str, 0);
@@ -493,10 +507,14 @@ function createJoinerWorld(app: CApp): number {
     return 0;
 }
 
-// Helper (not an original function): the host's world (step 6 of the session order in CGameCommunication.ts): tells the
-// servers, sends START_GAME to the players, then issues the map's setup control and a CAddPlayerControl per
-// player, and deletes the new-game screen. Returns 0, 3 when the map did not load or 6 when START_GAME could not be
-// sent.
+/**
+ * Helper (not an original function): the host's world (step 6 of the session order in CGameCommunication.ts): tells the
+ * servers, sends START_GAME to the players, then issues the map's setup control and a CAddPlayerControl per
+ * player, and deletes the new-game screen.
+ *
+ * Returns 0, 3 when the map did not load or 6 when START_GAME could not be
+ * sent.
+ */
 function createHostWorld(app: CApp): number {
     const map = (app.newGameScreen as CNewGameScreen).getSelectedMapName(0);
     const mapPath = format("Maps\\%s.map", map);
@@ -533,8 +551,10 @@ function createHostWorld(app: CApp): number {
     return 0;
 }
 
-// Helper (not an original function): LIST_REMOVE through the link when the game is registered and the list server
-// connected, and GAME_STARTED through the list comm, to the licence server.
+/**
+ * Helper (not an original function): LIST_REMOVE through the link when the game is registered and the list server
+ * connected, and GAME_STARTED through the list comm, to the licence server.
+ */
 function tellServersGameStarted(app: CApp) {
     const sessionId = (app.newGameScreen as CNewGameScreen).getRegisteredSessionId();
     const gameKey = (app.newGameScreen as CNewGameScreen).getRegisteredGameKey();
@@ -551,8 +571,10 @@ function tellServersGameStarted(app: CApp) {
     (app.listCommunication as CCListCommunication).queueOutgoingMessage(listMsg);
 }
 
-// Helper (not an original function): moves the new-game screen's player entries to the player list, issuing a
-// CAddPlayerControl for each.
+/**
+ * Helper (not an original function): moves the new-game screen's player entries to the player list, issuing a
+ * CAddPlayerControl for each.
+ */
 function addSetupPlayersToWorld(app: CApp) {
     const entryList = (app.newGameScreen as CNewGameScreen).getPlayerEntryList();
     app.playerList.clearItems();

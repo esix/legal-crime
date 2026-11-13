@@ -54,23 +54,29 @@ const ARMED_COMMAND_TEXTS: Record<string, ArmedCommandTexts> = {
     UNIT_ALLY: { hq: 0, byCommand: [0x3b, 0x3c, 0x3d, 0, 0x3e, 0x3b, 0x3c] },
 };
 
-// The hover label's position: the object's cell in screen coordinates (the original's three copies).
+/** The hover label's position: the object's cell in screen coordinates (the original's three copies). */
 function hoverLabelPosition(screen: CGameScreen, hovered: CMapObject): { x: number; y: number } {
   const { x, y } = cellToScreen(screen, hovered.getPosition());
   return { x: viewX(screen, x), y: viewY(screen, y) };
 }
 
-// The hover label test: (x, y) lies strictly inside the map view (all four bounds exclusive; the original's three
-// copies).
+/**
+ * The hover label test: (x, y) lies strictly inside the map view (all four bounds exclusive; the original's three
+ * copies).
+ */
 function isInsideMapView(screen: CGameScreen, x: number, y: number): boolean {
   return !(screen.mapViewLeft >= x) && !(((screen.mapViewLeft + screen.mapViewWidth) | 0) <= x)
       && !(screen.mapViewTop >= y) && !(((screen.mapViewTop + screen.mapViewHeight) | 0) <= y);
 }
 
-// The text of the command armed for the selection over `hovered`, or null when there is none: nothing is selected,
-// the first selected object is not a unit, no command is armed, the code of hudButtons[armedCommand] (not the armed
-// button's, see below) is past FORCE_ATTACK, or `texts` has no text for it. (The original's five copies, each a switch
-// on the code; the caller keeps textBuf on null.)
+/**
+ * The text of the command armed for the selection over `hovered`, or null when there is none: nothing is selected,
+ * the first selected object is not a unit, no command is armed, the code of hudButtons[armedCommand] (not the armed
+ * button's, see below) is past FORCE_ATTACK, or `texts` has no text for it.
+ *
+ * (The original's five copies, each a switch
+ * on the code; the caller keeps textBuf on null.)
+ */
 function formatArmedCommandText(screen: CGameScreen, hovered: CMapObject, texts: ArmedCommandTexts): string | null {
   const lst = screen.selectionList;
   const b = lst.seek(LIST_OP.FIRST, 0);
@@ -172,7 +178,7 @@ export function drawMessagesAndTooltips(screen: CGameScreen) {
   }
 }
 
-// drawMessagesAndTooltips, part 1: the message log, one line per message, coloured by message kind.
+/** drawMessagesAndTooltips, part 1: the message log, one line per message, coloured by message kind. */
 function drawMessageLog(screen: CGameScreen) {
   let lineY = HUD.menuButton.bottom;
   const msgLog = screen.messageLog;
@@ -200,8 +206,12 @@ function drawMessageLog(screen: CGameScreen) {
   }
 }
 
-// drawMessagesAndTooltips, part 2: the hover text under the cursor. Above the HUD (y < 380) it is the label of the
-// map object under the cursor; over the HUD, unless a HUD button shows its tooltip, the budget slider texts.
+/**
+ * drawMessagesAndTooltips, part 2: the hover text under the cursor.
+ *
+ * Above the HUD (y < 380) it is the label of the
+ * map object under the cursor; over the HUD, unless a HUD button shows its tooltip, the budget slider texts.
+ */
 function drawHoverText(screen: CGameScreen, cursor: Point) {
   if (cursor.y < 380) {
     drawMapHoverLabel(screen, cursor);
@@ -211,8 +221,10 @@ function drawHoverText(screen: CGameScreen, cursor: Point) {
   drawBudgetSliderTexts(screen, cursor);
 }
 
-// The label of the map object under the cursor: its type name, or the armed command's text for it, coloured by
-// relation.
+/**
+ * The label of the map object under the cursor: its type name, or the armed command's text for it, coloured by
+ * relation.
+ */
 function drawMapHoverLabel(screen: CGameScreen, cursor: Point) {
   let labelX = 0;
   let labelY = 0;
@@ -304,7 +316,7 @@ function drawMapHoverLabel(screen: CGameScreen, cursor: Point) {
   return;
 }
 
-// The budget slider under the cursor: its income share and, for a bribed body, the favour points owed.
+/** The budget slider under the cursor: its income share and, for a bribed body, the favour points owed. */
 function drawBudgetSliderTexts(screen: CGameScreen, cursor: Point) {
   let textBuf: string;
   const localPlayer = screen.world.getLocalPlayer();
@@ -335,7 +347,7 @@ function drawBudgetSliderTexts(screen: CGameScreen, cursor: Point) {
   }
 }
 
-// drawMessagesAndTooltips, part 3: the prompt of the open chat entry ("Message:", or the mode's key).
+/** drawMessagesAndTooltips, part 3: the prompt of the open chat entry ("Message:", or the mode's key). */
 function drawTextEntryPrompt(screen: CGameScreen) {
   let textBuf: string;
   if (screen.textEntryWidget !== 0) {
@@ -354,7 +366,7 @@ function drawTextEntryPrompt(screen: CGameScreen) {
   }
 }
 
-// drawMessagesAndTooltips, part 4: one message icon per log line.
+/** drawMessagesAndTooltips, part 4: one message icon per log line. */
 function drawMessageIcons(screen: CGameScreen, backBuf: Surface) {
   let iconY = HUD.menuButton.bottom;
   const iconRect = new Rect();

@@ -68,8 +68,12 @@ function getAttemptsBeforeAlarm(building: CBusinessBuilding, unitType: number) {
 }
 
 // Original: sub_422fb4 at 0x422fb4
-// attemptCount is read as 16 bits. Unowned businesses call the police after a number of attempts.
-// Returns 1 (not capturable, or captured by the attacker) or 0.
+/**
+ * One attempt of attacker to capture the business.
+ *
+ * attemptCount is read as 16 bits. Unowned businesses call the police after a number of attempts.
+ * Returns 1 (not capturable, or captured by the attacker) or 0.
+ */
 export function attemptBusinessCapture(building: CBusinessBuilding, attacker: CCharacter, attemptCount: number): 0 | 1 {
   let attempts = int16(attemptCount);
   if (attacker.getKind() !== KIND.CHARACTER) {
@@ -199,7 +203,7 @@ function computeCaptureChance(building: CBusinessBuilding, attacker: CCharacter)
   return chance;
 }
 
-// Part of computeCaptureChance: the income's segment of CAPTURE_CHANCE_CURVE, interpolated from its upper end.
+/** Part of computeCaptureChance: the income's segment of CAPTURE_CHANCE_CURVE, interpolated from its upper end. */
 function captureChanceFromIncome(income: number) {
   let segment = 0;
   while (CAPTURE_CHANCE_CURVE[segment + 1].income < income) {

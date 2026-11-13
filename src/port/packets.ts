@@ -6,11 +6,14 @@ import { format, strlen } from "./crt.ts";
 import { FACTORY_ID } from "./ids.ts";
 // </imports>
 
-// Stores text as a NUL-terminated cp1251 string at buffer[offset], as sprintf into the buffer did; returns its
-// length in bytes.
-// Original bug: the original writes past the end of the buffer when the text does not fit; here the text is cut so
-// that it and its NUL fit (the last byte of the buffer becomes the NUL), and nothing is stored when offset is at or
-// past the end.
+/**
+ * Stores text as a NUL-terminated cp1251 string at buffer[offset], as sprintf into the buffer did; returns its
+ * length in bytes.
+ *
+ * Original bug: the original writes past the end of the buffer when the text does not fit; here the text is cut so
+ * that it and its NUL fit (the last byte of the buffer becomes the NUL), and nothing is stored when offset is at or
+ * past the end.
+ */
 export function storeText(buffer: Uint8Array | Int8Array, offset: number, text: string): number {
   const bytes = encodeCp1251(text);
   const room = buffer.length - offset;
@@ -23,13 +26,17 @@ export function storeText(buffer: Uint8Array | Int8Array, offset: number, text: 
   return length;
 }
 
-// A string as the messages carry it: its length in bytes, a space, then the text.
+/** A string as the messages carry it: its length in bytes, a space, then the text. */
 export function lengthPrefixed(text: string): string {
   return format("%lu %s", strlen(text), text);
 }
 
-// Stores a Pascal-style message: the text from buffer[1] and its length (low 8 bits) in buffer[0]. Returns the
-// length.
+/**
+ * Stores a Pascal-style message: the text from buffer[1] and its length (low 8 bits) in buffer[0].
+ *
+ * Returns the
+ * length.
+ */
 export function storeMessage(buffer: Uint8Array | Int8Array, text: string): number {
   const length = storeText(buffer, 1, text);
   buffer[0] = length & 0xff;

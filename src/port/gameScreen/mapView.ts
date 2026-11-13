@@ -38,7 +38,7 @@ export function cellToScreen(screen: CGameScreen, pos: PackedPos): { x: number; 
   return { x, y };
 }
 
-// Map-space (scrolled) screen coordinates to coordinates in the map view on the back buffer.
+/** Map-space (scrolled) screen coordinates to coordinates in the map view on the back buffer. */
 export function viewX(screen: CGameScreen, x: number): number {
   return (((x - screen.scrollX) | 0) + screen.mapViewLeft) | 0;
 }
@@ -336,8 +336,10 @@ export function zoomViewByKey(screen: CGameScreen, keyCode: number) {
   }
 }
 
-// Where to draw on a map object: its cell's point in the map view, moved by the object's offset inside the cell and by
-// mobileDy (a mobile object) or staticDy (any other object).
+/**
+ * Where to draw on a map object: its cell's point in the map view, moved by the object's offset inside the cell and by
+ * mobileDy (a mobile object) or staticDy (any other object).
+ */
 function objectDrawPoint(screen: CGameScreen, object: CMapObject, mobileDy: number, staticDy: number) {
   const { x, y } = cellToScreen(screen, object.getPosition());
   const drawY = viewY(screen, y);
@@ -352,7 +354,7 @@ function objectDrawPoint(screen: CGameScreen, object: CMapObject, mobileDy: numb
   return { x: (drawX + dx) | 0, y: (drawY + dy) | 0 };
 }
 
-// drawMapView, part 1: the visible map blocks, walking the cells diagonally from the top right.
+/** drawMapView, part 1: the visible map blocks, walking the cells diagonally from the top right. */
 function drawMapCells(screen: CGameScreen) {
   let stepX = 0;
   const viewTopY = screen.scrollY;
@@ -396,7 +398,7 @@ function drawMapCells(screen: CGameScreen) {
   }
 }
 
-// drawMapView, part 2: the markers of the selected objects.
+/** drawMapView, part 2: the markers of the selected objects. */
 function drawSelectionMarkers(screen: CGameScreen) {
   const selList = screen.selectionList;
   for (let selected = selList.seek(LIST_OP.FIRST, 0); selected !== 0; selected = selList.seek(LIST_OP.NEXT, 0)) {
@@ -405,7 +407,7 @@ function drawSelectionMarkers(screen: CGameScreen) {
   }
 }
 
-// drawMapView, part 3: one frame of the animation on the order's target, until it has played once.
+/** drawMapView, part 3: one frame of the animation on the order's target, until it has played once. */
 function drawOrderTargetMarker(screen: CGameScreen) {
   const marked = screen.markedObject;
   if (marked !== 0) {
@@ -419,7 +421,7 @@ function drawOrderTargetMarker(screen: CGameScreen) {
   }
 }
 
-// drawMapView, part 4: the selected group's number above each of its objects that is well inside the view.
+/** drawMapView, part 4: the selected group's number above each of its objects that is well inside the view. */
 function drawGroupNumbers(screen: CGameScreen) {
   const groupNum = screen.selectedGroupNumber;
   if (!(groupNum < 0)) {
@@ -439,7 +441,7 @@ function drawGroupNumbers(screen: CGameScreen) {
   }
 }
 
-// drawMapView, part 5: the rubber-band rectangle while it is dragged.
+/** drawMapView, part 5: the rubber-band rectangle while it is dragged. */
 function drawRubberBand(screen: CGameScreen, backBuf: Surface) {
   if (screen.rubberBandState === 2) {
     let left, top, right, bottom;

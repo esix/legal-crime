@@ -18,9 +18,12 @@ import type { CApp } from "../classes.ts";
 const ANNOUNCE_RETRY_MS = 2000;
 const HOUSEKEEPING_PERIOD_MS = 5000;
 
-// The info windows of the licence messages (the original writes the four out one after another): the title string,
-// the body lines (line index, TEXT_GROUP.APP string) and what the OK button does.
-// (A function, so that the constants are read when it runs, not while the modules load.)
+/**
+ * The info windows of the licence messages (the original writes the four out one after another): the title string,
+ * the body lines (line index, TEXT_GROUP.APP string) and what the OK button does.
+ *
+ * (A function, so that the constants are read when it runs, not while the modules load.)
+ */
 const licenceWindows = () => [
     {
         type: DATAGRAM_TYPE.LICENCE_IN_USE, title: 0x30,             // "Alert!"
@@ -170,13 +173,13 @@ export function dispatchListCommPackets(app: CApp): void {
     tickMenusAndNetwork(app);
 }
 
-// Helper (not an original function): the shared tail of the info windows that did not open: deletes the new window.
+/** Helper (not an original function): the shared tail of the info windows that did not open: deletes the new window. */
 function discardNewInfoWindow(infoWin: CInfoWindow) {
     infoWin.destroyInfoWindow();
     crtOperatorDelete(infoWin);
 }
 
-// Helper (not an original function): deletes the open info window and clears the pointer.
+/** Helper (not an original function): deletes the open info window and clears the pointer. */
 function deleteInfoWindow(app: CApp) {
     const openWindow = app.infoWindow;
     if (openWindow) {
@@ -186,12 +189,14 @@ function deleteInfoWindow(app: CApp) {
     app.infoWindow = 0;
 }
 
-// Helper (not an original function): a new CInfoWindow with the title string TEXT_GROUP.APP / strId and an OK button.
+/**
+ * Helper (not an original function): a new CInfoWindow with the title string TEXT_GROUP.APP / strId and an OK button.
+ */
 function newInfoWindow(strId: number) {
     return new CInfoWindow().initInfoWindow(G.stringTable.getString(TEXT_GROUP.APP, strId), 1);
 }
 
-// Helper (not an original function): GAME_DELETED: the error window, while a join is pending.
+/** Helper (not an original function): GAME_DELETED: the error window, while a join is pending. */
 function showGameDeletedWindow(app: CApp) {
     if (app.isJoinPending !== 0) {
         const win = newInfoWindow(0x27);             // "Error!"
@@ -205,7 +210,9 @@ function showGameDeletedWindow(app: CApp) {
     }
 }
 
-// Helper (not an original function): VERSION_TOO_OLD: the error window, whose OK button quits, unless a window is open.
+/**
+ * Helper (not an original function): VERSION_TOO_OLD: the error window, whose OK button quits, unless a window is open.
+ */
 function showVersionTooOldWindow(app: CApp) {
     if (app.infoWindow === 0) {
         const win = newInfoWindow(0x2a);             // "Error!"
@@ -225,7 +232,7 @@ function showVersionTooOldWindow(app: CApp) {
     }
 }
 
-// Helper (not an original function): a licence message (licenceWindows): its window replaces the open one.
+/** Helper (not an original function): a licence message (licenceWindows): its window replaces the open one. */
 function showLicenceWindow(app: CApp, licenceWindow: ReturnType<typeof licenceWindows>[number]) {
     deleteInfoWindow(app);
     const win = newInfoWindow(licenceWindow.title);
@@ -239,9 +246,13 @@ function showLicenceWindow(app: CApp, licenceWindow: ReturnType<typeof licenceWi
     }
 }
 
-// Helper (not an original function): SERVER_PRESENCE, the answer to SERVER_LOGIN (step 3 of the session order in
-// CGameCommunication.ts): an online status shows the player count on the start-net screen and connects the list server
-// link, whose address becomes the sender's. The link then handles the reply.
+/**
+ * Helper (not an original function): SERVER_PRESENCE, the answer to SERVER_LOGIN (step 3 of the session order in
+ * CGameCommunication.ts): an online status shows the player count on the start-net screen and connects the list server
+ * link, whose address becomes the sender's.
+ *
+ * The link then handles the reply.
+ */
 function handleServerPresence(app: CApp, message: CDatagram) {
     const reply = message.readServerPresence();
     if (reply !== null) {

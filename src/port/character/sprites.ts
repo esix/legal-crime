@@ -84,8 +84,10 @@ const ATTACK_SPRITES: Record<SpriteView, SpriteTable> = {
 };
 
 // Original: sub_42d8d0 at 0x42d8d0..0x42e380
-// Sprite index for the current state: picks one of the sprite tables above by the state (dying, idle, walking,
-// attacking) and by how the local player sees the unit, then looks up the unit type.
+/**
+ * Sprite index for the current state: picks one of the sprite tables above by the state (dying, idle, walking,
+ * attacking) and by how the local player sees the unit, then looks up the unit type.
+ */
 export function getSpriteId(character: CCharacter) {
   // Facing offset of the walking and attacking sprites, in the sprite sheets' facing order (not a DIRECTION)
   // (0x42d8d0: a jump table on actionState - 1 for states 1..8; actionState is always an int32, so the switch on the

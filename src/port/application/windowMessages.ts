@@ -48,14 +48,14 @@ export const TIMER_MS_PER_SECOND = 1011;
 // goes on to the open screens after closing the main menu.
 // 0x41b063: WM_CLOSE to hwnd (postCloseToHwnd); 0x41be41: WM_CLOSE to the main window (postCloseToMainWindow).
 
-// 0x41bb74: CD music level from the config, then Welcome.wav
+/** 0x41bb74: CD music level from the config, then Welcome.wav */
 function applyMusicVolumeAndWelcome(app: CApp) {
     const r = app.config.getMusicVolume();
     G.cdAudio.setMusicLevel(r);
     playSound(app, MENU_SOUND.WELCOME, 0);
 }
 
-// 0x41b174: tail of the WM_TIMER handler
+/** 0x41b174: tail of the WM_TIMER handler */
 function finishTimerTick(app: CApp) {
     const infoWin = app.infoWindow;
     if (infoWin) {
@@ -65,12 +65,12 @@ function finishTimerTick(app: CApp) {
     retuneFrameTimer(app);
 }
 
-// 0x41b349: apply musicVolume
+/** 0x41b349: apply musicVolume */
 function applyMusicVolume(app: CApp) {
     G.cdAudio.setMusicLevel(app.musicVolume);
 }
 
-// 0x41bcaf: apply soundVolume to every sound slot
+/** 0x41bcaf: apply soundVolume to every sound slot */
 function applySoundVolume(app: CApp) {
     let i = 0;
     for (;;) {
@@ -82,14 +82,16 @@ function applySoundVolume(app: CApp) {
     }
 }
 
-// Opens a new main menu (WM_KEYDOWN while the video plays, and MCIWNDM_NOTIFYMODE), then
-// applyMusicVolumeAndWelcome; on failure posts WM_CLOSE first.
+/**
+ * Opens a new main menu (WM_KEYDOWN while the video plays, and MCIWNDM_NOTIFYMODE), then
+ * applyMusicVolumeAndWelcome; on failure posts WM_CLOSE first.
+ */
 function openMainMenuWithWelcome(app: CApp, hwnd: Hwnd) {
     openMainMenuOrClose(app, hwnd);
     applyMusicVolumeAndWelcome(app);
 }
 
-// Deletes the video player (the intro video).
+/** Deletes the video player (the intro video). */
 function deleteVideoPlayer(app: CApp) {
     const player = app.videoPlayer;
     if (player) {
@@ -99,7 +101,7 @@ function deleteVideoPlayer(app: CApp) {
     app.videoPlayer = 0;
 }
 
-// Opens a new start-net screen; on failure posts WM_CLOSE to the main window.
+/** Opens a new start-net screen; on failure posts WM_CLOSE to the main window. */
 function openStartNetScreen(app: CApp) {
     const screen = new CStartNetScreen().initStartNetScreen();
     app.startNetScreen = screen;
@@ -127,8 +129,10 @@ export function onTimerMessage(app: CApp, hwnd: Hwnd) {
     tickMenuScreens(app);
 }
 
-// onTimerMessage: runs the world's scheduler tick, if there is a world, and samples its time and sync phase for
-// retuneFrameTimer; returns 1 when the sync phase changed.
+/**
+ * onTimerMessage: runs the world's scheduler tick, if there is a world, and samples its time and sync phase for
+ * retuneFrameTimer; returns 1 when the sync phase changed.
+ */
 function sampleSchedulerTick(app: CApp) {
     let phaseChanged = 0;
     let elapsed = 0;
@@ -148,8 +152,10 @@ function sampleSchedulerTick(app: CApp) {
     return phaseChanged;
 }
 
-// onTimerMessage: the list comm's and the game comm's packets, a pending join and the start-net screen's resends and
-// lobby connection.
+/**
+ * onTimerMessage: the list comm's and the game comm's packets, a pending join and the start-net screen's resends and
+ * lobby connection.
+ */
 function pollNetwork(app: CApp) {
     // Its tail runs the setup screens' network steps (tickMenusAndNetwork), so a network game needs a list comm even on
     // a direct connection: without one, PLAYER_INFO and GAME_SETTINGS stop silently.
@@ -169,8 +175,10 @@ function pollNetwork(app: CApp) {
     }
 }
 
-// onTimerMessage, in a game: notes the game start, ends a game that stopped running (the game end screen), else runs
-// and times the game screen's frame; then finishTimerTick (except when the end screen could not open).
+/**
+ * onTimerMessage, in a game: notes the game start, ends a game that stopped running (the game end screen), else runs
+ * and times the game screen's frame; then finishTimerTick (except when the end screen could not open).
+ */
 function runGameFrame(app: CApp, hwnd: Hwnd, phaseChanged: number) {
     if (app.hasGameStarted === 0) {
         const world = app.world;
@@ -212,7 +220,9 @@ function runGameFrame(app: CApp, hwnd: Hwnd, phaseChanged: number) {
     finishTimerTick(app);
 }
 
-// onTimerMessage, no game running: draws the open menu screens and polls the start-net screen, then finishTimerTick.
+/**
+ * onTimerMessage, no game running: draws the open menu screens and polls the start-net screen, then finishTimerTick.
+ */
 function tickMenuScreens(app: CApp) {
     if (app.scenarioScreen) {
         app.scenarioScreen.drawScreen();

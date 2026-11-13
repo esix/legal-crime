@@ -25,8 +25,10 @@ interface ScanTargets {
 }
 
 // Original: sub_42aa86 at 0x42aa86..0x42b3bd
-// Periodic vision and target scan: rebuilds the vision mask when the unit moved, reveals what it sees, and
-// picks the nearest enemy to act on: as its current order directs, or on its own initiative.
+/**
+ * Periodic vision and target scan: rebuilds the vision mask when the unit moved, reveals what it sees, and
+ * picks the nearest enemy to act on: as its current order directs, or on its own initiative.
+ */
 export function scanSurroundings(character: CCharacter): void {
   if (!followHost(character)) {
     return;
@@ -497,9 +499,11 @@ function moveOffCrowdedCell(character: CCharacter) {
   character.stepInDirection(dir, 0);
 }
 
-// One pass of moveOffCrowdedCell (the original writes the loop twice): the first of the 4 neighbouring cells,
-// starting at direction startDir (0..3), that is a road (and free of idle units, with requireFree); its DIRECTION,
-// or -1.
+/**
+ * One pass of moveOffCrowdedCell (the original writes the loop twice): the first of the 4 neighbouring cells,
+ * starting at direction startDir (0..3), that is a road (and free of idle units, with requireFree); its DIRECTION,
+ * or -1.
+ */
 function findNeighbourRoad(character: CCharacter, startDir: number, requireFree: boolean): number {
   for (let i = 0; i < 4; i++) {
     const cellX = posX(character.mobileCellPos);

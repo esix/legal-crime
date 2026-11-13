@@ -105,8 +105,10 @@ export function recomputeEconomy(player: CPlayer) {
   applyIncomeFactors(player);
 }
 
-// recomputeEconomy: subtracts the salaries of the player's characters from net and adds them to salaryExpenses;
-// returns net.
+/**
+ * recomputeEconomy: subtracts the salaries of the player's characters from net and adds them to salaryExpenses;
+ * returns net.
+ */
 function addSalaries(player: CPlayer, net: number) {
   const characters = player.world.getCategoryList(WORLD_LIST.CHARACTERS);
   for (let character = characters.seek(LIST_OP.FIRST, 0); character !== 0;
@@ -119,9 +121,13 @@ function addSalaries(player: CPlayer, net: number) {
   return net;
 }
 
-// recomputeEconomy: for each of the player's counted businesses, adds its income to net and grossIncome, and its income
-// without the owner bonus and 1 to kindIncome and kindBuildingCount of its illegal kind; totalPropertyValue becomes the
-// sum over all the player's businesses. Returns net.
+/**
+ * recomputeEconomy: for each of the player's counted businesses, adds its income to net and grossIncome, and its income
+ * without the owner bonus and 1 to kindIncome and kindBuildingCount of its illegal kind; totalPropertyValue becomes the
+ * sum over all the player's businesses.
+ *
+ * Returns net.
+ */
 function addBusinessIncome(player: CPlayer, net: number) {
   player.totalPropertyValue = 0;
   const buildings = player.world.getCategoryList(WORLD_LIST.BUILDINGS);
@@ -158,8 +164,10 @@ function addBusinessIncome(player: CPlayer, net: number) {
   return net;
 }
 
-// recomputeEconomy: each kind's market share (kindMarketShare, against all players' kindIncome) and its market share
-// and building count income multiplier (kindIncomeMultiplier).
+/**
+ * recomputeEconomy: each kind's market share (kindMarketShare, against all players' kindIncome) and its market share
+ * and building count income multiplier (kindIncomeMultiplier).
+ */
 function computeMarketShares(player: CPlayer) {
   const totals = new Int32Array(MARKET_KIND_COUNT);   // local int32[5], zeroed (the original zeroes it in a loop)
   const players = player.world.getCategoryList(WORLD_LIST.PLAYERS);
@@ -187,8 +195,10 @@ function computeMarketShares(player: CPlayer) {
   }
 }
 
-// recomputeEconomy: multipliers 1 for LEGAL and TROUBLESHOOTING, then for every kind but LEGAL the rumour,
-// investigation and legalization factors.
+/**
+ * recomputeEconomy: multipliers 1 for LEGAL and TROUBLESHOOTING, then for every kind but LEGAL the rumour,
+ * investigation and legalization factors.
+ */
 function applyIncomeFactors(player: CPlayer) {
   player.kindIncomeMultiplier[ILLEGAL_KIND.LEGAL] = 1;
   player.kindIncomeMultiplier[ILLEGAL_KIND.TROUBLESHOOTING] = 1;

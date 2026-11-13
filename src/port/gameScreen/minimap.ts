@@ -276,10 +276,14 @@ export function plotMinimapObjects(screen: CGameScreen, pixels: PixelRect) {
   drawMinimapViewportFrame(pixels, left, Math.max(top, 0), right, bottom, rgbaFromRgb565(G.minimapFrameColor));
 }
 
-// Minimap colour of a building (WORLD_LIST.BUILDINGS) by its relation: 0 and 4 green (4 is tested by the original but
-// never stored), 1 red, 2 yellow, 3 blue; flashing buildings are black on alternate frames (G.blinkPhase). null (not
-// drawn) for relations above 4. colors is colorTable as RGBA words. Shared by plotMinimapObjectsHalfScale and
-// plotMinimapObjects.
+/**
+ * Minimap colour of a building (WORLD_LIST.BUILDINGS) by its relation: 0 and 4 green (4 is tested by the original but
+ * never stored), 1 red, 2 yellow, 3 blue; flashing buildings are black on alternate frames (G.blinkPhase).
+ *
+ * null (not
+ * drawn) for relations above 4. colors is colorTable as RGBA words. Shared by plotMinimapObjectsHalfScale and
+ * plotMinimapObjects.
+ */
 function minimapBuildingColor(building: CMapObject, colors: number[]) {
     const relation = building.getLocalRelation();
     if ((relation >>> 0) > 4) {
@@ -300,10 +304,14 @@ function minimapBuildingColor(building: CMapObject, colors: number[]) {
     }
 }
 
-// Minimap colour of a unit (WORLD_LIST.CHARACTERS): visible units are coloured by owner (local player: green, or dark
-// green for a collector; nobody: cyan; another player: yellow for relation 2, red otherwise); an invisible unit is
-// drawn only when it is a cop (KIND.COP, cyan). Flashing units are black on alternate frames (G.blinkPhase). null = not
-// drawn. Shared by plotMinimapObjectsHalfScale and plotMinimapObjects.
+/**
+ * Minimap colour of a unit (WORLD_LIST.CHARACTERS): visible units are coloured by owner (local player: green, or dark
+ * green for a collector; nobody: cyan; another player: yellow for relation 2, red otherwise); an invisible unit is
+ * drawn only when it is a cop (KIND.COP, cyan).
+ *
+ * Flashing units are black on alternate frames (G.blinkPhase). null = not
+ * drawn. Shared by plotMinimapObjectsHalfScale and plotMinimapObjects.
+ */
 function minimapUnitColor(unit: CCharacter, world: CWorld, colors: number[]) {
     const flashing = () => G.blinkPhase !== 0 && unit.shouldFlashOnMinimap() !== 0;
     if (unit.isVisible()) {
@@ -328,8 +336,12 @@ function minimapUnitColor(unit: CCharacter, world: CWorld, colors: number[]) {
     return flashing() ? colors[7] : colors[6];
 }
 
-// The minimap viewport frame: top row y = top and bottom row y = bottom from x = left to right + 1, and the side
-// columns x = left and x = right + 1 for the rows in between. Shared by plotMinimapObjectsHalfScale and plotMinimapObjects.
+/**
+ * The minimap viewport frame: top row y = top and bottom row y = bottom from x = left to right + 1, and the side
+ * columns x = left and x = right + 1 for the rows in between.
+ *
+ * Shared by plotMinimapObjectsHalfScale and plotMinimapObjects.
+ */
 function drawMinimapViewportFrame(pixels: PixelRect, left: number, top: number, right: number, bottom: number, color: number) {
     for (let x = left; x < right + 2; x++) {
         pixels.set(x, top, color);

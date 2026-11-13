@@ -16,9 +16,13 @@ import { TEXT_GROUP } from "../textGroups.ts";
 import type { CBusinessBuilding, CCityBlock, CLocalPlayer, CPlayer, CTileSet } from "../classes.ts";
 
 // Original: sub_421370 at 0x421370
-// Sets up the HUD buttons for this building and draws its portrait in the panel: the business type menu while it
-// is open on this building, the owner's buttons on the local player's idle building, else the favour buttons
-// against a seen building of another player (or of no player). shiftHeld is not read.
+/**
+ * Sets up the HUD buttons for this building and draws its portrait in the panel: the business type menu while it
+ * is open on this building, the owner's buttons on the local player's idle building, else the favour buttons
+ * against a seen building of another player (or of no player).
+ *
+ * shiftHeld is not read.
+ */
 export function drawBusinessInfoPanel(building: CBusinessBuilding, surface: CTileSet, shiftHeld: number) {
   // Original bug: the unbounded sprintf calls below can overflow the 0x100-byte buffer and run into other
   // locals; the port formats into JS strings, so nothing is overwritten.
@@ -39,9 +43,13 @@ export function drawBusinessInfoPanel(building: CBusinessBuilding, surface: CTil
   surface.drawSprite(int16(spriteId), HUD_PORTRAIT.X, HUD_PORTRAIT.Y, -1);
 }
 
-// Part of drawBusinessInfoPanel (sub_421370): the open business type menu (BUILDING_COMMAND.MENU_BOOTLEGGING ..
-// MENU_SUPPORT). An "Upgrade to %s" button for each of the first five business types of the menu's illegal kind
-// that fit the block's district and this business's tier and that the owner may open, then "Back".
+/**
+ * Part of drawBusinessInfoPanel (sub_421370): the open business type menu (BUILDING_COMMAND.MENU_BOOTLEGGING ..
+ * MENU_SUPPORT).
+ *
+ * An "Upgrade to %s" button for each of the first five business types of the menu's illegal kind
+ * that fit the block's district and this business's tier and that the owner may open, then "Back".
+ */
 function fillBusinessTypeMenu(building: CBusinessBuilding) {
   let row = 0;
   // (16-bit counters in the original, which 0..160 fit; its do-while loop runs its first pass unconditionally, and 0
@@ -89,10 +97,14 @@ function fillBusinessTypeMenu(building: CBusinessBuilding) {
   setGameHudButton(BUILDING_COMMAND.MENU_BACK, 5, HUD_SPRITE.BACK, label, 0x72);
 }
 
-// Part of drawBusinessInfoPanel (sub_421370): the buttons of the local player's idle building. A legal business offers
-// the five business type menus; an illegal one offers repair while damaged, or sale at full hit points; a training
-// centre that is not yet the recruit base offers "Set as primary training center" (its isIdleOrRecruiting test always
-// passes: the panel calls this only for a building with no command).
+/**
+ * Part of drawBusinessInfoPanel (sub_421370): the buttons of the local player's idle building.
+ *
+ * A legal business offers
+ * the five business type menus; an illegal one offers repair while damaged, or sale at full hit points; a training
+ * centre that is not yet the recruit base offers "Set as primary training center" (its isIdleOrRecruiting test always
+ * passes: the panel calls this only for a building with no command).
+ */
 function fillOwnBuildingButtons(building: CBusinessBuilding) {
   if (building.getIllegalKind() === ILLEGAL_KIND.LEGAL) {
     setGameHudButton(BUILDING_COMMAND.MENU_BOOTLEGGING, 0, HUD_SPRITE.BOOTLEGGING, G.stringTable.getString(TEXT_GROUP.BUSINESS, 1), 0x72);   // "Upgrade to Bootlegging biz"
@@ -135,10 +147,13 @@ function fillOwnBuildingButtons(building: CBusinessBuilding) {
   setGameHudButton(BUILDING_COMMAND.SET_TRAINING_CENTER, 4, HUD_SPRITE.TRAINING_CENTER, label, 0x70);
 }
 
-// Part of drawBusinessInfoPanel (sub_421370): the favour buttons of a building that is not the local player's idle one.
-// Only for a building of another player (or of no player) that the local player has seen as its current type:
-// raid and demolish (an illegal business, with the favours for its district and tier), and brownout (no brownout
-// running).
+/**
+ * Part of drawBusinessInfoPanel (sub_421370): the favour buttons of a building that is not the local player's idle one.
+ *
+ * Only for a building of another player (or of no player) that the local player has seen as its current type:
+ * raid and demolish (an illegal business, with the favours for its district and tier), and brownout (no brownout
+ * running).
+ */
 function fillRivalBuildingButtons(building: CBusinessBuilding) {
   if (building.isOwnedByLocalPlayer()) {
     return;                            // the local player's building with a command running

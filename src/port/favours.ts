@@ -36,9 +36,13 @@ export function getBusinessValueTier(businessIndex: number): number {
     return 2;
 }
 
-// Helper (not an original function): the text of a favour button, as the info panels of CBusinessBuilding and
-// CHotelHQ build it. A point cost (truncated to an int) above 1 picks pluralMsg, formatted with the cost, else
-// singularMsg.
+/**
+ * Helper (not an original function): the text of a favour button, as the info panels of CBusinessBuilding and
+ * CHotelHQ build it.
+ *
+ * A point cost (truncated to an int) above 1 picks pluralMsg, formatted with the cost, else
+ * singularMsg.
+ */
 export function favourButtonText(favour: number, group: number, pluralMsg: number, singularMsg: number): string {
   const favourCost = crtFtolOf(FAVOUR_ACTIONS[favour].points);
   if (favourCost > 1) {
@@ -91,11 +95,15 @@ export const DEMOLISH_FAVOURS: FavourLadderStep[] = [
     { districtClass: DISTRICT_CLASS.SLUM, tier: 2, favour: FAVOUR.DEMOLISH_SLUM_TIER2 },
 ];
 
-// Helper (not an original function): walks a favour ladder as the original's if-chains do. For each rung it calls
-// districtClassOf() and compares the result with the rung's district class, then calls
-// getBusinessValueTier(businessType) and compares it with the rung's tier, then, if tryFavour is given, calls it
-// (hasFavoursFor or spendFavoursFor) with the rung's favour. Each test runs only when the ones before it matched.
-// Returns the first rung where all of them match, or null.
+/**
+ * Helper (not an original function): walks a favour ladder as the original's if-chains do.
+ *
+ * For each rung it calls
+ * districtClassOf() and compares the result with the rung's district class, then calls
+ * getBusinessValueTier(businessType) and compares it with the rung's tier, then, if tryFavour is given, calls it
+ * (hasFavoursFor or spendFavoursFor) with the rung's favour. Each test runs only when the ones before it matched.
+ * Returns the first rung where all of them match, or null.
+ */
 export function findFavourLadderStep(ladder: FavourLadderStep[], districtClassOf: () => number, businessType: number,
     tryFavour?: (favour: number) => number): FavourLadderStep | null {
     for (const step of ladder) {
