@@ -22,7 +22,8 @@ import type { CText } from "../../runtime/mem.ts";
 const SNITCH_PRICE = 200000;
 // Milliseconds after an order voice within which the next order plays the "hurry" voice (QUICK_ORDER_SOUNDS).
 const QUICK_ORDER_WINDOW_MS = 1000;
-// playEventSound SOUND_EVENT.SELECTED: selecting one of the local player's units (0x42d1a7..0x42d23a; type 0 is the default).
+// playEventSound SOUND_EVENT.SELECTED: selecting one of the local player's units (0x42d1a7..0x42d23a; type 0 is the
+// default).
 const OWN_SELECT_SOUNDS: TypeTable = {
     byType: [
         SOUND.THUG_CLICK, SOUND.PISTOL_CLICK, SOUND.THOMPSON_CLICK, SOUND.BOMBMAN_CLICK, SOUND.SNIPER_CLICK,
@@ -31,8 +32,8 @@ const OWN_SELECT_SOUNDS: TypeTable = {
     ],
     other: SOUND.THUG_CLICK,
 };
-// playEventSound SOUND_EVENT.SELECTED: selecting another player's unit (0x42cf5c..0x42cfdf). The hit man uses the bomb man's sound,
-// as in the original.
+// playEventSound SOUND_EVENT.SELECTED: selecting another player's unit (0x42cf5c..0x42cfdf). The hit man uses the bomb
+// man's sound, as in the original.
 const OTHER_SELECT_SOUNDS: TypeTable = {
     byType: [
         SOUND.THUG_CLICK_ENEMY, SOUND.PISTOL_CLICK_ENEMY, SOUND.THOMPSON_CLICK_ENEMY, SOUND.BOMBMAN_CLICK_ENEMY,
@@ -42,7 +43,8 @@ const OTHER_SELECT_SOUNDS: TypeTable = {
     ],
     other: SOUND.THUG_CLICK_ENEMY,
 };
-// playEventSound SOUND_EVENT.ORDER_ACK within QUICK_ORDER_WINDOW_MS of the last order voice (0x42d022..0x42d0a8; the table ends at type 11).
+// playEventSound SOUND_EVENT.ORDER_ACK within QUICK_ORDER_WINDOW_MS of the last order voice (0x42d022..0x42d0a8; the
+// table ends at type 11).
 const QUICK_ORDER_SOUNDS: TypeTable = {
     byType: [
         SOUND.THUG_ORDER_HURRY, SOUND.PISTOL_ORDER_HURRY, SOUND.THOMPSON_ORDER_HURRY, SOUND.BOMBMAN_ORDER_HURRY,

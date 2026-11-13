@@ -357,8 +357,8 @@ function clickCommandButtons(screen: CGameScreen, x: number, y: number): number 
         if ((unit as CMapObject | 0) !== 0) {   // always true (tested above); the cast lets the redundant test compile
           const issueBtn = screen.hudButtons[k];
           do {
-            // getCommandCode returns only 16 bits (the original's upper half is stale); every possible callee reads only
-            // the low 16 bits.
+            // getCommandCode returns only 16 bits (the original's upper half is stale); every possible callee reads
+            // only the low 16 bits.
             unit.issueHudCommand(issueBtn.getCommandCode());
             unit = selection.seek(LIST_OP.NEXT, 0);
           } while (unit);

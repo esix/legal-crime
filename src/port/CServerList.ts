@@ -1,5 +1,5 @@
-// The list of known lobby chat servers ("Who is who" in CGameCommunication.ts), embedded in CApp (the twin of CGameList). Holds a CList (records) of
-// CGameServerEntry items kept sorted by sortMode (SERVER_SORT).
+// The list of known lobby chat servers ("Who is who" in CGameCommunication.ts), embedded in CApp (the twin of
+// CGameList). Holds a CList (records) of CGameServerEntry items kept sorted by sortMode (SERVER_SORT).
 // Original: size 0x14, no vtable.
 // <imports>
 import { CGameServerEntry, CList, DATAGRAM_TYPE } from "./classes.ts";

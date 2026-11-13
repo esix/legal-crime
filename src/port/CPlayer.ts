@@ -1,6 +1,6 @@
 // A player of the game (base CGameObject): cash, income and expenses, bribe shares and totals and favour
-// points per bribed body (army/FBI/politician/police), scheduled economy events, relations to other players, the recruit
-// menu and the favour-paid effects other players can trigger on it (FBI raid, investigation, rumour, ...).
+// points per bribed body (army/FBI/politician/police), scheduled economy events, relations to other players, the
+// recruit menu and the favour-paid effects other players can trigger on it (FBI raid, investigation, rumour, ...).
 // The hourly economy recompute is in player/economy.ts and the timed FBI reports in player/fbiReports.ts.
 // Original: vtable 0x488858, size 0x1d4.
 // <imports>
@@ -859,8 +859,8 @@ export class CPlayer extends CGameObject {
     // Original: sub_432ca0 at 0x432ca0
     /** Returns the player's market share for an illegal kind. */
     getMarketShare(kind: number): number {
-      // Divergence: a kind outside the array gives Infinity (fromDouble and toFloat32 of undefined, so not Math.fround);
-      // the original reads the memory after the array. No shipped episode names such a kind.
+      // Divergence: a kind outside the array gives Infinity (fromDouble and toFloat32 of undefined, so not
+      // Math.fround); the original reads the memory after the array. No shipped episode names such a kind.
       const value = fromDouble(this.kindMarketShare[kind]);
       return toFloat32(value);
     }
@@ -874,10 +874,11 @@ export class CPlayer extends CGameObject {
     // Original: sub_432ce0 at 0x432ce0
     /** Returns the income multiplier for an illegal kind (set by recomputeEconomy in player/economy.ts). */
     getKindMultiplier(kind: number): number {
-      // Divergence: a kind outside the array gives Infinity (fromDouble and toFloat32 of undefined, so not Math.fround);
-      // the original reads the memory after the array. The only caller, CBusinessBuilding.computeIncomeForType, passes
-      // the business's illegal kind and only for a type with income >= 0; the shipped rows of kind 5
-      // (ILLEGAL_KIND.SUPPORT, the one kind past the array) all have a negative income, so none gets here.
+      // Divergence: a kind outside the array gives Infinity (fromDouble and toFloat32 of undefined, so not
+      // Math.fround); the original reads the memory after the array. The only caller,
+      // CBusinessBuilding.computeIncomeForType, passes the business's illegal kind and only for a type with income
+      // >= 0; the shipped rows of kind 5 (ILLEGAL_KIND.SUPPORT, the one kind past the array) all have a negative
+      // income, so none gets here.
       const value = fromDouble(this.kindIncomeMultiplier[kind]);
       return toFloat32(value);
     }

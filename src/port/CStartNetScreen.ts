@@ -43,7 +43,8 @@ function setUpListScrollBar(bar: CScrollBar, step: number, left: number, top: nu
   bar.setIncButtonSrcRects(310, 0, 330, 20, 20);
 }
 
-// CStartNetScreen has no vtable; its member functions are methods of this class (create one with new CStartNetScreen()).
+// CStartNetScreen has no vtable; its member functions are methods of this class (create one with new
+// CStartNetScreen()).
 export class CStartNetScreen {
     backgroundSurface: Surface | 0 = 0;                           // +0x00
     buttonsSurface: Surface | 0 = 0;                              // +0x04

@@ -1,6 +1,6 @@
 // Sound slot ids: the first argument of playGameSound (app.ts) and CApp.playSound.
-// The 0xcd sound slots are loaded from one of two name tables in application/sound.ts: GAME_SOUND_FILES while the game screen
-// is open (CGameScreen loads it on entry and switches back on exit), MENU_SOUND_FILES in the menus. The same id
+// The 0xcd sound slots are loaded from one of two name tables in application/sound.ts: GAME_SOUND_FILES while the game
+// screen is open (CGameScreen loads it on entry and switches back on exit), MENU_SOUND_FILES in the menus. The same id
 // therefore plays a different file in the menus: use MENU_SOUND there. Only the ids the code plays are named.
 // Ids the code plays that have no file in the loaded table (so they are silent) are not named either: 2 (CCop),
 // 0x1d (CPoliceRaidCommand), 0x2c and 0x2d (CPlayer).

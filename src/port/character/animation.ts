@@ -11,8 +11,8 @@ import { SOUND } from "../soundIds.ts";
 // </imports>
 import type { CCharacter, CTileSet } from "../classes.ts";
 
-// Attack animation frames of the thug, pistol man, Thompson man and hit man (drawMobile), indexed [ticksPerSecond][animFrame]; ticksPerSecond is always 3..10
-// (CApp clamps it), animFrame 0..9.
+// Attack animation frames of the thug, pistol man, Thompson man and hit man (drawMobile), indexed
+// [ticksPerSecond][animFrame]; ticksPerSecond is always 3..10 (CApp clamps it), animFrame 0..9.
 const ATTACK_FRAMES_THUG = [
     [], [], [],   // 0..2 never occur
     [1, 3, 4, 0, 0, 0, 0, 0, 0, 0],   // 3

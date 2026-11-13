@@ -58,7 +58,8 @@ function clampIconIntoZone(x: number, y: number): { x: number; y: number } {
   return { x, y };
 }
 
-// CMessageSendWindow has no vtable; its member functions are methods of this class (create one with new CMessageSendWindow()).
+// CMessageSendWindow has no vtable; its member functions are methods of this class (create one with new
+// CMessageSendWindow()).
 export class CMessageSendWindow {
     surface: Surface | 0 = 0;                             // +0x00
     hoveredButton = 0;                                    // +0x04 -1 none, else the button index

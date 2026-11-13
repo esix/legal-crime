@@ -12,7 +12,8 @@ import { LIST_INSERT } from "./ids.ts";
 // A kick is remembered this long.
 const KICK_MEMORY_MS = 600000;
 
-// CKickedGameList has no vtable; its member functions are methods of this class (create one with new CKickedGameList()).
+// CKickedGameList has no vtable; its member functions are methods of this class (create one with new
+// CKickedGameList()).
 export class CKickedGameList {
     entries: CList<CKickedGameEntry> = new CList();   // +0x00 CList
 

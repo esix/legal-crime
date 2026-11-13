@@ -17,7 +17,8 @@ import { LIST_INSERT } from "./ids.ts";
 const KEEPALIVE_PERIOD_MS = 30000;
 const MAX_RESENDS = 5;
 
-// CListServerLink has no vtable; its member functions are methods of this class (create one with new CListServerLink()).
+// CListServerLink has no vtable; its member functions are methods of this class (create one with new
+// CListServerLink()).
 export class CListServerLink {
     pendingPackets: CList<CPendingServerPacket> = new CList();   // +0x00 CList
     sequenceNumber = 0;                                          // +0x10

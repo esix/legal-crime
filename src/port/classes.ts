@@ -37,8 +37,8 @@
 //              CListNode with a cursor; CObList: list of object pointers (CObjectRef); list wrappers such as
 //              CGameList, CServerList, CMapList, CGameSetupPlayerList; CGameTimeValue: a 32-bit game time member.
 //   scheduler  CScheduler (one bucket per game minute) → CCoarseScheduler (10-minute buckets, never built: see
-//              CWorld.initTablesAndTimer; it keeps using its base's cursor fields), their CSchedulerBucket / CCoarseSchedulerBucket lists of CScheduledEvent
-//              (target, time, code).
+//              CWorld.initTablesAndTimer; it keeps using its base's cursor fields), their CSchedulerBucket
+//              / CCoarseSchedulerBucket lists of CScheduledEvent (target, time, code).
 //   streams    CGameInput (_Packet; _File and _Text are dead code), CGameOutput (_Text): commands as text.
 //   packets    CPacket → CPacketAck; CDatagram, CNetAddress, CGameSessionInfo, ... (CRefItem records).
 //   comm       network play: the list servers (CCListCommunication), the lobby chat

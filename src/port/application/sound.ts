@@ -44,7 +44,8 @@ const GAME_SOUND_FILES: (string | 0)[] = [
     "ThompsonResign.wav", "ThugArrive.wav", "ThugClick.wav", "ThugClickEnemy.wav", "ThugDie.wav", "ThugIdle1.wav", "ThugIdle2.wav", "ThugIdle3.wav",
     "ThugIdle4.wav", "ThugIdle5.wav", "ThugOrder.wav", "ThugOrderHurry.wav", "ThugResign.wav",
 ];
-// MENU_SOUND_FILES (pointer table at 0x477a1c) is loaded for the menus (SOUND_SET.MENU or any mode other than GAME / RELEASE); only 7 slots used.
+// MENU_SOUND_FILES (pointer table at 0x477a1c) is loaded for the menus (SOUND_SET.MENU or any mode other than GAME
+// / RELEASE); only 7 slots used.
 const MENU_SOUND_FILES = (() => {
     const t = new Array(SOUND_SLOT_COUNT).fill(0);
     t[MENU_SOUND.BUTTON_CLICK] = "ButtonClick.wav";

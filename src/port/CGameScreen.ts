@@ -13,10 +13,10 @@
 //
 // How it fits in: createGameScreen (application/gameSession.ts) creates it (new CGameScreen().initGameScreen(), then
 // startScreen) once the world reports it is loaded; it keeps a pointer to the world but does not own it. The
-// constructor switches the app's sound slots to the game sounds, destroyGameScreen switches them back. CApp.windowProc's
-// message handlers (application/windowMessages.ts) drive it: runFrame on each WM_TIMER while the app is active and the
-// game has not ended (draws the whole frame into the back buffer; CApp flips it), the mouse and key handlers
-// (onLeftButtonDown, onMouseMove, onKeyDown, ...), and handleObjectNotification for world notifications
+// constructor switches the app's sound slots to the game sounds, destroyGameScreen switches them back.
+// CApp.windowProc's message handlers (application/windowMessages.ts) drive it: runFrame on each WM_TIMER while the app
+// is active and the game has not ended (draws the whole frame into the back buffer; CApp flips it), the mouse and key
+// handlers (onLeftButtonDown, onMouseMove, onKeyDown, ...), and handleObjectNotification for world notifications
 // (WM_WORLD_NOTIFY). Orders from the HUD go to the selected map objects
 // (issueHudCommand, issueHudCommandAtCell), which build commands for CWorld.issueCommand. The screen itself issues only
 // the cancel-recruit command (a CObjectActionCommand to the HQ, BUILDING_COMMAND.CANCEL_RECRUIT); CAllyWindow and

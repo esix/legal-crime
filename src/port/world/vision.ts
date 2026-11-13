@@ -187,7 +187,8 @@ export function computeVisibilityArea(world: CWorld, visBuffer: Uint8Array, pack
     computeVisibilityByRings(world, visBuffer, packedCenter, r);
 }
 
-// Original: sub_4565be at 0x4565be (radius 3), sub_456f8c at 0x456f8c (radius 4), sub_448640 at 0x448640 (radius 8), sub_44e2ec at 0x44e2ec (radius 9)
+// Original: sub_4565be at 0x4565be (radius 3), sub_456f8c at 0x456f8c (radius 4), sub_448640 at 0x448640 (radius 8),
+// sub_44e2ec at 0x44e2ec (radius 9)
 /**
  * Visibility shape of see-through cells within radius r (3, 4, 8 or 9) around the centre.
  *

@@ -280,9 +280,9 @@ export class CPacketAck extends CPacket {
         while (slot !== 0) {
             const playerId = slot.getPlayerId();
             // Original bug: the original can overflow payload here (this byte store and the 0x10-byte copy): the offset
-            // grows by 1 + 0x10 per item with no bound against 0x100, so writes past the payload would hit payloadLength
-            // and the rest of the object. Ported literally, no bounds check: here a byte store past the payload is
-            // dropped and writeSockAddr throws there.
+            // grows by 1 + 0x10 per item with no bound against 0x100, so writes past the payload would hit
+            // payloadLength and the rest of the object. Ported literally, no bounds check: here a byte store past the
+            // payload is dropped and writeSockAddr throws there.
             this.payload[int16(offset)] = playerId & 0xff;
             offset = (offset + 1) & 0xffff;
             const address = slot.getAddress();

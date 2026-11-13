@@ -118,9 +118,9 @@ export class CWorld {
     timerObject: CTurnSyncTimer = NULL;                                                                            // +0x172
     notifyCallback: WorldNotifyCallback | 0 = 0;                                                                   // +0x17a
     notifyContext: CApp | 0 = 0;                                                                                   // +0x17e
-    // Set only by initSinglePlayerWorld (single player, from the 1 the caller passes); 0 in both network constructors. While set,
-    // the world starts its own turns (acknowledgeSyncPhase, markLocalTurnDoneAndBroadcastNext) and adds network
-    // players (addNetworkPlayer); while clear, assignLocalPlayerNumber accepts a number. Not CApp.isHost.
+    // Set only by initSinglePlayerWorld (single player, from the 1 the caller passes); 0 in both network constructors.
+    // While set, the world starts its own turns (acknowledgeSyncPhase, markLocalTurnDoneAndBroadcastNext) and adds
+    // network players (addNetworkPlayer); while clear, assignLocalPlayerNumber accepts a number. Not CApp.isHost.
     startsOwnTurns = 0;                                                                                            // +0x182
     isNetworkGame: 0 | 1 = 0;                                                                                      // +0x186 issued commands go to commandOutput, see issueCommand
     localPlayerNumber = 0;                                                                                         // +0x18a int16
@@ -135,8 +135,8 @@ export class CWorld {
     startPositions = new Uint32Array(200);                                                                         // +0x1a8 uint32[200], packed cells of the map's start positions (setStartPositions)
     startPositionCount = 0;                                                                                        // +0x4c8 int16
     isRandomStart = 0;                                                                                             // +0x4ca int16
-    // commandOutput, commandInput: set by initHostWorld and initJoiningWorld (the only classes they create); initSinglePlayerWorld
-    // leaves them 0
+    // commandOutput, commandInput: set by initHostWorld and initJoiningWorld (the only classes they create);
+    // initSinglePlayerWorld leaves them 0
     commandOutput: CGameOutput_Text | 0 = 0;                                                                       // +0x4ce
     commandInput: CGameInput_Packet | 0 = 0;                                                                       // +0x4d2
     // The local player's income split in percent (float32), indexed by bribe body: 0 kept (savings), 1 army, 2 FBI,
@@ -855,7 +855,8 @@ export class CWorld {
                             const pos = packPos(cellX, cellY);
                             if (this.isCellInMapBounds(pos)) {
                                 const road = this.getStaticObjectAt(pos);
-                                // The grid holds only static map objects, and of those only CRoad / CRoad_S return STRUCTURE_KIND.ROAD.
+                                // The grid holds only static map objects, and of those only CRoad / CRoad_S return
+                                // STRUCTURE_KIND.ROAD.
                                 if ((road.getStructureKind() | 0) === STRUCTURE_KIND.ROAD && road.getFirstOccupant() === 0 &&
                                     (!unrestrictedOnly || !(road as CRoad).isRestrictedRoad())) {
                                     return road as CRoad;
@@ -1113,7 +1114,8 @@ export class CWorld {
         for (let i = 0; i < 6; i++) {
             this.legalizationLevels[i] = 0;
         }
-        // No comm returns a non-zero error, so the else is unreachable; a new comm that did would swap the game's scheduler.
+        // No comm returns a non-zero error, so the else is unreachable; a new comm that did would swap the game's
+        // scheduler.
         if (uint16(queryCommError()) === 0) {
             const sched = new CScheduler().initScheduler();
             this.scheduler = sched;

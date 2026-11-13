@@ -9,8 +9,8 @@
 //                                a SockAddrIn
 //   four dwords by value         pack16(family, port), addr, the two sin_zero dwords (initNetPlayerSlot,
 //                                initPacketAckFromAddr)
-// So address compares use >>> 0 or | 0 to suit the sides. Do not unify them: CApp embeds the Uint8Array, so its shape is
-// in the state digest.
+// So address compares use >>> 0 or | 0 to suit the sides. Do not unify them: CApp embeds the Uint8Array, so its shape
+// is in the state digest.
 // <imports>
 import { csbyte, int16, localRef, rd16u, rd32, wr16, wr32 } from "../runtime/mem.ts";
 import { WSACleanup, WSAStartup, gethostbyname, gethostname, inet_addr, ioctlsocket, socket } from "../runtime/win32.ts";

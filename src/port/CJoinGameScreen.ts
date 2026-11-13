@@ -26,7 +26,8 @@ import type { CAppConfig, CCListCommunication, CGameList, GameCommunication } fr
 // The starting cash shown until the host's game settings arrive (the new-game screen's default: 4 x 50000).
 const DEFAULT_STARTING_CASH = 200000;
 
-// CJoinGameScreen has no vtable; its member functions are methods of this class (create one with new CJoinGameScreen()).
+// CJoinGameScreen has no vtable; its member functions are methods of this class (create one with new
+// CJoinGameScreen()).
 export class CJoinGameScreen {
     backgroundSurface: Surface | 0 = 0;        // +0x00
     buttonSurface: Surface | 0 = 0;            // +0x04

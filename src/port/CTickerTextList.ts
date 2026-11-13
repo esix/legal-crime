@@ -8,7 +8,8 @@ import { TEXT_GROUP } from "./textGroups.ts";
 // </imports>
 import type { CDatagram } from "./classes.ts";
 
-// CTickerTextList has no vtable; its member functions are methods of this class (create one with new CTickerTextList()).
+// CTickerTextList has no vtable; its member functions are methods of this class (create one with new
+// CTickerTextList()).
 export class CTickerTextList {
     messages: CList<CTickerText> = new CList();   // +0x00 CList
     selectedIndex = 0;                            // +0x10

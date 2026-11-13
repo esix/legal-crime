@@ -1,6 +1,6 @@
-// UDP communication with the discovery, licence and list servers ("Who is who" in CGameCommunication.ts): owns the socket
-// and a network thread, an outgoing and an incoming message queue guarded by a mutex and the lists of licence and list
-// servers, and runs the licence handshake. Messages are CDatagram objects.
+// UDP communication with the discovery, licence and list servers ("Who is who" in CGameCommunication.ts): owns the
+// socket and a network thread, an outgoing and an incoming message queue guarded by a mutex and the lists of licence
+// and list servers, and runs the licence handshake. Messages are CDatagram objects.
 // See also: CListServerLink (reliable sends), application/listServer.ts (dispatch), the network map in
 // CGameCommunication.ts.
 // Original: size 0x194, no vtable.
@@ -35,13 +35,15 @@ export const LICENCE_ID_FIRST_CHECKED = 2500;
 export const LICENCE_CHECKSUM_MODULUS = 12345;
 const LICENCE_MODULUS = 0x78b9aa25;
 
-// sendToDiscoveryOrLicenceServer sends these two type ranges (the licence server's replies and handshake) to the message's own address.
+// sendToDiscoveryOrLicenceServer sends these two type ranges (the licence server's replies and handshake) to the
+// message's own address.
 const LICENCE_REPLY_TYPES_FIRST = 0x14;
 const LICENCE_REPLY_TYPES_LAST = DATAGRAM_TYPE.LOGOUT_ACK;
 const LICENCE_HANDSHAKE_TYPES_FIRST = DATAGRAM_TYPE.LICENCE_RESPONSE;
 const LICENCE_HANDSHAKE_TYPES_LAST = DATAGRAM_TYPE.LICENCE_CHALLENGE;
 
-// CCListCommunication has no vtable; its member functions are methods of this class (create one with new CCListCommunication()).
+// CCListCommunication has no vtable; its member functions are methods of this class (create one with new
+// CCListCommunication()).
 export class CCListCommunication {
     socket = 0;                                            // +0x00 SOCKET, -1 when closed
     discoveryServerHostName = "";                          // +0x04 int8[256]
@@ -589,7 +591,8 @@ export class CCListCommunication {
       for (;;) {
         if (this.lockQueues()) {
           if (resendCounter > 40) {
-            // re-send the discovery request; while no counts have arrived, every fourth time to the next discovery server
+            // re-send the discovery request; while no counts have arrived, every fourth time to the next discovery
+            // server
             hostRetry = (hostRetry + 1) | 0;
             if (expectedAddrs < 1 && hostRetry > 3) {
               hostRetry = 0;

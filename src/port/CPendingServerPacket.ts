@@ -61,7 +61,8 @@ export class CPendingServerPacket extends CRefItem {
      */
     matchesPendingPacketSequence(packet: CDatagram): 0 | 1 {
         // This would be uninitialised in the original only if the first read failed, which cannot happen: the stored
-        // packet is always one of types SERVER_LOGIN..GAME_ANNOUNCE_WITH_HOST with length >= 6. The 0 is never observed.
+        // packet is always one of types SERVER_LOGIN..GAME_ANNOUNCE_WITH_HOST with length >= 6. The 0 is never
+        // observed.
         const pendingSeq = (this.packet as CDatagram).readServerSequence() ?? 0;
         const packetSeq = packet.readServerSequence();
         if (packetSeq !== null && pendingSeq === packetSeq) {

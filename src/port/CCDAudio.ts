@@ -116,8 +116,8 @@ export class CCDAudio {
         return 0;
       }
       this.deviceId = openParms.deviceId >>> 0;
-      // MCI_SET_PARMS.dwCallback (+0x0) and dwAudio (+0x8) are never written (stack garbage) and never read: flags 0x400
-      // (MCI_SET_TIME_FORMAT) only, no MCI_NOTIFY (0x1) or MCI_SET_AUDIO (0x800). Kept as 0.
+      // MCI_SET_PARMS.dwCallback (+0x0) and dwAudio (+0x8) are never written (stack garbage) and never read: flags
+      // 0x400 (MCI_SET_TIME_FORMAT) only, no MCI_NOTIFY (0x1) or MCI_SET_AUDIO (0x800). Kept as 0.
       const setParms = new Uint8Array(0xc); // MCI_SET_PARMS
       wr32(setParms, 4, MCI_FORMAT_TMSF);   // dwTimeFormat
       err = mciSendCommandA(this.deviceId, MCI_SET, MCI_SET_TIME_FORMAT, setParms);

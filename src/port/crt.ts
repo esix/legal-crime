@@ -5,9 +5,8 @@
 // format and cString (printf to a JS string, a char* as text), scanFields (scanf over a character source),
 // ctypeFlags and CTYPE (the ctype table), crtDoubleToUint32Of / crtFloorOf (the float conversions on a JS number) and
 // crtMul64 / crtDiv64 (the 64-bit helpers with their operands in natural order); scanText ports sscanf but returns
-// the values instead of storing them. The
-// internal library routines they depend on (_doprnt, _doscan, the float hooks, strtod, ...) are module-local
-// helpers. Every x87 ST value is an X87 (runtime/x87.ts).
+// the values instead of storing them. The internal library routines they depend on (_doprnt, _doscan, the float hooks,
+// strtod, ...) are module-local helpers. Every x87 ST value is an X87 (runtime/x87.ts).
 //
 // Simplifications: objects are JS objects, zeroed by their class field initialisers and freed by the garbage collector,
 // so delete / free are no-ops (classes.ts, "Construction"); unbounded string copies are ported literally but cannot
@@ -1155,7 +1154,8 @@ type FewerFields<T extends unknown[]> = T extends [...infer Init, unknown] ? Ini
  * What scanFields returns for format F: count and values, each value undefined where it was not assigned. When count
  * is the number of values, all of them were assigned, so a test of count narrows values. For example
  * ScanResult<"%d %s"> is { count: 2; values: [number, string] } | { count: 1 | 0 | -1; values: [number | undefined,
- * string | undefined] }. A format that is not a literal gives count: number and values: (number | string | undefined)[].
+ * string | undefined] }. A format that is not a literal gives count: number and values:
+ * (number | string | undefined)[].
  */
 export type ScanResult<F extends string> = string extends F
     ? { count: number; values: (number | string | undefined)[] }

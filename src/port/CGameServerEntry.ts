@@ -1,5 +1,6 @@
-// A lobby chat server, built from a LIST_RECORD record; a CRefItem with tag 0. Not a "game server" (CCUDPGameServerComm):
-// the start-net screen talks to `address` (an embedded SOCKADDR_IN) with the port NET_PORT.LOBBY.
+// A lobby chat server, built from a LIST_RECORD record; a CRefItem with tag 0. Not a "game server"
+// (CCUDPGameServerComm): the start-net screen talks to `address` (an embedded SOCKADDR_IN) with the port
+// NET_PORT.LOBBY.
 // Original: vtable 0x48e48c, size 0xcc.
 // <imports>
 import { int16 } from "../runtime/mem.ts";

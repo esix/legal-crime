@@ -14,9 +14,10 @@
 // the old one; teardownGameSession deletes the game, new-game and join-game screens, the world and (unless kept)
 // the comm object.
 // Game start: CApp creates the CWorld (initSinglePlayerWorld for a single-player episode, initHostWorld /
-// initJoiningWorld for a network game) and registers onWorldLoadNotify. When the world signals NOTIFY.WORLD_LOADED, createGameScreen switches the
-// callback to forwardWorldNotify, creates the CGameScreen and, when hosting, issues a CStartGameControl. The game's
-// end is polled each frame (step 3 of the frame in port_main.ts), which then opens the CGameEndScreen.
+// initJoiningWorld for a network game) and registers onWorldLoadNotify. When the world signals NOTIFY.WORLD_LOADED,
+// createGameScreen switches the callback to forwardWorldNotify, creates the CGameScreen and, when hosting, issues a
+// CStartGameControl. The game's end is polled each frame (step 3 of the frame in port_main.ts), which then opens the
+// CGameEndScreen.
 // Where the parts live: windowProc stays here and hands the larger messages to application/windowMessages.ts
 // (with retuneFrameTimer); application/sound.ts has the sound slots, gameSession.ts the world callbacks,
 // createGameScreen and teardownGameSession, netSession.ts the network game startup, listServer.ts the list-server

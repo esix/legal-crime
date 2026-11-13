@@ -40,7 +40,8 @@ const SCEN_BUTTONS = [
 const SCEN_INDEX_UP = { left: 729, top: 99, right: 776, bottom: 124 };
 const SCEN_INDEX_DOWN = { left: 729, top: 426, right: 776, bottom: 451 };
 
-// CScenarioScreen has no vtable; its member functions are methods of this class (create one with new CScenarioScreen()).
+// CScenarioScreen has no vtable; its member functions are methods of this class (create one with new
+// CScenarioScreen()).
 export class CScenarioScreen {
     backgroundSurface: Surface | 0 = 0;   // +0x00
     buttonSurface: Surface | 0 = 0;       // +0x04

@@ -36,7 +36,8 @@ function placeSlider(slider: CScrollBar, barTop: number) {
   slider.setIncButtonSrcRects(60, 168, 80, 188, 20);
 }
 
-// CPreferencesScreen has no vtable; its member functions are methods of this class (create one with new CPreferencesScreen()).
+// CPreferencesScreen has no vtable; its member functions are methods of this class (create one with new
+// CPreferencesScreen()).
 export class CPreferencesScreen {
     backgroundSurface: Surface | 0 = 0;      // +0x00
     buttonSurface: Surface | 0 = 0;          // +0x04

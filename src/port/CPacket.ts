@@ -610,8 +610,8 @@ export class CPacket extends CRefItem {
       if (pos < 0) return result(0);
       mapName = copyCountedUnchecked(buf, pos, fieldLen);
       pos = (pos + ((fieldLen + 1) | 0)) | 0;
-      // A negative n1 can move the position before the start of the payload (into the CPacket header); a byte view cannot
-      // represent that pointer.
+      // A negative n1 can move the position before the start of the payload (into the CPacket header); a byte view
+      // cannot represent that pointer.
       if (pos < 0) {
         throw new Error('CPacket.readGameSettingsMessage: position before the start of payload');
       }
@@ -620,8 +620,8 @@ export class CPacket extends CRefItem {
       if (pos < 0) return result(0);
       description = copyCountedUnchecked(buf, pos, fieldLen);
       pos = (pos + ((fieldLen + 1) | 0)) | 0;
-      // A negative n2 can move the position before the start of the payload (into the CPacket header); a byte view cannot
-      // represent that pointer.
+      // A negative n2 can move the position before the start of the payload (into the CPacket header); a byte view
+      // cannot represent that pointer.
       if (pos < 0) {
         throw new Error('CPacket.readGameSettingsMessage: position before the start of payload');
       }
@@ -657,8 +657,8 @@ export class CPacket extends CRefItem {
       if (pos < 0) return fail();
       sender = copyCountedUnchecked(buf, pos, fieldLen);
       pos = (pos + ((fieldLen + 1) | 0)) | 0;
-      // A negative n1 can move the position before the start of the payload (into the CPacket header); a byte view cannot
-      // represent that pointer.
+      // A negative n1 can move the position before the start of the payload (into the CPacket header); a byte view
+      // cannot represent that pointer.
       if (pos < 0) {
         throw new Error('CPacket.readTargetedChatMessage: position before the start of payload');
       }

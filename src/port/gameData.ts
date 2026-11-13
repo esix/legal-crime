@@ -150,7 +150,8 @@ export const UNIT_TYPES: UnitType[] = [
       attackRadius: 1, scatterChance: 0,  visionRadius: 8, walkVisionRadius: 7, reloadTime: 0,   canFireFromCar: 0 },
 ];
 
-// Command button hotkey characters, indexed by HUD command id (bytes at 0x4842d4): 'G' 'A' 'E' 'S' 'F' 'T' 'C' 0 'P' 'U' 'N' 'N' 'N'
+// Command button hotkey characters, indexed by HUD command id (bytes at 0x4842d4): 'G' 'A' 'E' 'S' 'F' 'T' 'C' 0 'P'
+// 'U' 'N' 'N' 'N'
 // Stored by CHudButton.setCommand and never read; the keys are KEY_ACTIONS (gameScreen/keyboard.ts), where S and P
 // recruit and O is patrol.
 export const COMMAND_HOTKEYS: number[] = [71, 65, 69, 83, 70, 84, 67, 0, 80, 85, 78, 78, 78];

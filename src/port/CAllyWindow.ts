@@ -21,9 +21,9 @@ import type { CLocalPlayer, CPlayer, CWorld } from "./classes.ts";
 // picture is drawn at its left, top.
 const OK_BUTTON = { left: 250, top: 498, right: 350, bottom: 523 };
 const CANCEL_BUTTON = { left: 450, top: 498, right: 550, bottom: 523 };
-// The four drop zones { left, top, right, bottom } (at 0x48e1e8, 16-byte rows), as AllyWin.bmp labels them: top row = the player
-// does not cooperate with us (its relation to us is ENEMY), bottom row = it does; left column = we do not cooperate
-// (OK sends RELATION.ENEMY), right column = we do (RELATION.ALLY).
+// The four drop zones { left, top, right, bottom } (at 0x48e1e8, 16-byte rows), as AllyWin.bmp labels them: top row
+// = the player does not cooperate with us (its relation to us is ENEMY), bottom row = it does; left column = we do not
+// cooperate (OK sends RELATION.ENEMY), right column = we do (RELATION.ALLY).
 const ZONES = [
   { left: 228, top: 197, right: 356, bottom: 304 },   // 0: top left
   { left: 403, top: 197, right: 531, bottom: 304 },   // 1: top right
