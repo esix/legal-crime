@@ -66,7 +66,8 @@ export class CBusinessBuilding extends CStaticObject {
     unusedB0 = 0;                       // +0xb0 only zeroed by the constructor
     businessType = 0;                   // +0xb4 index into BUSINESS_TYPES
     unusedTimeB8 = new CGameTimeValue(); // +0xb8 CGameTimeValue
-    incomePercent = 0;                  // +0xbc int16, always 100 (the constructor and WEEKLY_RESET), so the income factor is 1.0
+    // Always 100 (the constructor and WEEKLY_RESET), so the income factor is 1.0
+    incomePercent = 0;                  // +0xbc int16
     incomePercentF = 0;                 // +0xc0 float, copy of incomePercent; never read
     currentCommand: CCommand | 0 = 0;   // +0xc4 a running repair, upgrade or recruitment
     buildingAnimFrame = 0;              // +0xc8

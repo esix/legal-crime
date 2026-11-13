@@ -21,7 +21,8 @@ export const STATS_COUNTER = {
 
 export class CAppStats {
     playerNames: string[] = new Array(20).fill("");                            // +0x00 int8[20][21]
-    players: (CPlayer | 0 | -1)[] = new Array(20).fill(0);                     // +0x1a4 ptr[20], -1 marks a cleared slot
+    // -1 marks a cleared slot
+    players: (CPlayer | 0 | -1)[] = new Array(20).fill(0);                     // +0x1a4 ptr[20]
     cashHistory = Array.from({ length: 20 }, () => new Int32Array(31));        // +0x1f4 int32[20][31]
     incomeHistory = Array.from({ length: 20 }, () => new Int32Array(31));      // +0xba4 int32[20][31]
     unitCountHistory = Array.from({ length: 20 }, () => new Int32Array(31));   // +0x1554 int32[20][31]

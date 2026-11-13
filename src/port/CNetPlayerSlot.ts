@@ -47,7 +47,8 @@ export class CNetPlayerSlot extends CRefItem {
     listedMark = 0;                                      // +0x74 int16
     peerAddress = new SockAddrIn();                      // +0x78 SOCKADDR_IN
     playerId = 0;                                        // +0x88 int8
-    senderId = 0;                                        // +0x89 int8, this player's own id, stamped into the packets sent to the slot
+    // This player's own id, stamped into the packets sent to the slot
+    senderId = 0;                                        // +0x89 int8
     roundTripSamples = new Int32Array(10);               // +0x8c int32[10]
     pingSentTicks = new Int32Array(10);                  // +0xb4 int32[10]
     pingRingIndex = 0;                                   // +0xdc

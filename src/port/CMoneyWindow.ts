@@ -48,7 +48,8 @@ function toggleRecipient(recipients: CList<CMoneyRecipient>, row: number) {
 
 export class CMoneyWindow {
     surface: Surface | 0 = 0;                               // +0x00
-    hoveredButton = 0;                                      // +0x04 0 none, 1 OK, 2 Cancel (unlike the other screens, which use -1 for none)
+    // 0 none, 1 OK, 2 Cancel (unlike the other screens, which use -1 for none)
+    hoveredButton = 0;                                      // +0x04
     world: CWorld = NULL;                                   // +0x08 set by the constructor
     amountSlider = new CScrollBar();                        // +0x0c CScrollBar
     recipientItems: CList<CMoneyRecipient> = new CList();   // +0xac CList

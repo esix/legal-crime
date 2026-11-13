@@ -57,7 +57,8 @@ export class CCUDPGameServerComm implements GameCommunication {
     nextSendSequence = 0;                               // +0x134
     receiveSequence = 0;                                // +0x138
     queuedGamePacketCount = 0;                          // +0x13c
-    keepAliveInterval = 0;                              // +0x140 written (constructor, setKeepAliveInterval), never read: no keep-alives are sent
+    // Written (constructor, setKeepAliveInterval), never read: no keep-alives are sent
+    keepAliveInterval = 0;                              // +0x140
     retryTimeouts = new Int32Array(3);                  // +0x144 int32[3]
     sendWindow = 0;                                     // +0x150
     receiveQueue: CList<CPacketAck> = new CList();      // +0x154 CList

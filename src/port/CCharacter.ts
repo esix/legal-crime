@@ -202,7 +202,8 @@ export class CCharacter extends CMobileObject {
     exposedTime = 0;                             // +0xd8
     idleFidgetCount = 0;                         // +0xdc int16
     lastVoiceTick = 0;                           // +0xe0
-    visionMask: Uint8Array = NULL;               // +0xe4 allocated by the constructor: (2R+1)^2 bytes for the maximum vision radius R
+    // Allocated by the constructor: (2R+1)^2 bytes for the maximum vision radius R
+    visionMask: Uint8Array = NULL;               // +0xe4
     visionCenterX = 0;                           // +0xe8 int16
     visionCenterY = 0;                           // +0xea int16
     visionMaskRadius = 0;                        // +0xec int16

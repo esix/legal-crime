@@ -109,11 +109,15 @@ export class CMapSetupControl extends CControl {
     mapWidth = 0;                                                              // +0x12 int16
     randomSeed = 0;                                                            // +0x14 int16
     blockRecordCount = 0;                                                      // +0x16 int16
-    blockRecordCursor = 0;                                                     // +0x18 int16, next free blockRecords slot while chunks are appended
+    // Next free blockRecords slot while chunks are appended
+    blockRecordCursor = 0;                                                     // +0x18 int16
     startPointCount = 0;                                                       // +0x1a int16
-    startPointCursor = 0;                                                      // +0x1c int16, next free startPoints slot while chunks are appended
-    blockRecords = Array.from({ length: 5000 }, () => new MapBlockRecord());   // +0x1e MapBlockRecord[5000], MAX_BLOCK_RECORDS (5000) entries
-    startPoints = Array.from({ length: 200 }, () => new MapStartPoint());      // +0x754e MapStartPoint[200], MAX_START_POINTS (200) entries
+    // Next free startPoints slot while chunks are appended
+    startPointCursor = 0;                                                      // +0x1c int16
+    // MAX_BLOCK_RECORDS (5000) entries
+    blockRecords = Array.from({ length: 5000 }, () => new MapBlockRecord());   // +0x1e MapBlockRecord[5000]
+    // MAX_START_POINTS (200) entries
+    startPoints = Array.from({ length: 200 }, () => new MapStartPoint());      // +0x754e MapStartPoint[200]
     alliedVictoryMode = 0;                                                     // +0x7870
     startingMoney = 0;                                                         // +0x7874
 

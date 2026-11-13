@@ -171,7 +171,8 @@ export abstract class CMobileObject extends CMapObject {
     // stepInDirection call its addOccupant at once, which crashes the original on a 0 host.
     hostObject: CMapObject = NULL;   // +0x28
     mobileCellPos: PackedPos = 0;    // +0x2c packed x | y << 16
-    unused30 = 0;                    // +0x30 written (0; two 16-bit halves in the original) by the constructor, never read
+    // Written (0; two 16-bit halves in the original) by the constructor, never read
+    unused30 = 0;                    // +0x30
     stepCountdown = 0;               // +0x34 int16
     animFrame = 0;                   // +0x38
 

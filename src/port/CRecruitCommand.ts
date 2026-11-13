@@ -50,7 +50,8 @@ const RECRUIT_EVENT = {
 
 // vtable 0x4839d4
 export class CRecruitCommand extends CCommand {
-    recruitSite: CHotelHQ | CBusinessBuilding | 0 = 0;   // +0x28 the HQ or a training centre, resolved from actorIds[0] at the start
+    // The HQ or a training centre, resolved from actorIds[0] at the start
+    recruitSite: CHotelHQ | CBusinessBuilding | 0 = 0;   // +0x28
     recruitUnitType = 0;                                 // +0x2c index into UNIT_TYPES
     startTime = new CGameTimeValue();                    // +0x30 CGameTimeValue
     endTime = new CGameTimeValue();                      // +0x34 CGameTimeValue

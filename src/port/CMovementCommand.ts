@@ -47,14 +47,15 @@ const POSITION_HISTORY_LENGTH = 6;
 
 // vtable 0x480bac
 export class CMovementCommand extends CCommand {
-    actor: CMobileObject | 0 = 0;                                                    // +0x28
-    destination: CMapObject | 0 = 0;                                                 // +0x2c
-    actorStartPos: PackedPos = 0;                                                            // +0x30 packed x | y << 16
-    isDetouring = 0;                                                                 // +0x34
-    detourWaypoint: PackedPos = 0;                                                           // +0x38 packed x | y << 16
-    positionHistory = Array.from({ length: 6 }, () => new PositionHistoryEntry());   // +0x3c PositionHistoryEntry[6], the last 6 positions, newest first
-    moveStartTime = new CGameTimeValue();                                            // +0x54 CGameTimeValue
-    resumeStepPending = 0;                                                           // +0x58
+    actor: CMobileObject | 0 = 0;           // +0x28
+    destination: CMapObject | 0 = 0;        // +0x2c
+    actorStartPos: PackedPos = 0;           // +0x30 packed x | y << 16
+    isDetouring = 0;                        // +0x34
+    detourWaypoint: PackedPos = 0;          // +0x38 packed x | y << 16
+    // The last 6 positions, newest first
+    positionHistory = Array.from({ length: 6 }, () => new PositionHistoryEntry());   // +0x3c PositionHistoryEntry[6]
+    moveStartTime = new CGameTimeValue();   // +0x54 CGameTimeValue
+    resumeStepPending = 0;                  // +0x58
     // Original: sub_4278b5 at 0x4278b5
     /**
      * Constructor (CMovementCommand).

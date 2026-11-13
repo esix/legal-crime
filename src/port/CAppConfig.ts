@@ -44,7 +44,8 @@ export class CAppConfig {
     localAddress = "";                                    // +0x368 int8[80]
     currentEpisode = 0;                                   // +0x3b8
     highestEpisode = 0;                                   // +0x3bc
-    hostAddress = "";                                     // +0x3c0 int8[80], only ever "" (see CApp.shouldUseServerComm)
+    // Only ever "" (see CApp.shouldUseServerComm)
+    hostAddress = "";                                     // +0x3c0 int8[80]
     serverPort = 0;                                       // +0x410 int16
     usageCounters = new Int16Array(4);                    // +0x412 int16[4]
     usageFlags = new Int16Array(4);                       // +0x41a int16[4]

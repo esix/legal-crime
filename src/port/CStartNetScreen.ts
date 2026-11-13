@@ -53,7 +53,9 @@ export class CStartNetScreen {
     palette = 0;                                                  // +0x08 only zeroed by the constructor
     hoveredButton = 0;                                            // +0x0c START_NET_BUTTON, -1 none
     hasChosenSession = 0;                                         // +0x10
-    isListServerConnected = 0;                                    // +0x14 the app's list-server link state (G.app.isListServerConnected()), refreshed by the constructor and checkServerReachable
+    // The app's list-server link state (G.app.isListServerConnected()), refreshed by the constructor and
+    // checkServerReachable
+    isListServerConnected = 0;                                    // +0x14
     silentTickCount = 0;                                          // +0x18
     isUnreachableWindowShown = 0;                                 // +0x1c
     sessionScrollBar = new CScrollBar();                          // +0x20 CScrollBar
@@ -62,14 +64,16 @@ export class CStartNetScreen {
     tickerMessages = new CTickerTextList();                       // +0xc8 CTickerTextList
     animFrame = 0;                                                // +0xdc
     lastAnimTick = 0;                                             // +0xe0
-    serverList: CServerList = NULL;                               // +0xe4 set by the constructor (the app's embedded server list)
+    // Set by the constructor (the app's embedded server list)
+    serverList: CServerList = NULL;                               // +0xe4
     serverScrollBar = new CScrollBar();                           // +0xe8 CScrollBar
     isServerListOpen = 0;                                         // +0x188
     onlinePlayerCount = 0;                                        // +0x18c
     serverStatus = 0;                                             // +0x190 int16
     lobbyScrollBar = new CScrollBar();                            // +0x194 CScrollBar
     chatInput = new CTextWidget();                                // +0x234 CTextWidget
-    lobbySlot = 0;                                                // +0x27c int16, 0 once this client joined the lobby chat, else -1
+    // 0 once this client joined the lobby chat, else -1
+    lobbySlot = 0;                                                // +0x27c int16
     keepaliveCounter = 0;                                         // +0x280
     pruneCounter = 0;                                             // +0x284
     chatLines: CList<CLobbyChatLine> = new CList();               // +0x288 CList
