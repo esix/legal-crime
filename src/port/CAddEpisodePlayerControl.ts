@@ -14,7 +14,11 @@ export class CAddEpisodePlayerControl extends CAddPlayerControl {
     episodeFileId = 0;      // +0x7e int16
 
     // Original: sub_4043d0 at 0x4043d0
-    // Execute. The event code is never read.
+    /**
+     * Execute.
+     *
+     * The event code is never read.
+     */
     onTimerEvent(eventCode: number) {
       const startPos = this.world.pickFreeStartPosition();
       if (startPos === null) {

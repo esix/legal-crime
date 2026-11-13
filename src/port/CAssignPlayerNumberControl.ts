@@ -21,21 +21,25 @@ export class CAssignPlayerNumberControl extends CControl {
     }
 
     // Original: sub_404930 at 0x404930
-    // Execute. The event code is not used.
+    /**
+     * Execute.
+     *
+     * The event code is not used.
+     */
     onTimerEvent(eventCode: number) {
       this.world.assignLocalPlayerNumber(this.sessionId, this.playerNumber);
       return 1;
     }
 
     // Original: sub_404950 at 0x404950
-    // Serializes the control.
+    /** Serializes the control. */
     writeToStream(stream: CGameOutput) {
       stream.writeInt32(this.sessionId);
       stream.writeInt16(this.playerNumber);
     }
 
     // Original: sub_404980 at 0x404980
-    // Deserializes the control.
+    /** Deserializes the control. */
     readFromStream(stream: CGameInput) {
       this.sessionId = stream.readInt32();
       this.playerNumber = stream.readInt16();

@@ -306,8 +306,10 @@ export class CCListCommunication {
       }
     }
 
-    // Helper (not an original function): without LCData.bin: copies the first licence server's address to
-    // licenceServerAddress and sets the low word of G.versionAndUnlicensedFlag (the unlicensed flag) to 1.
+    /**
+     * Helper (not an original function): without LCData.bin: copies the first licence server's address to
+     * licenceServerAddress and sets the low word of G.versionAndUnlicensedFlag (the unlicensed flag) to 1.
+     */
     private continueWithoutLicence(): void {
       const addrItem = this.licenceServerList.moveFirst();
       if (addrItem !== 0) {
@@ -320,7 +322,9 @@ export class CCListCommunication {
       G.versionAndUnlicensedFlag = setLo16(G.versionAndUnlicensedFlag, 1);
     }
 
-    // Helper (not an original function): reads the licence id and the six licence words from LCData.bin, and closes it.
+    /**
+     * Helper (not an original function): reads the licence id and the six licence words from LCData.bin, and closes it.
+     */
     private readLicenceFile(licenceFile: TextFile, licenceWords: Int32Array): void {
       const [licenceId, ...words] = licenceFile.scanValues("%ld \n %lu \n %lu \n %lu \n %lu \n %lu \n %lu").values;
       if (licenceId !== undefined) {
@@ -334,15 +338,19 @@ export class CCListCommunication {
       licenceFile.close();
     }
 
-    // Helper (not an original function): queues a CONNECT_STATUS message for the screens, when the mutex can be taken.
+    /**
+     * Helper (not an original function): queues a CONNECT_STATUS message for the screens, when the mutex can be taken.
+     */
     private postConnectStatus(connectStatus: number): void {
       const msg = new CDatagram().initDatagram();
       msg.buildConnectStatus(connectStatus);
       this.postIfLocked(msg);
     }
 
-    // The handshake's end with a message for the screens: waits for the mutex as long as it takes, then queues msg on
-    // the incoming queue and releases the mutex.
+    /**
+     * The handshake's end with a message for the screens: waits for the mutex as long as it takes, then queues msg on
+     * the incoming queue and releases the mutex.
+     */
     postAndFinish(msg: CDatagram) {
       let locked;
       do {
@@ -352,14 +360,14 @@ export class CCListCommunication {
       this.unlockQueues();
     }
 
-    // The same with a new LICENCE_UNVERIFIED message (no licence server answered).
+    /** The same with a new LICENCE_UNVERIFIED message (no licence server answered). */
     postUnverifiedAndFinish() {
       const msg = new CDatagram().initDatagram();
       msg.buildLicenceUnverified();
       this.postAndFinish(msg);
     }
 
-    // Queues msg on the incoming queue when the mutex can be taken; else deletes it.
+    /** Queues msg on the incoming queue when the mutex can be taken; else deletes it. */
     postIfLocked(msg: CDatagram) {
       if (this.lockQueues()) {
         this.incomingQueue.insertItem(LIST_INSERT.BACK, msg);
@@ -553,8 +561,12 @@ export class CCListCommunication {
       this.runMainLoop();
     }
 
-    // Helper (not an original function): phase 1 of the network thread: the discovery of the list and licence servers
-    // (step 1 of the session order in CGameCommunication.ts). Sets isRunning.
+    /**
+     * Helper (not an original function): phase 1 of the network thread: the discovery of the list and licence servers
+     * (step 1 of the session order in CGameCommunication.ts).
+     *
+     * Sets isRunning.
+     */
     private runDiscoveryPhase(): void {
       let discoveryDone = false;
       let pollCount = 0;
@@ -640,8 +652,10 @@ export class CCListCommunication {
       }
     }
 
-    // Helper (not an original function): points discoveryServerAddress at the config's server serverIdx, by name or
-    // dotted quad.
+    /**
+     * Helper (not an original function): points discoveryServerAddress at the config's server serverIdx, by name or
+     * dotted quad.
+     */
     private resolveDiscoveryServer(serverIdx: number): void {
       // Original bug: the original can overflow discoveryServerHostName (char[0x100]) here.
       this.discoveryServerHostName = G.app.getConfig().getServerAddress(serverIdx);
@@ -656,8 +670,10 @@ export class CCListCommunication {
       }
     }
 
-    // Helper (not an original function): the main loop of the network thread, while isRunning: the queues under the
-    // mutex, then the keep-alive and the repeated licence check reply.
+    /**
+     * Helper (not an original function): the main loop of the network thread, while isRunning: the queues under the
+     * mutex, then the keep-alive and the repeated licence check reply.
+     */
     private runMainLoop(): void {
       let lastKeepAlive = -KEEPALIVE_PERIOD_MS;                // so the first keep-alive is due at once
       let pollCount = 0;
@@ -697,8 +713,10 @@ export class CCListCommunication {
       }
     }
 
-    // Helper (not an original function): sends the outgoing queue (to the local list server when it has a port, else to
-    // the list servers); a message that cannot be sent is logged and dropped, and ends the sending for this round.
+    /**
+     * Helper (not an original function): sends the outgoing queue (to the local list server when it has a port, else to
+     * the list servers); a message that cannot be sent is logged and dropped, and ends the sending for this round.
+     */
     private sendOutgoingQueue(): void {
       let msg: CDatagram | 0 = this.outgoingQueue.moveFirst();
       while (msg !== 0) {
@@ -721,8 +739,10 @@ export class CCListCommunication {
       }
     }
 
-    // Helper (not an original function): handles every message received: a LICENCE_CHECK is answered, a LICENCE_REPLY
-    // clears challengeWord, and the others go to the incoming queue.
+    /**
+     * Helper (not an original function): handles every message received: a LICENCE_CHECK is answered, a LICENCE_REPLY
+     * clears challengeWord, and the others go to the incoming queue.
+     */
     private handleReceivedMessages(): void {
       let msg: CDatagram | 0;
       while ((msg = this.receiveDatagram()) !== 0) {
@@ -744,7 +764,7 @@ export class CCListCommunication {
       }
     }
 
-    // Helper (not an original function): every list server is marked inactive until its next LIST_SERVER_STATUS.
+    /** Helper (not an original function): every list server is marked inactive until its next LIST_SERVER_STATUS. */
     private markListServersInactive(): void {
       let listServer = this.listServerList.moveFirst();
       while (listServer !== 0) {
@@ -753,8 +773,10 @@ export class CCListCommunication {
       }
     }
 
-    // Helper (not an original function): the KEEPALIVE, to the local list server when it has a port, else to the list
-    // servers.
+    /**
+     * Helper (not an original function): the KEEPALIVE, to the local list server when it has a port, else to the list
+     * servers.
+     */
     private sendKeepAliveToListServers(): void {
       const msg = new CDatagram().initDatagram();
       msg.buildKeepalive();
@@ -766,8 +788,12 @@ export class CCListCommunication {
       msg.destroy(1);
     }
 
-    // Sends the whole message to address `to` with sendto: 1 when sendto reports the message's length, else 0. (Not
-    // an original function: the step every destination of the three send methods below repeats.)
+    /**
+     * Sends the whole message to address `to` with sendto: 1 when sendto reports the message's length, else 0.
+     *
+     * (Not
+     * an original function: the step every destination of the three send methods below repeats.)
+     */
     sendWhole(message: CDatagram, to: SockAddrIn): 0 | 1 {
       const len = message.getPayloadLength();
       const buf = message.getPayloadBytes();
@@ -1055,8 +1081,10 @@ export class CCListCommunication {
     }
 }
 
-// Helper (not an original function): the checksum of the licence file: the first five licence words, modulo
-// LICENCE_CHECKSUM_MODULUS.
+/**
+ * Helper (not an original function): the checksum of the licence file: the first five licence words, modulo
+ * LICENCE_CHECKSUM_MODULUS.
+ */
 function licenceChecksum(licenceWords: Int32Array): number {
   let checksum = 0;
   // checksum of the first five licence words: odd indices count once, even indices ten times
@@ -1072,9 +1100,13 @@ function licenceChecksum(licenceWords: Int32Array): number {
   return (checksum >>> 0) % LICENCE_CHECKSUM_MODULUS;
 }
 
-// The body of addLicenceServerFromMessage and addListServerFromMessage (the original has two identical copies):
-// builds a CNetAddress for the address read from the message and appends it to the list unless an item with the
-// same address (sinAddr) and port (sinPort) is already there; otherwise deletes it. The message is always deleted.
+/**
+ * The body of addLicenceServerFromMessage and addListServerFromMessage (the original has two identical copies):
+ * builds a CNetAddress for the address read from the message and appends it to the list unless an item with the
+ * same address (sinAddr) and port (sinPort) is already there; otherwise deletes it.
+ *
+ * The message is always deleted.
+ */
 function addAddressIfNew(list: CList<CNetAddress>, message: CDatagram, address: { host: string; port: number } | null): void {
   if (address !== null) {
     const addrItem = new CNetAddress().initNetAddress();

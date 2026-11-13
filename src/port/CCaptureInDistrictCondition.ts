@@ -12,8 +12,10 @@ export class CCaptureInDistrictCondition extends CVictoryCondition {
     districtClass = 0;         // +0x08 DISTRICT_CLASS
 
     // Original: sub_4638d0 at 0x4638d0
-    // Walks the world's building list; returns 1 for the first business (KIND.BUSINESS) owned by this player whose
-    // illegal kind is neither LEGAL nor SUPPORT and whose district class matches; else 0.
+    /**
+     * Walks the world's building list; returns 1 for the first business (KIND.BUSINESS) owned by this player whose
+     * illegal kind is neither LEGAL nor SUPPORT and whose district class matches; else 0.
+     */
     isEpisodeEndMet(world: CWorld): 0 | 1 {
       const objList = world.getCategoryList(WORLD_LIST.BUILDINGS);
       let obj = objList.seek(LIST_OP.FIRST, 0);
@@ -38,7 +40,7 @@ export class CCaptureInDistrictCondition extends CVictoryCondition {
     }
 
     // Original: sub_463960 at 0x463960
-    // Returns 1 if this condition belongs to the given player.
+    /** Returns 1 if this condition belongs to the given player. */
     isVictoryFor(player: CPlayer | 0): 0 | 1 {
       if (this.player === player) {
         return 1;

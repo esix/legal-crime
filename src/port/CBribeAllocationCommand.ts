@@ -15,7 +15,11 @@ const PARAM_SCALE = 1000;
 
 export class CBribeAllocationCommand extends CCommand {
     // Original: sub_428851 at 0x428851
-    // Execute: applies the five shares to the issuing player. eventCode is never read.
+    /**
+     * Execute: applies the five shares to the issuing player.
+     *
+     * eventCode is never read.
+     */
     onTimerEvent(eventCode: number) {
       const player = this.getIssuingPlayer();
       if (!player) {

@@ -13,9 +13,13 @@ import type { PackedPos } from "./world/pos.ts";
 // </imports>
 import type { CStaticObject, CWorld } from "./classes.ts";
 
-// Helper (not an original function): the business cell of initCityBlock, which the original writes out for each of
-// the cell codes B, C, M and H. Creates a CBusinessBuilding without an owner, of a random legal business type of the
-// block's district and the given tier (pickRandomBusinessType).
+/**
+ * Helper (not an original function): the business cell of initCityBlock, which the original writes out for each of
+ * the cell codes B, C, M and H.
+ *
+ * Creates a CBusinessBuilding without an owner, of a random legal business type of the
+ * block's district and the given tier (pickRandomBusinessType).
+ */
 function createBusinessCell(block: CCityBlock, cellPos: PackedPos, tier: number): CBusinessBuilding {
     const business = new CBusinessBuilding();
     const district = CCityBlock.prototype.getDistrictClass.call(block);
@@ -28,10 +32,14 @@ export class CCityBlock extends CBlockBase {
     blockType = 0;   // +0x64 int16, index into BLOCK_TYPES
     unused66 = 0;    // +0x66 int16, only zeroed by initCityBlock
     // Original: sub_420790 at 0x420790
-    // Returns the sprite index of a cell, packedCell = {int16 x (lo), int16 y (hi)}: spriteBase + (x - x0) * height +
-    // (height - 1 - (y - y0)). The block's sprites are column-major, each column from the bottom row up.
-    // Only the low 16 bits of the result are defined, and every caller reads only those: in the original the upper
-    // bits come from stale register halves, and its "- 1" is an add of 0xffff to the low word.
+    /**
+     * Returns the sprite index of a cell, packedCell = {int16 x (lo), int16 y (hi)}: spriteBase + (x - x0) * height +
+     * (height - 1 - (y - y0)).
+     *
+     * The block's sprites are column-major, each column from the bottom row up.
+     * Only the low 16 bits of the result are defined, and every caller reads only those: in the original the upper
+     * bits come from stale register halves, and its "- 1" is an add of 0xffff to the low word.
+     */
     getCellSpriteIndex(packedCell: PackedPos) {
         let index = packedCell & 0xffff;
         index = (index - int16(this.cellRangeX)) | 0;
@@ -46,7 +54,7 @@ export class CCityBlock extends CBlockBase {
     }
 
     // Original: sub_4208d0 at 0x4208d0
-    // Returns the district class of the block type.
+    /** Returns the district class of the block type. */
     getDistrictClass() {
         return BLOCK_TYPES[int16(this.blockType)].districtClass;
     }

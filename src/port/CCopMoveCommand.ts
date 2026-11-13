@@ -15,7 +15,7 @@ export class CCopMoveCommand extends CMovementCommand {
     declare actor: CCop;               // set by the constructor, never cleared
     declare destination: CMapObject;   // set by the constructor, never changed
     // Original: sub_423ee0 at 0x423ee0
-    // Execute.
+    /** Execute. */
     onTimerEvent(eventCode: number) {
       if (int16(eventCode) === FACTORY_EVENT.EXECUTE) {
         // replace the actor's current command

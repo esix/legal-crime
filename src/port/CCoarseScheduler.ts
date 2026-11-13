@@ -25,7 +25,7 @@ export class CCoarseScheduler extends CScheduler {
     slotPages: (CCoarseSchedulerBucket[] | 0)[][] = NULL;   // +0x28 set by the constructor and never cleared
     currentSlot = 0;                                        // +0x2c
     // Original: sub_416fc8 at 0x416fc8
-    // Returns the first event of the current bucket.
+    /** Returns the first event of the current bucket. */
     getCurrentEvent() {
         const idx = (Math.imul(this.currentHour, SLOTS_PER_HOUR) + this.currentSlot) | 0;
         const bucket = (this.slotPages[0][this.currentDay] as CCoarseSchedulerBucket[])[idx];
@@ -33,7 +33,7 @@ export class CCoarseScheduler extends CScheduler {
     }
 
     // Original: sub_416ff3 at 0x416ff3
-    // Counts the pending events from the cursor to the last slot of the cursor hour.
+    /** Counts the pending events from the cursor to the last slot of the cursor hour. */
     countPendingEventsInHour() {
         let result = 0;
         const slot = this.currentSlot;
@@ -56,7 +56,7 @@ export class CCoarseScheduler extends CScheduler {
     }
 
     // Original: sub_417080 at 0x417080
-    // Advances the cursor hour, wrapping into day and page; resets cursorMinute.
+    /** Advances the cursor hour, wrapping into day and page; resets cursorMinute. */
     advanceCursorHour() {
         this.cursorHour = (this.cursorHour + 1) >>> 0;
         if (this.cursorHour > SCHED_LAST_HOUR) {
@@ -72,7 +72,7 @@ export class CCoarseScheduler extends CScheduler {
     }
 
     // Original: sub_4170b2 at 0x4170b2
-    // Advances slot / hour / day to the next non-empty bucket of page 0, freeing each day left behind.
+    /** Advances slot / hour / day to the next non-empty bucket of page 0, freeing each day left behind. */
     advanceToNextEvent() {
         const dayBuckets = this.slotPages[0][this.currentDay];
         if (dayBuckets) {
@@ -112,7 +112,7 @@ export class CCoarseScheduler extends CScheduler {
     }
 
     // Original: sub_417202 at 0x417202
-    // Deletes the current event of the current bucket, then advances to the next event.
+    /** Deletes the current event of the current bucket, then advances to the next event. */
     removeCurrentEvent() {
         const idx = (Math.imul(this.currentHour, SLOTS_PER_HOUR) + this.currentSlot) | 0;
         const bucket = (this.slotPages[0][this.currentDay] as CCoarseSchedulerBucket[])[idx];
@@ -123,7 +123,7 @@ export class CCoarseScheduler extends CScheduler {
     }
 
     // Original: sub_417242 at 0x417242
-    // Removes every event of target from every bucket of every page, then advances to the next event.
+    /** Removes every event of target from every bucket of every page, then advances to the next event. */
     removeEventsFor(target: CGameObject) {
         for (let i = 0; i < SCHED_PAGE_COUNT; i++) {
             for (let j = 0; j < SCHED_DAYS_PER_PAGE; j++) {
@@ -139,7 +139,7 @@ export class CCoarseScheduler extends CScheduler {
     }
 
     // Original: sub_4172d7 at 0x4172d7
-    // Schedules an event at time (in minutes); the stored time is rounded down to a multiple of 10.
+    /** Schedules an event at time (in minutes); the stored time is rounded down to a multiple of 10. */
     scheduleEvent(target: CGameObject, code: number, time: number) {
         const seconds = localRef(Math.imul(time, SCHED_SECONDS_PER_MINUTE));
         // The original does not check gmtime's result for NULL here.

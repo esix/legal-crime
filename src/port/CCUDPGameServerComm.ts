@@ -267,7 +267,7 @@ export class CCUDPGameServerComm implements GameCommunication {
       } while (this.isThreadRunning !== 0);
     }
 
-    // Helper (not an original function): one round of the network thread, with the mutex held.
+    /** Helper (not an original function): one round of the network thread, with the mutex held. */
     private runRound(): void {
       if (this.isPingEnabled !== 0) {
         if ((readTickCount() | 0) > ((this.lastPingTick + PING_INTERVAL_MS) | 0)) {

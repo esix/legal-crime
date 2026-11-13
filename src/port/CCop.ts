@@ -109,8 +109,12 @@ export class CCop extends CMobileObject {
     }
 
     // Original: sub_423c50 at 0x423c50
-    // Cancels the assigned command. As in CCharacter, the original calls CGameObject's version (sub_414f55) directly,
-    // skipping CMapObject.onRemovedFromWorld (no NOTIFY.SELECTION_REMOVED). Do not turn this into super.
+    /**
+     * Cancels the assigned command.
+     *
+     * As in CCharacter, the original calls CGameObject's version (sub_414f55) directly,
+     * skipping CMapObject.onRemovedFromWorld (no NOTIFY.SELECTION_REMOVED). Do not turn this into super.
+     */
     onRemovedFromWorld() {
       CGameObject.prototype.onRemovedFromWorld.call(this);
       const cmd = this.assignedCommand;
@@ -120,7 +124,7 @@ export class CCop extends CMobileObject {
     }
 
     // Original: sub_423c70 at 0x423c70
-    // Scans the 25x25 cells around the cop (COP_SCAN_RADIUS along each axis).
+    /** Scans the 25x25 cells around the cop (COP_SCAN_RADIUS along each axis). */
     scanSurroundings(): void {
       const state = this.pursuitState;
       if (state === COP_PURSUIT.RACKET_REPORTED) {

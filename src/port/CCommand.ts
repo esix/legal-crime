@@ -112,7 +112,7 @@ export class CCommand extends CFactoryObject {
     }
 
     // Original: sub_426b50 at 0x426b50
-    // The issuing player, then the actor ids, the target ids and the params (see writeArgList).
+    /** The issuing player, then the actor ids, the target ids and the params (see writeArgList). */
     writeToStream(stream: CGameOutput) {
       stream.writeInt32(this.issuingPlayerId & 0xffff);
       writeArgList(stream, this.actorIds, this.actorCount, (id) => id & 0xffff);
@@ -121,11 +121,14 @@ export class CCommand extends CFactoryObject {
     }
 
     // Original: sub_426c60 at 0x426c60
-    // The issuing player, the actors, the targets and the parameters; each list is a 16-bit count and that many
-    // 32-bit numbers (actor and target ids keep their low words).
-    // Original bug: a negative count makes the original request a huge size. Its operator new returns NULL on failure
-    // instead of throwing, and the size wraps for counts -1/-2, so the result is either NULL or a small block; the
-    // fill loop is skipped either way. Here `new Int16Array(negative)` throws a RangeError.
+    /**
+     * The issuing player, the actors, the targets and the parameters; each list is a 16-bit count and that many
+     * 32-bit numbers (actor and target ids keep their low words).
+     *
+     * Original bug: a negative count makes the original request a huge size. Its operator new returns NULL on failure
+     * instead of throwing, and the size wraps for counts -1/-2, so the result is either NULL or a small block; the
+     * fill loop is skipped either way. Here `new Int16Array(negative)` throws a RangeError.
+     */
     readFromStream(stream: CGameInput) {
       this.issuingPlayerId = stream.readInt32() & 0xffff;
       this.actorCount = stream.readInt16();
@@ -152,8 +155,12 @@ export class CCommand extends CFactoryObject {
     }
 
     // Original: sub_426da4 at 0x426da4
-    // Checks that the issuing player is alive, every actor is alive and owned by that player, and every target is
-    // alive. Returns 1 if valid, else 0.
+    /**
+     * Checks that the issuing player is alive, every actor is alive and owned by that player, and every target is
+     * alive.
+     *
+     * Returns 1 if valid, else 0.
+     */
     validateCommand(): 0 | 1 {
       const player = this.world.getObjectById(this.issuingPlayerId) as CPlayer | 0;
       if (!player) {
@@ -233,7 +240,7 @@ export class CCommand extends CFactoryObject {
       return (this.params as Int32Array)[i];
     }
 
-    // The setters store as the list's element type (int16 ids, int32 params).
+    /** The setters store as the list's element type (int16 ids, int32 params). */
     setActorId(i: number, id: number) {
       (this.actorIds as Int16Array)[i] = id;
     }

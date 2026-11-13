@@ -10,8 +10,11 @@ import type { CCadillac, CCharacter, CMapObject, CWorld } from "./classes.ts";
 // vtable 0x485514
 export class CBoardCarCommand extends CUnitOrderCommand {
     // Original: sub_42ed10 at 0x42ed10
-    // Boards the actor into the first car among its host's occupants that accepts it, then finishes the command.
-    // The inherited cancelCommand runs it too (see CMovementCommand).
+    /**
+     * Boards the actor into the first car among its host's occupants that accepts it, then finishes the command.
+     *
+     * The inherited cancelCommand runs it too (see CMovementCommand).
+     */
     finishCommand() {
       const mover = this.actor;
       if (mover) {

@@ -15,7 +15,11 @@ const HQ_PRICE = 1000000;
 // vtable 0x483c0c
 export class CBuildHQCommand extends CCommand {
     // Original: sub_428901 at 0x428901
-    // Execute. The event code is not used.
+    /**
+     * Execute.
+     *
+     * The event code is not used.
+     */
     onTimerEvent(eventCode: number) {
       if (this.param(0) === 1) {
         const player = this.getIssuingPlayer() as CPlayer;

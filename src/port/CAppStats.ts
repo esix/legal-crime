@@ -164,8 +164,10 @@ export class CAppStats {
     }
 }
 
-// recordSamples: all 31 columns are used, so the history is compacted to half resolution: each pair of columns is
-// averaged into the first 15, column 30 moves to 15 and the rest is cleared.
+/**
+ * recordSamples: all 31 columns are used, so the history is compacted to half resolution: each pair of columns is
+ * averaged into the first 15, column 30 moves to 15 and the rest is cleared.
+ */
 function compactHistoryColumns(stats: CAppStats) {
   // All 31 columns are used: average each pair of columns into the first 15, move column 30 to 15 and clear
   // the rest. (The original steps byte offsets; the row loop tests playerCount * 0x7c > row * 0x7c.)
@@ -200,8 +202,10 @@ function compactHistoryColumns(stats: CAppStats) {
   stats.sampleColumn = 15;
 }
 
-// recordSamples: one sample of every tracked player into the current column (a running average over the column's
-// samples).
+/**
+ * recordSamples: one sample of every tracked player into the current column (a running average over the column's
+ * samples).
+ */
 function sampleTrackedPlayers(stats: CAppStats, world: CWorld, playerList: CObList<CPlayer>) {
   let playerObj: CPlayer | 0;
   let row = 0;

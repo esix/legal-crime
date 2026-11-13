@@ -34,8 +34,12 @@ export class CAddPlayerControl extends CControl {
     }
 
     // Original: sub_404098 at 0x404098
-    // Execute. eventCode is never read. Players other than the local machine's own become plain CPlayer
-    // objects.
+    /**
+     * Execute.
+     *
+     * eventCode is never read. Players other than the local machine's own become plain CPlayer
+     * objects.
+     */
     onTimerEvent(eventCode: number) {
       const startPos = this.world.pickFreeStartPosition();
       if (startPos === null) {
@@ -124,7 +128,7 @@ export class CAddPlayerControl extends CControl {
     }
 
     // Original: sub_4042c6 at 0x4042c6
-    // Serializes the control: player id (int16), kind (int8), name.
+    /** Serializes the control: player id (int16), kind (int8), name. */
     writeToStream(stream: CGameOutput) {
       stream.writeInt16(this.createdPlayerId);
       stream.writeInt8(this.createdPlayerKind);
@@ -132,7 +136,7 @@ export class CAddPlayerControl extends CControl {
     }
 
     // Original: sub_4042f5 at 0x4042f5
-    // Deserializes the control (see writeToStream).
+    /** Deserializes the control (see writeToStream). */
     readFromStream(stream: CGameInput) {
       this.createdPlayerId = stream.readInt16();
       this.createdPlayerKind = stream.readInt8();

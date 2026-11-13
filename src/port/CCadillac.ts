@@ -95,7 +95,11 @@ export class CCadillac extends CCharacter {
     }
 
     // Original: sub_42ef07 at 0x42ef07
-    // Command panel plus portrait. shiftHeld is never read.
+    /**
+     * Command panel plus portrait.
+     *
+     * shiftHeld is never read.
+     */
     drawInfoPanel(surface: CTileSet, shiftHeld: number) {
       setCarButtons(this);
       const sprite = this.getPortraitSprite();
@@ -103,14 +107,22 @@ export class CCadillac extends CCharacter {
     }
 
     // Original: sub_42f003 at 0x42f003
-    // Command panel without portrait. shiftHeld is never read.
+    /**
+     * Command panel without portrait.
+     *
+     * shiftHeld is never read.
+     */
     drawGroupPanel(surface: CTileSet, shiftHeld: number) {
       setCarButtons(this);
       return;
     }
 
     // Original: sub_42f0e0 at 0x42f0e0
-    // Command request; commandId is a 16-bit value. UNIT_COMMAND.UNLOAD queues a CObjectActionCommand.
+    /**
+     * Command request; commandId is a 16-bit value.
+     *
+     * UNIT_COMMAND.UNLOAD queues a CObjectActionCommand.
+     */
     issueHudCommand(commandId: number) {
       const cmd = int16(commandId);
       if (!this.canExecuteCommand(cmd)) {
@@ -124,7 +136,7 @@ export class CCadillac extends CCharacter {
     }
 
     // Original: sub_42f138 at 0x42f138
-    // Command at a cell (cellPos packed x | y << 16).
+    /** Command at a cell (cellPos packed x | y << 16). */
     issueHudCommandAtCell(commandId: number, cellPos: PackedPos) {
       const target = this.world.getStaticObjectAt(cellPos);
       if (!this.canExecuteCommand(commandId)) {
@@ -150,8 +162,10 @@ export class CCadillac extends CCharacter {
     }
 
     // Original: sub_42f1d3 at 0x42f1d3
-    // Returns 1 when the car belongs to the local player, is alive and the command is GO_TO, or UNLOAD with
-    // passengers aboard.
+    /**
+     * Returns 1 when the car belongs to the local player, is alive and the command is GO_TO, or UNLOAD with
+     * passengers aboard.
+     */
     canExecuteCommand(commandId: number): 0 | 1 {
       if (!this.isOwnedByLocalPlayer()) {
         return 0;
@@ -171,7 +185,7 @@ export class CCadillac extends CCharacter {
     }
 
     // Original: sub_42f220 at 0x42f220
-    // Same logic as canExecuteCommand (separate code in the original).
+    /** Same logic as canExecuteCommand (separate code in the original). */
     hasCommandButton(commandId: number): 0 | 1 {
       if (!this.isOwnedByLocalPlayer()) {
         return 0;
@@ -191,8 +205,12 @@ export class CCadillac extends CCharacter {
     }
 
     // Original: sub_42f270 at 0x42f270
-    // killer is the attacker or 0. Plays Crash.wav if visible, schedules CHARACTER_EVENT.DEATH_ANIMATION, damages the passengers
-    // and unloads them.
+    /**
+     * Wrecks the car: its death animation starts and the passengers are hurt and unloaded.
+     *
+     * killer is the attacker or 0. Plays Crash.wav if visible, schedules CHARACTER_EVENT.DEATH_ANIMATION, damages the
+     * passengers and unloads them.
+     */
     onDestroyed(killer: CMapObject | 0): void {
       const host = this.getHostObject();
       // killer is not null-checked here, as in the original
@@ -261,7 +279,11 @@ export class CCadillac extends CCharacter {
     }
 
     // Original: sub_42f475 at 0x42f475
-    // On UNIT_COMMAND.UNLOAD it unloads the passengers. sender is never read.
+    /**
+     * On UNIT_COMMAND.UNLOAD it unloads the passengers.
+     *
+     * sender is never read.
+     */
     onObjectAction(commandId: number, sender: CPlayer | 0) {
       if (int16(commandId) === UNIT_COMMAND.UNLOAD) {
         this.unloadPassengers();
@@ -270,8 +292,12 @@ export class CCadillac extends CCharacter {
     }
 
     // Original: sub_42f494 at 0x42f494
-    // Neither argument is read. Decrements stepCountdown by 3 (clamped at 0); if the low word of getAnimationKind() is
-    // an ANIMATION_KIND, animFrame is reset.
+    /**
+     * Animation tick.
+     *
+     * Neither argument is read. Decrements stepCountdown by 3 (clamped at 0); if the low word of getAnimationKind() is
+     * an ANIMATION_KIND, animFrame is reset.
+     */
     advanceAnimation(tileSet: CTileSet, force: number) {
       if (this.stepCountdown > 0) {
         this.stepCountdown = int16(this.stepCountdown - 3);
@@ -288,7 +314,7 @@ export class CCadillac extends CCharacter {
     }
 
     // Original: sub_42f4e0 at 0x42f4e0
-    // Returns 1 if any live passenger is in combat, otherwise the CCharacter result.
+    /** Returns 1 if any live passenger is in combat, otherwise the CCharacter result. */
     isInCombat(): 0 | 1 {
       for (let slot = 0; slot < CADILLAC_SEATS; slot++) {
         const passenger = this.passengers[slot];
@@ -302,7 +328,7 @@ export class CCadillac extends CCharacter {
     }
 
     // Original: sub_42f540 at 0x42f540
-    // (The original stores the offsets through pointers.)
+    /** (The original stores the offsets through pointers.) */
     getDrawOffset(fromOwnCell: number): { dx: number; dy: number } {
       // The divisors are never 0: getAppTicksPerSecond returns 3..10.
       const offX = (Math.imul(this.stepCountdown, 20) / getAppTicksPerSecond()) | 0;

@@ -15,8 +15,10 @@ export class CBusinessCountCondition extends CVictoryCondition {
     illegalKind = 0;           // +0x0c ILLEGAL_KIND
 
     // Original: sub_463a40 at 0x463a40
-    // Counts (16-bit) the businesses (KIND.BUSINESS) of WORLD_LIST.BUILDINGS owned by this player with this
-    // illegal kind; returns 1 if the required count (signed 16-bit) <= count, else 0.
+    /**
+     * Counts (16-bit) the businesses (KIND.BUSINESS) of WORLD_LIST.BUILDINGS owned by this player with this
+     * illegal kind; returns 1 if the required count (signed 16-bit) <= count, else 0.
+     */
     isEpisodeEndMet(world: CWorld): 0 | 1 {
       let count = 0;
       const objList = world.getCategoryList(WORLD_LIST.BUILDINGS);
@@ -36,7 +38,7 @@ export class CBusinessCountCondition extends CVictoryCondition {
     }
 
     // Original: sub_463ac0 at 0x463ac0
-    // Returns 1 if the condition belongs to the given player, else 0.
+    /** Returns 1 if the condition belongs to the given player, else 0. */
     isVictoryFor(player: CPlayer | 0): 0 | 1 {
       if (this.player === player) {                       // player object identity compare
         return 1;

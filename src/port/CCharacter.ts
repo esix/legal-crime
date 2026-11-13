@@ -211,8 +211,10 @@ export class CCharacter extends CMobileObject {
     }
 
     // Original: sub_42a477 at 0x42a477
-    // Schedules the first PAY_SALARY and MONTH_OF_SERVICE events and joins WORLD_LIST.CHARACTERS (and the local
-    // player's WORLD_LIST.LOCAL_CHARACTERS).
+    /**
+     * Schedules the first PAY_SALARY and MONTH_OF_SERVICE events and joins WORLD_LIST.CHARACTERS (and the local
+     * player's WORLD_LIST.LOCAL_CHARACTERS).
+     */
     onAddedToWorld() {
       super.onAddedToWorld();
       scheduleAfter(this.world, this, CHARACTER_EVENT.PAY_SALARY, 1);
@@ -229,9 +231,13 @@ export class CCharacter extends CMobileObject {
     }
 
     // Original: sub_42a535 at 0x42a535
-    // Timer events (16-bit code): CHARACTER_EVENT.PAY_SALARY pays the daily salary and heals (paySalaryAndHeal),
-    // MONTH_OF_SERVICE counts a month of service, MOBILE_EVENT.SCAN scans the surroundings, DEATH_ANIMATION advances
-    // the death animation; others go to the base class. Always returns 1.
+    /**
+     * Timer events (16-bit code): CHARACTER_EVENT.PAY_SALARY pays the daily salary and heals (paySalaryAndHeal),
+     * MONTH_OF_SERVICE counts a month of service, MOBILE_EVENT.SCAN scans the surroundings, DEATH_ANIMATION advances
+     * the death animation; others go to the base class.
+     *
+     * Always returns 1.
+     */
     onTimerEvent(eventCode: number) {
       // (A jump table for codes 1..6 in the original; codes 3, 4 and the others go to the base class.)
       switch (int16(eventCode)) {
@@ -337,9 +343,13 @@ export class CCharacter extends CMobileObject {
     }
 
     // Original: sub_42a8c0 at 0x42a8c0
-    // Cancels the current command. The original calls CGameObject's version (sub_414f55) directly and so skips
-    // CMapObject.onRemovedFromWorld: removing a selected unit sends no NOTIFY.SELECTION_REMOVED. Do not turn this
-    // into super.onRemovedFromWorld().
+    /**
+     * Cancels the current command.
+     *
+     * The original calls CGameObject's version (sub_414f55) directly and so skips
+     * CMapObject.onRemovedFromWorld: removing a selected unit sends no NOTIFY.SELECTION_REMOVED. Do not turn this
+     * into super.onRemovedFromWorld().
+     */
     onRemovedFromWorld() {
       CGameObject.prototype.onRemovedFromWorld.call(this);
       const command = this.currentCommand;
@@ -349,7 +359,7 @@ export class CCharacter extends CMobileObject {
     }
 
     // Original: sub_42a9d0 at 0x42a9d0
-    // Starts one step in a DIRECTION (16-bit); returns the step duration.
+    /** Starts one step in a DIRECTION (16-bit); returns the step duration. */
     stepInDirection(direction: number, unused: number) {
       const dir = int16(direction);
       switch (dir) {
@@ -486,7 +496,7 @@ export class CCharacter extends CMobileObject {
     issueOrderOnTarget(target: CMapObject, modifier: number) { commands.issueOrderOnTarget(this, target, modifier); }
 
     // Original: sub_42c868 at 0x42c868
-    // Returns UNIT_TYPES[type].fireRate (float32) truncated to uint16.
+    /** Returns UNIT_TYPES[type].fireRate (float32) truncated to uint16. */
     getShotsPerAttack() {
       return crtFtoUint16Of(UNIT_TYPES[this.unitType].fireRate);
     }
@@ -498,7 +508,11 @@ export class CCharacter extends CMobileObject {
     getMaxDamage(target: CMapObject) { return combat.getMaxDamage(this, target); }
 
     // Original: sub_42ca30 at 0x42ca30
-    // distance is never read. Shooting from a car scales the value by 0.2.
+    /**
+     * Returns the unit type's hitChance.
+     *
+     * distance is never read. Shooting from a car scales the value by 0.2.
+     */
     getHitChance(distance: number) {
       const host = this.getHostObject();
       if (host.getKind() === KIND.CHARACTER) {
@@ -552,8 +566,12 @@ export class CCharacter extends CMobileObject {
     getSpriteId() { return sprites.getSpriteId(this); }
 
     // Original: sub_42e385 at 0x42e385
-    // Walking units (actionState 1..4) use one per-type radius, other living units another; a dying unit's
-    // radius shrinks with the death animation (never below 1). What the radius drives: the world/vision.ts header.
+    /**
+     * Walking units (actionState 1..4) use one per-type radius, other living units another; a dying unit's
+     * radius shrinks with the death animation (never below 1).
+     *
+     * What the radius drives: the world/vision.ts header.
+     */
     getVisionRadius() {
       const state = this.actionState;
       if (state === ACTION_STATE.WALK_Y_MINUS || state === ACTION_STATE.WALK_Y_PLUS || state === ACTION_STATE.WALK_X_MINUS ||
@@ -591,8 +609,10 @@ export class CCharacter extends CMobileObject {
     }
 
     // Original: sub_42e454 at 0x42e454
-    // 1 while attacking (actionState 5..8) or when the last hit is no older than one game hour (getMinutesPerHour()),
-    // else 0.
+    /**
+     * 1 while attacking (actionState 5..8) or when the last hit is no older than one game hour (getMinutesPerHour()),
+     * else 0.
+     */
     isInCombat(): 0 | 1 {
       const state = this.actionState;
       if (state === ACTION_STATE.ATTACK_Y_MINUS || state === ACTION_STATE.ATTACK_X_PLUS || state === ACTION_STATE.ATTACK_Y_PLUS ||
@@ -617,7 +637,11 @@ export class CCharacter extends CMobileObject {
     }
 
     // Original: sub_42e511 at 0x42e511
-    // Draw offset for the walk direction. (The original stores the offsets through pointers.)
+    /**
+     * Draw offset for the walk direction.
+     *
+     * (The original stores the offsets through pointers.)
+     */
     getDrawOffset(fromOwnCell: number): { dx: number; dy: number } {
       let dx = 0;
       let dy = 0;
@@ -670,8 +694,10 @@ export class CCharacter extends CMobileObject {
     }
 
     // Original: sub_42e610 at 0x42e610
-    // Animation class of the current state (ANIMATION_KIND): WALKING (or any other state with a command),
-    // ATTACKING, STANDING (or any other state without a command), DYING.
+    /**
+     * Animation class of the current state (ANIMATION_KIND): WALKING (or any other state with a command),
+     * ATTACKING, STANDING (or any other state without a command), DYING.
+     */
     getAnimationKind() {
       // (A jump table for states 0..8 in the original.)
       const state = this.actionState;
@@ -697,7 +723,7 @@ export class CCharacter extends CMobileObject {
     drawMobile(tileSet: CTileSet, drawX: number, drawY: number, animate: number) { animation.drawMobile(this, tileSet, drawX, drawY, animate); }
 
     // Original: sub_42eb70 at 0x42eb70
-    // Portrait sprite per unit type (a jump table in the original); types 6, 10 and unknown ones use getSpriteId().
+    /** Portrait sprite per unit type (a jump table in the original); types 6, 10 and unknown ones use getSpriteId(). */
     getPortraitSprite() {
       const portrait = forType(PORTRAIT_SPRITES, this.unitType);
       if (portrait === USE_SPRITE_ID) {
@@ -736,8 +762,10 @@ export class CCharacter extends CMobileObject {
     }
 
     // Original: sub_42ece0 at 0x42ece0
-    // An inactive unit (markForRemoval) is never deleted: its HP is set to 0 and the delete queue, which asks this
-    // after removing the entry, drops it.
+    /**
+     * An inactive unit (markForRemoval) is never deleted: its HP is set to 0 and the delete queue, which asks this
+     * after removing the entry, drops it.
+     */
     canBeDeleted(): 0 | 1 {
       if (this.isActive !== 0) {
         return 1;
@@ -758,7 +786,7 @@ export class CCharacter extends CMobileObject {
     }
 
     // Original: sub_42fa00 at 0x42fa00
-    // Returns the unit's own name.
+    /** Returns the unit's own name. */
     getTypeName(): string | 0 {
       return this.unitName;
     }
@@ -918,8 +946,12 @@ export class CCharacter extends CMobileObject {
       return this;
     }
 
-    // Vtable slot +0x1a0, which CCharacter fills with arrest. CCop.arrestTarget calls it through the slot with a stray
-    // argument, which arrest never reads. No cop is ever created (see CPoliceStation), so this never runs.
+    /**
+     * Vtable slot +0x1a0, which CCharacter fills with arrest.
+     *
+     * CCop.arrestTarget calls it through the slot with a stray
+     * argument, which arrest never reads. No cop is ever created (see CPoliceStation), so this never runs.
+     */
     arrestSlot(unusedArg: number) {
       this.arrest();
     }

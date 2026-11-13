@@ -679,7 +679,9 @@ export class CAIPlayer extends CPlayer {
     }
 
     // Original: sub_462480 at 0x462480
-    // Calls the CPlayer base, then schedules AI_EVENT.ORDER_UNITS .. APPLY_BRIBES 1, 2, 3 and 3 game hours from now.
+    /**
+     * Calls the CPlayer base, then schedules AI_EVENT.ORDER_UNITS .. APPLY_BRIBES 1, 2, 3 and 3 game hours from now.
+     */
     onAddedToWorld() {
       super.onAddedToWorld();
       this.scheduleAfterHours(AI_EVENT.ORDER_UNITS, 1);
@@ -711,9 +713,12 @@ export class CAIPlayer extends CPlayer {
     }
 
     // Original: sub_462590 at 0x462590
-    // Events AI_EVENT.ORDER_UNITS .. APPLY_BRIBES run orderIdleUnits / executePlan / updatePlan /
-    // applyBribeAllocation (the first three reschedule themselves); other codes go to the CPlayer base handler.
-    // (The original switches through a jump table on code - ORDER_UNITS.)
+    /**
+     * Events AI_EVENT.ORDER_UNITS .. APPLY_BRIBES run orderIdleUnits / executePlan / updatePlan /
+     * applyBribeAllocation (the first three reschedule themselves); other codes go to the CPlayer base handler.
+     *
+     * (The original switches through a jump table on code - ORDER_UNITS.)
+     */
     onTimerEvent(eventCode: number) {
       switch (int16(eventCode)) {
         case AI_EVENT.ORDER_UNITS:
@@ -756,7 +761,7 @@ export class CAIPlayer extends CPlayer {
     }
 
     // Original: sub_462940 at 0x462940
-    // Returns player index + 1.
+    /** Returns player index + 1. */
     getPlayerNumber() {
       // Divergence: the original computes only a 16-bit value and leaves the upper half of the return register
       // stale; the port returns the 16-bit value. Each caller extends it itself, so nothing differs.

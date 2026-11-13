@@ -36,7 +36,7 @@ export class CBlockBase extends CStaticObject {
     brownoutUntil = new CGameTimeValue();      // +0x60 CGameTimeValue
 
     // Original: sub_41fba0 at 0x41fba0
-    // Schedules the first collector check at a random time within the next week.
+    /** Schedules the first collector check at a random time within the next week. */
     onAddedToWorld() {
       const delay = randomBelow(getMinutesPerWeek());
       scheduleAfter(this.world, this, BLOCK_EVENT.COLLECTOR_CHECK, int16(delay) >>> 0);
@@ -108,9 +108,13 @@ export class CBlockBase extends CStaticObject {
       record.collectorActive = 1;
     }
 
-    // Helper (not an original function): the record search that onCollectorLost and onCollectorStarted each have a
-    // copy of. Returns the first record of collectorRecords whose collectorId matches the collector's object id (low
-    // 16 bits), asking the collector for its id once per record, or 0.
+    /**
+     * Helper (not an original function): the record search that onCollectorLost and onCollectorStarted each have a
+     * copy of.
+     *
+     * Returns the first record of collectorRecords whose collectorId matches the collector's object id (low
+     * 16 bits), asking the collector for its id once per record, or 0.
+     */
     private findRecordOfCollector(collector: CCharacter) {
       const records = this.collectorRecords;
       let record = records.seek(LIST_OP.FIRST, 0);
@@ -129,9 +133,13 @@ export class CBlockBase extends CStaticObject {
       }
     }
 
-    // Helper (not an original function): the collector spawn that ensureCollectorFor and onTimerEvent each have a copy
-    // of. Constructs the allocated collector as a UNIT_TYPE.COLLECTOR unit of owner on a free road cell near hqOwner's
-    // HQ (the original assumes there is one), registers it and starts its CCollectorCommand at once. Returns the unit.
+    /**
+     * Helper (not an original function): the collector spawn that ensureCollectorFor and onTimerEvent each have a copy
+     * of.
+     *
+     * Constructs the allocated collector as a UNIT_TYPE.COLLECTOR unit of owner on a free road cell near hqOwner's
+     * HQ (the original assumes there is one), registers it and starts its CCollectorCommand at once. Returns the unit.
+     */
     private spawnCollector(collector: CCharacter, owner: CPlayer, hqOwner: CPlayer | 0) {
       const hq = this.findHeadquartersOfOwner(hqOwner) as CHotelHQ;
       const spawnRoad = this.world.findFreeRoadCellNearObject(hq);
@@ -168,8 +176,12 @@ export class CBlockBase extends CStaticObject {
     }
 
     // Original: sub_41ff60 at 0x41ff60
-    // Weekly: drops records of dead owners and respawns collectors lost more than a week ago. The event code is
-    // never read.
+    /**
+     * Weekly: drops records of dead owners and respawns collectors lost more than a week ago.
+     *
+     * The event code is
+     * never read.
+     */
     onTimerEvent(eventCode: number) {
       const records = this.collectorRecords;
       let record = records.seek(LIST_OP.FIRST, 0);
@@ -221,9 +233,11 @@ export class CBlockBase extends CStaticObject {
     }
 
     // Original: sub_420150 at 0x420150
-    // On BLOCK_COMMAND.BROWNOUT, unless a brownout already runs, the sender tries to spend the favours
-    // BROWNOUT_TWO_WEEKS, BROWNOUT_ONE_WEEK, then BROWNOUT_HALF_WEEK; the first that succeeds starts a brownout of two
-    // weeks, one week or 3.5 days.
+    /**
+     * On BLOCK_COMMAND.BROWNOUT, unless a brownout already runs, the sender tries to spend the favours
+     * BROWNOUT_TWO_WEEKS, BROWNOUT_ONE_WEEK, then BROWNOUT_HALF_WEEK; the first that succeeds starts a brownout of two
+     * weeks, one week or 3.5 days.
+     */
     onObjectAction(commandId: number, sender: CPlayer | 0) {
       if (int16(commandId) !== BLOCK_COMMAND.BROWNOUT) {
         return;

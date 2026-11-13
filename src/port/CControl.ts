@@ -11,7 +11,7 @@ export class CControl extends CFactoryObject {
     }
 
     // Original: sub_404ad0 at 0x404ad0
-    // Returns "Control".
+    /** Returns "Control". */
     getTypeName() {
       return "Control";
     }

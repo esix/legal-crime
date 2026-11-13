@@ -35,8 +35,10 @@ const DEFAULT_KEEPALIVE_MS = 1500;
 const DEFAULT_RETRY0_MS = 99;
 const DEFAULT_RETRY_MS = 2000;
 
-// Whether this player's turn is past the drop turn, modulo 0x80 (the case handlePlayerDroppedNotice relays a dropped
-// player's archived turn packets in): 0 follows 0x7f, and 0x7f does not follow 0.
+/**
+ * Whether this player's turn is past the drop turn, modulo 0x80 (the case handlePlayerDroppedNotice relays a dropped
+ * player's archived turn packets in): 0 follows 0x7f, and 0x7f does not follow 0.
+ */
 function isPastDropTurn(curTurn: number, dropTurn: number): boolean {
   if (dropTurn === 0x7f && curTurn === 0) {
     return true;
@@ -92,9 +94,12 @@ export class CCUDPGameCommunication extends CGameCommunication implements GameCo
     isPingEnabled = 0;                                  // +0x2c0
     lastPingTick = 0;                                   // +0x2c4
     // Original: sub_4584b2 at 0x4584b2
-    // WSAStartup(1.1), creates the UDP socket, stores the local host address into localAddress, binds the socket to
-    // the first free local port in [NET_PORT.GAME, NET_PORT.GAME + 1) and stores that port in localAddress.
-    // Returns 0 on success (or when the socket already exists), 1/2/3 at the failure points.
+    /**
+     * WSAStartup(1.1), creates the UDP socket, stores the local host address into localAddress, binds the socket to
+     * the first free local port in [NET_PORT.GAME, NET_PORT.GAME + 1) and stores that port in localAddress.
+     *
+     * Returns 0 on success (or when the socket already exists), 1/2/3 at the failure points.
+     */
     openSocket() {
       // WSADATA (0x190 bytes), a raw buffer.
       const wsaData = new Uint8Array(0x190);
@@ -147,9 +152,14 @@ export class CCUDPGameCommunication extends CGameCommunication implements GameCo
     }
 
     // Original: sub_4586a8 at 0x4586a8
-    // hostName 0 means this machine hosts the game. Builds the host address (the local host address when hosting,
-    // else inet_addr(hostName)), creates the player slot for the host (id 1) and queues its first packet, makes
-    // the socket non-blocking and starts the network thread. Returns 0 on success, 1, 2, 3, 5 or 6 at the failure points.
+    /**
+     * Starts the session: the host's player slot, then the network thread.
+     *
+     * hostName 0 means this machine hosts the game. Builds the host address (the local host address when hosting,
+     * else inet_addr(hostName)), creates the player slot for the host (id 1) and queues its first packet, makes
+     * the socket non-blocking and starts the network thread. Returns 0 on success, 1, 2, 3, 5 or 6 at the failure
+     * points.
+     */
     start(hostName: string | 0, port: number) {
       const hostAddr = new SockAddrIn();
       const hostNameBuf = new Uint8Array(0x100);
@@ -213,8 +223,12 @@ export class CCUDPGameCommunication extends CGameCommunication implements GameCo
     }
 
     // Original: sub_458900 at 0x458900
-    // Under the mutex, takes the first item of gamePacketQueue, copies its payload into a new CPacket and deletes
-    // the item. Returns the packet, or 0. (The original stores the packet through a pointer and returns 1.)
+    /**
+     * Under the mutex, takes the first item of gamePacketQueue, copies its payload into a new CPacket and deletes
+     * the item.
+     *
+     * Returns the packet, or 0. (The original stores the packet through a pointer and returns 1.)
+     */
     receiveGamePacket(): CPacket | 0 {
       const locked = this.lock();
       if (!locked) {
@@ -237,7 +251,7 @@ export class CCUDPGameCommunication extends CGameCommunication implements GameCo
     }
 
     // Original: sub_4589b0 at 0x4589b0
-    // Same as receiveGamePacket for messagePacketQueue.
+    /** Same as receiveGamePacket for messagePacketQueue. */
     receiveMessagePacket(): CPacket | 0 {
       const locked = this.lock();
       if (!locked) {
@@ -260,7 +274,7 @@ export class CCUDPGameCommunication extends CGameCommunication implements GameCo
     }
 
     // Original: sub_458b83 at 0x458b83
-    // Spins until the mutex is taken, then takes every player slot with this id out of the game.
+    /** Spins until the mutex is taken, then takes every player slot with this id out of the game. */
     deactivatePlayer(playerId: number) {
       let result;
       do {
@@ -331,11 +345,15 @@ export class CCUDPGameCommunication extends CGameCommunication implements GameCo
     }
 
     // Original: sub_4595d0 at 0x4595d0
-    // The loop of the network thread. Sets isThreadRunning and loops while it is set: under the mutex
-    // it sends the periodic ping (every PING_INTERVAL_MS when enabled and there is more than one slot), dispatches
-    // received datagrams, drains every slot's received and outgoing packets, resends unacknowledged packets, sends
-    // keep-alives, advances the turn, drops slots silent for DROP_SILENCE_MS and posts their drop notices; then
-    // Sleep(LOOP_SLEEP_MS).
+    /**
+     * The loop of the network thread.
+     *
+     * Sets isThreadRunning and loops while it is set: under the mutex
+     * it sends the periodic ping (every PING_INTERVAL_MS when enabled and there is more than one slot), dispatches
+     * received datagrams, drains every slot's received and outgoing packets, resends unacknowledged packets, sends
+     * keep-alives, advances the turn, drops slots silent for DROP_SILENCE_MS and posts their drop notices; then
+     * Sleep(LOOP_SLEEP_MS).
+     */
     runThreadLoop(): void {
       this.isThreadRunning = 1;
       const srcAddr = new SockAddrIn();
@@ -349,8 +367,12 @@ export class CCUDPGameCommunication extends CGameCommunication implements GameCo
       } while (this.isThreadRunning !== 0);
     }
 
-    // Helper (not an original function): one round of the network thread, with the mutex held. srcAddr and addrOut are
-    // the thread's two scratch addresses.
+    /**
+     * Helper (not an original function): one round of the network thread, with the mutex held.
+     *
+     * srcAddr and addrOut are
+     * the thread's two scratch addresses.
+     */
     private runRound(srcAddr: SockAddrIn, addrOut: SockAddrIn): void {
       this.sendPingIfDue();
       this.receivePendingDatagrams(srcAddr, addrOut);
@@ -364,8 +386,10 @@ export class CCUDPGameCommunication extends CGameCommunication implements GameCo
       }
     }
 
-    // Helper (not an original function): every PING_INTERVAL_MS, when enabled and there is more than one slot, records
-    // the ping time in every slot and broadcasts a ping.
+    /**
+     * Helper (not an original function): every PING_INTERVAL_MS, when enabled and there is more than one slot, records
+     * the ping time in every slot and broadcasts a ping.
+     */
     private sendPingIfDue(): void {
       if (this.isPingEnabled !== 0 && int16(this.playerSlots.getCount()) > 1 &&
           (readTickCount() | 0) > ((this.lastPingTick + PING_INTERVAL_MS) | 0)) {
@@ -384,9 +408,13 @@ export class CCUDPGameCommunication extends CGameCommunication implements GameCo
       }
     }
 
-    // Helper (not an original function): drains the socket. A datagram from a connected slot goes to that slot's
-    // received packets; one from an unknown address is dispatched if it is a link JOIN_REQUEST; every other one is
-    // deleted.
+    /**
+     * Helper (not an original function): drains the socket.
+     *
+     * A datagram from a connected slot goes to that slot's
+     * received packets; one from an unknown address is dispatched if it is a link JOIN_REQUEST; every other one is
+     * deleted.
+     */
     private receivePendingDatagrams(srcAddr: SockAddrIn, addrOut: SockAddrIn): void {
       let packet: CPacketAck | 0;
       while ((packet = this.receiveDatagram()) !== 0) {
@@ -407,13 +435,16 @@ export class CCUDPGameCommunication extends CGameCommunication implements GameCo
       }
     }
 
-    // Helper (not an original function): takes one received packet per slot per pass, until a pass finds none: link
-    // control (dispatchControlPacket), text control (routeMessagePacket) or a game packet (routeGamePacket).
-    // Original quirk: the dispatchers move this walk's cursor (playerSlots has one cursor, see CList). For
-    // JOIN_REQUEST, JOIN_ACCEPTED, PLAYER_TABLE, PLAYER_DROPPED, RELAY, a NOTICE and the host's START_GAME, a search
-    // (findSlotById, findSlotByAddress) leaves it on the slot it found or on the tail, and a broadcast, a new slot or a
-    // full walk leaves it on the tail. The pass then goes on after that slot (skipping or revisiting slots), or ends.
-    // Passes repeat while a packet was taken, so every packet is still dispatched; only the order across slots changes.
+    /**
+     * Helper (not an original function): takes one received packet per slot per pass, until a pass finds none: link
+     * control (dispatchControlPacket), text control (routeMessagePacket) or a game packet (routeGamePacket).
+     *
+     * Original quirk: the dispatchers move this walk's cursor (playerSlots has one cursor, see CList). For
+     * JOIN_REQUEST, JOIN_ACCEPTED, PLAYER_TABLE, PLAYER_DROPPED, RELAY, a NOTICE and the host's START_GAME, a search
+     * (findSlotById, findSlotByAddress) leaves it on the slot it found or on the tail, and a broadcast, a new slot or a
+     * full walk leaves it on the tail. The pass then goes on after that slot (skipping or revisiting slots), or ends.
+     * Passes repeat while a packet was taken, so every packet is still dispatched; only the order across slots changes.
+     */
     private dispatchReceivedPackets(): void {
       const slots = this.playerSlots;
       let anyReceived = false;                               // an int16 flag in the original
@@ -435,8 +466,10 @@ export class CCUDPGameCommunication extends CGameCommunication implements GameCo
       } while (anyReceived);
     }
 
-    // Helper (not an original function): sends one outgoing packet per slot per pass, until a pass finds none or a send
-    // fails.
+    /**
+     * Helper (not an original function): sends one outgoing packet per slot per pass, until a pass finds none or a send
+     * fails.
+     */
     private flushOutgoingPackets(): void {
       const slots = this.playerSlots;
       let anySent = false;                                   // an int16 flag in the original
@@ -458,9 +491,13 @@ export class CCUDPGameCommunication extends CGameCommunication implements GameCo
       } while (anySent);
     }
 
-    // Helper (not an original function): for each slot, resends its overdue packets, and sends a keep-alive when
-    // nothing was sent to it for keepAliveInterval. Returns the number of connected in-game slots (the drop rule's
-    // activeCount).
+    /**
+     * Helper (not an original function): for each slot, resends its overdue packets, and sends a keep-alive when
+     * nothing was sent to it for keepAliveInterval.
+     *
+     * Returns the number of connected in-game slots (the drop rule's
+     * activeCount).
+     */
     private resendAndKeepAlive(): number {
       let activeCount = 0;                                     // int16 count
       for (let slot = this.playerSlots.moveFirst(); slot !== 0; slot = this.playerSlots.moveNext()) {
@@ -498,14 +535,18 @@ export class CCUDPGameCommunication extends CGameCommunication implements GameCo
       return activeCount;
     }
 
-    // Helper (not an original function): the drop rule. A connected slot silent for DROP_SILENCE_MS is disconnected
-    // here (dropPlayer broadcasts a PLAYER_DROPPED notice if this player's own slot is in the game). A disconnected
-    // slot is removed, and a DROP_PLAYER message queued for the game, only once it holds at least activeCount - 1 drop
-    // notices (activeCount: the connected in-game slots) and its drop turn is the current turn.
-    // Original quirk: dropPlayer moves this walk's cursor (playerSlots has one cursor, see CList): its findSlotById
-    // leaves it on this player's own slot (on the tail when there is none), and its broadcast, when that slot is in the
-    // game, on the tail. The walk then goes on after the own slot (skipping or revisiting slots), or stops; the next
-    // call starts from the first slot again.
+    /**
+     * Helper (not an original function): the drop rule.
+     *
+     * A connected slot silent for DROP_SILENCE_MS is disconnected
+     * here (dropPlayer broadcasts a PLAYER_DROPPED notice if this player's own slot is in the game). A disconnected
+     * slot is removed, and a DROP_PLAYER message queued for the game, only once it holds at least activeCount - 1 drop
+     * notices (activeCount: the connected in-game slots) and its drop turn is the current turn.
+     * Original quirk: dropPlayer moves this walk's cursor (playerSlots has one cursor, see CList): its findSlotById
+     * leaves it on this player's own slot (on the tail when there is none), and its broadcast, when that slot is in the
+     * game, on the tail. The walk then goes on after the own slot (skipping or revisiting slots), or stops; the next
+     * call starts from the first slot again.
+     */
     private applyDropRule(activeCount: number): void {
       let slot = this.playerSlots.moveFirst();
       if (slot !== 0) {
@@ -565,8 +606,10 @@ export class CCUDPGameCommunication extends CGameCommunication implements GameCo
     }
 
     // Original: sub_459dc0 at 0x459dc0
-    // If the thread loop runs, clears the flag and waits up to STOP_WAIT_MS for the thread; on WAIT_FAILED logs
-    // "CCUDPGameCommunication::Stop wait failed" with GetLastError.
+    /**
+     * If the thread loop runs, clears the flag and waits up to STOP_WAIT_MS for the thread; on WAIT_FAILED logs
+     * "CCUDPGameCommunication::Stop wait failed" with GetLastError.
+     */
     stop() {
       if (this.isThreadRunning !== 0) {
         this.isThreadRunning = 0;
@@ -579,7 +622,11 @@ export class CCUDPGameCommunication extends CGameCommunication implements GameCo
     }
 
     // Original: sub_459e06 at 0x459e06
-    // Under the mutex, wraps the packet in a new CPacketAck and broadcasts it. Returns 1, or 0 if the lock failed.
+    /**
+     * Under the mutex, wraps the packet in a new CPacketAck and broadcasts it.
+     *
+     * Returns 1, or 0 if the lock failed.
+     */
     sendPacket(packet: CPacket): 0 | 1 {
       if (!this.lock()) {
         return 0;
@@ -592,7 +639,7 @@ export class CCUDPGameCommunication extends CGameCommunication implements GameCo
     }
 
     // Original: sub_459e60 at 0x459e60
-    // Stores ms into retryTimeouts when the int16 index is < 3.
+    /** Stores ms into retryTimeouts when the int16 index is < 3. */
     setRetryTimeout(index: number, ms: number) {
       const idx = int16(index);
       if (idx < 3) {
@@ -651,7 +698,7 @@ export class CCUDPGameCommunication extends CGameCommunication implements GameCo
     }
 
     // Original: sub_459fa0 at 0x459fa0
-    // Stored under the mutex; not stored if the lock failed.
+    /** Stored under the mutex; not stored if the lock failed. */
     setMaxPlayers(count: number) {
       if (this.lock()) {
         this.maxPlayers = int16(count);
@@ -660,7 +707,7 @@ export class CCUDPGameCommunication extends CGameCommunication implements GameCo
     }
 
     // Original: sub_459fc8 at 0x459fc8
-    // Returns the slot's average round-trip time, or 0 if there is no such slot.
+    /** Returns the slot's average round-trip time, or 0 if there is no such slot. */
     getPlayerPing(playerId: number) {
       const slot = this.findSlotById(playerId);
       if (slot === 0) {
@@ -670,7 +717,11 @@ export class CCUDPGameCommunication extends CGameCommunication implements GameCo
     }
 
     // Original: sub_45b3a0 at 0x45b3a0
-    // Deleting destructor. Returns this.
+    /**
+     * Deleting destructor.
+     *
+     * Returns this.
+     */
     destroy(flags: number) {
         this.destructCUDPGameCommunication();
         if ((flags & 1) !== 0) {
@@ -768,9 +819,13 @@ export class CCUDPGameCommunication extends CGameCommunication implements GameCo
       packet.destroy(1);
     }
 
-    // Helper (not an original function): the host's answer to a link JOIN_REQUEST (step 5 of the session order in
-    // CGameCommunication.ts). An unknown sender gets a new player slot with the next player id, JOIN_ACCEPTED and
-    // PLAYER_ID, and every slot the new PLAYER_TABLE; with maxPlayers slots, the sender gets a GAME_FULL reply instead.
+    /**
+     * Helper (not an original function): the host's answer to a link JOIN_REQUEST (step 5 of the session order in
+     * CGameCommunication.ts).
+     *
+     * An unknown sender gets a new player slot with the next player id, JOIN_ACCEPTED and
+     * PLAYER_ID, and every slot the new PLAYER_TABLE; with maxPlayers slots, the sender gets a GAME_FULL reply instead.
+     */
     private admitJoiningPlayer(packet: CPacketAck): void {
       const senderAddr = new SockAddrIn();
       const sender = packet.copyAddressTo(senderAddr);
@@ -806,8 +861,10 @@ export class CCUDPGameCommunication extends CGameCommunication implements GameCo
       newSlot.setAckSequence(packet.getSequence());
     }
 
-    // Helper (not an original function): the joiner's side of JOIN_ACCEPTED: the new id goes to the first slot (the
-    // link to the host, as its sender id), to a new slot for this player itself and to localPlayerId.
+    /**
+     * Helper (not an original function): the joiner's side of JOIN_ACCEPTED: the new id goes to the first slot (the
+     * link to the host, as its sender id), to a new slot for this player itself and to localPlayerId.
+     */
     private addOwnSlotOnJoinAccepted(packet: CPacketAck): void {
       const playerId = packet.readControlPlayerId();
       const slots = this.playerSlots;
@@ -823,11 +880,15 @@ export class CCUDPGameCommunication extends CGameCommunication implements GameCo
       this.localPlayerId = int8(playerId);
     }
 
-    // Helper (not an original function): a PLAYER_DROPPED notice is ignored when this player sent it, when the dropped
-    // slot is unknown, or when this player's own slot is not in the game. Otherwise it counts in the dropped slot's
-    // dropNoticeCount (see applyDropRule) and disconnects the slot if it was still connected. Unless the notice's drop
-    // turn is the current turn, a player past it relays the dropped player's archived packets to the notice's sender,
-    // and any other takes it as the slot's drop turn.
+    /**
+     * Helper (not an original function): a PLAYER_DROPPED notice is ignored when this player sent it, when the dropped
+     * slot is unknown, or when this player's own slot is not in the game.
+     *
+     * Otherwise it counts in the dropped slot's
+     * dropNoticeCount (see applyDropRule) and disconnects the slot if it was still connected. Unless the notice's drop
+     * turn is the current turn, a player past it relays the dropped player's archived packets to the notice's sender,
+     * and any other takes it as the slot's drop turn.
+     */
     private handlePlayerDroppedNotice(packet: CPacketAck): void {
       // Original bug: if the sscanf assigns fewer fields the original keeps stack garbage; 0 here.
       const drop = packet.readPlayerDroppedNotice();
@@ -861,9 +922,13 @@ export class CCUDPGameCommunication extends CGameCommunication implements GameCo
       }
     }
 
-    // Helper (not an original function): a turn packet of a dropped player, relayed by another player. Ignored when
-    // either slot is unknown or the dropped slot's drop turn is the current turn. The first relayer becomes the slot's
-    // recovery peer: only its packets are queued in the slot, the others are deleted.
+    /**
+     * Helper (not an original function): a turn packet of a dropped player, relayed by another player.
+     *
+     * Ignored when
+     * either slot is unknown or the dropped slot's drop turn is the current turn. The first relayer becomes the slot's
+     * recovery peer: only its packets are queued in the slot, the others are deleted.
+     */
     private queueRelayedTurnPacket(packet: CPacketAck): void {
       const relayed = packet.unwrapRelayedPacket();
       const turnPacket = relayed.packet;

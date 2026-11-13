@@ -74,7 +74,7 @@ export class CBusinessBuilding extends CStaticObject {
     displayedBusinessType = 0;          // +0xd4
 
     // Original: sub_420d80 at 0x420d80
-    // Schedules the timer events BUSINESS_EVENT.INCOME_SLOT, BUSINESS_EVENT.WEEKLY_RESET and BUSINESS_EVENT.SCAN.
+    /** Schedules the timer events BUSINESS_EVENT.INCOME_SLOT, BUSINESS_EVENT.WEEKLY_RESET and BUSINESS_EVENT.SCAN. */
     onAddedToWorld() {
       super.onAddedToWorld();
       const now = this.world.getGameTimeValue();
@@ -94,7 +94,7 @@ export class CBusinessBuilding extends CStaticObject {
     }
 
     // Original: sub_420e50 at 0x420e50
-    // Also makes the displayed business type the real one.
+    /** Also makes the displayed business type the real one. */
     updateRelation() {
       super.updateRelation();
       const type = this.businessType;
@@ -116,9 +116,13 @@ export class CBusinessBuilding extends CStaticObject {
     }
 
     // Original: sub_420ed5 at 0x420ed5
-    // BUSINESS_EVENT.SCAN: refresh the collector flag, scan around, heal 5 HP (unless owned and illegal) and reschedule.
-    // BUSINESS_EVENT.INCOME_SLOT: income tick (onIncomeSlotEvent). BUSINESS_EVENT.WEEKLY_RESET: weekly reset of the income percentage.
-    // Returns 1.
+    /**
+     * BUSINESS_EVENT.SCAN: refresh the collector flag, scan around, heal 5 HP (unless owned and illegal) and
+     * reschedule.
+     *
+     * BUSINESS_EVENT.INCOME_SLOT: income tick (onIncomeSlotEvent). BUSINESS_EVENT.WEEKLY_RESET: weekly reset of the
+     * income percentage. Returns 1.
+     */
     onTimerEvent(eventCode: number) {
       const code = int16(eventCode);
       if (code === BUSINESS_EVENT.SCAN) {
@@ -162,8 +166,10 @@ export class CBusinessBuilding extends CStaticObject {
     }
 
     // Original: sub_4211f0 at 0x4211f0
-    // Updates WORLD_LIST.LOCAL_BUILDINGS and posts the loss message for the local player, then registers the owner's money
-    // collector with the block.
+    /**
+     * Updates WORLD_LIST.LOCAL_BUILDINGS and posts the loss message for the local player, then registers the owner's
+     * money collector with the block.
+     */
     setOwner(owner: CPlayer | 0) {
       const oldOwner = this.owner;
       if (oldOwner !== owner) {
@@ -225,7 +231,7 @@ export class CBusinessBuilding extends CStaticObject {
     }
 
     // Original: sub_421cc0 at 0x421cc0
-    // Returns the type name (a string-table string or a constant); unknown businesses get a generic name.
+    /** Returns the type name (a string-table string or a constant); unknown businesses get a generic name. */
     getTypeName() {
       if (this.localRelation !== RELATION.UNSEEN) {
         return BUSINESS_TYPES[this.displayedBusinessType].name;
@@ -234,11 +240,15 @@ export class CBusinessBuilding extends CStaticObject {
     }
 
     // Original: sub_421cf5 at 0x421cf5
-    // Handles a HUD command (16-bit BUILDING_COMMAND id): REPAIR, POLICE_RAID, MENU_BOOTLEGGING..MENU_SUPPORT open the
-    // business type menu of illegal kind 1..5 (id - 2), MENU_BACK closes it, BROWNOUT goes to the city block, SELL /
-    // SET_TRAINING_CENTER / DEMOLISH become object actions (CObjectActionCommand, which runs in step in network games
-    // and calls onObjectAction with the same id), UPGRADE_FIRST + n converts to business type n. (The original
-    // switches through a jump table on id - 1 for ids 1..14; the other ids, CANCEL_RECRUIT and 0xa go to the default.)
+    /**
+     * Handles a HUD command (16-bit BUILDING_COMMAND id): REPAIR, POLICE_RAID, MENU_BOOTLEGGING..MENU_SUPPORT open the
+     * business type menu of illegal kind 1..5 (id - 2), MENU_BACK closes it, BROWNOUT goes to the city block, SELL /
+     * SET_TRAINING_CENTER / DEMOLISH become object actions (CObjectActionCommand, which runs in step in network games
+     * and calls onObjectAction with the same id), UPGRADE_FIRST + n converts to business type n.
+     *
+     * (The original
+     * switches through a jump table on id - 1 for ids 1..14; the other ids, CANCEL_RECRUIT and 0xa go to the default.)
+     */
     issueHudCommand(commandId: number) {
       const cmd = int16(commandId);
       switch (cmd) {
@@ -291,11 +301,15 @@ export class CBusinessBuilding extends CStaticObject {
 
 
     // Original: sub_421e40 at 0x421e40
-    // The object actions (CObjectActionCommand), BUILDING_COMMAND ids 0xb..0xe (16-bit): SELL, SET_TRAINING_CENTER and
-    // DEMOLISH come from issueHudCommand, CANCEL_RECRUIT from the recruit panel (gameScreen/mouse.ts). SELL the
-    // business (owner gets half the price, the type is re-rolled), SET_TRAINING_CENTER makes a training centre the
-    // owner's recruit base, CANCEL_RECRUIT cancels a running recruit command, DEMOLISH destroys it (paid with the
-    // sender's favours). (The original switches through a jump table on id - 0xb; other ids return at once.)
+    /**
+     * The object actions (CObjectActionCommand), BUILDING_COMMAND ids 0xb..0xe (16-bit): SELL, SET_TRAINING_CENTER and
+     * DEMOLISH come from issueHudCommand, CANCEL_RECRUIT from the recruit panel (gameScreen/mouse.ts).
+     *
+     * SELL the
+     * business (owner gets half the price, the type is re-rolled), SET_TRAINING_CENTER makes a training centre the
+     * owner's recruit base, CANCEL_RECRUIT cancels a running recruit command, DEMOLISH destroys it (paid with the
+     * sender's favours). (The original switches through a jump table on id - 0xb; other ids return at once.)
+     */
     onObjectAction(commandId: number, sender: CPlayer | 0) {
       switch (int16(commandId)) {
         case BUILDING_COMMAND.SELL: {
@@ -402,7 +416,7 @@ export class CBusinessBuilding extends CStaticObject {
     }
 
     // Original: sub_422158 at 0x422158
-    // The info panel portrait, chosen from the block's district class, localRelation and the business tier.
+    /** The info panel portrait, chosen from the block's district class, localRelation and the business tier. */
     getSpriteId() {
       if (this.parentBlock === 0) {
         return BUSINESS_PORTRAIT.NO_DISTRICT;
@@ -456,8 +470,10 @@ export class CBusinessBuilding extends CStaticObject {
     draw(tileDrawer: CTileSet, x: number, y: number, cellPos: PackedPos, animate: number) { drawBusiness(this, tileDrawer, x, y, cellPos, animate); }
 
     // Original: sub_422af4 at 0x422af4
-    // Income of businessType (the formula is in the player/economy.ts header), with the owner's multiplier of the
-    // current type's illegal kind.
+    /**
+     * Income of businessType (the formula is in the player/economy.ts header), with the owner's multiplier of the
+     * current type's illegal kind.
+     */
     computeIncomeForType(businessType: number) {
       const baseIncome = BUSINESS_TYPES[businessType].income;
       if (baseIncome < 0) {
@@ -492,7 +508,7 @@ export class CBusinessBuilding extends CStaticObject {
     }
 
     // Original: sub_422c80 at 0x422c80
-    // Plays the selection sound for the business category.
+    /** Plays the selection sound for the business category. */
     setSelected(selected: number) {
       this.selected = selected | 0;
       if (this.localRelation !== RELATION.UNSEEN && selected === 1) {
@@ -533,9 +549,13 @@ export class CBusinessBuilding extends CStaticObject {
       this.rerollAndRelease();
     }
 
-    // Helper (not an original function): the tail that rerollBusinessType and onObjectAction's SELL each have a
-    // copy of. Rerolls the business type for the block's district and the current tier, drops the accumulated income
-    // and releases the business to no owner.
+    /**
+     * Helper (not an original function): the tail that rerollBusinessType and onObjectAction's SELL each have a
+     * copy of.
+     *
+     * Rerolls the business type for the block's district and the current tier, drops the accumulated income
+     * and releases the business to no owner.
+     */
     private rerollAndRelease() {
       const tier = BUSINESS_TYPES[this.businessType].tier;
       const blk = this.parentBlock as CCityBlock;
@@ -608,7 +628,7 @@ export class CBusinessBuilding extends CStaticObject {
     }
 
     // Original: sub_422f13 at 0x422f13
-    // Repair cost per HP: trunc((property value / max HP, unsigned) * 0.5).
+    /** Repair cost per HP: trunc((property value / max HP, unsigned) * 0.5). */
     getRepairCost() {
       const propertyValue = this.getPropertyValue();
       const maxHp = this.getMaxHitPoints();
@@ -624,7 +644,7 @@ export class CBusinessBuilding extends CStaticObject {
     attemptCapture(attacker: CCharacter, attemptCount: number): 0 | 1 { return attemptBusinessCapture(this, attacker, attemptCount); }
 
     // Original: sub_4234a3 at 0x4234a3
-    // BUSINESS_TYPES maxHitPoints.
+    /** BUSINESS_TYPES maxHitPoints. */
     getMaxHitPoints() {
       return BUSINESS_TYPES[this.businessType].maxHitPoints;
     }
@@ -647,9 +667,13 @@ export class CBusinessBuilding extends CStaticObject {
     }
 
     // Original: sub_423500 at 0x423500
-    // Fortifications (BUSINESS_CATEGORY.FORTIFICATION, which can shoot) scan the visibility grid
-    // G.businessVisionGrid for a visible hostile or unowned character and attack the last one found; they also
-    // reveal the area for their local owner. Other buildings of the local player use the base scan.
+    /**
+     * Fortifications (BUSINESS_CATEGORY.FORTIFICATION, which can shoot) scan the visibility grid
+     * G.businessVisionGrid for a visible hostile or unowned character and attack the last one found; they also
+     * reveal the area for their local owner.
+     *
+     * Other buildings of the local player use the base scan.
+     */
     scanSurroundings(): void {
       const localPlayer = this.world.getLocalPlayer();
       if (localPlayer === this.owner) {
@@ -682,8 +706,12 @@ export class CBusinessBuilding extends CStaticObject {
       playGameSound(SOUND.GUN, 0);
     }
 
-    // Part of scanSurroundings (sub_423500). Fills G.businessVisionGrid and walks its square: reveals each visible cell and
-    // its occupant to a local owner, and returns the last occupant that isFortificationTarget accepts, or 0.
+    /**
+     * Part of scanSurroundings (sub_423500).
+     *
+     * Fills G.businessVisionGrid and walks its square: reveals each visible cell and
+     * its occupant to a local owner, and returns the last occupant that isFortificationTarget accepts, or 0.
+     */
     private findFortificationTarget(): CCharacter | 0 {
       let target: CCharacter | 0 = 0;
       const visionRadius = this.getVisionRadius();
@@ -721,7 +749,9 @@ export class CBusinessBuilding extends CStaticObject {
       return target;
     }
 
-    // Part of scanSurroundings (sub_423500): a living, revealed character that is this owner's ENEMY or has no owner.
+    /**
+     * Part of scanSurroundings (sub_423500): a living, revealed character that is this owner's ENEMY or has no owner.
+     */
     private isFortificationTarget(occupant: CMobileObject) {
       if (occupant.getKind() !== KIND.CHARACTER || !occupant.isAlive() || !(occupant as CCharacter).isRevealed()) {
         return false;
@@ -733,7 +763,7 @@ export class CBusinessBuilding extends CStaticObject {
     }
 
     // Original: sub_4237b0 at 0x4237b0
-    // Returns 1 iff lastDamageTime + one game hour >= now (unsigned).
+    /** Returns 1 iff lastDamageTime + one game hour >= now (unsigned). */
     isInCombat(): 0 | 1 {
       const interval = getMinutesPerHour();
       const expiry = addGameTime(this.lastDamageTime.value, interval);
@@ -742,7 +772,7 @@ export class CBusinessBuilding extends CStaticObject {
     }
 
     // Original: sub_423800 at 0x423800
-    // Also records the time of the damage.
+    /** Also records the time of the damage. */
     adjustHitPoints(delta: number, source: CMapObject | 0) {
       super.adjustHitPoints(delta, source);
       this.lastDamageTime.setValue(this.world.getGameTimeValue());
@@ -905,20 +935,25 @@ export class CBusinessBuilding extends CStaticObject {
       return this;
     }
 
-    // The vtable slot +0x1a0 (arrestSlot) that CCharacter fills with arrest; CCop.arrestTarget calls it through it.
-    // Here the slot holds getDistrictIncomeFactor (sub_420e70), which stores its result through a float* argument.
-    // CCop.arrestTarget is its only caller and passes 0x1b (the sound id left on the stack), so the original writes to
-    // address 0x1b: an access violation. The port throws at the same point, as the reference port did. No cop is
-    // ever created (see CPoliceStation), so this never runs.
+    /**
+     * The vtable slot +0x1a0 (arrestSlot) that CCharacter fills with arrest; CCop.arrestTarget calls it through it.
+     *
+     * Here the slot holds getDistrictIncomeFactor (sub_420e70), which stores its result through a float* argument.
+     * CCop.arrestTarget is its only caller and passes 0x1b (the sound id left on the stack), so the original writes to
+     * address 0x1b: an access violation. The port throws at the same point, as the reference port did. No cop is
+     * ever created (see CPoliceStation), so this never runs.
+     */
     arrestSlot(outFactor: number): never {
       this.getDistrictIncomeFactor();   // the district class lookup runs before the store, as in the original
       throw new Error('CBusinessBuilding.arrestSlot: getDistrictIncomeFactor stores through its float* argument 0x' + outFactor.toString(16) +
         ' (an access violation in the original)');
     }
 
-    // Helper (not an original function): the part that computeIncomeForType and computeIncomeWithoutOwnerBonus share
-    // after their negative-income test: the income formula of the player/economy.ts header up to the owner's
-    // multiplier.
+    /**
+     * Helper (not an original function): the part that computeIncomeForType and computeIncomeWithoutOwnerBonus share
+     * after their negative-income test: the income formula of the player/economy.ts header up to the owner's
+     * multiplier.
+     */
     private computeIncomeBeforeOwnerBonus(businessType: number) {
       const percentShare = div(fromInt32(int16(this.incomePercent)), fromDouble(FULL_INCOME_PERCENT));
       const percentIncome = mul(percentShare, fromInt32(BUSINESS_TYPES[businessType].income));
@@ -931,10 +966,14 @@ export class CBusinessBuilding extends CStaticObject {
       return crtFtol(mul(fromDouble(districtFactor), fromInt32(income)));
     }
 
-    // BUSINESS_EVENT.INCOME_SLOT of onTimerEvent (business types with a nonzero income), split out only for readability
-    // (from 0x42101f). Each slot adds income / INCOME_WEEK_DIVISOR of a positive weekly income (while no brownout runs in
-    // the block, no command runs and collectorActive is set); the same share of a negative income is paid by the owner.
-    // Reschedules for the next slot with a random jitter. Returns 1.
+    /**
+     * BUSINESS_EVENT.INCOME_SLOT of onTimerEvent (business types with a nonzero income), split out only for readability
+     * (from 0x42101f).
+     *
+     * Each slot adds income / INCOME_WEEK_DIVISOR of a positive weekly income (while no brownout runs in
+     * the block, no command runs and collectorActive is set); the same share of a negative income is paid by the owner.
+     * Reschedules for the next slot with a random jitter. Returns 1.
+     */
     private onIncomeSlotEvent() {
       const nowValue = this.world.getGameTimeValue() >>> 0;
       const minutesPerWeek = getMinutesPerWeek();
@@ -964,9 +1003,13 @@ export class CBusinessBuilding extends CStaticObject {
       return 1;
     }
 
-    // Helper (not an original function): the rescheduling code that onIncomeSlotEvent repeats on both paths. Schedules
-    // the next BUSINESS_EVENT.INCOME_SLOT at the start of slot + 1 of the current week plus a random jitter below one
-    // slot.
+    /**
+     * Helper (not an original function): the rescheduling code that onIncomeSlotEvent repeats on both paths.
+     *
+     * Schedules
+     * the next BUSINESS_EVENT.INCOME_SLOT at the start of slot + 1 of the current week plus a random jitter below one
+     * slot.
+     */
     private scheduleNextIncomeSlot(nowValue: number, slot: number) {
       const weekLen = getMinutesPerWeek();
       const weeks = (nowValue / getMinutesPerWeek()) >>> 0;   // the week length read again
@@ -982,8 +1025,10 @@ export class CBusinessBuilding extends CStaticObject {
     }
 }
 
-// Helper (not an original function): the length of an income slot in game minutes (a week / INCOME_WEEK_DIVISOR,
-// unsigned and truncated: 22), which the original computes inline each time, reading the week length anew.
+/**
+ * Helper (not an original function): the length of an income slot in game minutes (a week / INCOME_WEEK_DIVISOR,
+ * unsigned and truncated: 22), which the original computes inline each time, reading the week length anew.
+ */
 function incomeSlotLength() {
   return (getMinutesPerWeek() / INCOME_WEEK_DIVISOR) >>> 0;
 }
