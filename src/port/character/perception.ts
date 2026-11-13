@@ -20,6 +20,9 @@ const CLOSE_ATTACK_DISTANCE = 5;
  *
  * A target unit is a living, revealed character that isScanTarget accepts: for a scanner with an owner, an enemy or a
  * unit without an owner; for a scanner without one, a unit with an owner.
+ *
+ * In combat (isInCombat) means attacking or hit at most a game hour ago; a unit never hit counts as in combat until
+ * game minute 50, because initCharacter sets lastHitTime to -10.
  */
 interface ScanTargets {
   nearestEnemy: CCharacter | 0;               // nearest target unit not in combat (isInCombat 0)

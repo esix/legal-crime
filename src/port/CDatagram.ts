@@ -34,14 +34,16 @@ import { unportedHtonl, unportedHtons, unportedNtohl, unportedNtohs } from "./wi
  * to a game host; the names say what the messages carry, as the senders and readers use them.
  */
 export const DATAGRAM_TYPE = {
-    /** Types 0, 2 and 3 are never built or read; the senders only route them. */
+    /** Never built or read; the senders only route it. */
     UNUSED_0: 0,
     /**
      * The session id and the client id, to the chosen record's address; no game client handles it, and HOST_ADDRESS
      * answers (see CGameSessionInfo.getHostAddress).
      */
     JOIN_REQUEST: 1,
+    /** Never built or read; the senders only route it. */
     UNUSED_2: 2,
+    /** Never built or read; the senders only route it. */
     UNUSED_3: 3,
     /** The chosen game's host name and port, the answer to a JOIN_REQUEST. */
     HOST_ADDRESS: 6,

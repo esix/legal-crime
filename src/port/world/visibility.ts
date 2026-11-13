@@ -2,8 +2,10 @@
 // <imports>
 // </imports>
 
-// Original: sub_456d98 at 0x456d98 (radius 3), sub_457d79 at 0x457d79 (radius 4), sub_44c237 at 0x44c237 (radius 8),
-// sub_453bf1 at 0x453bf1 (radius 9)
+// Original: sub_456d98 at 0x456d98 (radius 3)
+// Original: sub_457d79 at 0x457d79 (radius 4)
+// Original: sub_44c237 at 0x44c237 (radius 8)
+// Original: sub_453bf1 at 0x453bf1 (radius 9)
 /**
  * Spreads visibility from the centre through see-through cells within radius r (3, 4, 8 or 9).
  *

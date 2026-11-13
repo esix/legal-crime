@@ -8,8 +8,8 @@
 // Unit strength is also set outside this table: the AI rates armies with its own UNIT_STRENGTH table (CAIPlayer.ts),
 // cops and HQs have fixed hit points (CCop.getMaxHitPoints, CHotelHQ.getMaxHitPoints), and a fortification shoots
 // with row 1, PISTOL_MAN (CBusinessBuilding.getShotsPerAttack and the damage and hit chance getters).
-// Changing this table: a row holds only the numbers above; everything else about a unit type is keyed by its index
-// (UNIT_TYPE in ids.ts) in other places, so adding or moving a row means changing each of them:
+// Changing this table: a row holds only the numbers of the UnitType fields below; everything else about a unit type is
+// keyed by its index (UNIT_TYPE in ids.ts) in other places, so adding or moving a row means changing each of them:
 //   - tables indexed by unit type: COMMAND_BUTTON_SPRITES below ([commandId][unitType]); UNIT_NAME_TEXT
 //     (gameScreen/selectionInfo.ts, also used by dev/cheat.ts); RESIGN_SOUNDS and PORTRAIT_SPRITES (CCharacter.ts);
 //     DEATH_SOUNDS and UNIT_SHOT_SOUNDS (character/combat.ts); OWN_SELECT_SOUNDS, OTHER_SELECT_SOUNDS,
@@ -44,11 +44,14 @@ export interface UnitType {
     fireRate: number;
     /** Lower end of the damage range against people on foot. */
     minDamageVsPerson: number;
-    /** Upper end of the damage range against people on foot. */
+    /**
+     * Upper end of the damage range against people on foot, exclusive: CMapObject.attack deals min + randomBelow(max -
+     * min).
+     */
     maxDamageVsPerson: number;
     /** Lower end of the damage range against anything else. */
     minDamage: number;
-    /** Upper end of the damage range against anything else. */
+    /** Upper end of the damage range against anything else, exclusive (see maxDamageVsPerson). */
     maxDamage: number;
     /** Hit chance in percent. */
     hitChance: number;
@@ -69,7 +72,10 @@ export interface UnitType {
      * cell.
      */
     attackRadius: number;
-    /** Percent chance that the shot at a cell is re-aimed at a random neighbouring cell (CMapObject.attack). */
+    /**
+     * Percent chance that the shot at a cell is re-aimed at a random cell of the 3 x 3 square around it (randomBelow(3)
+     * - 1 on both axes, so possibly the same cell), never the attacker's own cell (CMapObject.attack).
+     */
     scatterChance: number;
     /**
      * Vision radius while standing / fighting (what the radius drives and its limits: the world/vision.ts header).
