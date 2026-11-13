@@ -205,7 +205,11 @@ function countBusinesses(world: CWorld, player: CPlayer | 0) {
   return { illegalCount, legalCount };
 }
 
-/** initGameRank: the minimum and maximum of each stat over the live players, into mm (RANK_MM). */
+/**
+ * Finds the minimum and maximum of each stat over the live players, into mm (RANK_MM).
+ *
+ * Split from: CRankWindow.initGameRank (sub_45fd50).
+ */
 function scanStatRanges(rank: CRankWindow, world: CWorld, mm: Int32Array) {
   const playerList = world.getCategoryList(WORLD_LIST.PLAYERS);
   for (let player = playerList.seek(LIST_OP.FIRST, 0); player !== 0; player = playerList.seek(LIST_OP.NEXT, 0)) {
@@ -247,8 +251,10 @@ function scanStatRanges(rank: CRankWindow, world: CWorld, mm: Int32Array) {
 }
 
 /**
- * initGameRank: each bar's length from the local player's stat within the players' range (a range of 0 keeps the
- * default length), clamped to the bar.
+ * Sets each bar's length from the local player's stat within the players' range (a range of 0 keeps the default
+ * length), clamped to the bar.
+ *
+ * Split from: CRankWindow.initGameRank (sub_45fd50).
  */
 function setBarLengths(rank: CRankWindow, world: CWorld, mm: Int32Array) {
   const localPlayer = world.getLocalPlayer();

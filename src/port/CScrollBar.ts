@@ -316,8 +316,10 @@ export class CScrollBar extends CTextWidgetBase {
     }
 
     /**
-     * handleMouseDown: a press on step button 1 (up/left) or 2 (down/right) steps the value and returns the pressed
-     * part (2 or 3); 0 when the point is on neither button.
+     * Handles a press on step button 1 (up/left) or 2 (down/right): steps the value and returns the pressed part (2 or
+     * 3); 0 when the point is on neither button.
+     *
+     * Split from: CScrollBar.handleMouseDown (sub_406f90).
      */
     private pressStepButton(mouseX: number, mouseY: number) {
       const decWidth = (this.decButtonSrcRect.right - this.decButtonSrcRect.left) | 0;
@@ -359,8 +361,10 @@ export class CScrollBar extends CTextWidgetBase {
     }
 
     /**
-     * handleMouseDown: what a click on the track does (see TrackClickOutcome); moving the value to the click
-     * (stepMode != 1) already sets currentValue here.
+     * Returns what a click on the track does (see TrackClickOutcome); moving the value to the click (stepMode != 1)
+     * already sets currentValue here.
+     *
+     * Split from: CScrollBar.handleMouseDown (sub_406f90).
      */
     private trackClickOutcome(mouseX: number, mouseY: number) {
       // The outcome of a click on the track: grab the thumb, step the value up or down by stepSize (beside the
@@ -403,7 +407,11 @@ export class CScrollBar extends CTextWidgetBase {
       return outcome;
     }
 
-    /** handleMouseDown: applies a track click's outcome and returns the pressed part (0 after a step, 1 otherwise). */
+    /**
+     * Applies a track click's outcome and returns the pressed part (0 after a step, 1 otherwise).
+     *
+     * Split from: CScrollBar.handleMouseDown (sub_406f90).
+     */
     private applyTrackClickOutcome(outcome: TrackClickOutcome) {
       if (outcome === 'stepUp') {
         this.currentValue = (this.currentValue + this.stepSize) | 0;

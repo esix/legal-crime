@@ -48,14 +48,22 @@ export const TIMER_MS_PER_SECOND = 1011;
 // goes on to the open screens after closing the main menu.
 // 0x41b063: WM_CLOSE to hwnd (postCloseToHwnd); 0x41be41: WM_CLOSE to the main window (postCloseToMainWindow).
 
-/** 0x41bb74: CD music level from the config, then Welcome.wav */
+/**
+ * Sets the CD music level from the config, then plays Welcome.wav.
+ *
+ * Split from: CApp.windowProc (sub_41adb0), the shared block at 0x41bb74.
+ */
 function applyMusicVolumeAndWelcome(app: CApp) {
     const r = app.config.getMusicVolume();
     G.cdAudio.setMusicLevel(r);
     playSound(app, MENU_SOUND.WELCOME, 0);
 }
 
-/** 0x41b174: tail of the WM_TIMER handler */
+/**
+ * Draws the open info window, flips the primary surface and retunes the frame timer.
+ *
+ * Split from: CApp.windowProc (sub_41adb0), the tail of its WM_TIMER handler at 0x41b174.
+ */
 function finishTimerTick(app: CApp) {
     const infoWin = app.infoWindow;
     if (infoWin !== 0) {
@@ -65,12 +73,20 @@ function finishTimerTick(app: CApp) {
     retuneFrameTimer(app);
 }
 
-/** 0x41b349: apply musicVolume */
+/**
+ * Applies musicVolume to the CD music level.
+ *
+ * Split from: CApp.windowProc (sub_41adb0), the shared block at 0x41b349.
+ */
 function applyMusicVolume(app: CApp) {
     G.cdAudio.setMusicLevel(app.musicVolume);
 }
 
-/** 0x41bcaf: apply soundVolume to every sound slot */
+/**
+ * Applies soundVolume to every sound slot.
+ *
+ * Split from: CApp.windowProc (sub_41adb0), the shared block at 0x41bcaf.
+ */
 function applySoundVolume(app: CApp) {
     let i = 0;
     for (;;) {
@@ -130,8 +146,10 @@ export function onTimerMessage(app: CApp, hwnd: Hwnd) {
 }
 
 /**
- * onTimerMessage: runs the world's scheduler tick, if there is a world, and samples its time and sync phase for
- * retuneFrameTimer; returns 1 when the sync phase changed.
+ * Runs the world's scheduler tick, if there is a world, and samples its time and sync phase for retuneFrameTimer;
+ * returns 1 when the sync phase changed.
+ *
+ * Split from: CApp.windowProc (sub_41adb0), by way of onTimerMessage.
  */
 function sampleSchedulerTick(app: CApp) {
     let phaseChanged = 0;
@@ -153,8 +171,10 @@ function sampleSchedulerTick(app: CApp) {
 }
 
 /**
- * onTimerMessage: the list comm's and the game comm's packets, a pending join and the start-net screen's resends and
- * lobby connection.
+ * Handles the list comm's and the game comm's packets, a pending join and the start-net screen's resends and lobby
+ * connection.
+ *
+ * Split from: CApp.windowProc (sub_41adb0), by way of onTimerMessage.
  */
 function pollNetwork(app: CApp) {
     // Its tail runs the setup screens' network steps (tickMenusAndNetwork), so a network game needs a list comm even on
@@ -176,8 +196,10 @@ function pollNetwork(app: CApp) {
 }
 
 /**
- * onTimerMessage, in a game: notes the game start, ends a game that stopped running (the game end screen), else runs
- * and times the game screen's frame; then finishTimerTick (except when the end screen could not open).
+ * In a game: notes the game start, ends a game that stopped running (the game end screen), else runs and times the game
+ * screen's frame; then calls finishTimerTick (except when the end screen could not open).
+ *
+ * Split from: CApp.windowProc (sub_41adb0), by way of onTimerMessage.
  */
 function runGameFrame(app: CApp, hwnd: Hwnd, phaseChanged: number) {
     if (app.hasGameStarted === 0) {
@@ -219,7 +241,9 @@ function runGameFrame(app: CApp, hwnd: Hwnd, phaseChanged: number) {
 }
 
 /**
- * onTimerMessage, no game running: draws the open menu screens and polls the start-net screen, then finishTimerTick.
+ * With no game running: draws the open menu screens and polls the start-net screen, then calls finishTimerTick.
+ *
+ * Split from: CApp.windowProc (sub_41adb0), by way of onTimerMessage.
  */
 function tickMenuScreens(app: CApp) {
     if (app.scenarioScreen !== 0) {

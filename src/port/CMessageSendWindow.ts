@@ -165,7 +165,11 @@ export class CMessageSendWindow {
       this.showPlayerNames();
     }
 
-    /** drawWindow: blits the OK (hoveredButton 0) or Cancel (1) button in its hovered state. */
+    /**
+     * Blits the OK (hoveredButton 0) or Cancel (1) button in its hovered state.
+     *
+     * Split from: CMessageSendWindow.drawWindow (sub_45d3e0).
+     */
     private drawHoveredButton(backBuffer: Surface, srcRect: Rect) {
       const hovered = this.hoveredButton;
       if (hovered === 0) {

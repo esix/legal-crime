@@ -212,8 +212,9 @@ export class CGameScreen {
     }
 
     /**
-     * initGameScreen: constructs the embedded members (the HUD buttons, the selection list, the message log and the
-     * unit groups).
+     * Constructs the embedded members (the HUD buttons, the selection list, the message log and the unit groups).
+     *
+     * Split from: CGameScreen.initGameScreen (sub_4094b0).
      */
     private constructMembers() {
       // Construct the 6 large buttons (elements 0..5).
@@ -230,8 +231,9 @@ export class CGameScreen {
     }
 
     /**
-     * initGameScreen: gives each HUD button its id (its index) and rectangle: 43 square for the large ones, 30 for
-     * the small ones.
+     * Gives each HUD button its id (its index) and rectangle: 43 square for the large ones, 30 for the small ones.
+     *
+     * Split from: CGameScreen.initGameScreen (sub_4094b0).
      */
     private layOutHudButtons() {
       // Large buttons.
@@ -248,7 +250,11 @@ export class CGameScreen {
       } while (i < 18);
     }
 
-    /** initGameScreen: the colour table's ten entries. */
+    /**
+     * Fills the colour table's ten entries.
+     *
+     * Split from: CGameScreen.initGameScreen (sub_4094b0).
+     */
     private fillColorTable() {
       this.colorTable[0] = 0xf2;
       this.colorTable[1] = 7;
@@ -263,8 +269,10 @@ export class CGameScreen {
     }
 
     /**
-     * initGameScreen: the map view rectangle, inset by the config's viewInset at the left and right and by half of it
-     * at the top and bottom; the width is at least MAP_VIEW.MIN_WIDTH, the height MIN_HEIGHT..FULL_HEIGHT.
+     * Sets the map view rectangle, inset by the config's viewInset at the left and right and by half of it at the top
+     * and bottom; the width is at least MAP_VIEW.MIN_WIDTH, the height MIN_HEIGHT..FULL_HEIGHT.
+     *
+     * Split from: CGameScreen.initGameScreen (sub_4094b0).
      */
     private initMapViewRect() {
       const viewInset = G.app.getConfig().getViewInset();
@@ -633,7 +641,11 @@ export class CGameScreen {
 
 }
 
-/** runFrame: drops dead or invisible units from the selection. */
+/**
+ * Drops dead or invisible units from the selection.
+ *
+ * Split from: CGameScreen.runFrame (sub_410110).
+ */
 function pruneSelection(screen: CGameScreen) {
   const selection = screen.selectionList;
   let selected = selection.seek(LIST_OP.FIRST, 0);
@@ -658,7 +670,11 @@ function pruneSelection(screen: CGameScreen) {
   }
 }
 
-/** runFrame: drops dead units from the unit groups. */
+/**
+ * Drops dead units from the unit groups.
+ *
+ * Split from: CGameScreen.runFrame (sub_410110).
+ */
 function pruneUnitGroups(screen: CGameScreen) {
   const groups = screen.unitGroups;
   let gi = 0;
@@ -683,8 +699,10 @@ function mapDiagonalCells(screen: CGameScreen): number {
 }
 
 /**
- * runFrame: edge scrolling (EDGE_SCROLL_*: edgeScrollSpeed is pixels per frame); the view scrolls in edgeScrollDirX /
+ * Edge scrolling (EDGE_SCROLL_*: edgeScrollSpeed is pixels per frame): scrolls the view in edgeScrollDirX /
  * edgeScrollDirY, clamped to the map.
+ *
+ * Split from: CGameScreen.runFrame (sub_410110).
  */
 function updateEdgeScroll(screen: CGameScreen) {
   const now = readTickCount();
@@ -732,7 +750,11 @@ function updateEdgeScroll(screen: CGameScreen) {
   }
 }
 
-/** runFrame: advances the animation of every character (WORLD_LIST.CHARACTERS). */
+/**
+ * Advances the animation of every character (WORLD_LIST.CHARACTERS).
+ *
+ * Split from: CGameScreen.runFrame (sub_410110).
+ */
 function advanceCharacterAnimations(screen: CGameScreen) {
   const chars = screen.world.getCategoryList(WORLD_LIST.CHARACTERS);
   for (let character = chars.seek(LIST_OP.FIRST, 0); character !== 0; character = chars.seek(LIST_OP.NEXT, 0)) {
@@ -782,8 +804,10 @@ function drawBloodMeter(screen: CGameScreen, backBuffer: Surface, blitRect: Rect
 }
 
 /**
- * runFrame, the tail: the network sync window ("Waiting player!", after 5 s without a new sync phase) or the FBI
- * raid banner, each with the blood meter; a new sync phase or an open info window restarts the wait.
+ * Shows the network sync window ("Waiting player!", after 5 s without a new sync phase) or the FBI raid banner, each
+ * with the blood meter; a new sync phase or an open info window restarts the wait.
+ *
+ * Split from: CGameScreen.runFrame (sub_410110), its tail.
  */
 function updateSyncWait(screen: CGameScreen, backBuffer: Surface, blitRect: Rect) {
   L_restartSyncWait: {

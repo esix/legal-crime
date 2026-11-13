@@ -273,9 +273,11 @@ export class CGameEndScreen {
     }
 
     /**
-     * drawScreen, part 1: the win animation (one of three, every 250 ms, restarted at random) or the loss animation.
+     * Draws the win animation (one of three, every 250 ms, restarted at random) or the loss animation.
      *
      * srcRect is drawScreen's blit rectangle, reused.
+     *
+     * Split from: CGameEndScreen.drawScreen (sub_43ccd0), part 1.
      */
     private drawEndAnimation(backBuffer: Surface, srcRect: Rect) {
       if (this.animId === -1) {
@@ -339,8 +341,10 @@ export class CGameEndScreen {
     }
 
     /**
-     * drawScreen, part 2: the graph-mode tab strip, its picture chosen by graphMode (any other mode blits whatever
-     * srcRect last held).
+     * Draws the graph-mode tab strip, its picture chosen by graphMode (any other mode blits whatever srcRect last
+     * held).
+     *
+     * Split from: CGameEndScreen.drawScreen (sub_43ccd0), part 2.
      */
     private drawGraphTabs(backBuffer: Surface, srcRect: Rect) {
       const tabMode = this.graphMode;
@@ -364,11 +368,13 @@ export class CGameEndScreen {
     }
 
     /**
-     * drawScreen, part 3: the chat message log (expiring old messages first) and, in a network game, the "Message:"
-     * label of the chat box.
+     * Draws the chat message log (expiring old messages first) and, in a network game, the "Message:" label of the chat
+     * box.
      *
      * The original draws the messages in ARIAL16_BOLD at x 5 from y 5, 16 apart, at most 700 wide, and the label in
      * ARIAL16_BOLD yellow at (5, 575), at most 91 wide.
+     *
+     * Split from: CGameEndScreen.drawScreen (sub_43ccd0), part 3.
      */
     private drawMessageLog(text: GameEndText, commObj: GameCommunication | 0) {
       const msgLog = this.chatLog;
@@ -398,9 +404,11 @@ export class CGameEndScreen {
     }
 
     /**
-     * drawScreen, part 4: the history graph of graphMode: the value range over every player's samples, the y-axis
-     * labels and lines, then per player (last first) the legend entry, the polyline and, in a network game, the
-     * name in the list of players whose ping is positive.
+     * Draws the history graph of graphMode: the value range over every player's samples, the y-axis labels and lines,
+     * then per player (last first) the legend entry, the polyline and, in a network game, the name in the list of
+     * players whose ping is positive.
+     *
+     * Split from: CGameEndScreen.drawScreen (sub_43ccd0), part 4.
      */
     private drawHistoryGraph(backBuffer: Surface, stats: CAppStats, commObj: GameCommunication | 0, text: GameEndText) {
       const { graphMin, graphMax } = this.graphValueRange(stats);
@@ -435,7 +443,11 @@ export class CGameEndScreen {
       }
     }
 
-    /** drawHistoryGraph: the graph's range: graphMode's starting range, widened to every sample of every player. */
+    /**
+     * Returns the graph's range: graphMode's starting range, widened to every sample of every player.
+     *
+     * Split from: CGameEndScreen.drawScreen (sub_43ccd0), by way of drawHistoryGraph.
+     */
     private graphValueRange(stats: CAppStats) {
       let graphMin = 0;
       let graphMax = 10;
@@ -486,10 +498,12 @@ export class CGameEndScreen {
     }
 
     /**
-     * drawHistoryGraph: the labels of the y axis' two ends and the axis.
+     * Draws the labels of the y axis' two ends and the axis.
      *
      * The original draws the labels in ARIAL14 yellow, right-aligned on x 238, at most 80 wide: min at y 450, max at y
      * 180.
+     *
+     * Split from: CGameEndScreen.drawScreen (sub_43ccd0), by way of drawHistoryGraph.
      */
     private drawGraphAxis(backBuffer: Surface, graphMin: number, graphMax: number, text: GameEndText) {
       text.axisMin = format("%ld", graphMin);
@@ -497,7 +511,11 @@ export class CGameEndScreen {
       drawLine(backBuffer, 241, GRAPH.top, 241, GRAPH.bottom, AXIS_COLOR);
     }
 
-    /** drawHistoryGraph: the line and label of value 0, when 0 is on the graph. */
+    /**
+     * Draws the line and label of value 0, when 0 is on the graph.
+     *
+     * Split from: CGameEndScreen.drawScreen (sub_43ccd0), by way of drawHistoryGraph.
+     */
     private drawGraphZeroLine(backBuffer: Surface, graphMin: number, graphMax: number, minD: number, maxD: number,
         text: GameEndText) {
       if (graphMin < 0 && graphMax > 0) {
@@ -525,9 +543,11 @@ export class CGameEndScreen {
     }
 
     /**
-     * drawHistoryGraph: where every player's line starts: graphMode's start value on the graph, clamped to it.
+     * Returns where every player's line starts: graphMode's start value on the graph, clamped to it.
      *
      * (The original tests the three modes one after the other; graphMode is never anything else.)
+     *
+     * Split from: CGameEndScreen.drawScreen (sub_43ccd0), by way of drawHistoryGraph.
      */
     private graphStartY(minD: number, rangeD: number) {
       let lineY: number;
@@ -550,7 +570,11 @@ export class CGameEndScreen {
       return crtFtolOf(lineY);
     }
 
-    /** drawHistoryGraph: one player's legend entry and polyline. */
+    /**
+     * Draws one player's legend entry and polyline.
+     *
+     * Split from: CGameEndScreen.drawScreen (sub_43ccd0), by way of drawHistoryGraph.
+     */
     private drawPlayerLine(backBuffer: Surface, stats: CAppStats, player: number, legendY: number, startY: number, minD: number, rangeD: number,
         text: GameEndText) {
       // Player lines: solid for players 0-10, dotted for 11-21, dashed after that. The original draws them with the
