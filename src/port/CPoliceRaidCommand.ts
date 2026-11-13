@@ -166,6 +166,7 @@ export class CPoliceRaidCommand extends CMovementCommand {
     }
 
     // Original: sub_446060 at 0x446060
+    /** Arrival hook: at the target schedules POLICE_RAID_EVENT.ARRIVED; else finishes and removes the police car. */
     finishCommand() {
       if (this.raidPhase === RAID_PHASE.DRIVE_TO_TARGET) {
         this.raidPhase = RAID_PHASE.AT_TARGET;

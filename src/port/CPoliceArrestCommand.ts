@@ -54,6 +54,7 @@ export class CPoliceArrestCommand extends CMovementCommand {
     }
 
     // Original: sub_4461a4 at 0x4461a4
+    /** Execute: EXECUTE sends a police car; a CLOSE_IN step finishes within 1 of the suspect or past CLOSE_IN_HOURS. */
     onTimerEvent(eventCode: number) {
       // Only the low 16 bits of the event are used, also when passed on to the base class.
       const evt = int16(eventCode);

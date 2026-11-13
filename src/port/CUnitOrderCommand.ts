@@ -109,6 +109,7 @@ export class CUnitOrderCommand extends CMovementCommand {
     }
 
     // Original: sub_4286f0 at 0x4286f0
+    /** Queues the command for deletion (WORLD_LIST.DELETE_QUEUE) and clears the actor's current command. */
     finishCommand() {
       this.world.addToCategoryList(this, WORLD_LIST.DELETE_QUEUE);
       (this.actor as CCharacter).setCurrentCommand(0);

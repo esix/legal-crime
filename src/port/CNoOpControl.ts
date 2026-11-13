@@ -14,6 +14,7 @@ export class CNoOpControl extends CControl {
     }
 
     // Original: sub_404a60 at 0x404a60
+    /** Execute: does nothing; returns 1. */
     onTimerEvent(eventCode: number) {
       return 1;
     }

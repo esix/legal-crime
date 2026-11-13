@@ -36,11 +36,13 @@ export class CTurnBeginControl extends CControl {
     }
 
     // Original: sub_404788 at 0x404788
+    /** Serializes the control: the sync phase (int8). */
     writeToStream(stream: CGameOutput) {
       stream.writeInt8(this.syncPhase);
     }
 
     // Original: sub_4047a3 at 0x4047a3
+    /** Deserializes the control (see writeToStream). */
     readFromStream(stream: CGameInput) {
       this.syncPhase = stream.readInt8();
     }

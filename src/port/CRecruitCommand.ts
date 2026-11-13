@@ -143,6 +143,7 @@ export class CRecruitCommand extends CCommand {
     }
 
     // Original: sub_427850 at 0x427850
+    /** The elapsed fraction of the recruit time (elapsedFraction). */
     getProgress(): number {
       return elapsedFraction(this.world, this.startTime, this.endTime);
     }

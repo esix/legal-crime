@@ -34,6 +34,7 @@ export class CCopMoveCommand extends CMovementCommand {
     }
 
     // Original: sub_423f50 at 0x423f50
+    /** Queues the command for deletion (WORLD_LIST.DELETE_QUEUE) and clears the cop's command. */
     finishCommand() {
       this.world.addToCategoryList(this, WORLD_LIST.DELETE_QUEUE);
       this.actor.setCurrentCommand(0);

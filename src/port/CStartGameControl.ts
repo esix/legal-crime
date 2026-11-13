@@ -29,11 +29,13 @@ export class CStartGameControl extends CControl {
     }
 
     // Original: sub_404650 at 0x404650
+    /** Writes nothing. */
     writeToStream(stream: CGameOutput) {
       return;
     }
 
     // Original: sub_404657 at 0x404657
+    /** Reads nothing. */
     readFromStream(stream: CGameInput) {
       return;
     }

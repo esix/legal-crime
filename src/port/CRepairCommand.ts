@@ -59,6 +59,7 @@ export class CRepairCommand extends CCommand {
     }
 
     // Original: sub_428b63 at 0x428b63
+    /** The elapsed fraction of the repair time (elapsedFraction). */
     getProgress(): number {
       return elapsedFraction(this.world, this.repairStartTime, this.repairEndTime);
     }

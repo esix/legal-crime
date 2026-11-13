@@ -32,12 +32,14 @@ export class CJoinRequestControl extends CControl {
     }
 
     // Original: sub_404830 at 0x404830
+    /** Serializes the control: unused10 (int16), sessionId (int32). */
     writeToStream(stream: CGameOutput) {
       stream.writeInt16(this.unused10);
       stream.writeInt32(this.sessionId);
     }
 
     // Original: sub_404860 at 0x404860
+    /** Deserializes the control (see writeToStream). */
     readFromStream(stream: CGameInput) {
       this.unused10 = stream.readInt16();
       this.sessionId = stream.readInt32();

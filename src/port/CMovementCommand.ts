@@ -151,6 +151,7 @@ export class CMovementCommand extends CCommand {
     }
 
     // Original: sub_428490 at 0x428490
+    /** Queues the command for deletion (WORLD_LIST.DELETE_QUEUE). */
     finishCommand(): void {
       this.world.addToCategoryList(this, WORLD_LIST.DELETE_QUEUE);
     }

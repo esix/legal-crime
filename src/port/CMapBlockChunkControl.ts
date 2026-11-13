@@ -15,6 +15,7 @@ export class CMapBlockChunkControl extends CControl {
     blockRecordCount = 0;                                                    // +0x88 int16
 
     // Original: sub_403e10 at 0x403e10
+    /** Deserializes the chunk: the record count, then x, y and block type (int16 each) per record. */
     readFromStream(stream: CGameInput) {
         this.blockRecordCount = stream.readInt16();
         // Original bug: the original reads past the end of blockRecords when the stream-supplied count is over 20 (no
@@ -29,6 +30,7 @@ export class CMapBlockChunkControl extends CControl {
     }
 
     // Original: sub_403e86 at 0x403e86
+    /** Serializes the chunk: the record count, then x, y and block type (int16 each) per record. */
     writeToStream(stream: CGameOutput) {
         stream.writeInt16(this.blockRecordCount);
         for (let idx = 0; idx < this.blockRecordCount; idx++) {

@@ -295,6 +295,7 @@ export class CMapSetupControl extends CControl {
     }
 
     // Original: sub_403c20 at 0x403c20
+    /** Serializes the control: six int16 fields (randomSeed .. alliedVictoryMode), then startingMoney (int32). */
     writeToStream(stream: CGameOutput) {
       stream.writeInt16(this.randomSeed);
       stream.writeInt16(this.mapWidth);
@@ -307,6 +308,7 @@ export class CMapSetupControl extends CControl {
     }
 
     // Original: sub_403c80 at 0x403c80
+    /** Deserializes the control (see writeToStream). */
     readFromStream(stream: CGameInput) {
       this.randomSeed = stream.readInt16();
       this.mapWidth = stream.readInt16();

@@ -106,6 +106,7 @@ export class CUpgradeBusinessCommand extends CCommand {
     }
 
     // Original: sub_427450 at 0x427450
+    /** The elapsed fraction of the upgrade time (elapsedFraction). */
     getProgress(): number {
       return elapsedFraction(this.world, this.startTime, this.endTime);
     }
