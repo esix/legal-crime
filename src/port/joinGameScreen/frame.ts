@@ -52,7 +52,8 @@ export function drawLeaveButtonAndReadyMark(screen: CJoinGameScreen, backBuffer:
         srcRect.top = 0;
         srcRect.right = 200;
         srcRect.bottom = BUTTON_HEIGHT;
-        backBuffer.drawSurface(screen.buttonSurface, srcRect, JOIN_LAYOUT.leaveButton.left, JOIN_LAYOUT.leaveButton.top);
+        backBuffer.drawSurface(screen.buttonSurface, srcRect,
+            JOIN_LAYOUT.leaveButton.left, JOIN_LAYOUT.leaveButton.top);
     }
     if (screen.isReady === 1 || screen.blinkState !== 0) {
         srcRect.left = JOIN_LAYOUT.ownReadyMarkSrc.left;
@@ -140,11 +141,13 @@ export function drawPlayerRows(screen: CJoinGameScreen, comm: GameCommunication 
                     text = format("%ld", ping);
                 }
                 if ((ping | 0) <= PING_GOOD_MS) {
-                    showShadowedTextAligned(text, PING_COLUMN.x, rowY, PING_COLUMN.width, FONT.ARIAL16, ALIGNED_TEXT_COLOR.GREEN);
+                    showShadowedTextAligned(text, PING_COLUMN.x, rowY, PING_COLUMN.width,
+                        FONT.ARIAL16, ALIGNED_TEXT_COLOR.GREEN);
                 } else if ((ping | 0) <= PING_FAIR_MS) {
                     showShadowedTextAligned(text, PING_COLUMN.x, rowY, PING_COLUMN.width, FONT.ARIAL16, ALIGNED_TEXT_COLOR.YELLOW);
                 } else {
-                    showShadowedTextAligned(text, PING_COLUMN.x, rowY, PING_COLUMN.width, FONT.ARIAL16, ALIGNED_TEXT_COLOR.RED);
+                    showShadowedTextAligned(text, PING_COLUMN.x, rowY, PING_COLUMN.width,
+                        FONT.ARIAL16, ALIGNED_TEXT_COLOR.RED);
                 }
                 if (cbyte(entry.getInfoText(), 0) !== 0) {
                     // Original bug: the original can overflow the 0x54-byte stack buffer here

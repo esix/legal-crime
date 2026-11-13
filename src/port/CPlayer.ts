@@ -617,7 +617,8 @@ export class CPlayer extends CGameObject {
      * favour.
      */
     getPermitFavourCost(businessType: number) {
-        const step = findFavourLadderStep(PERMIT_FAVOURS, () => BUSINESS_TYPES[businessType].districtClass, businessType);
+        const step = findFavourLadderStep(PERMIT_FAVOURS,
+            () => BUSINESS_TYPES[businessType].districtClass, businessType);
         if (step !== null) {
             return crtFtolOf(FAVOUR_ACTIONS[step.favour].points);
         }
@@ -700,7 +701,7 @@ export class CPlayer extends CGameObject {
         let entry = list.seek(LIST_OP.FIRST, 0);
         while (entry !== 0) {
             if (entry.getKind() === KIND.BUSINESS && (entry as CBusinessBuilding).getBusinessCategory() === BUSINESS_CATEGORY.TRAINING_CENTER && entry.getOwner() === this) {
-                count = count + 1;                      // a 16-bit add in the original; the count stays far below 0x10000
+                count = count + 1;   // a 16-bit add in the original; the count stays far below 0x10000
             }
             entry = list.seek(LIST_OP.NEXT, 0);
         }
@@ -787,8 +788,8 @@ export class CPlayer extends CGameObject {
         const thugPrice = formatNumberWithSpaces(UNIT_TYPES[UNIT_TYPE.THUG].cost);
         const thugFmt = G.stringTable.getString(TEXT_GROUP.PLAYER, 0x11);     // "Recruit thug ($%s)"
         const thugMessage = format(thugFmt, thugPrice);
-        setGameHudButton(RECRUIT_SLOT.THUG, FIRST_SMALL_BUTTON + RECRUIT_SLOT.THUG, HUD_SPRITE.RECRUIT_THUG, thugMessage,
-            0x62);
+        setGameHudButton(RECRUIT_SLOT.THUG, FIRST_SMALL_BUTTON + RECRUIT_SLOT.THUG, HUD_SPRITE.RECRUIT_THUG,
+            thugMessage, 0x62);
         // (The original has a copy of this code for each button.)
         for (const entry of RECRUIT_MENU_BUTTONS) {
             if (this.hasFavoursFor(entry.favour)) {
@@ -991,8 +992,8 @@ export class CPlayer extends CGameObject {
         const characters = this.world.getCategoryList(WORLD_LIST.CHARACTERS);
         for (let character = characters.seek(LIST_OP.FIRST, 0); character !== 0;
             character = characters.seek(LIST_OP.NEXT, 0)) {
-            if (character.isAlive() && character.getUnitType() !== UNIT_TYPE.COLLECTOR && character.getOwner() === this &&
-                int16(randomBelow(100)) < 50) {
+            if (character.isAlive() && character.getUnitType() !== UNIT_TYPE.COLLECTOR &&
+                character.getOwner() === this && int16(randomBelow(100)) < 50) {
                 if (this.isLocalPlayer()) {
                     playGameSound(0x2d, 0);                // slot 0x2d has no wave file, so this is silent
                 }

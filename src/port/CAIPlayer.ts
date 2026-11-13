@@ -115,21 +115,21 @@ const AI_EVENT = {
 // the local player and the debt. Level 4 and other values change nothing. The shipped episodes use levels 2, 3, 4 and
 // 6 (6, 6, 9 and 20 players); 1 and 5 are never used.
 const LEVEL_3_PRESET: [number, number][] = [
-    [AI_PARAM.SAVINGS_SHARE, 70], [AI_PARAM.ARMY_SHARE, 30], [AI_PARAM.FBI_SHARE, 0], [AI_PARAM.POLITICIAN_SHARE, 0],
-    [AI_PARAM.POLICE_SHARE, 0], [AI_PARAM.OPEN_BUSINESSES, 1], [AI_PARAM.THUG_TARGET, 5],
-    [AI_PARAM.RECRUIT_WHEN_OUTGUNNED, 1], [AI_PARAM.SALARY_PERCENT, 25],
+    [AI_PARAM.SAVINGS_SHARE, 70], [AI_PARAM.ARMY_SHARE, 30], [AI_PARAM.FBI_SHARE, 0],
+    [AI_PARAM.POLITICIAN_SHARE, 0], [AI_PARAM.POLICE_SHARE, 0], [AI_PARAM.OPEN_BUSINESSES, 1],
+    [AI_PARAM.THUG_TARGET, 5], [AI_PARAM.RECRUIT_WHEN_OUTGUNNED, 1], [AI_PARAM.SALARY_PERCENT, 25],
 ];
 const DIFFICULTY_PRESETS: ([number, number][] | undefined)[] = [
     undefined,
     [   // 1
-        [AI_PARAM.SAVINGS_SHARE, 100], [AI_PARAM.ARMY_SHARE, 0], [AI_PARAM.FBI_SHARE, 0], [AI_PARAM.POLITICIAN_SHARE, 0],
-        [AI_PARAM.POLICE_SHARE, 0], [AI_PARAM.OPEN_BUSINESSES, 0], [AI_PARAM.THUG_TARGET, 2],
-        [AI_PARAM.RECRUIT_WHEN_OUTGUNNED, 0], [AI_PARAM.SALARY_PERCENT, 10],
+        [AI_PARAM.SAVINGS_SHARE, 100], [AI_PARAM.ARMY_SHARE, 0], [AI_PARAM.FBI_SHARE, 0],
+        [AI_PARAM.POLITICIAN_SHARE, 0], [AI_PARAM.POLICE_SHARE, 0], [AI_PARAM.OPEN_BUSINESSES, 0],
+        [AI_PARAM.THUG_TARGET, 2], [AI_PARAM.RECRUIT_WHEN_OUTGUNNED, 0], [AI_PARAM.SALARY_PERCENT, 10],
     ],
     [   // 2
-        [AI_PARAM.SAVINGS_SHARE, 70], [AI_PARAM.ARMY_SHARE, 30], [AI_PARAM.FBI_SHARE, 0], [AI_PARAM.POLITICIAN_SHARE, 0],
-        [AI_PARAM.POLICE_SHARE, 0], [AI_PARAM.OPEN_BUSINESSES, 0], [AI_PARAM.THUG_TARGET, 2],
-        [AI_PARAM.RECRUIT_WHEN_OUTGUNNED, 0], [AI_PARAM.SALARY_PERCENT, 20],
+        [AI_PARAM.SAVINGS_SHARE, 70], [AI_PARAM.ARMY_SHARE, 30], [AI_PARAM.FBI_SHARE, 0],
+        [AI_PARAM.POLITICIAN_SHARE, 0], [AI_PARAM.POLICE_SHARE, 0], [AI_PARAM.OPEN_BUSINESSES, 0],
+        [AI_PARAM.THUG_TARGET, 2], [AI_PARAM.RECRUIT_WHEN_OUTGUNNED, 0], [AI_PARAM.SALARY_PERCENT, 20],
     ],
     LEVEL_3_PRESET,
     undefined,
@@ -339,7 +339,8 @@ export class CAIPlayer extends CPlayer {
                     if (localBase === 0) {
                         return;
                     }
-                    const cmd = new CUnitOrderCommand().initUnitOrderCommand(this.world, localBase, unit, ORDER_ACTION.ATTACK);
+                    const cmd = new CUnitOrderCommand().initUnitOrderCommand(this.world, localBase, unit,
+                        ORDER_ACTION.ATTACK);
                     this.issueAsSelf(cmd);
                     return;
                 }

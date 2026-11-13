@@ -27,10 +27,10 @@ const CLOSE_ATTACK_DISTANCE = 5;
  * game minute 50, because initCharacter sets lastHitTime to -10.
  */
 interface ScanTargets {
-    nearestEnemy: CCharacter | 0;               // nearest target unit not in combat (isInCombat 0)
-    nearestFighter: CCharacter | 0;             // nearest target unit in combat: attacking or hit at most a game hour ago
-    nearestCellObj: CStaticObject | 0;          // nearest cell object of an enemy owner
-    enemyDist: number;                          // float32 distances; FAR_DISTANCE when none was found
+    nearestEnemy: CCharacter | 0;             // nearest target unit not in combat (isInCombat 0)
+    nearestFighter: CCharacter | 0;           // nearest target unit in combat: attacking or hit at most a game hour ago
+    nearestCellObj: CStaticObject | 0;        // nearest cell object of an enemy owner
+    enemyDist: number;                        // float32 distances; FAR_DISTANCE when none was found
     fighterDist: number;
 }
 

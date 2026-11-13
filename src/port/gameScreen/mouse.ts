@@ -177,7 +177,8 @@ function clickOpenWindow(screen: CGameScreen, mouseX: number, mouseY: number): b
  */
 function clickGameMenu(screen: CGameScreen, x: number, y: number, menuHover: number): number | null {
     // the menu button (signed compares)
-    if (x >= HUD.menuButton.left && x <= HUD.menuButton.right && y >= HUD.menuButton.top && y <= HUD.menuButton.bottom) {
+    if (x >= HUD.menuButton.left && x <= HUD.menuButton.right &&
+        y >= HUD.menuButton.top && y <= HUD.menuButton.bottom) {
         if (menuHover >= 0) {
             return 0;
         }
@@ -366,7 +367,8 @@ function clickCommandButtons(screen: CGameScreen, x: number, y: number): number 
                 G.app.setCursor(ugt(cursorIndex, 5) ? CURSOR.GOTO : CURSOR_BY_COMMAND[cursorIndex]);
                 shouldDisarm = false;
             } else {
-                if ((unit as CMapObject | 0) !== 0) {   // always true (tested above); the cast lets the redundant test compile
+                // always true (tested above); the cast lets the redundant test compile
+                if ((unit as CMapObject | 0) !== 0) {
                     const issueBtn = screen.hudButtons[k];
                     do {
                         // getCommandCode returns only 16 bits (the original's upper half is stale); every possible
@@ -470,7 +472,8 @@ function clickMinimap(screen: CGameScreen, x: number, y: number): number {
         // GO_TO while unfilled, and 14 becomes PATROL once the thief button has been filled.
         const bi = int16(screen.armedCommand);
         // Original bug: an index outside 0..17 addresses memory outside the 18 hudButtons elements; the port throws.
-        if (bi < 0 || bi >= 18) throw new Error("clickLowerHud: hudButtons index " + bi + " is outside its 18 elements");
+        if (bi < 0 || bi >= 18) throw new Error("clickLowerHud: hudButtons index " + bi +
+            " is outside its 18 elements");
         const commandCode = screen.hudButtons[bi].getCommandCode();
         // getCommandCode returns only 16 bits (the original's upper half is stale); every possible callee reads only
         // the low 16 bits.

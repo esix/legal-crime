@@ -594,7 +594,8 @@ export class CPacket extends CRefItem {
         let description: string | undefined;
         let startingCash: number | undefined;
         let alliedVictory: number | undefined;
-        const result = (ok: number) => ({ ok, gameType, maxPlayers, mapName, description, startingCash, alliedVictory });
+        const result = (ok: number) => ({ ok, gameType, maxPlayers, mapName,
+            description, startingCash, alliedVictory });
         if (this.getControlMessageType() !== CONTROL_MSG.GAME_SETTINGS) {
             return result(0);
         }

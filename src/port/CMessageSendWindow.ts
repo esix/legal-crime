@@ -98,7 +98,8 @@ export class CMessageSendWindow {
                     const rowCount = zoneCounters[int16(otherPlayer.getMessageGroup())];
                     const iconY = (Math.imul(((rowCount / 2) | 0) % 6, 50) + ZONES[int16(otherPlayer.getMessageGroup())].top) | 0;
                     const columnCount = zoneCounters[int16(otherPlayer.getMessageGroup())];
-                    const iconX = ((((columnCount % 2) * 73 + ZONES[int16(otherPlayer.getMessageGroup())].left) | 0) + 22) | 0;
+                    const iconX =
+                        ((((columnCount % 2) * 73 + ZONES[int16(otherPlayer.getMessageGroup())].left) | 0) + 22) | 0;
                     item.setIconPosition(iconX, iconY);
                     const nextCount = ((zoneCounters[int16(otherPlayer.getMessageGroup())] + 1) | 0) % 12;
                     zoneCounters[int16(otherPlayer.getMessageGroup())] = nextCount;

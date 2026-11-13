@@ -99,7 +99,8 @@ function formatArmedCommandText(screen: CGameScreen, hovered: CMapObject, texts:
     const t = int16(screen.hudButtons[screen.armedCommand].getCommandCode());
     if (t > 6) return null;
     let textIndex = texts.byCommand[t];
-    if ((t === UNIT_COMMAND.GO_TO || t === UNIT_COMMAND.FORCE_GO_TO) && texts.hq !== 0 && hovered.getKind() === KIND.HQ) {
+    if ((t === UNIT_COMMAND.GO_TO || t === UNIT_COMMAND.FORCE_GO_TO) && texts.hq !== 0 &&
+        hovered.getKind() === KIND.HQ) {
         textIndex = texts.hq;
     }
     if (textIndex === 0) return null;

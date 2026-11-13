@@ -517,7 +517,8 @@ export class CDatagram extends CRefItem {
         if (this.payloadLength < 0x1e) {
             return 0;
         }
-        if (this.getMessageType() !== DATAGRAM_TYPE.LIST_RECORD && this.getMessageType() !== DATAGRAM_TYPE.LIST_REMOVE) {
+        if (this.getMessageType() !== DATAGRAM_TYPE.LIST_RECORD &&
+            this.getMessageType() !== DATAGRAM_TYPE.LIST_REMOVE) {
             return 0;
         }
         if (this.getMessageType() === DATAGRAM_TYPE.LIST_RECORD) {
@@ -1162,7 +1163,8 @@ export class CDatagram extends CRefItem {
         const hostName = this.payloadText(LIST_RECORD_LAYOUT.hostName, LIST_RECORD_LAYOUT.hostNameMax);
         const port = int16(ntohs(rd16u(buf, LIST_RECORD_LAYOUT.port)));
         const gameTitle = this.payloadText(LIST_RECORD_LAYOUT.gameTitle, LIST_RECORD_LAYOUT.gameTitleMax);
-        const hostPlayerName = this.payloadText(LIST_RECORD_LAYOUT.hostPlayerName, LIST_RECORD_LAYOUT.hostPlayerNameMax);
+        const hostPlayerName = this.payloadText(LIST_RECORD_LAYOUT.hostPlayerName,
+            LIST_RECORD_LAYOUT.hostPlayerNameMax);
         const playerCount = int16(ntohs(rd16u(buf, LIST_RECORD_LAYOUT.playerCount)));
         const maxPlayers = int16(ntohs(rd16u(buf, LIST_RECORD_LAYOUT.maxPlayers)));
         const hostLocation = this.payloadText(LIST_RECORD_LAYOUT.hostLocation, LIST_RECORD_LAYOUT.hostLocationMax);

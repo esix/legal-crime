@@ -183,7 +183,8 @@ export class CMoneyWindow {
             names.push(item.getPlayerName());
             item = recipients.moveNext();
         }
-        const amountText = formatNumberWithSpaces((Math.imul(this.amountSlider.getValue(), MONEY_STEP) + MONEY_STEP) | 0);
+        const amountText =
+            formatNumberWithSpaces((Math.imul(this.amountSlider.getValue(), MONEY_STEP) + MONEY_STEP) | 0);
         showMoneyWindowText({ names, amount: amountText });
     }
 
@@ -256,7 +257,8 @@ export class CMoneyWindow {
         if (mx > OK_BUTTON.left && mx < OK_BUTTON.right && my > OK_BUTTON.top && my < OK_BUTTON.bottom) {
             this.hoveredButton = 1;
         }
-        if (mx > CANCEL_BUTTON.left && mx < CANCEL_BUTTON.right && my > CANCEL_BUTTON.top && my < CANCEL_BUTTON.bottom) {
+        if (mx > CANCEL_BUTTON.left && mx < CANCEL_BUTTON.right &&
+            my > CANCEL_BUTTON.top && my < CANCEL_BUTTON.bottom) {
             this.hoveredButton = 2;
         }
         const hovered = this.hoveredButton;

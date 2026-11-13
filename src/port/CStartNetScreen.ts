@@ -301,7 +301,8 @@ export class CStartNetScreen {
             if (state !== 1) {
                 return;
             }
-            if ((countPendingPackets(this.pendingMessages) | 0) <= 0) {   // (sic) waits while nothing is pending; see above
+            // (sic) waits while nothing is pending; see above
+            if ((countPendingPackets(this.pendingMessages) | 0) <= 0) {
                 return;
             }
             this.chatLines.deleteAllItems();

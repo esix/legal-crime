@@ -971,7 +971,8 @@ export class CCListCommunication {
                     sent = this.sendToLocalListServer(msg, 0);
                 } else {
                     const type = msg.getMessageType();
-                    if (type === DATAGRAM_TYPE.UNUSED_0 || type === DATAGRAM_TYPE.UNUSED_2 || type === DATAGRAM_TYPE.UNUSED_3) {
+                    if (type === DATAGRAM_TYPE.UNUSED_0 || type === DATAGRAM_TYPE.UNUSED_2 ||
+                        type === DATAGRAM_TYPE.UNUSED_3) {
                         sent = this.sendToListServers(msg, 1);
                     } else {
                         sent = this.sendToListServers(msg, 0);

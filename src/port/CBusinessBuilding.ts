@@ -270,7 +270,8 @@ export class CBusinessBuilding extends CStaticObject {
         if (localPlayer === owner) {
             this.updateRelation();
         } else {
-            if (BUSINESS_TYPES[this.businessType].announcedOnConversion === CONVERSION_NOTICE.ANNOUNCED && owner !== 0) {
+            if (BUSINESS_TYPES[this.businessType].announcedOnConversion === CONVERSION_NOTICE.ANNOUNCED &&
+                owner !== 0) {
                 this.updateRelation();
                 const name = this.getTypeName();
                 const ownerPlayer = this.owner as CPlayer;
@@ -393,7 +394,8 @@ export class CBusinessBuilding extends CStaticObject {
         if (districtClass === DISTRICT_CLASS.CENTER) {
             if (this.localRelation !== RELATION.UNSEEN) {
                 const tier = BUSINESS_TYPES[this.businessType].tier;
-                if (tier === BUSINESS_TIER.EXTRA_LARGE) return BUILDING_PORTRAIT.CENTER;   // (no building has this tier)
+                // (no building has this tier)
+                if (tier === BUSINESS_TIER.EXTRA_LARGE) return BUILDING_PORTRAIT.CENTER;
                 if (tier === BUSINESS_TIER.LARGE) return BUSINESS_PORTRAIT.CENTER_TIER3;
                 if (tier === BUSINESS_TIER.MEDIUM) return BUSINESS_PORTRAIT.CENTER_TIER2;
                 return BUSINESS_PORTRAIT.MIDDLE_TIER2;   // the same portrait
@@ -1051,11 +1053,13 @@ export class CBusinessBuilding extends CStaticObject {
                     return;
                 }
                 if (this.world.getLocalPlayer() === sender) {
-                    const msg = G.stringTable.getString(TEXT_GROUP.BUSINESS, 0x14);   // "Building has been demolished ..."
+                    // "Building has been demolished ..."
+                    const msg = G.stringTable.getString(TEXT_GROUP.BUSINESS, 0x14);
                     postGameMessage(MESSAGE_KIND.INFO, this.cellPos, msg);
                 } else {
                     if (this.isOwnedByLocalPlayer()) {
-                        const msg = G.stringTable.getString(TEXT_GROUP.BUSINESS, 0x15);   // "Building has been demolished ..."
+                        // "Building has been demolished ..."
+                        const msg = G.stringTable.getString(TEXT_GROUP.BUSINESS, 0x15);
                         postGameMessage(MESSAGE_KIND.WARNING, this.cellPos, msg);
                     }
                 }

@@ -29,7 +29,8 @@ const PING_COLUMN_WIDTH = 94;
 export function updateButtonFlags(screen: CNewGameScreen) {
     const entries = screen.playerEntries;
     let canStart = false;
-    if (entries.areAllItemsReady() !== 0 && ((screen.registeredSessionId | 0) !== -1 || G.networkFromCommandLine !== 0)) {
+    if (entries.areAllItemsReady() !== 0 &&
+        ((screen.registeredSessionId | 0) !== -1 || G.networkFromCommandLine !== 0)) {
         const count = entries.items.getSignedCount();
         const playersSpin = screen.maxPlayersSpinner;
         if ((playersSpin.getMinValue() | 0) <= count && (playersSpin.getValue() | 0) >= count) {
@@ -117,7 +118,8 @@ export function drawButtons(screen: CNewGameScreen, backBuf: Surface, srcRect: R
         srcRect.top = NG_BUTTON_ENABLED_SRC[0].top;
         srcRect.right = NG_BUTTON_ENABLED_SRC[0].right;
         srcRect.bottom = NG_BUTTON_ENABLED_SRC[0].bottom;
-        backBuf.drawSurface(screen.buttonSurface, srcRect, NG_BUTTONS[NG_BUTTON.KICK].left, NG_BUTTONS[NG_BUTTON.KICK].top);
+        backBuf.drawSurface(screen.buttonSurface, srcRect,
+            NG_BUTTONS[NG_BUTTON.KICK].left, NG_BUTTONS[NG_BUTTON.KICK].top);
     }
     if (screen.canStartGame !== 0 && screen.hoveredButton !== NG_BUTTON.START) {
         srcRect.left = NG_BUTTON_ENABLED_SRC[1].left;
@@ -224,7 +226,8 @@ export function drawPlayerRows(screen: CNewGameScreen, backBuf: Surface, comm: G
                 if (cbyte(item.getInfoText(), 0) !== 0) {
                     // Original bug: the original can overflow the 0x54-byte stack buffer here
                     text = format("%s", item.getInfoText());
-                    showShadowedTextAligned(text, NG_LAYOUT.infoInput.left, rowY, 340, FONT.ARIAL16, ALIGNED_TEXT_COLOR.YELLOW);
+                    showShadowedTextAligned(text, NG_LAYOUT.infoInput.left, rowY, 340,
+                        FONT.ARIAL16, ALIGNED_TEXT_COLOR.YELLOW);
                 }
                 rowY = (rowY + LIST_ROW_HEIGHT) | 0;
             }
@@ -256,7 +259,8 @@ export function drawMapRows(screen: CNewGameScreen, backBuf: Surface) {
             }
             const w_r = (NG_LAYOUT.mapList.right - NG_LAYOUT.mapList.left) | 0;
             const mapText = mapRow.getDisplayText();
-            showShadowedTextAligned(mapText, NG_LAYOUT.mapList.left, rowY, w_r, FONT.ARIAL16_BOLD, ALIGNED_TEXT_COLOR.YELLOW);
+            showShadowedTextAligned(mapText, NG_LAYOUT.mapList.left, rowY, w_r,
+                FONT.ARIAL16_BOLD, ALIGNED_TEXT_COLOR.YELLOW);
             rowY = (rowY + LIST_ROW_HEIGHT) | 0;
             mapRow = rowMaps.iterateMaps(0);
             if (mapRow === 0) break;

@@ -93,7 +93,8 @@ export class CNewGameScreen {
             const title0 = G.stringTable.getString(TEXT_GROUP.NEW_GAME, 0);   // "Welcome to KALI game heaven!"
             this.titleText = format(title0);
         } else {
-            const title1 = G.stringTable.getString(TEXT_GROUP.NEW_GAME, 1);   // "Welcome to Byte Enchanters game heaven!"
+            // "Welcome to Byte Enchanters game heaven!"
+            const title1 = G.stringTable.getString(TEXT_GROUP.NEW_GAME, 1);
             this.titleText = format(title1);
         }
         this.hoveredButton = -1;

@@ -220,7 +220,8 @@ export function plotMinimapObjectsHalfScale(screen: CGameScreen, pixels: PixelRe
     const halfSpan = Math.trunc(mapSpan / 2);
     for (const list of [WORLD_LIST.BUILDINGS, WORLD_LIST.CHARACTERS]) {
         const objList = screen.world.getCategoryList(list);
-        for (let mapObject = objList.seek(LIST_OP.FIRST, 0); mapObject !== 0; mapObject = objList.seek(LIST_OP.NEXT, 0)) {
+        for (let mapObject = objList.seek(LIST_OP.FIRST, 0); mapObject !== 0;
+            mapObject = objList.seek(LIST_OP.NEXT, 0)) {
             const pos = mapObject.getPosition();
             const halfCellY = Math.trunc(posY(pos) / 2);
             const halfCellX = Math.trunc(posX(pos) / 2);
@@ -255,7 +256,8 @@ export function plotMinimapObjects(screen: CGameScreen, pixels: PixelRect) {
     const halfSpan = Math.trunc(mapSpan / 2);
     for (const list of [WORLD_LIST.BUILDINGS, WORLD_LIST.CHARACTERS]) {
         const objList = screen.world.getCategoryList(list);
-        for (let mapObject = objList.seek(LIST_OP.FIRST, 0); mapObject !== 0; mapObject = objList.seek(LIST_OP.NEXT, 0)) {
+        for (let mapObject = objList.seek(LIST_OP.FIRST, 0); mapObject !== 0;
+            mapObject = objList.seek(LIST_OP.NEXT, 0)) {
             const pos = mapObject.getPosition();
             const cellX = posX(pos);
             const cellY = posY(pos);

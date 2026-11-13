@@ -236,7 +236,8 @@ export function issueHudCommandAtCell(character: CCharacter, commandId: number, 
         }
         case UNIT_COMMAND.EXTORT: {
             // the original passes the cell object without a kind test
-            const command = new CExtortCommand().initExtortCommand(character.world, cellObj as CBusinessBuilding, character);
+            const command = new CExtortCommand().initExtortCommand(character.world,
+                cellObj as CBusinessBuilding, character);
             character.world.issueCommand(command);
             return;
         }
@@ -279,7 +280,8 @@ function issueGoToCommand(character: CCharacter, targetObj: CStaticObject | CMob
         const cellOwner = cellObj.getOwner();
         const myOwner = character.owner;
         if (cellOwner !== myOwner && myOwner !== 0 && myOwner.isRacketEconomyEnabled() !== 0) {
-            const command = new CExtortCommand().initExtortCommand(character.world, cellObj as CBusinessBuilding, character);
+            const command = new CExtortCommand().initExtortCommand(character.world,
+                cellObj as CBusinessBuilding, character);
             character.world.issueCommand(command);
             return;
         }
@@ -333,7 +335,8 @@ export function onObjectAction(character: CCharacter, commandId: number, sender:
         }
         if (!favoursSpent) {
             typeId = character.unitType;
-            if ((typeId === UNIT_TYPE.SHOTGUN_MAN || typeId === UNIT_TYPE.TERRORIST || typeId === UNIT_TYPE.THOMPSON_MAN) &&
+            if ((typeId === UNIT_TYPE.SHOTGUN_MAN || typeId === UNIT_TYPE.TERRORIST ||
+                typeId === UNIT_TYPE.THOMPSON_MAN) &&
                 sender.spendFavoursFor(FAVOUR.ARREST_MID)) {
                 favoursSpent = true;
             }

@@ -22,9 +22,9 @@ import type { CGameList, CListServerLink, CLobbyChatLine, CStartNetScreen, Rect 
 
 // The text columns { x, width } of the game session list (their titles are part of the background picture).
 const SESSION_COLUMNS = {
-    host: { x: 38, width: 150 },          // host/location, or location/host in sort mode 0
-    map: { x: 189, width: 130 },          // (players / max players) and map name
-    option: { x: 324, width: 80 },        // game type; another version: "<type> (S)" (the next, even) or its version text
+    host: { x: 38, width: 150 },        // host/location, or location/host in sort mode 0
+    map: { x: 189, width: 130 },        // (players / max players) and map name
+    option: { x: 324, width: 80 },      // game type; another version: "<type> (S)" (the next, even) or its version text
     description: { x: 409, width: 335 },
 };
 
@@ -330,8 +330,8 @@ export function drawChatLines(screen: CStartNetScreen) {
                     const textX = (CHAT_LIST.left + 20) | 0;
                     showShadowedTextAligned(lineText, textX, textY, (CHAT_LIST.right - textX) | 0, FONT.ARIAL16, ALIGNED_TEXT_COLOR.GREEN);
                 } else {
-                    showShadowedTextAligned(lineText, CHAT_LIST.left, textY, (CHAT_LIST.right - CHAT_LIST.left) | 0, FONT.ARIAL16,
-                        ALIGNED_TEXT_COLOR.GREEN);
+                    showShadowedTextAligned(lineText, CHAT_LIST.left, textY,
+                        (CHAT_LIST.right - CHAT_LIST.left) | 0, FONT.ARIAL16, ALIGNED_TEXT_COLOR.GREEN);
                     // the sender prefix up to and including the first ':' (the whole line without
                     // one), redrawn highlighted
                     const colon = lineText.indexOf(":");
@@ -401,7 +401,8 @@ export function drawSessionRows(screen: CStartNetScreen, backBuffer: Surface, ga
             const maxPlayers = int16(session.getSessionMaxPlayers());
             const playerCount = int16(session.getSessionPlayerCount());
             textBuf = format("(%ld/%ld) %s", playerCount, maxPlayers, mapName);
-            showShadowedTextAligned(textBuf, SESSION_COLUMNS.map.x, rowY, SESSION_COLUMNS.map.width, FONT.ARIAL16, textStyle);
+            showShadowedTextAligned(textBuf, SESSION_COLUMNS.map.x, rowY,
+                SESSION_COLUMNS.map.width, FONT.ARIAL16, textStyle);
             if (session.getVersionCode() === highUint16(G.versionAndUnlicensedFlag)) {
                 if (int16(session.getSessionGameOption()) >= 0 && int16(session.getSessionGameOption()) < 5) {
                     textBuf = format("%s", G.gameTypeNames[int16(session.getSessionGameOption())]);
@@ -470,7 +471,8 @@ export function drawLinkedServerComment(screen: CStartNetScreen, listServerLink:
     while (linkEntry !== 0) {
         const entryAddr = linkEntry.getSockAddr();
         if ((rd32(serverAddr, 4) >>> 0) === (entryAddr.sinAddr >>> 0)) {
-            showShadowedTextAligned(linkEntry.getEntryComment(), 30, 514, 700, FONT.ARIAL16_BOLD, ALIGNED_TEXT_COLOR.GREEN);
+            showShadowedTextAligned(linkEntry.getEntryComment(), 30, 514, 700,
+                FONT.ARIAL16_BOLD, ALIGNED_TEXT_COLOR.GREEN);
             linkEntry = 0;
         } else {
             linkEntry = screen.serverList.iterateEntries(0);

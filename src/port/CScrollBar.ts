@@ -410,7 +410,8 @@ export class CScrollBar extends CTextWidgetBase {
             if (this.stepMode === 1) {
                 const scaled = Math.imul(this.currentValue, this.trackLength);
                 const thumbY = (((scaled / ((this.maxValue - this.minValue) | 0)) | 0) + this.trackOrigin) | 0;
-                if (thumbY < mouseY && ((((this.thumbSrcRect.bottom - this.thumbSrcRect.top) | 0) + thumbY) | 0) > mouseY) {
+                if (thumbY < mouseY &&
+                    ((((this.thumbSrcRect.bottom - this.thumbSrcRect.top) | 0) + thumbY) | 0) > mouseY) {
                     outcome = "grab";
                 } else if (mouseY < thumbY) {
                     outcome = "stepDown";
@@ -426,7 +427,8 @@ export class CScrollBar extends CTextWidgetBase {
             if (this.stepMode === 1) {
                 const scaled = Math.imul(this.currentValue, this.trackLength);
                 const thumbX = (((scaled / ((this.maxValue - this.minValue) | 0)) | 0) + this.trackOrigin) | 0;
-                if (thumbX < mouseX && ((((this.thumbSrcRect.right - this.thumbSrcRect.left) | 0) + thumbX) | 0) > mouseX) {
+                if (thumbX < mouseX &&
+                    ((((this.thumbSrcRect.right - this.thumbSrcRect.left) | 0) + thumbX) | 0) > mouseX) {
                     outcome = "grab";
                 } else if (mouseX >= thumbX) {
                     outcome = "stepUp";

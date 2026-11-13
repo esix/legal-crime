@@ -851,7 +851,8 @@ function updateSyncWait(screen: CGameScreen, backBuffer: Surface, blitRect: Rect
             drawSyncPanel(screen, backBuffer, blitRect);
             const localPlayer = screen.world.getLocalPlayer();
             const raidProgress = (localPlayer as CLocalPlayer).getFbiRaidProgress();
-            const barHeight = crtFtol(mul(fromDouble(raidProgress), fromDouble(FBI_RAID_METER_SCALE)));   // truncate to int32
+            // truncate to int32
+            const barHeight = crtFtol(mul(fromDouble(raidProgress), fromDouble(FBI_RAID_METER_SCALE)));
             drawBloodMeter(screen, backBuffer, blitRect, barHeight, screen.bannerText);
         }
         if ((screen.world.getSyncPhase() & 0xff) !== screen.syncPhaseSnapshot || G.app.hasInfoWindow()) {

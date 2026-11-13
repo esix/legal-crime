@@ -422,9 +422,11 @@ function drawOrderTargetMarker(screen: CGameScreen) {
     const marked = screen.markedObject;
     if (marked !== 0) {
         const point = objectDrawPoint(screen, marked, -2, 1);
-        (screen.sprites as CTileSet).drawSprite(MAP_SPRITE.ORDER_TARGET_MARKER, point.x, point.y, screen.markerAnimFrame);
+        (screen.sprites as CTileSet).drawSprite(MAP_SPRITE.ORDER_TARGET_MARKER, point.x, point.y,
+            screen.markerAnimFrame);
         screen.markerAnimFrame = (screen.markerAnimFrame + 1) | 0;
-        if (!((screen.sprites as CTileSet).getTileFrameCount(MAP_SPRITE.ORDER_TARGET_MARKER) > screen.markerAnimFrame)) {
+        if (!((screen.sprites as CTileSet).getTileFrameCount(MAP_SPRITE.ORDER_TARGET_MARKER) >
+            screen.markerAnimFrame)) {
             screen.markerAnimFrame = 0;
             screen.markedObject = 0;
         }
@@ -441,7 +443,8 @@ function drawGroupNumbers(screen: CGameScreen) {
     if (groupNum >= 0) {
         const numText = format("%ld", groupNum);
         const groupList = screen.selectionList;
-        for (let selected = groupList.seek(LIST_OP.FIRST, 0); selected !== 0; selected = groupList.seek(LIST_OP.NEXT, 0)) {
+        for (let selected = groupList.seek(LIST_OP.FIRST, 0); selected !== 0;
+            selected = groupList.seek(LIST_OP.NEXT, 0)) {
             const label = objectDrawPoint(screen, selected, -8, 0);
             if (((label.x - 15) | 0) > screen.mapViewLeft &&
                 ((label.x + 15) | 0) < ((screen.mapViewLeft + screen.mapViewWidth) | 0)) {

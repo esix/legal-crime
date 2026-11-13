@@ -217,7 +217,8 @@ export class CInfoWindow {
                 G.app.playSound(0, 0);
                 return 1;
             }
-            if (mx > RIGHT_BUTTON.left && mx < RIGHT_BUTTON.right && my > RIGHT_BUTTON.top && my < RIGHT_BUTTON.bottom) {
+            if (mx > RIGHT_BUTTON.left && mx < RIGHT_BUTTON.right &&
+                my > RIGHT_BUTTON.top && my < RIGHT_BUTTON.bottom) {
                 G.app.playSound(0, 0);
                 return 2;
             }
@@ -248,7 +249,8 @@ export class CInfoWindow {
             if (mx > LEFT_BUTTON.left && mx < LEFT_BUTTON.right && my > LEFT_BUTTON.top && my < LEFT_BUTTON.bottom) {
                 this.hoveredButton = 2;
             }
-            if (mx > RIGHT_BUTTON.left && mx < RIGHT_BUTTON.right && my > RIGHT_BUTTON.top && my < RIGHT_BUTTON.bottom) {
+            if (mx > RIGHT_BUTTON.left && mx < RIGHT_BUTTON.right &&
+                my > RIGHT_BUTTON.top && my < RIGHT_BUTTON.bottom) {
                 this.hoveredButton = 3;
             }
         }

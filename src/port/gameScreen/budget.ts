@@ -256,7 +256,8 @@ export function drawBudgetPanel(screen: CGameScreen) {
     let textBuf = "";
     let formatted = formatNumberWithSpaces(netIncome);
     textBuf = formatted;
-    showShadowedText(textBuf, INCOME_TEXT.x, INCOME_TEXT.y, INCOME_TEXT.width, FONT.ARIAL16_BOLD, TEXT_COLOR.PALE_YELLOW);
+    showShadowedText(textBuf, INCOME_TEXT.x, INCOME_TEXT.y, INCOME_TEXT.width,
+        FONT.ARIAL16_BOLD, TEXT_COLOR.PALE_YELLOW);
     if (cash >= CASH_IN_THOUSANDS_FROM) {
         // truncating signed division
         formatted = formatNumberWithSpaces((cash / 1000) | 0);

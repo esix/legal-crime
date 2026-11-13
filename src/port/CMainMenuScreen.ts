@@ -176,7 +176,8 @@ export class CMainMenuScreen {
                 blitRect.top = (Math.imul(btnIndex, BUTTON_HEIGHT) + 210) | 0;
                 blitRect.right = 283;
                 blitRect.bottom = (blitRect.top + BUTTON_HEIGHT) | 0;
-                primarySurf.drawSurface(this.buttonSurface, blitRect, MENU_BUTTONS.left, MENU_BUTTONS.rows[btnIndex].top);
+                primarySurf.drawSurface(this.buttonSurface, blitRect,
+                    MENU_BUTTONS.left, MENU_BUTTONS.rows[btnIndex].top);
                 G.app.playSound(MENU_SOUND.BUTTON_CLICK, 0);
                 Sleep(BUTTON_PRESS_MS);
                 return btnIndex + 1;

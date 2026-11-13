@@ -68,7 +68,8 @@ export class CScenarioScreen {
             SCENARIO_FILE_NAMES.forEach((fileName, episode) => {
                 const texts = G.scenarioTexts[episode];
                 texts.name = readEpisodeSection("SCENARIONAME", fileName, 0x1000);
-                texts.storyLines = textLines(readEpisodeSection("STORYTEXT", fileName, 0x1000), 14).map((line) => line || 0);
+                texts.storyLines = textLines(readEpisodeSection("STORYTEXT", fileName, 0x1000), 14)
+                    .map((line) => line || 0);
                 texts.objectiveLines = textLines(readEpisodeSection("OBJECTIVETEXT", fileName, 0x1000), 3).map((line) => line || 0);
                 texts.mapName = readEpisodeMapName(fileName);
             });

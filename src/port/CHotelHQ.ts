@@ -286,7 +286,8 @@ export class CHotelHQ extends CStaticObject {
                 for (const action of RIVAL_HQ_ACTIONS) {
                     if ((this.world.getLocalPlayer() as CLocalPlayer).hasFavoursFor(action.favour) &&
                         (action.isActive === undefined || !action.isActive(this.owner))) {
-                        const line = favourButtonText(action.favour, TEXT_GROUP.HQ, action.buttonText[0], action.buttonText[1]);
+                        const line = favourButtonText(action.favour, TEXT_GROUP.HQ,
+                            action.buttonText[0], action.buttonText[1]);
                         setGameHudButton(action.command, action.slot, action.sprite, line, 0x72);
                     }
                 }

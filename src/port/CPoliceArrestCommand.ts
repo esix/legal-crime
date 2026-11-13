@@ -125,7 +125,8 @@ export class CPoliceArrestCommand extends CMovementCommand {
             if (distance > ARREST_DISTANCE) {
                 stopGameSound(SOUND.POLICE_S);
                 this.arrestPhase = ARREST_PHASE.RETURN;
-                this.destination = this.world.findFreeUnrestrictedRoadCellNearObject(this.policeStation as CPoliceStation);
+                this.destination =
+                    this.world.findFreeUnrestrictedRoadCellNearObject(this.policeStation as CPoliceStation);
                 this.world.scheduleEvent(this, MOVEMENT_EVENT.STEP, this.world.getGameTimeValue() >>> 0);
                 return;
             }
@@ -187,7 +188,8 @@ export class CPoliceArrestCommand extends CMovementCommand {
                 const carPos = (this.policeCar as CPoliceCar).getPosition();
                 this.suspect.setCellPosition(carPos);
                 if (this.world.getLocalPlayer() === owner) {
-                    const msg = G.stringTable.getString(TEXT_GROUP.POLICE_COMMANDS, 1);   // "Cops release the gangster."
+                    // "Cops release the gangster."
+                    const msg = G.stringTable.getString(TEXT_GROUP.POLICE_COMMANDS, 1);
                     const pos = this.suspect.getPosition();
                     postGameMessage(MESSAGE_KIND.INFO, pos, msg);
                 }

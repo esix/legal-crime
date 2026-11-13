@@ -330,9 +330,12 @@ export class CJoinGameScreen {
                     discardPacketInfoWindow(infoWin);
                     break;
                 }
-                infoWin.setBodyLine(0, G.stringTable.getString(TEXT_GROUP.JOIN_GAME, 0xe));   // "You can't join game. Maximum"
-                infoWin.setBodyLine(1, G.stringTable.getString(TEXT_GROUP.JOIN_GAME, 0xf));   // "player amount exceeded!"
-                infoWin.setBodyLine(3, G.stringTable.getString(TEXT_GROUP.JOIN_GAME, 0x10));   // "Click OK to return to game list!"
+                // "You can't join game. Maximum"
+                infoWin.setBodyLine(0, G.stringTable.getString(TEXT_GROUP.JOIN_GAME, 0xe));
+                // "player amount exceeded!"
+                infoWin.setBodyLine(1, G.stringTable.getString(TEXT_GROUP.JOIN_GAME, 0xf));
+                // "Click OK to return to game list!"
+                infoWin.setBodyLine(3, G.stringTable.getString(TEXT_GROUP.JOIN_GAME, 0x10));
                 G.app.replaceInfoWindow(infoWin, INFO_WINDOW_MODE.BACK_TO_GAME_LIST);
                 break;
             }
@@ -459,9 +462,12 @@ function pollForHostAddressOrGiveUp(screen: CJoinGameScreen, listComm: CCListCom
             discardHandshakeInfoWindow(errorWindow);
             return;
         }
-        errorWindow.setBodyLine(0, G.stringTable.getString(TEXT_GROUP.JOIN_GAME, 0x12));   // "Problem with list server!"
-        errorWindow.setBodyLine(1, G.stringTable.getString(TEXT_GROUP.JOIN_GAME, 0x13));   // "Can't get game's ip address!"
-        errorWindow.setBodyLine(3, G.stringTable.getString(TEXT_GROUP.JOIN_GAME, 0x14));   // "Click OK to return to game list"
+        // "Problem with list server!"
+        errorWindow.setBodyLine(0, G.stringTable.getString(TEXT_GROUP.JOIN_GAME, 0x12));
+        // "Can't get game's ip address!"
+        errorWindow.setBodyLine(1, G.stringTable.getString(TEXT_GROUP.JOIN_GAME, 0x13));
+        // "Click OK to return to game list"
+        errorWindow.setBodyLine(3, G.stringTable.getString(TEXT_GROUP.JOIN_GAME, 0x14));
         G.app.replaceInfoWindow(errorWindow, INFO_WINDOW_MODE.BACK_TO_GAME_LIST);
         return;
     }

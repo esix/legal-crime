@@ -462,7 +462,8 @@ export class CAppConfig {
         if (slot === 5) {
             // Index 5 is past the end of commSettings: the original reads localAddress[0..3] as a little-endian dword.
             const bytes = encodeCp1251(this.localAddress.slice(0, 4));
-            return (bytes[0] | bytes[1] << 8 | bytes[2] << 16 | bytes[3] << 24) | 0;   // past the text: its NUL and zeros
+            // past the text: its NUL and zeros
+            return (bytes[0] | bytes[1] << 8 | bytes[2] << 16 | bytes[3] << 24) | 0;
         }
         // Original bug: a negative index reads the fields before commSettings in the original; ported literally as
         // arr[idx]. All known callers pass constants 0..4.

@@ -238,7 +238,8 @@ export class CCharacter extends CMobileObject {
         G.commandLabelAttack = G.stringTable.getString(TEXT_GROUP.CHARACTER, 1);
         G.commandLabelExtort = G.stringTable.getString(TEXT_GROUP.CHARACTER, 3);
         G.commandLabelStandGround = G.stringTable.getString(TEXT_GROUP.CHARACTER, 4);
-        G.commandLabelFrenzy = G.stringTable.getString(TEXT_GROUP.CHARACTER, 5);   // never read: no button carries FRENZY
+        // never read: no button carries FRENZY
+        G.commandLabelFrenzy = G.stringTable.getString(TEXT_GROUP.CHARACTER, 5);
         G.commandLabelForceGoTo = G.stringTable.getString(TEXT_GROUP.CHARACTER, 6);
         G.commandLabelForceAttack = G.stringTable.getString(TEXT_GROUP.CHARACTER, 7);
         G.commandLabelEmpty = "";
@@ -306,7 +307,8 @@ export class CCharacter extends CMobileObject {
         super.onAddedToWorld();
         scheduleAfter(this.world, this, CHARACTER_EVENT.PAY_SALARY, 1);
         const now = this.world.getGameTimeValue();
-        scheduleFrom(this.world, this, CHARACTER_EVENT.MONTH_OF_SERVICE, now, SERVICE_MONTH_WEEKS * getMinutesPerWeek());
+        scheduleFrom(this.world, this, CHARACTER_EVENT.MONTH_OF_SERVICE, now,
+            SERVICE_MONTH_WEEKS * getMinutesPerWeek());
         this.world.addToCategoryList(this, WORLD_LIST.CHARACTERS);
         if ((this.owner as CPlayer).isPlayer()) {
             this.auxFlag = 1;

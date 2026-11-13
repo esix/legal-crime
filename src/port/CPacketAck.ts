@@ -487,8 +487,9 @@ export class CPacketAck extends CPacket {
                     const slotMemory = new CNetPlayerSlot();
                     const off = int16(readPos);
                     // the 16 payload bytes are the by-value SOCKADDR_IN, passed as four dwords
-                    const newSlot = slotMemory.initNetPlayerSlot(slotId, rd32(this.payload, off), rd32(this.payload, off + 4),
-                        rd32(this.payload, off + 8), rd32(this.payload, off + 0xc), ownPlayerId);
+                    const newSlot = slotMemory.initNetPlayerSlot(slotId,
+                        rd32(this.payload, off), rd32(this.payload, off + 4), rd32(this.payload, off + 8),
+                        rd32(this.payload, off + 0xc), ownPlayerId);
                     slotList.insertItem(LIST_INSERT.AFTER, newSlot);
                     newSlot.setListed(1);
                 }

@@ -609,7 +609,8 @@ export class CGameEndScreen {
                     const sampleVal = sampleOf(stats, plotMode, player, sample);
                     // 465.0 - (v - min) * 280.0 / range
                     const sampleY80 = sub(baseY,
-                        div(mul(sub(fromInt32(sampleVal), fromDouble(minD)), fromDouble(GRAPH.height)), fromDouble(rangeD)));
+                        div(mul(sub(fromInt32(sampleVal), fromDouble(minD)), fromDouble(GRAPH.height)),
+                            fromDouble(rangeD)));
                     let lineY = toDouble(sampleY80);
                     // compared with 185.0 before rounding
                     if (x87Lt(sampleY80, fromDouble(GRAPH.top))) {

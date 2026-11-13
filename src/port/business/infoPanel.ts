@@ -168,7 +168,8 @@ function fillRivalBuildingButtons(building: CBusinessBuilding) {
         return;
     }
     if (building.getIllegalKind() !== ILLEGAL_KIND.LEGAL) {
-        const localHasFavours = (favour: number) => (building.world.getLocalPlayer() as CLocalPlayer).hasFavoursFor(favour);
+        const localHasFavours = (favour: number) =>
+            (building.world.getLocalPlayer() as CLocalPlayer).hasFavoursFor(favour);
         if (findFavourLadderStep(RAID_FAVOURS, () => building.getDistrictClass(), building.businessType, localHasFavours) !== null) {
             // The favour of the button text: tier 2 always shows the slum price.
             let favour;
@@ -180,7 +181,8 @@ function fillRivalBuildingButtons(building: CBusinessBuilding) {
             } else {
                 favour = FAVOUR.RAID_SLUM_TIER2;
             }
-            const raidLabel = favourButtonText(favour, TEXT_GROUP.BUSINESS, 0xd, 0xe);   // "Ask Cops to raid the business"
+            // "Ask Cops to raid the business"
+            const raidLabel = favourButtonText(favour, TEXT_GROUP.BUSINESS, 0xd, 0xe);
             setGameHudButton(BUILDING_COMMAND.POLICE_RAID, 5, HUD_SPRITE.POLICE, raidLabel, 0x75);
         }
         if (findFavourLadderStep(DEMOLISH_FAVOURS, () => building.getDistrictClass(), building.businessType, localHasFavours) !== null) {

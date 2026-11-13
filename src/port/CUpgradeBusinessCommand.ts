@@ -122,7 +122,8 @@ export class CUpgradeBusinessCommand extends CCommand {
         // clearing currentCommand: the building stays locked and earns nothing (onIncomeSlotEvent wants no current
         // command), and the money is gone.
         if (BUSINESS_TYPES[this.newBusinessType].needsFavour !== 0) {
-            const player = this.getIssuingPlayer() as CPlayer;   // no test in the original (0 if the player was eliminated)
+            // no test in the original (0 if the player was eliminated)
+            const player = this.getIssuingPlayer() as CPlayer;
             if (!player.spendFavoursFor(FAVOUR.PERMIT_CENTER_TIER2)) {
                 return 1;
             }

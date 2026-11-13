@@ -135,18 +135,24 @@ function drawStatusLines(screen: CGameScreen, localPlayer: CLocalPlayer | 0, sel
         } else {
             drawInfoText(G.stringTable.getString(TEXT_GROUP.GAME_SCREEN, 0x19), INFO_ROW.STATUS, FONT.ARIAL16_BOLD, TEXT_COLOR.GREEN);   // "Headquarters"
             const player = localPlayer as CLocalPlayer;
-            sharePercent = toDouble(mul(fromDouble(player.getMarketShare(ILLEGAL_KIND.BOOTLEGGING)), fromDouble(PERCENT)));
+            sharePercent = toDouble(mul(fromDouble(player.getMarketShare(ILLEGAL_KIND.BOOTLEGGING)),
+                fromDouble(PERCENT)));
             // sprintf(buf, fmt, double)
-            textBuf = format(G.stringTable.getString(TEXT_GROUP.GAME_SCREEN, 0x1b), sharePercent);   // "Bootlegging: %3.0f%%"
+            // "Bootlegging: %3.0f%%"
+            textBuf = format(G.stringTable.getString(TEXT_GROUP.GAME_SCREEN, 0x1b), sharePercent);
             drawInfoText(textBuf, INFO_ROW.HQ_BOOTLEGGING, FONT.ARIAL16, TEXT_COLOR.GREEN);
-            sharePercent = toDouble(mul(fromDouble(player.getMarketShare(ILLEGAL_KIND.ENTERTAINMENT)), fromDouble(PERCENT)));
-            textBuf = format(G.stringTable.getString(TEXT_GROUP.GAME_SCREEN, 0x1c), sharePercent);   // "Entertainment: %3.0f%%"
+            sharePercent = toDouble(mul(fromDouble(player.getMarketShare(ILLEGAL_KIND.ENTERTAINMENT)),
+                fromDouble(PERCENT)));
+            // "Entertainment: %3.0f%%"
+            textBuf = format(G.stringTable.getString(TEXT_GROUP.GAME_SCREEN, 0x1c), sharePercent);
             drawInfoText(textBuf, INFO_ROW.HQ_ENTERTAINMENT, FONT.ARIAL16, TEXT_COLOR.GREEN);
             sharePercent = toDouble(mul(fromDouble(player.getMarketShare(ILLEGAL_KIND.GAMBLING)), fromDouble(PERCENT)));
-            textBuf = format(G.stringTable.getString(TEXT_GROUP.GAME_SCREEN, 0x1d), sharePercent);   // "Gambling: %3.0f%%"
+            // "Gambling: %3.0f%%"
+            textBuf = format(G.stringTable.getString(TEXT_GROUP.GAME_SCREEN, 0x1d), sharePercent);
             drawInfoText(textBuf, INFO_ROW.HQ_GAMBLING, FONT.ARIAL16, TEXT_COLOR.GREEN);
             sharePercent = toDouble(mul(fromDouble(player.getMarketShare(ILLEGAL_KIND.TROUBLESHOOTING)), fromDouble(PERCENT)));
-            textBuf = format(G.stringTable.getString(TEXT_GROUP.GAME_SCREEN, 0x1e), sharePercent);   // "Troubleshooting: %3.0f%%"
+            // "Troubleshooting: %3.0f%%"
+            textBuf = format(G.stringTable.getString(TEXT_GROUP.GAME_SCREEN, 0x1e), sharePercent);
             drawInfoText(textBuf, INFO_ROW.HQ_TROUBLESHOOTING, FONT.ARIAL16, TEXT_COLOR.GREEN);
         }
     }
@@ -305,7 +311,8 @@ export function drawSelectionInfo(screen: CGameScreen) {
         return;
     }
     const shiftHeld = isKeyDown(VK_SHIFT) ? 1 : 0;
-    const selected = screen.selectionList.seek(LIST_OP.FIRST, 0) as CMapObject;   // the list is not empty (tested above)
+    // the list is not empty (tested above)
+    const selected = screen.selectionList.seek(LIST_OP.FIRST, 0) as CMapObject;
     const sprites = screen.sprites as CTileSet;
     sprites.setClipRect(HUD.selectionPanel.left, HUD.selectionPanel.top, HUD.selectionPanel.right, HUD.selectionPanel.bottom);
     if (int16(screen.selectionList.items.getCount()) > 1) {
