@@ -134,6 +134,9 @@ export class CPlayer extends CGameObject {
     timedEffectTimes = Array.from({ length: 8 }, () => new CGameTimeValue()); // +0x1b0 CGameTimeValue[8]
     messageGroup = 0;                                                         // +0x1d0 int16
     racketEconomyEnabled = 0;                                                 // +0x1d2 int16
+
+    // ---- Construction and timer events ----
+
     // Original: sub_4305a0 at 0x4305a0
     /**
      * Constructor (CPlayer).
@@ -195,121 +198,6 @@ export class CPlayer extends CGameObject {
       return this;
     }
 
-    /**
-     * True if this is the world's local player.
-     *
-     * Helper (not an original function). The original compares the world's local player with this inline.
-     */
-    private isLocalPlayer(): boolean {
-      return this.world.getLocalPlayer() === (this as CPlayer);
-    }
-
-    // Original: sub_430790 at 0x430790
-    /**
-     * Adds income to cash after diverting the bribe shares into the per-body bribe totals and favour points.
-     *
-     * If netIncome > 0, the bribe pool is amount * netIncome / grossIncome. Each body ARMY..POLICE adds its share,
-     * bribeShares[body] percent of the pool, to bribeTotals[body] and share / FAVOUR_POINT_PRICE[body] to
-     * favourPoints[body]; the cash gets amount - pool + what is left of the pool after the four shares (truncated
-     * after each subtraction). Otherwise the cash gets the whole amount.
-     */
-    addIncome(amount: number) {
-      let adjusted = amount | 0;
-      const net = this.netIncome;
-      if (net > 0) {
-        const bribePool = crtFtol(mul(div(fromInt32(net), fromInt32(this.grossIncome)), fromInt32(adjusted)));
-        let remaining = bribePool;
-        // the bribed bodies ARMY..POLICE (not KEPT); a 16-bit counter in the original, which 1..5 fit
-        let body: number = BRIBE_BODY.ARMY;
-        const poolF32 = Math.fround(bribePool);
-        let leftover;
-        do {
-          this.bribeTotals[body] = crtFtol(add(this.bribeShareOfPool(body, poolF32),
-            fromInt32(this.bribeTotals[body])));
-          this.favourPoints[body] = toFloat32(add(div(this.bribeShareOfPool(body, poolF32),
-            fromInt32(FAVOUR_POINT_PRICE[body])), fromDouble(this.favourPoints[body])));
-          leftover = crtFtol(sub(fromInt32(remaining), this.bribeShareOfPool(body, poolF32)));
-          remaining = leftover;
-          body++;
-        } while (body < BRIBE_BODY_COUNT);
-        adjusted = (adjusted - bribePool) | 0;
-        adjusted = (adjusted + leftover) | 0;
-      }
-      this.cash = (this.cash + adjusted) | 0;
-    }
-
-    /**
-     * Returns the body's share of the bribe pool, bribeShares[body] * pool / PERCENT, kept at x87 precision.
-     *
-     * Split from: CPlayer.addIncome (sub_430790), an x87 expression it computes three times per body.
-     */
-    private bribeShareOfPool(body: number, poolF32: number): X87 {
-      return div(mul(fromDouble(this.bribeShares[body]), fromDouble(poolF32)), fromDouble(PERCENT));
-    }
-
-    // Original: sub_430860 at 0x430860
-    /**
-     * Deducts amount if canAfford allows it. Otherwise a live player is still charged, past CREDIT_LIMIT, if netIncome
-     * >= 0 or it has gangsters, and else is eliminated and not charged; a dead player is not charged. So test canAfford
-     * first (see CBuyBusinessCommand).
-     *
-     * addIncome is not the inverse: it takes the bribe shares.
-     */
-    spendMoney(amount: number) {
-      let doSub;
-      if (this.canAfford(amount)) {
-        doSub = true;
-      } else if (!this.isAlive()) {
-        doSub = false;
-      } else if (this.netIncome >= 0) {
-        doSub = true;
-      } else if (this.hasGangsters()) {
-        doSub = true;
-      } else {
-        if (this.isLocalPlayer()) {
-          playGameSound(SOUND.OUT_OF_FUNDS, 0);
-          const msg = G.stringTable.getString(TEXT_GROUP.PLAYER, 0);   // "You're out of funds."
-          postGameMessage(MESSAGE_KIND.WARNING, BANKRUPTCY_MESSAGE_POS, msg);
-        }
-        this.world.eliminatePlayerWithMessage(this);
-        doSub = false;
-      }
-      if (doSub) {
-        this.cash = (this.cash - amount) | 0;
-      }
-    }
-
-    // Original: sub_4308f0 at 0x4308f0
-    /** Returns 1 if the player owns any unit that is not a money collector. */
-    hasGangsters(): 0 | 1 {
-      const list = this.world.getCategoryList(WORLD_LIST.CHARACTERS);
-      let unit = list.seek(LIST_OP.FIRST, 0);
-      if (unit === 0) {
-        return 0;
-      }
-      while (unit !== 0) {
-        if (unit.getOwner() === this && unit.getUnitType() !== UNIT_TYPE.COLLECTOR) {
-          return 1;
-        }
-        unit = list.seek(LIST_OP.NEXT, 0);
-      }
-      return 0;
-    }
-
-    // Original: sub_430951 at 0x430951
-    /** Returns 1 if cash minus amount stays at or above -CREDIT_LIMIT. */
-    canAfford(amount: number): 0 | 1 {
-      let balance = (this.cash - amount) | 0;
-      if (balance >= 0) {
-        return 1;
-      }
-      balance = (balance + CREDIT_LIMIT) | 0;
-      if (balance < 0) {
-        return 0;
-      }
-      return 1;
-    }
-
     // Original: sub_430980 at 0x430980
     /** Schedules PLAYER_EVENT.ECONOMY, PLAYER_EVENT.DEBT_PAYMENT and PLAYER_EVENT.TIMED_EFFECTS. */
     onAddedToWorld() {
@@ -367,10 +255,294 @@ export class CPlayer extends CGameObject {
       return 1;
     }
 
+    // ---- Identity ----
+
+    // Original: sub_432b50 at 0x432b50
+    getKind() {
+      return KIND.PLAYER;
+    }
+
+    // Original: sub_432bf0 at 0x432bf0
+    /** Always returns 1. */
+    isPlayer(): 0 | 1 {
+      return 1;
+    }
+
+    // Original: sub_432b60 at 0x432b60
+    isAlive(): 0 | 1 {
+      return this.alive;
+    }
+
+    /**
+     * True if this is the world's local player.
+     *
+     * Helper (not an original function). The original compares the world's local player with this inline.
+     */
+    private isLocalPlayer(): boolean {
+      return this.world.getLocalPlayer() === (this as CPlayer);
+    }
+
+    // Original: sub_432ba0 at 0x432ba0
+    /** Returns the player's name. */
+    getName() {
+      return this.playerName;
+    }
+
+    // Original: sub_432bc0 at 0x432bc0
+    /** Sets the player's name (up to 100 chars). */
+    setName(name: string) {
+      this.playerName = cString(name).slice(0, 100);       // strncpy into char[0x64]
+    }
+
+    // Original: sub_432c00 at 0x432c00
+    /** Returns the player's setup index (AI returns index + 1). */
+    getPlayerNumber() {
+      // Divergence: the original returns only 16 defined bits (the upper half is garbage); the port returns the
+      // 16-bit value. The original's callers extend it themselves, so nothing differs.
+      return this.playerIndex;
+    }
+
+    // Original: sub_432c20 at 0x432c20
+    /** Stores the episode-file player id used to look players up. */
+    setEpisodeId(id: number) {
+      const id16 = int16(id);
+      this.episodePlayerId = id16;
+    }
+
+    // Original: sub_432c40 at 0x432c40
+    /** Returns the episode-file player id. */
+    getEpisodeId() {
+      // Divergence: the original returns only 16 defined bits (the upper half is garbage); the port returns the
+      // 16-bit value. The original's callers extend it themselves, so nothing differs.
+      return this.episodePlayerId;
+    }
+
+    // Original: sub_432d80 at 0x432d80
+    /** Returns the MessSend dialog drop-zone index (0..3) assigned to this player. */
+    getMessageGroup() {
+      // Divergence: the original returns only 16 defined bits (the upper half is garbage); the port returns the
+      // 16-bit value. The original's callers extend it themselves, so nothing differs.
+      return this.messageGroup;
+    }
+
+    // Original: sub_432da0 at 0x432da0
+    /** Sets the MessSend dialog drop-zone index (0..3) for this player. */
+    setMessageGroup(group: number) {
+      const group16 = int16(group);
+      this.messageGroup = group16;
+    }
+
+    // ---- Money and income ----
+
+    // Original: sub_432b80 at 0x432b80
+    /** Returns the player's cash. */
+    getCash() {
+      return this.cash;
+    }
+
+    // Original: sub_430951 at 0x430951
+    /** Returns 1 if cash minus amount stays at or above -CREDIT_LIMIT. */
+    canAfford(amount: number): 0 | 1 {
+      let balance = (this.cash - amount) | 0;
+      if (balance >= 0) {
+        return 1;
+      }
+      balance = (balance + CREDIT_LIMIT) | 0;
+      if (balance < 0) {
+        return 0;
+      }
+      return 1;
+    }
+
+    // Original: sub_430860 at 0x430860
+    /**
+     * Deducts amount if canAfford allows it. Otherwise a live player is still charged, past CREDIT_LIMIT, if netIncome
+     * >= 0 or it has gangsters, and else is eliminated and not charged; a dead player is not charged. So test canAfford
+     * first (see CBuyBusinessCommand).
+     *
+     * addIncome is not the inverse: it takes the bribe shares.
+     */
+    spendMoney(amount: number) {
+      let doSub;
+      if (this.canAfford(amount)) {
+        doSub = true;
+      } else if (!this.isAlive()) {
+        doSub = false;
+      } else if (this.netIncome >= 0) {
+        doSub = true;
+      } else if (this.hasGangsters()) {
+        doSub = true;
+      } else {
+        if (this.isLocalPlayer()) {
+          playGameSound(SOUND.OUT_OF_FUNDS, 0);
+          const msg = G.stringTable.getString(TEXT_GROUP.PLAYER, 0);   // "You're out of funds."
+          postGameMessage(MESSAGE_KIND.WARNING, BANKRUPTCY_MESSAGE_POS, msg);
+        }
+        this.world.eliminatePlayerWithMessage(this);
+        doSub = false;
+      }
+      if (doSub) {
+        this.cash = (this.cash - amount) | 0;
+      }
+    }
+
+    // Original: sub_4308f0 at 0x4308f0
+    /** Returns 1 if the player owns any unit that is not a money collector. */
+    hasGangsters(): 0 | 1 {
+      const list = this.world.getCategoryList(WORLD_LIST.CHARACTERS);
+      let unit = list.seek(LIST_OP.FIRST, 0);
+      if (unit === 0) {
+        return 0;
+      }
+      while (unit !== 0) {
+        if (unit.getOwner() === this && unit.getUnitType() !== UNIT_TYPE.COLLECTOR) {
+          return 1;
+        }
+        unit = list.seek(LIST_OP.NEXT, 0);
+      }
+      return 0;
+    }
+
+    // Original: sub_430790 at 0x430790
+    /**
+     * Adds income to cash after diverting the bribe shares into the per-body bribe totals and favour points.
+     *
+     * If netIncome > 0, the bribe pool is amount * netIncome / grossIncome. Each body ARMY..POLICE adds its share,
+     * bribeShares[body] percent of the pool, to bribeTotals[body] and share / FAVOUR_POINT_PRICE[body] to
+     * favourPoints[body]; the cash gets amount - pool + what is left of the pool after the four shares (truncated
+     * after each subtraction). Otherwise the cash gets the whole amount.
+     */
+    addIncome(amount: number) {
+      let adjusted = amount | 0;
+      const net = this.netIncome;
+      if (net > 0) {
+        const bribePool = crtFtol(mul(div(fromInt32(net), fromInt32(this.grossIncome)), fromInt32(adjusted)));
+        let remaining = bribePool;
+        // the bribed bodies ARMY..POLICE (not KEPT); a 16-bit counter in the original, which 1..5 fit
+        let body: number = BRIBE_BODY.ARMY;
+        const poolF32 = Math.fround(bribePool);
+        let leftover;
+        do {
+          this.bribeTotals[body] = crtFtol(add(this.bribeShareOfPool(body, poolF32),
+            fromInt32(this.bribeTotals[body])));
+          this.favourPoints[body] = toFloat32(add(div(this.bribeShareOfPool(body, poolF32),
+            fromInt32(FAVOUR_POINT_PRICE[body])), fromDouble(this.favourPoints[body])));
+          leftover = crtFtol(sub(fromInt32(remaining), this.bribeShareOfPool(body, poolF32)));
+          remaining = leftover;
+          body++;
+        } while (body < BRIBE_BODY_COUNT);
+        adjusted = (adjusted - bribePool) | 0;
+        adjusted = (adjusted + leftover) | 0;
+      }
+      this.cash = (this.cash + adjusted) | 0;
+    }
+
+    /**
+     * Returns the body's share of the bribe pool, bribeShares[body] * pool / PERCENT, kept at x87 precision.
+     *
+     * Split from: CPlayer.addIncome (sub_430790), an x87 expression it computes three times per body.
+     */
+    private bribeShareOfPool(body: number, poolF32: number): X87 {
+      return div(mul(fromDouble(this.bribeShares[body]), fromDouble(poolF32)), fromDouble(PERCENT));
+    }
+
     // Original: sub_430bd7 at 0x430bd7
     /** Returns net income computed by the last economy recompute. */
     getNetIncome() {
       return this.netIncome;
+    }
+
+    // Original: sub_432c60 at 0x432c60
+    /** Sets the flag of isRacketEconomyEnabled; cleared when the episode gives the player no HQ. */
+    setRacketEconomyEnabled(enabled: number) {
+      const flag = int16(enabled);
+      this.racketEconomyEnabled = flag;
+    }
+
+    // Original: sub_432c80 at 0x432c80
+    /**
+     * 0 only for an episode player with no starting HQ (CAddEpisodePlayerControl). It decides three things: whether the
+     * local player's budget panel is drawn (CGameScreen.runFrame), whether a unit shows the Extort button
+     * (hasCommandButton), and whether a GO_TO or a plain click on a rival's business is an extortion
+     * (issueHudCommandAtCell, issueOrderOnTarget).
+     */
+    isRacketEconomyEnabled() {
+      // Divergence: the original returns only 16 defined bits (the upper half is garbage); the port returns the
+      // 16-bit value. The original's callers extend it themselves, so nothing differs.
+      return this.racketEconomyEnabled;
+    }
+
+    // Original: sub_432ca0 at 0x432ca0
+    /** Returns the player's market share for an illegal kind. */
+    getMarketShare(kind: number): number {
+      // Divergence: a kind outside the array gives Infinity (fromDouble and toFloat32 of undefined, so not
+      // Math.fround); the original reads the memory after the array. No shipped episode names such a kind.
+      const value = fromDouble(this.kindMarketShare[kind]);
+      return toFloat32(value);
+    }
+
+    // Original: sub_432cc0 at 0x432cc0
+    /** Returns the player's income for an illegal kind. */
+    getKindIncome(kind: number) {
+      return this.kindIncome[kind];
+    }
+
+    // Original: sub_432ce0 at 0x432ce0
+    /** Returns the income multiplier for an illegal kind (set by recomputeEconomy in player/economy.ts). */
+    getKindMultiplier(kind: number): number {
+      // Divergence: a kind outside the array gives Infinity (fromDouble and toFloat32 of undefined, so not
+      // Math.fround); the original reads the memory after the array. The only caller,
+      // CBusinessBuilding.computeIncomeForType, passes the business's illegal kind and only for a type with income
+      // >= 0; the shipped rows of kind 5 (ILLEGAL_KIND.SUPPORT, the one kind past the array) all have a negative
+      // income, so none gets here.
+      const value = fromDouble(this.kindIncomeMultiplier[kind]);
+      return toFloat32(value);
+    }
+
+    // ---- Bribes and favours ----
+
+    // Original: sub_432d00 at 0x432d00
+    /** Sets the percentage of income allocated to a body (0 kept, then army/FBI/politician/police). */
+    setBribeShare(body: number, percent: number) {
+      const bodyIdx = int16(body);
+      this.bribeShares[bodyIdx] = percent;
+    }
+
+    // Original: sub_432d60 at 0x432d60
+    /** Sets the cumulative money bribed to a body. */
+    setBribeTotal(body: number, amount: number) {
+      this.bribeTotals[body] = amount | 0;
+    }
+
+    // Original: sub_432a61 at 0x432a61
+    /**
+     * Reduces the cumulative bribe totals by 25%, for every body except the politician.
+     *
+     * bribeTotals[i] = ftol(bribeTotals[i] * 0.75) for every body i except BRIBE_BODY.POLITICIAN.
+     */
+    cutBribeTotals() {
+      let body = 0;                         // a 16-bit counter in the original, which 0..5 fit
+      const totals = this.bribeTotals;
+      let result;
+      do {
+        if (body !== BRIBE_BODY.POLITICIAN) {
+          result = crtFtol(mul(fromInt32(totals[body]), fromDouble(BRIBE_CUT_FACTOR)));
+          totals[body] = result;
+        }
+        body++;
+      } while (body < BRIBE_BODY_COUNT);
+    }
+
+    // Original: sub_432d20 at 0x432d20
+    /** Returns the favour points accumulated with a body. */
+    getFavourPoints(body: number): number {
+      return this.favourPoints[body];
+    }
+
+    // Original: sub_432d40 at 0x432d40
+    /** Sets the favour points accumulated with a body. */
+    setFavourPoints(body: number, points: number) {
+      this.favourPoints[body] = points;
     }
 
     // Original: sub_4310a0 at 0x4310a0
@@ -405,6 +577,45 @@ export class CPlayer extends CGameObject {
       }
       return 0;
     }
+
+    // Original: sub_431244 at 0x431244
+    /**
+     * Returns 1 if the player's favours allow opening this business type at its wealth level.
+     *
+     * Slum value tier 0 and ILLEGAL_KIND.SUPPORT need no favour. Any other type needs its PERMIT_FAVOURS rung, and
+     * DISTRICT_CLASS.ANY has none, so a type of kind 1..4 with ANY is always refused.
+     */
+    canOpenBusiness(businessType: number): 0 | 1 {
+      const districtClass = BUSINESS_TYPES[businessType].districtClass;
+      if (districtClass === DISTRICT_CLASS.SLUM && getBusinessValueTier(businessType) === 0) {
+        return 1;                           // slum tier 0 needs no favour
+      }
+      if (findFavourLadderStep(PERMIT_FAVOURS, () => districtClass, businessType, (favour) => this.hasFavoursFor(favour)) !== null) {
+        return 1;
+      }
+      if (BUSINESS_TYPES[businessType].illegalKind === ILLEGAL_KIND.SUPPORT) {
+        return 1;
+      }
+      return 0;
+    }
+
+    // Original: sub_4313c6 at 0x4313c6
+    /**
+     * Returns the favour points that the permit for a business type costs (its district and value tier).
+     *
+     * 0 for a type without a PERMIT_FAVOURS rung: slum value tier 0 and every DISTRICT_CLASS.ANY type (the support rows
+     * among them). The favours are the PERMIT_* actions: police favours, except PERMIT_CENTER_TIER2, a politician
+     * favour.
+     */
+    getPermitFavourCost(businessType: number) {
+      const step = findFavourLadderStep(PERMIT_FAVOURS, () => BUSINESS_TYPES[businessType].districtClass, businessType);
+      if (step !== null) {
+        return crtFtolOf(FAVOUR_ACTIONS[step.favour].points);
+      }
+      return 0;
+    }
+
+    // ---- Relations ----
 
     // Original: sub_431142 at 0x431142
     /**
@@ -466,42 +677,7 @@ export class CPlayer extends CGameObject {
       return RELATION_TABLE_SIZE;
     }
 
-    // Original: sub_431244 at 0x431244
-    /**
-     * Returns 1 if the player's favours allow opening this business type at its wealth level.
-     *
-     * Slum value tier 0 and ILLEGAL_KIND.SUPPORT need no favour. Any other type needs its PERMIT_FAVOURS rung, and
-     * DISTRICT_CLASS.ANY has none, so a type of kind 1..4 with ANY is always refused.
-     */
-    canOpenBusiness(businessType: number): 0 | 1 {
-      const districtClass = BUSINESS_TYPES[businessType].districtClass;
-      if (districtClass === DISTRICT_CLASS.SLUM && getBusinessValueTier(businessType) === 0) {
-        return 1;                           // slum tier 0 needs no favour
-      }
-      if (findFavourLadderStep(PERMIT_FAVOURS, () => districtClass, businessType, (favour) => this.hasFavoursFor(favour)) !== null) {
-        return 1;
-      }
-      if (BUSINESS_TYPES[businessType].illegalKind === ILLEGAL_KIND.SUPPORT) {
-        return 1;
-      }
-      return 0;
-    }
-
-    // Original: sub_4313c6 at 0x4313c6
-    /**
-     * Returns the favour points that the permit for a business type costs (its district and value tier).
-     *
-     * 0 for a type without a PERMIT_FAVOURS rung: slum value tier 0 and every DISTRICT_CLASS.ANY type (the support rows
-     * among them). The favours are the PERMIT_* actions: police favours, except PERMIT_CENTER_TIER2, a politician
-     * favour.
-     */
-    getPermitFavourCost(businessType: number) {
-      const step = findFavourLadderStep(PERMIT_FAVOURS, () => BUSINESS_TYPES[businessType].districtClass, businessType);
-      if (step !== null) {
-        return crtFtolOf(FAVOUR_ACTIONS[step.favour].points);
-      }
-      return 0;
-    }
+    // ---- Recruiting ----
 
     // Original: sub_431df3 at 0x431df3
     /**
@@ -654,6 +830,26 @@ export class CPlayer extends CGameObject {
       this.world.issueCommand(cmd);
     }
 
+    // ---- Rumour, investigation, FBI raid, snitch and death ----
+
+    // Original: sub_432723 at 0x432723
+    /**
+     * Announces blackmail rumour about this player and timestamps its start.
+     *
+     * Shows a message, then rumourStartTime = now.
+     */
+    startBlackmailRumour() {
+      // Original bug: the unbounded sprintf can overflow the 0x100-byte stack buffer; the port formats into a JS
+      // string, so nothing is overwritten.
+      playGameSound(SOUND.FBI_INFORMS, 0);
+      const name = this.getName();
+      const fmt = G.stringTable.getString(TEXT_GROUP.PLAYER, 0x1a);   // "A rumour : %s blackmails ..."
+      const message = format(fmt, name);
+      postGameMessage(MESSAGE_KIND.INFO, NO_MESSAGE_POS, message);
+      const now = this.world.getGameTimeValue();
+      this.rumourStartTime = now | 0;
+    }
+
     // Original: sub_4325c7 at 0x4325c7
     /**
      * Returns 1 while the blackmail rumour (income x0.7) is within its duration.
@@ -667,6 +863,21 @@ export class CPlayer extends CGameObject {
       return ((now | 0) < endTime) ? 1 : 0;
     }
 
+    // Original: sub_432793 at 0x432793
+    /**
+     * Announces mayor's investigation of this player and timestamps its start.
+     *
+     * Posts message TEXT_GROUP.PLAYER 0x1b, then investigationStartTime = now.
+     */
+    startInvestigation() {
+      const name = this.getName();
+      const fmt = G.stringTable.getString(TEXT_GROUP.PLAYER, 0x1b);   // "Mayor declares that %s's affairs ..."
+      const message = format(fmt, name);
+      postGameMessage(MESSAGE_KIND.INFO, NO_MESSAGE_POS_U32, message);
+      const now = this.world.getGameTimeValue();
+      this.investigationStartTime = now | 0;
+    }
+
     // Original: sub_432608 at 0x432608
     /**
      * Returns 1 while the mayor's investigation (income x0.85) is within its duration.
@@ -678,6 +889,19 @@ export class CPlayer extends CGameObject {
       const weekMinutes = getMinutesPerWeek();
       const endTime = (this.investigationStartTime + INVESTIGATION_WEEKS * weekMinutes) | 0;
       return ((now | 0) < endTime) ? 1 : 0;
+    }
+
+    // Original: sub_432a35 at 0x432a35
+    /**
+     * Timestamps the start of an FBI raid on this player.
+     *
+     * The raid's only effect: while isFbiRaidActive, the hourly PLAYER_EVENT.ECONOMY of a local player shows the FBI
+     * banner, and the banner (CGameScreen.isBannerShown) blocks that human's map and HUD input until an ECONOMY event
+     * after the raid's end hides it; the game menu still works. An AI target is not affected.
+     */
+    startFbiRaid() {
+      const now = this.world.getGameTimeValue();
+      this.fbiRaidStartTime = now | 0;
     }
 
     // Original: sub_432650 at 0x432650
@@ -717,39 +941,6 @@ export class CPlayer extends CGameObject {
         return 1;
       }
       return ratio;
-    }
-
-    // Original: sub_432723 at 0x432723
-    /**
-     * Announces blackmail rumour about this player and timestamps its start.
-     *
-     * Shows a message, then rumourStartTime = now.
-     */
-    startBlackmailRumour() {
-      // Original bug: the unbounded sprintf can overflow the 0x100-byte stack buffer; the port formats into a JS
-      // string, so nothing is overwritten.
-      playGameSound(SOUND.FBI_INFORMS, 0);
-      const name = this.getName();
-      const fmt = G.stringTable.getString(TEXT_GROUP.PLAYER, 0x1a);   // "A rumour : %s blackmails ..."
-      const message = format(fmt, name);
-      postGameMessage(MESSAGE_KIND.INFO, NO_MESSAGE_POS, message);
-      const now = this.world.getGameTimeValue();
-      this.rumourStartTime = now | 0;
-    }
-
-    // Original: sub_432793 at 0x432793
-    /**
-     * Announces mayor's investigation of this player and timestamps its start.
-     *
-     * Posts message TEXT_GROUP.PLAYER 0x1b, then investigationStartTime = now.
-     */
-    startInvestigation() {
-      const name = this.getName();
-      const fmt = G.stringTable.getString(TEXT_GROUP.PLAYER, 0x1b);   // "Mayor declares that %s's affairs ..."
-      const message = format(fmt, name);
-      postGameMessage(MESSAGE_KIND.INFO, NO_MESSAGE_POS_U32, message);
-      const now = this.world.getGameTimeValue();
-      this.investigationStartTime = now | 0;
     }
 
     // Original: sub_432800 at 0x432800
@@ -806,182 +997,6 @@ export class CPlayer extends CGameObject {
           building.setOwner(0);
         }
       }
-    }
-
-    // Original: sub_432a35 at 0x432a35
-    /**
-     * Timestamps the start of an FBI raid on this player.
-     *
-     * The raid's only effect: while isFbiRaidActive, the hourly PLAYER_EVENT.ECONOMY of a local player shows the FBI
-     * banner, and the banner (CGameScreen.isBannerShown) blocks that human's map and HUD input until an ECONOMY event
-     * after the raid's end hides it; the game menu still works. An AI target is not affected.
-     */
-    startFbiRaid() {
-      const now = this.world.getGameTimeValue();
-      this.fbiRaidStartTime = now | 0;
-    }
-
-    // Original: sub_432a61 at 0x432a61
-    /**
-     * Reduces the cumulative bribe totals by 25%, for every body except the politician.
-     *
-     * bribeTotals[i] = ftol(bribeTotals[i] * 0.75) for every body i except BRIBE_BODY.POLITICIAN.
-     */
-    cutBribeTotals() {
-      let body = 0;                         // a 16-bit counter in the original, which 0..5 fit
-      const totals = this.bribeTotals;
-      let result;
-      do {
-        if (body !== BRIBE_BODY.POLITICIAN) {
-          result = crtFtol(mul(fromInt32(totals[body]), fromDouble(BRIBE_CUT_FACTOR)));
-          totals[body] = result;
-        }
-        body++;
-      } while (body < BRIBE_BODY_COUNT);
-    }
-
-    // Original: sub_432b50 at 0x432b50
-    getKind() {
-      return KIND.PLAYER;
-    }
-
-    // Original: sub_432b60 at 0x432b60
-    isAlive(): 0 | 1 {
-      return this.alive;
-    }
-
-    // Original: sub_432b80 at 0x432b80
-    /** Returns the player's cash. */
-    getCash() {
-      return this.cash;
-    }
-
-    // Original: sub_432ba0 at 0x432ba0
-    /** Returns the player's name. */
-    getName() {
-      return this.playerName;
-    }
-
-    // Original: sub_432bc0 at 0x432bc0
-    /** Sets the player's name (up to 100 chars). */
-    setName(name: string) {
-      this.playerName = cString(name).slice(0, 100);       // strncpy into char[0x64]
-    }
-
-    // Original: sub_432bf0 at 0x432bf0
-    /** Always returns 1. */
-    isPlayer(): 0 | 1 {
-      return 1;
-    }
-
-    // Original: sub_432c00 at 0x432c00
-    /** Returns the player's setup index (AI returns index + 1). */
-    getPlayerNumber() {
-      // Divergence: the original returns only 16 defined bits (the upper half is garbage); the port returns the
-      // 16-bit value. The original's callers extend it themselves, so nothing differs.
-      return this.playerIndex;
-    }
-
-    // Original: sub_432c20 at 0x432c20
-    /** Stores the episode-file player id used to look players up. */
-    setEpisodeId(id: number) {
-      const id16 = int16(id);
-      this.episodePlayerId = id16;
-    }
-
-    // Original: sub_432c40 at 0x432c40
-    /** Returns the episode-file player id. */
-    getEpisodeId() {
-      // Divergence: the original returns only 16 defined bits (the upper half is garbage); the port returns the
-      // 16-bit value. The original's callers extend it themselves, so nothing differs.
-      return this.episodePlayerId;
-    }
-
-    // Original: sub_432c60 at 0x432c60
-    /** Sets the flag of isRacketEconomyEnabled; cleared when the episode gives the player no HQ. */
-    setRacketEconomyEnabled(enabled: number) {
-      const flag = int16(enabled);
-      this.racketEconomyEnabled = flag;
-    }
-
-    // Original: sub_432c80 at 0x432c80
-    /**
-     * 0 only for an episode player with no starting HQ (CAddEpisodePlayerControl). It decides three things: whether the
-     * local player's budget panel is drawn (CGameScreen.runFrame), whether a unit shows the Extort button
-     * (hasCommandButton), and whether a GO_TO or a plain click on a rival's business is an extortion
-     * (issueHudCommandAtCell, issueOrderOnTarget).
-     */
-    isRacketEconomyEnabled() {
-      // Divergence: the original returns only 16 defined bits (the upper half is garbage); the port returns the
-      // 16-bit value. The original's callers extend it themselves, so nothing differs.
-      return this.racketEconomyEnabled;
-    }
-
-    // Original: sub_432ca0 at 0x432ca0
-    /** Returns the player's market share for an illegal kind. */
-    getMarketShare(kind: number): number {
-      // Divergence: a kind outside the array gives Infinity (fromDouble and toFloat32 of undefined, so not
-      // Math.fround); the original reads the memory after the array. No shipped episode names such a kind.
-      const value = fromDouble(this.kindMarketShare[kind]);
-      return toFloat32(value);
-    }
-
-    // Original: sub_432cc0 at 0x432cc0
-    /** Returns the player's income for an illegal kind. */
-    getKindIncome(kind: number) {
-      return this.kindIncome[kind];
-    }
-
-    // Original: sub_432ce0 at 0x432ce0
-    /** Returns the income multiplier for an illegal kind (set by recomputeEconomy in player/economy.ts). */
-    getKindMultiplier(kind: number): number {
-      // Divergence: a kind outside the array gives Infinity (fromDouble and toFloat32 of undefined, so not
-      // Math.fround); the original reads the memory after the array. The only caller,
-      // CBusinessBuilding.computeIncomeForType, passes the business's illegal kind and only for a type with income
-      // >= 0; the shipped rows of kind 5 (ILLEGAL_KIND.SUPPORT, the one kind past the array) all have a negative
-      // income, so none gets here.
-      const value = fromDouble(this.kindIncomeMultiplier[kind]);
-      return toFloat32(value);
-    }
-
-    // Original: sub_432d00 at 0x432d00
-    /** Sets the percentage of income allocated to a body (0 kept, then army/FBI/politician/police). */
-    setBribeShare(body: number, percent: number) {
-      const bodyIdx = int16(body);
-      this.bribeShares[bodyIdx] = percent;
-    }
-
-    // Original: sub_432d20 at 0x432d20
-    /** Returns the favour points accumulated with a body. */
-    getFavourPoints(body: number): number {
-      return this.favourPoints[body];
-    }
-
-    // Original: sub_432d40 at 0x432d40
-    /** Sets the favour points accumulated with a body. */
-    setFavourPoints(body: number, points: number) {
-      this.favourPoints[body] = points;
-    }
-
-    // Original: sub_432d60 at 0x432d60
-    /** Sets the cumulative money bribed to a body. */
-    setBribeTotal(body: number, amount: number) {
-      this.bribeTotals[body] = amount | 0;
-    }
-
-    // Original: sub_432d80 at 0x432d80
-    /** Returns the MessSend dialog drop-zone index (0..3) assigned to this player. */
-    getMessageGroup() {
-      // Divergence: the original returns only 16 defined bits (the upper half is garbage); the port returns the
-      // 16-bit value. The original's callers extend it themselves, so nothing differs.
-      return this.messageGroup;
-    }
-
-    // Original: sub_432da0 at 0x432da0
-    /** Sets the MessSend dialog drop-zone index (0..3) for this player. */
-    setMessageGroup(group: number) {
-      const group16 = int16(group);
-      this.messageGroup = group16;
     }
 
 }
