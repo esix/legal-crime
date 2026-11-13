@@ -62,7 +62,7 @@ export class CCop extends CMobileObject {
     }
 
     // Original: sub_423b40 at 0x423b40
-    /** Sets the assigned command; clearing it first raids, arrests or reports the finished order to the station. */
+    /** Sets the assigned command; clearing it reports to the station, first raiding or arresting a target in reach. */
     setCurrentCommand(command: CCopMoveCommand | 0) {
       if (command === 0) {
         // Clearing the command: when it was a cop move command and the cop is within one cell of its target, raid,

@@ -565,7 +565,6 @@ export class CWorld {
      */
     getCategoryList<K extends keyof WorldListItems>(listIndex: K): CObList<WorldListItems[K]>;
     getCategoryList(listIndex: number): CObList<CGameObject | CVictoryCondition>;
-    /** The category list of a WORLD_LIST index. */
     getCategoryList(listIndex: number): CObList<CGameObject | CVictoryCondition> {
         return this.categoryLists[listIndex];
     }

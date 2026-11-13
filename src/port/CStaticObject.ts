@@ -222,7 +222,7 @@ export abstract class CStaticObject extends CMapObject {
     }
 
     // Original: sub_439350 at 0x439350
-    /** Removes occupant from the occupant list (every entry of it). */
+    /** Removes occupant from the occupant list with removeAll, which skips the entry after a removed head (CList). */
     removeOccupant(occupant: CMapObject) {
       const list = this.occupants as CObList<CMapObject>;
       list.removeAll(occupant);
