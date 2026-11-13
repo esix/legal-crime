@@ -230,8 +230,9 @@ export abstract class CMapObject extends CGameObject {
     /**
      * Does nothing.
      *
-     * CStaticObject overrides it to draw the object's sprite at (x, y), then its first occupant's, and
-     * CBusinessBuilding, CHotelHQ and CPoliceStation override that; nothing in the port calls this family.
+     * CStaticObject overrides it to draw the object's sprite at (x, y) if it is visible, then its first occupant's if
+     * that is visible too, and CBusinessBuilding, CHotelHQ and CPoliceStation override that; nothing in the port calls
+     * this family.
      */
     drawSprite(tileDrawer: CTileSet, x: number, y: number) {
       return;

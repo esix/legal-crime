@@ -81,10 +81,11 @@
 //   (CMapObject.isAlive, CWorld.isCellInMapBounds, the screens' openScreen). Test it as a truth value:
 //   `if (unit.isAlive())`, `if (!world.isCellInMapBounds(pos))`. `=== 0` / `!== 0` remain for counts, ids, pointers
 //   and other numbers, and where the comparison is itself the value (`loaded !== 0 ? 1 : 0`,
-//   `fire = isUnsignedLess(due, now) !== 0`). A field whose every write is 0 or 1 is typed `0 | 1` too, and so is
-//   the predicate that returns it (CWorld.gameRunning, CWorld.isGameRunning). A predicate that returns a field or a
-//   table value typed number stays `number` (CMapObject.isSelected, whose setter stores `selected | 0`;
-//   CCharacter.canFireFromCar); a few helpers of the port return a boolean (CMapObject.isOwnedByLocalPlayer).
+//   `fire = isUnsignedLess(due, now) !== 0`). A field that such a predicate returns is typed `0 | 1` too when every
+//   write to it is 0 or 1 (CWorld.gameRunning, CWorld.isGameRunning); other 0/1 fields are still typed number. A
+//   predicate that returns a field or a table value typed number stays `number` (CMapObject.isSelected, whose setter
+//   stores `selected | 0`; CCharacter.canFireFromCar); a few helpers of the port return a boolean
+//   (CMapObject.isOwnedByLocalPlayer).
 // Virtual and direct calls: `this.m(...)` is a virtual call (through the vtable in the original).
 //   `X.prototype.m.call(this, ...)` ports a direct call of X's method, which a subclass override must not replace:
 //   in a constructor or destructor, where C++ calls the class's own methods (CCharacter.initCharacter,
