@@ -3,7 +3,12 @@
 // episode.ts.
 // <imports>
 import { int16, uint16 } from "../../runtime/mem.ts";
-import { CAddEpisodePlayerControl, CBusinessCountCondition, CBusinessesInAreaCondition, CCadillac, CCaptureInDistrictCondition, CCharacter, CLastPlayerStandingCondition, CLocalPlayerDeadCondition, CMapSetupControl, CMarketShareCondition, CNetIncomeCondition, CReachLocationCondition, CRecruitUnitTypeCondition, CUnitTypeBelowCountCondition, CUnitTypeEliminatedCondition, PLAYER_KIND } from "../classes.ts";
+import {
+    CAddEpisodePlayerControl, CBusinessCountCondition, CBusinessesInAreaCondition, CCadillac,
+    CCaptureInDistrictCondition, CCharacter, CLastPlayerStandingCondition, CLocalPlayerDeadCondition, CMapSetupControl,
+    CMarketShareCondition, CNetIncomeCondition, CReachLocationCondition, CRecruitUnitTypeCondition,
+    CUnitTypeBelowCountCondition, CUnitTypeEliminatedCondition, PLAYER_KIND
+} from "../classes.ts";
 import { format } from "../crt.ts";
 import { EPISODE_FILE_NAMES } from "../gameData.ts";
 import { TextFile } from "../gameFiles.ts";

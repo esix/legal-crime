@@ -4,9 +4,15 @@
 import { G } from "../../runtime/globals.ts";
 import { int8, ugt } from "../../runtime/mem.ts";
 import { KillTimer, SetTimer, Sleep } from "../../runtime/win32.ts";
-import { KEY_EXTENDED_FLAG, MCI_MODE_STOP, VK_CONTROL, VK_ESCAPE, VK_F1, VK_F11, VK_F12, VK_F8, VK_F9, VK_PRIOR, VK_RETURN, VK_SCROLL, VK_SHIFT, VK_TAB } from "../../runtime/winsdk.ts";
+import {
+    KEY_EXTENDED_FLAG, MCI_MODE_STOP, VK_CONTROL, VK_ESCAPE, VK_F1, VK_F11, VK_F12, VK_F8, VK_F9, VK_PRIOR, VK_RETURN,
+    VK_SCROLL, VK_SHIFT, VK_TAB
+} from "../../runtime/winsdk.ts";
 import { setCdMusicMode } from "../app.ts";
-import { CGameEndScreen, CInfoWindow, CPacket, CStartNetScreen, CVideoPlayer, CVoiceMessageCommand, CWorld, INFO_WINDOW_MODE, MUSIC_MODE, prepareStartNetScreen } from "../classes.ts";
+import {
+    CGameEndScreen, CInfoWindow, CPacket, CStartNetScreen, CVideoPlayer, CVoiceMessageCommand, CWorld, INFO_WINDOW_MODE,
+    MUSIC_MODE, prepareStartNetScreen
+} from "../classes.ts";
 import { CTYPE, cString, crtOperatorDelete, ctypeFlags } from "../crt.ts";
 import { CHAT_TARGET } from "../gameScreen/chatEntry.ts";
 import { readTickCount } from "../gameTime.ts";
@@ -17,7 +23,11 @@ import { appendErrorLog } from "../textLog.ts";
 import { emptyProcedure } from "../trivial.ts";
 import { postCloseToHwnd, postCloseToMainWindow, teardownGameSession } from "./gameSession.ts";
 import { dispatchListCommPackets } from "./listServer.ts";
-import { deleteListCommunication, handleCreditsClick, handleGameEndScreenClick, handleGameScreenClick, handleJoinScreenClick, handleLicenceScreenClick, handleMainMenuClick, handleNewGameScreenClick, handlePreferencesScreenClick, handleScenarioScreenClick, openMainMenuOrClose, pollStartNetScreen, startSinglePlayerEpisode } from "./menuScreens.ts";
+import {
+    deleteListCommunication, handleCreditsClick, handleGameEndScreenClick, handleGameScreenClick, handleJoinScreenClick,
+    handleLicenceScreenClick, handleMainMenuClick, handleNewGameScreenClick, handlePreferencesScreenClick,
+    handleScenarioScreenClick, openMainMenuOrClose, pollStartNetScreen, startSinglePlayerEpisode
+} from "./menuScreens.ts";
 import { processCommPackets, tryJoinByAddress } from "./netSession.ts";
 import { MAX_VOLUME_LEVEL, SOUND_SLOT_COUNT, playSound, shutdownAudio, startAudio } from "./sound.ts";
 // </imports>

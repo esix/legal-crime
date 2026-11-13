@@ -5,7 +5,9 @@
 // <imports>
 import { G } from "../../runtime/globals.ts";
 import { int16 } from "../../runtime/mem.ts";
-import { CCListCommunication, CDatagram, CInfoWindow, DATAGRAM_TYPE, INFO_WINDOW_MODE, LIST_RECORD_KIND, VERSION_STRING } from "../classes.ts";
+import {
+    CCListCommunication, CDatagram, CInfoWindow, DATAGRAM_TYPE, INFO_WINDOW_MODE, LIST_RECORD_KIND, VERSION_STRING
+} from "../classes.ts";
 import { crtOperatorDelete, format } from "../crt.ts";
 import { readTickCount } from "../gameTime.ts";
 import { writeSockAddr } from "../sockets.ts";

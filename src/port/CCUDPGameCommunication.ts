@@ -12,12 +12,19 @@
 // <imports>
 import { G } from "../runtime/globals.ts";
 import { int16, int8, localRef, pack16, rd32, setLo16, uint8, wr32 } from "../runtime/mem.ts";
-import { CloseHandle, CreateMutexA, GetLastError, ReleaseMutex, Sleep, WSACleanup, WaitForSingleObject, bind, closesocket, gethostbyname, gethostname, htons, inet_addr, ntohs, recvfrom, sendto } from "../runtime/win32.ts";
-import { CList, LINK_CONTROL_MSG, CGameCommunication, CNetPlayerSlot, CONTROL_MSG, CPacket, CPacketAck, setClass, SockAddrIn } from "./classes.ts";
+import {
+    CloseHandle, CreateMutexA, GetLastError, ReleaseMutex, Sleep, WSACleanup, WaitForSingleObject, bind, closesocket,
+    gethostbyname, gethostname, htons, inet_addr, ntohs, recvfrom, sendto
+} from "../runtime/win32.ts";
+import {
+    CList, LINK_CONTROL_MSG, CGameCommunication, CNetPlayerSlot, CONTROL_MSG, CPacket, CPacketAck, setClass, SockAddrIn
+} from "./classes.ts";
 import { cString, crtBeginThread, crtEndThread, crtOperatorDelete, memmove } from "./crt.ts";
 import { readTickCount } from "./gameTime.ts";
 import { LIST_INSERT } from "./ids.ts";
-import { AF_INET, clearSockAddr, copySockAddr, lookupLocalHost, NET_PORT, setSinAddr, setSocketNonBlocking, startUdpSocket } from "./sockets.ts";
+import {
+    AF_INET, clearSockAddr, copySockAddr, lookupLocalHost, NET_PORT, setSinAddr, setSocketNonBlocking, startUdpSocket
+} from "./sockets.ts";
 import { appendErrorLog } from "./textLog.ts";
 import type { GameCommunication } from "./classes.ts";
 import type { HostEnt } from "./sockets.ts";

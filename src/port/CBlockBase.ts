@@ -7,7 +7,10 @@
 // <imports>
 import { int16 } from "../runtime/mem.ts";
 import { fromDouble, mul, toDouble } from "../runtime/x87.ts";
-import { CCharacter, CCollectorCommand, CCollectorList, CCollectorRecord, CGameTimeValue, CStaticObject, FACTORY_EVENT, setClass } from "./classes.ts";
+import {
+    CCharacter, CCollectorCommand, CCollectorList, CCollectorRecord, CGameTimeValue, CStaticObject, FACTORY_EVENT,
+    setClass
+} from "./classes.ts";
 import { crtDoubleToUint32Of, crtLoadDouble, crtUint32ToDouble } from "./crt.ts";
 import { addGameTime, getMinutesPerDay, getMinutesPerWeek } from "./gameTime.ts";
 import { BLOCK_COMMAND } from "./hudIds.ts";

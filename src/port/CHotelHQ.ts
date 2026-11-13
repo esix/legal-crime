@@ -6,12 +6,17 @@ import { G } from "../runtime/globals.ts";
 import { int16 } from "../runtime/mem.ts";
 import { NO_MESSAGE_POS, clearLargeHudButtons, playGameSound, postGameMessage, setGameHudButton } from "./app.ts";
 import { BUILDING_Y_OFFSET } from "./business/drawing.ts";
-import { CObjectActionCommand, CRepairCommand, CStaticObject, INFORMANT_EXPOSED_TIME, isIdleOrRecruiting, isRecruitCommand, setClass } from "./classes.ts";
+import {
+    CObjectActionCommand, CRepairCommand, CStaticObject, INFORMANT_EXPOSED_TIME, isIdleOrRecruiting, isRecruitCommand,
+    setClass
+} from "./classes.ts";
 import { format } from "./crt.ts";
 import { favourButtonText } from "./favours.ts";
 import { getMinutesPerHour } from "./gameTime.ts";
 import { BUILDING_COMMAND, BUILDING_PORTRAIT, HUD_PORTRAIT, HUD_SPRITE, MAP_SPRITE } from "./hudIds.ts";
-import { DISTRICT_CLASS, FAVOUR, ILLEGAL_KIND, KIND, LIST_OP, MESSAGE_KIND, RELATION, STRUCTURE_KIND, UNIT_TYPE, WORLD_LIST } from "./ids.ts";
+import {
+    DISTRICT_CLASS, FAVOUR, ILLEGAL_KIND, KIND, LIST_OP, MESSAGE_KIND, RELATION, STRUCTURE_KIND, UNIT_TYPE, WORLD_LIST
+} from "./ids.ts";
 import { randomBelow } from "./random.ts";
 import { scheduleAfter } from "./schedule.ts";
 import { SOUND } from "./soundIds.ts";
@@ -19,7 +24,9 @@ import { TEXT_GROUP } from "./textGroups.ts";
 import type { PackedPos } from "./world/pos.ts";
 import { BUILDING_VISION_RADIUS } from "./world/vision.ts";
 // </imports>
-import type { CCharacter, CCityBlock, CCommand, CLocalPlayer, CMapObject, CPlayer, CTileSet, CWorld } from "./classes.ts";
+import type {
+    CCharacter, CCityBlock, CCommand, CLocalPlayer, CMapObject, CPlayer, CTileSet, CWorld
+} from "./classes.ts";
 
 // The 16 hotel names (char* table at 0x4775d0), indexed by hotelNameIndex 0..15.
 const HOTEL_NAMES = [

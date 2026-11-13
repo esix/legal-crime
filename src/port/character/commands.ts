@@ -5,7 +5,11 @@
 import { G } from "../../runtime/globals.ts";
 import { int16 } from "../../runtime/mem.ts";
 import { clearGameHudButton, playGameSound, postGameMessage, setGameHudButton } from "../app.ts";
-import { ACTION_STATE, CBoardCarCommand, CExtortCommand, CMobileObject, CObjectActionCommand, CPatrolCommand, CPoliceArrestCommand, CStealCommand, CUnitOrderCommand, FACTORY_EVENT, ORDER_ACTION, SOUND_EVENT, disguiseEndTime, forType } from "../classes.ts";
+import {
+    ACTION_STATE, CBoardCarCommand, CExtortCommand, CMobileObject, CObjectActionCommand, CPatrolCommand,
+    CPoliceArrestCommand, CStealCommand, CUnitOrderCommand, FACTORY_EVENT, ORDER_ACTION, SOUND_EVENT, disguiseEndTime,
+    forType
+} from "../classes.ts";
 import { format } from "../crt.ts";
 import { COMMAND_BUTTON_SPRITES, COMMAND_HOTKEYS } from "../gameData.ts";
 import { readTickCount } from "../gameTime.ts";
@@ -15,7 +19,9 @@ import { SOUND } from "../soundIds.ts";
 import { TEXT_GROUP } from "../textGroups.ts";
 import type { PackedPos } from "../world/pos.ts";
 // </imports>
-import type { CBusinessBuilding, CCharacter, CLocalPlayer, CMapObject, CPlayer, CStaticObject, CTileSet, TypeTable } from "../classes.ts";
+import type {
+    CBusinessBuilding, CCharacter, CLocalPlayer, CMapObject, CPlayer, CStaticObject, CTileSet, TypeTable
+} from "../classes.ts";
 import type { CText } from "../../runtime/mem.ts";
 
 // What a rival pays to buy an informant (UNIT_COMMAND.PAY_SNITCH).

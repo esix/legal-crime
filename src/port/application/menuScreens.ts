@@ -4,7 +4,11 @@
 // <imports>
 import { G } from "../../runtime/globals.ts";
 import { Sleep } from "../../runtime/win32.ts";
-import { CCListCommunication, CCreditsScreen, CGameEndScreen, CGameScreen, CJoinGameScreen, CLicenceScreen, CMainMenuScreen, CNewGameScreen, CPacket, CPreferencesScreen, CScenarioScreen, CStartNetScreen, CWorld, SCENARIO, prepareStartNetScreen } from "../classes.ts";
+import {
+    CCListCommunication, CCreditsScreen, CGameEndScreen, CGameScreen, CJoinGameScreen, CLicenceScreen, CMainMenuScreen,
+    CNewGameScreen, CPacket, CPreferencesScreen, CScenarioScreen, CStartNetScreen, CWorld, SCENARIO,
+    prepareStartNetScreen
+} from "../classes.ts";
 import { crtOperatorDelete, format } from "../crt.ts";
 import { TextFile } from "../gameFiles.ts";
 import { NET_PORT } from "../sockets.ts";

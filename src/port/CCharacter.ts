@@ -32,10 +32,16 @@ import * as combat from "./character/combat.ts";
 import * as commands from "./character/commands.ts";
 import * as perception from "./character/perception.ts";
 import * as sprites from "./character/sprites.ts";
-import { ANIMATION_KIND, CGameObject, CGameTimeValue, CMobileObject, CUnitOrderCommand, DIRECTION, MOBILE_EVENT, NAME_KIND, SEEN_VISIBLE_MINUTES, setClass } from "./classes.ts";
+import {
+    ANIMATION_KIND, CGameObject, CGameTimeValue, CMobileObject, CUnitOrderCommand, DIRECTION, MOBILE_EVENT, NAME_KIND,
+    SEEN_VISIBLE_MINUTES, setClass
+} from "./classes.ts";
 import { cString, crtFtoUint16, crtFtoUint16Of } from "./crt.ts";
 import { UNIT_TYPES } from "./gameData.ts";
-import { DAYS_PER_WEEK, addGameTime, getAppTicksPerSecond, getMinutesPerHour, getMinutesPerDay, getMinutesPerWeek, getMinutesPerWeekIndirect } from "./gameTime.ts";
+import {
+    DAYS_PER_WEEK, addGameTime, getAppTicksPerSecond, getMinutesPerHour, getMinutesPerDay, getMinutesPerWeek,
+    getMinutesPerWeekIndirect
+} from "./gameTime.ts";
 import { KIND, LIST_OP, NOTIFY, UNIT_TYPE, WORLD_LIST } from "./ids.ts";
 import { isUnsignedGreater, isUnsignedLess } from "./math.ts";
 import { scheduleAfter, scheduleFrom } from "./schedule.ts";

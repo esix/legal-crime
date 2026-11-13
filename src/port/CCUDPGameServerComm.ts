@@ -9,13 +9,21 @@
 // Original: vtable 0x491780, size 0x208, root class.
 // <imports>
 import { int16, int8, localRef, pack16, rd32, setLo16, wr32 } from "../runtime/mem.ts";
-import { CloseHandle, CreateMutexA, GetLastError, ReleaseMutex, Sleep, WSACleanup, WaitForSingleObject, bind, closesocket, gethostbyname, gethostname, htonl, htons, inet_addr, ntohl, ntohs, recvfrom, sendto } from "../runtime/win32.ts";
-import { CList, LINK_CONTROL_MSG, CONTROL_MSG, CPacket, CPacketAck, INITIAL_ROUND_TRIP_MS, NO_PING_STAMP, PING_RING_SIZE, setClass, SockAddrIn } from "./classes.ts";
+import {
+    CloseHandle, CreateMutexA, GetLastError, ReleaseMutex, Sleep, WSACleanup, WaitForSingleObject, bind, closesocket,
+    gethostbyname, gethostname, htonl, htons, inet_addr, ntohl, ntohs, recvfrom, sendto
+} from "../runtime/win32.ts";
+import {
+    CList, LINK_CONTROL_MSG, CONTROL_MSG, CPacket, CPacketAck, INITIAL_ROUND_TRIP_MS, NO_PING_STAMP, PING_RING_SIZE,
+    setClass, SockAddrIn
+} from "./classes.ts";
 import { cString, crtBeginThread, crtEndThread, crtOperatorDelete, memmove } from "./crt.ts";
 import { readTickCount } from "./gameTime.ts";
 import { LIST_INSERT } from "./ids.ts";
 import { isSequenceAtOrBefore, isSequenceBefore, isSequenceSuccessor } from "./packets.ts";
-import { AF_INET, clearSockAddr, lookupLocalHost, NET_PORT, setSinAddr, setSocketNonBlocking, startUdpSocket } from "./sockets.ts";
+import {
+    AF_INET, clearSockAddr, lookupLocalHost, NET_PORT, setSinAddr, setSocketNonBlocking, startUdpSocket
+} from "./sockets.ts";
 import { appendErrorLog } from "./textLog.ts";
 import { doNothing } from "./trivial.ts";
 import type { GameCommunication } from "./classes.ts";

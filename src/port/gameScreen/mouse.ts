@@ -5,7 +5,10 @@ import { G } from "../../runtime/globals.ts";
 import { int16, ugt, uint16 } from "../../runtime/mem.ts";
 import { MK_SHIFT, VK_SHIFT } from "../../runtime/winsdk.ts";
 import { playGameSound } from "../app.ts";
-import { CAllyWindow, CInfoWindow, CMessageSendWindow, CMoneyWindow, CObjectActionCommand, CRankWindow, CTileSet, INFO_WINDOW_MODE } from "../classes.ts";
+import {
+    CAllyWindow, CInfoWindow, CMessageSendWindow, CMoneyWindow, CObjectActionCommand, CRankWindow, CTileSet,
+    INFO_WINDOW_MODE
+} from "../classes.ts";
 import { crtOperatorDelete } from "../crt.ts";
 import { readTickCount } from "../gameTime.ts";
 import { BUILDING_COMMAND, CURSOR } from "../hudIds.ts";

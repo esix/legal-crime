@@ -7,7 +7,10 @@
 import { G } from "../runtime/globals.ts";
 import { byteN, rd32, wr32 } from "../runtime/mem.ts";
 import { mciSendCommandA } from "../runtime/win32.ts";
-import { MCI_CLOSE, MCI_FORMAT_TMSF, MCI_FROM, MCI_NOTIFY, MCI_OPEN, MCI_OPEN_TYPE, MCI_PLAY, MCI_SET, MCI_SET_TIME_FORMAT, MCI_STATUS, MCI_STATUS_ITEM, MCI_STATUS_NUMBER_OF_TRACKS, MCI_STOP, MCI_TO } from "../runtime/winsdk.ts";
+import {
+    MCI_CLOSE, MCI_FORMAT_TMSF, MCI_FROM, MCI_NOTIFY, MCI_OPEN, MCI_OPEN_TYPE, MCI_PLAY, MCI_SET, MCI_SET_TIME_FORMAT,
+    MCI_STATUS, MCI_STATUS_ITEM, MCI_STATUS_NUMBER_OF_TRACKS, MCI_STOP, MCI_TO
+} from "../runtime/winsdk.ts";
 import { setClass } from "./classes.ts";
 import { atexit, clock } from "./crt.ts";
 // </imports>

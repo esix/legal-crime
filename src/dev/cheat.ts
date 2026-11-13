@@ -26,9 +26,17 @@
 //   * Fields are addressed by their property names (each class field's comment gives its original offset).
 // <imports>
 import { NO_MESSAGE_POS, playGameSound, postGameMessage } from "../port/app.ts";
-import { CBusinessCountCondition, CBusinessesInAreaCondition, CCadillac, CCaptureInDistrictCondition, CCharacter, CGameTimeValue, CHotelHQ, CLastPlayerStandingCondition, CLocalPlayerDeadCondition, CMapObject, CMarketShareCondition, CNetIncomeCondition, CPlayerEliminatedCondition, CReachLocationCondition, CRecruitCommand, CRecruitUnitTypeCondition, CRepairCommand, CUnitTypeBelowCountCondition, CUnitTypeEliminatedCondition, CUpgradeBusinessCommand } from "../port/classes.ts";
+import {
+    CBusinessCountCondition, CBusinessesInAreaCondition, CCadillac, CCaptureInDistrictCondition, CCharacter,
+    CGameTimeValue, CHotelHQ, CLastPlayerStandingCondition, CLocalPlayerDeadCondition, CMapObject,
+    CMarketShareCondition, CNetIncomeCondition, CPlayerEliminatedCondition, CReachLocationCondition, CRecruitCommand,
+    CRecruitUnitTypeCondition, CRepairCommand, CUnitTypeBelowCountCondition, CUnitTypeEliminatedCondition,
+    CUpgradeBusinessCommand
+} from "../port/classes.ts";
 import { readEpisodeSection } from "../port/episode.ts";
-import { EPISODE_FILE_NAMES, FAVOUR_ACTIONS, FAVOUR_POINT_PRICE, POLICE_RELIEF_CURVE, UNIT_TYPES } from "../port/gameData.ts";
+import {
+    EPISODE_FILE_NAMES, FAVOUR_ACTIONS, FAVOUR_POINT_PRICE, POLICE_RELIEF_CURVE, UNIT_TYPES
+} from "../port/gameData.ts";
 import { UNIT_NAME_TEXT } from "../port/gameScreen/selectionInfo.ts";
 import { KIND, LIST_OP, MESSAGE_KIND, UNIT_TYPE, WORLD_LIST } from "../port/ids.ts";
 import { SOUND } from "../port/soundIds.ts";

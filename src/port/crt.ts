@@ -31,7 +31,9 @@ import { HostExit } from "../runtime/hostexit.ts";
 import { hostTickMs } from "../runtime/hosttime.ts";
 import { cbyte, csbyte, int16, int8 } from "../runtime/mem.ts";
 import { Sleep } from "../runtime/win32.ts";
-import { SQRT2, add, exp2m1, floorDown, fpremHalf, fromDouble, fromInt32, fyl2x, mul, neg, scale2, sub, toDouble } from "../runtime/x87.ts";
+import {
+    SQRT2, add, exp2m1, floorDown, fpremHalf, fromDouble, fromInt32, fyl2x, mul, neg, scale2, sub, toDouble
+} from "../runtime/x87.ts";
 import type { CharPtr, CText, Ref } from "../runtime/mem.ts";
 import type { X87 } from "../runtime/x87.ts";
 // </imports>

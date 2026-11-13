@@ -5,8 +5,9 @@
 // Labels shown one after another while nothing else is added to the frame share one part of the HTML layer (a run);
 // a window or a covering picture in between starts a new run, so each label stacks and is covered like the text it
 // replaces. Runs and their label elements are reused from frame to frame.
-import { addToFrame, beforePresent, frameNumber, frameStamp, makeElement, resizeList, setClass, setStyle, setText }
-    from "../host/overlay.ts";
+import {
+    addToFrame, beforePresent, frameNumber, frameStamp, makeElement, resizeList, setClass, setStyle, setText
+} from "../host/overlay.ts";
 
 export interface Label {
     text: string;

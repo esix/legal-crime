@@ -15,7 +15,9 @@ import { TEXT_GROUP } from "../textGroups.ts";
 import { HUD } from "./layout.ts";
 import { FONT, TEXT_COLOR, showShadowedText } from "../textStyle.ts";
 // </imports>
-import type { CBusinessBuilding, CCharacter, CCityBlock, CCommand, CGameScreen, CLocalPlayer, CMapObject } from "../classes.ts";
+import type {
+    CBusinessBuilding, CCharacter, CCityBlock, CCommand, CGameScreen, CLocalPlayer, CMapObject
+} from "../classes.ts";
 import type { Surface } from "../../host/display.ts";
 import type { CText } from "../../runtime/mem.ts";
 

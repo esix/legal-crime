@@ -6,7 +6,9 @@ import { int16 } from "../../runtime/mem.ts";
 import { clearLargeHudButtons, setGameHudButton } from "../app.ts";
 import { isIdleOrRecruiting } from "../classes.ts";
 import { format } from "../crt.ts";
-import { DEMOLISH_FAVOURS, RAID_FAVOURS, favourButtonText, findFavourLadderStep, getBusinessValueTier } from "../favours.ts";
+import {
+    DEMOLISH_FAVOURS, RAID_FAVOURS, favourButtonText, findFavourLadderStep, getBusinessValueTier
+} from "../favours.ts";
 import { BUSINESS_TYPES, BUSINESS_TYPE_COUNT } from "../gameData.ts";
 import { BUILDING_COMMAND, HUD_PORTRAIT, HUD_SPRITE } from "../hudIds.ts";
 import { BUSINESS_CATEGORY, DISTRICT_CLASS, FAVOUR, ILLEGAL_KIND, RELATION } from "../ids.ts";

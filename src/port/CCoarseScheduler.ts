@@ -4,7 +4,10 @@
 // Original: vtable 0x477844, size 0x30.
 // <imports>
 import { NULL, int16, localRef } from "../runtime/mem.ts";
-import { CCoarseSchedulerBucket, CScheduler, SCHED_BUCKET_SIZE, SCHED_DAYS_PER_PAGE, SCHED_LAST_DAY, SCHED_LAST_HOUR, SCHED_MINUTES_PER_HOUR, SCHED_PAGE_COUNT, SCHED_SECONDS_PER_MINUTE, setClass } from "./classes.ts";
+import {
+    CCoarseSchedulerBucket, CScheduler, SCHED_BUCKET_SIZE, SCHED_DAYS_PER_PAGE, SCHED_LAST_DAY, SCHED_LAST_HOUR,
+    SCHED_MINUTES_PER_HOUR, SCHED_PAGE_COUNT, SCHED_SECONDS_PER_MINUTE, setClass
+} from "./classes.ts";
 import { crtOperatorDelete, crtVecCtor, crtVecDtor, gmtime } from "./crt.ts";
 import { LIST_OP } from "./ids.ts";
 import { appendErrorLog } from "./textLog.ts";

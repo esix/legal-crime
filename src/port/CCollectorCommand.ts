@@ -4,7 +4,9 @@
 // Original: vtable 0x483dc0, size 0x70.
 // <imports>
 import { NULL, highInt16, int16 } from "../runtime/mem.ts";
-import { CGameTimeValue, CUnitOrderCommand, MOVEMENT_EVENT, ORDER_ACTION, isWithinOneCell, setClass } from "./classes.ts";
+import {
+    CGameTimeValue, CUnitOrderCommand, MOVEMENT_EVENT, ORDER_ACTION, isWithinOneCell, setClass
+} from "./classes.ts";
 import { BUSINESS_TYPES } from "./gameData.ts";
 import { addGameTime, getMinutesPerHour, getMinutesPerWeek } from "./gameTime.ts";
 import { BUSINESS_CATEGORY, FACTORY_ID, FAR_DISTANCE, KIND, LIST_OP, WORLD_LIST } from "./ids.ts";

@@ -15,7 +15,9 @@ import { SOUND } from "./soundIds.ts";
 import { packPos, posX, posY, withPosX, withPosY } from "./world/pos.ts";
 import type { PackedPos } from "./world/pos.ts";
 // </imports>
-import type { CCityBlock, CCommand, CLocalPlayer, CMobileObject, CObList, CPlayer, CStaticObject, CTileSet, CWorld } from "./classes.ts";
+import type {
+    CCityBlock, CCommand, CLocalPlayer, CMobileObject, CObList, CPlayer, CStaticObject, CTileSet, CWorld
+} from "./classes.ts";
 
 /** playEventSound events. */
 export const SOUND_EVENT = {

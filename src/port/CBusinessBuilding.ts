@@ -13,13 +13,19 @@ import { playGameSound, postGameMessage } from "./app.ts";
 import { attemptBusinessCapture } from "./business/capture.ts";
 import { drawBusiness } from "./business/drawing.ts";
 import { drawBusinessInfoPanel } from "./business/infoPanel.ts";
-import { CGameTimeValue, CObjectActionCommand, CPoliceRaidCommand, CRepairCommand, CStaticObject, CUpgradeBusinessCommand, NAME_KIND, isRecruitCommand, setClass } from "./classes.ts";
+import {
+    CGameTimeValue, CObjectActionCommand, CPoliceRaidCommand, CRepairCommand, CStaticObject, CUpgradeBusinessCommand,
+    NAME_KIND, isRecruitCommand, setClass
+} from "./classes.ts";
 import { crtFtoUint16Of, crtFtol, crtLoadDouble, crtUint32ToDouble, format } from "./crt.ts";
 import { DEMOLISH_FAVOURS, findFavourLadderStep } from "./favours.ts";
 import { BUSINESS_TYPES, UNIT_TYPES } from "./gameData.ts";
 import { addGameTime, getMinutesPerHour, getMinutesPerWeek } from "./gameTime.ts";
 import { BLOCK_COMMAND, BUILDING_COMMAND, BUILDING_PORTRAIT, BUSINESS_PORTRAIT } from "./hudIds.ts";
-import { BUSINESS_CATEGORY, BUSINESS_TIER, CONVERSION_NOTICE, DISTRICT_CLASS, ILLEGAL_KIND, KIND, MESSAGE_KIND, NOTIFY, RELATION, STRUCTURE_KIND, UNIT_TYPE, WORLD_LIST } from "./ids.ts";
+import {
+    BUSINESS_CATEGORY, BUSINESS_TIER, CONVERSION_NOTICE, DISTRICT_CLASS, ILLEGAL_KIND, KIND, MESSAGE_KIND, NOTIFY,
+    RELATION, STRUCTURE_KIND, UNIT_TYPE, WORLD_LIST
+} from "./ids.ts";
 import { randomBelow } from "./random.ts";
 import { scheduleAfter } from "./schedule.ts";
 import { SOUND } from "./soundIds.ts";
@@ -28,7 +34,9 @@ import { packPos, posX, posY } from "./world/pos.ts";
 import type { PackedPos } from "./world/pos.ts";
 import { BUILDING_VISION_RADIUS } from "./world/vision.ts";
 // </imports>
-import type { CCharacter, CCityBlock, CCommand, CMapObject, CMobileObject, CPlayer, CTileSet, CWorld } from "./classes.ts";
+import type {
+    CCharacter, CCityBlock, CCommand, CMapObject, CMobileObject, CPlayer, CTileSet, CWorld
+} from "./classes.ts";
 
 /** Timer event codes of CBusinessBuilding. */
 const BUSINESS_EVENT = {

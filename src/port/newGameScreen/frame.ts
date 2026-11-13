@@ -11,7 +11,10 @@ import { format } from "../crt.ts";
 import { formatNumberWithSpaces } from "../text.ts";
 import { TEXT_GROUP } from "../textGroups.ts";
 import { ALIGNED_TEXT_COLOR, showShadowedTextAligned, FONT } from "../textStyle.ts";
-import { DEMO_GAME_TYPE, LIST_ROW_HEIGHT, LIST_ROW_LAST_LINE, LIST_VISIBLE_ROWS, NG_BUTTON, NG_BUTTON_ENABLED_SRC, NG_BUTTONS, NG_LAYOUT, STARTING_MONEY_STEP } from "./layout.ts";
+import {
+    DEMO_GAME_TYPE, LIST_ROW_HEIGHT, LIST_ROW_LAST_LINE, LIST_VISIBLE_ROWS, NG_BUTTON, NG_BUTTON_ENABLED_SRC,
+    NG_BUTTONS, NG_LAYOUT, STARTING_MONEY_STEP
+} from "./layout.ts";
 import type { Surface } from "../../host/display.ts";
 import type { CAppConfig, CNewGameScreen, CScrollBar, GameCommunication, Rect } from "../classes.ts";
 // </imports>

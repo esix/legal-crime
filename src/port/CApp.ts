@@ -29,15 +29,30 @@ import { createDisplay } from "../host/display.ts";
 import { createFont } from "../host/draw.ts";
 import { G } from "../runtime/globals.ts";
 import { cadd, cbyte, highUint16, int16, uint16 } from "../runtime/mem.ts";
-import { CreateWindowExA, DefWindowProcA, GetStockObject, GetSystemMetrics, LoadCursorA, LoadIconA, PostMessageA, PostQuitMessage, RegisterClassA, SetCursor, SetTimer, ShowWindow, Sleep, UpdateWindow } from "../runtime/win32.ts";
-import { BLACK_BRUSH, CS_HREDRAW, CS_VREDRAW, MCIWNDM_NOTIFYMODE, MCI_NOTIFY_SUCCESSFUL, MM_MCINOTIFY, SCREEN_H, SCREEN_W, SM_CXSCREEN, SM_CYSCREEN, WM_ACTIVATEAPP, WM_CHAR, WM_CREATE, WM_DEADCHAR, WM_DESTROY, WM_KEYDOWN, WM_LBUTTONDOWN, WM_LBUTTONUP, WM_MOUSEMOVE, WM_RBUTTONDOWN, WM_SETCURSOR, WM_TIMER, WS_POPUP } from "../runtime/winsdk.ts";
+import {
+    CreateWindowExA, DefWindowProcA, GetStockObject, GetSystemMetrics, LoadCursorA, LoadIconA, PostMessageA,
+    PostQuitMessage, RegisterClassA, SetCursor, SetTimer, ShowWindow, Sleep, UpdateWindow
+} from "../runtime/win32.ts";
+import {
+    BLACK_BRUSH, CS_HREDRAW, CS_VREDRAW, MCIWNDM_NOTIFYMODE, MCI_NOTIFY_SUCCESSFUL, MM_MCINOTIFY, SCREEN_H, SCREEN_W,
+    SM_CXSCREEN, SM_CYSCREEN, WM_ACTIVATEAPP, WM_CHAR, WM_CREATE, WM_DEADCHAR, WM_DESTROY, WM_KEYDOWN, WM_LBUTTONDOWN,
+    WM_LBUTTONUP, WM_MOUSEMOVE, WM_RBUTTONDOWN, WM_SETCURSOR, WM_TIMER, WS_POPUP
+} from "../runtime/winsdk.ts";
 import { GAME_TITLE, mainWindowProc, shutdownAppWindow } from "./app.ts";
 import { createGameScreen } from "./application/gameSession.ts";
 import { deleteListCommunication } from "./application/menuScreens.ts";
 import { startNetworkFromCommandLine } from "./application/netSession.ts";
 import * as sound from "./application/sound.ts";
-import { onCharMessage, onKeyDownMessage, onLButtonDownMessage, onLButtonUpMessage, onMouseMoveMessage, onTimerMessage, onVideoNotifyMessage, TIMER_MS_PER_SECOND } from "./application/windowMessages.ts";
-import { CAppConfig, CAppStats, CCListCommunication, CCreditsScreen, CGameEndScreen, CGameList, CGameScreen, CGameSetupPlayerList, CInfoWindow, CJoinGameScreen, CKickedGameList, CLicenceScreen, CListServerLink, CMainMenuScreen, CNewGameScreen, CONFIG_FILE_PATH, CPreferencesScreen, CScenarioScreen, CServerList, CSoundSlot, CStartNetScreen, CVideoPlayer, CWorld, destroySoundSlotArray, MUSIC_MODE, WndClass } from "./classes.ts";
+import {
+    onCharMessage, onKeyDownMessage, onLButtonDownMessage, onLButtonUpMessage, onMouseMoveMessage, onTimerMessage,
+    onVideoNotifyMessage, TIMER_MS_PER_SECOND
+} from "./application/windowMessages.ts";
+import {
+    CAppConfig, CAppStats, CCListCommunication, CCreditsScreen, CGameEndScreen, CGameList, CGameScreen,
+    CGameSetupPlayerList, CInfoWindow, CJoinGameScreen, CKickedGameList, CLicenceScreen, CListServerLink,
+    CMainMenuScreen, CNewGameScreen, CONFIG_FILE_PATH, CPreferencesScreen, CScenarioScreen, CServerList, CSoundSlot,
+    CStartNetScreen, CVideoPlayer, CWorld, destroySoundSlotArray, MUSIC_MODE, WndClass
+} from "./classes.ts";
 import { cString, crtOperatorDelete, crtVecCtor, strlen } from "./crt.ts";
 import { showLoadingMessage } from "../ui/screenMessages.ts";
 import { readTickCount } from "./gameTime.ts";

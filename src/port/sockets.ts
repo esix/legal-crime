@@ -13,7 +13,9 @@
 // is in the state digest.
 // <imports>
 import { csbyte, int16, localRef, rd16u, rd32, wr16, wr32 } from "../runtime/mem.ts";
-import { WSACleanup, WSAStartup, gethostbyname, gethostname, inet_addr, ioctlsocket, socket } from "../runtime/win32.ts";
+import {
+    WSACleanup, WSAStartup, gethostbyname, gethostname, inet_addr, ioctlsocket, socket
+} from "../runtime/win32.ts";
 import { crtEndThread, memmove } from "./crt.ts";
 // </imports>
 import type { CCListCommunication, SockAddrIn } from "./classes.ts";

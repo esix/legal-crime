@@ -41,12 +41,18 @@
 import { G } from "../runtime/globals.ts";
 import { NULL, int16, int8, uint16 } from "../runtime/mem.ts";
 import { GAME_TITLE, isNetPlayerDemo, NO_MESSAGE_POS, postGameMessage, queryCommError } from "./app.ts";
-import { CAddPlayerControl, CAssignPlayerNumberControl, CCharacter, CCoarseScheduler, CDemoTimeoutCommand, CEmptyLot, CGameInput_Packet, CGameOutput_Text, CGameTimeValue, CJoinConfirmedControl, CNoOpControl, CObList, CScheduler, CTurnBeginControl, CTurnSyncTimer, FACTORY_EVENT, TURN_SYNC_EVENT, setClass } from "./classes.ts";
+import {
+    CAddPlayerControl, CAssignPlayerNumberControl, CCharacter, CCoarseScheduler, CDemoTimeoutCommand, CEmptyLot,
+    CGameInput_Packet, CGameOutput_Text, CGameTimeValue, CJoinConfirmedControl, CNoOpControl, CObList, CScheduler,
+    CTurnBeginControl, CTurnSyncTimer, FACTORY_EVENT, TURN_SYNC_EVENT, setClass
+} from "./classes.ts";
 import { crtExit, crtOperatorDelete, crtSleep, crtVecCtor, crtVecDtor, format } from "./crt.ts";
 import { readEpisodeSection } from "./episode.ts";
 import { EPISODE_FILE_NAMES } from "./gameData.ts";
 import { getAppTicksPerSecond, getMinutesPerHour, readTickCount, roundUpToNextPeriod } from "./gameTime.ts";
-import { KIND, LIST_INSERT, LIST_OP, MESSAGE_KIND, NOTIFY, PLACEMENT_KIND, RELATION, STRUCTURE_KIND, WORLD_LIST } from "./ids.ts";
+import {
+    KIND, LIST_INSERT, LIST_OP, MESSAGE_KIND, NOTIFY, PLACEMENT_KIND, RELATION, STRUCTURE_KIND, WORLD_LIST
+} from "./ids.ts";
 import { randomBelow } from "./random.ts";
 import { TEXT_GROUP } from "./textGroups.ts";
 import { appendErrorLog } from "./textLog.ts";
@@ -57,7 +63,11 @@ import { packPos, posX, posY, withPosX, withPosY } from "./world/pos.ts";
 import * as vision from "./world/vision.ts";
 import type { PackedPos } from "./world/pos.ts";
 // </imports>
-import type { CApp, CBusinessBuilding, CCityBlock, CFactoryObject, CGameObject, CHotelHQ, CLocalPlayer, CMapObject, CMobileObject, CMovementCommand, CPlayer, CPoliceStation, CRoad, CScheduledEvent, CStaticObject, CVictoryCondition, GameCommunication, MapStartPoint } from "./classes.ts";
+import type {
+    CApp, CBusinessBuilding, CCityBlock, CFactoryObject, CGameObject, CHotelHQ, CLocalPlayer, CMapObject, CMobileObject,
+    CMovementCommand, CPlayer, CPoliceStation, CRoad, CScheduledEvent, CStaticObject, CVictoryCondition,
+    GameCommunication, MapStartPoint
+} from "./classes.ts";
 
 /**
  * The world's notification callback fn(context, value, code): code is a NOTIFY code, value the object it concerns (or

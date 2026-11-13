@@ -7,14 +7,20 @@
 // <imports>
 import { G } from "../runtime/globals.ts";
 import { cbyte, highInt16, int16, localRef, setLo16 } from "../runtime/mem.ts";
-import { CloseHandle, CreateMutexA, GetLastError, ReleaseMutex, Sleep, WSACleanup, WaitForSingleObject, bind, closesocket, gethostbyname, htons, inet_addr, ntohs, recvfrom, sendto } from "../runtime/win32.ts";
+import {
+    CloseHandle, CreateMutexA, GetLastError, ReleaseMutex, Sleep, WSACleanup, WaitForSingleObject, bind, closesocket,
+    gethostbyname, htons, inet_addr, ntohs, recvfrom, sendto
+} from "../runtime/win32.ts";
 import { modularExponentiate } from "./bigNumber.ts";
 import { CDatagram, CList, CNetAddress, CONNECT_STATUS, DATAGRAM_TYPE, LICENCE_STATUS, SockAddrIn } from "./classes.ts";
 import { cString, crtBeginThread } from "./crt.ts";
 import { TextFile } from "./gameFiles.ts";
 import { readTickCount } from "./gameTime.ts";
 import { LIST_INSERT } from "./ids.ts";
-import { AF_INET, clearSockAddr, copySockAddr, isDottedQuad, listCommNetworkThreadMain, lookupLocalHost, NET_PORT, resolveHostInto, setSinAddr, setSocketNonBlocking, startUdpSocket } from "./sockets.ts";
+import {
+    AF_INET, clearSockAddr, copySockAddr, isDottedQuad, listCommNetworkThreadMain, lookupLocalHost, NET_PORT,
+    resolveHostInto, setSinAddr, setSocketNonBlocking, startUdpSocket
+} from "./sockets.ts";
 import { appendErrorLog } from "./textLog.ts";
 // </imports>
 

@@ -12,7 +12,10 @@ import { readTickCount } from "../gameTime.ts";
 import { countLobbyPlayers, iterateChatLines, iteratePlayerList, sumChatLineCounts } from "../lobby.ts";
 import { TEXT_GROUP } from "../textGroups.ts";
 import { ALIGN_CENTER, ALIGNED_TEXT_COLOR, FONT, showShadowedTextAligned } from "../textStyle.ts";
-import { ANIM_FRAME_MS, AREAS, BUTTON_SPRITE, CHAT_LIST, LOBBY_LIST, SERVER_BUTTON, SERVER_LIST, SERVER_PANEL_SPRITE, SERVER_SELECT_BLINK_MS, SERVER_SELECT_LOCK_MS, SESSION_LIST, START_NET_BUTTON, TICKER_STRIP } from "./layout.ts";
+import {
+    ANIM_FRAME_MS, AREAS, BUTTON_SPRITE, CHAT_LIST, LOBBY_LIST, SERVER_BUTTON, SERVER_LIST, SERVER_PANEL_SPRITE,
+    SERVER_SELECT_BLINK_MS, SERVER_SELECT_LOCK_MS, SESSION_LIST, START_NET_BUTTON, TICKER_STRIP
+} from "./layout.ts";
 import type { Surface } from "../../host/display.ts";
 import type { CGameList, CListServerLink, CLobbyChatLine, CStartNetScreen, Rect } from "../classes.ts";
 // </imports>

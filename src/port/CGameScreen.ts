@@ -31,7 +31,10 @@ import { NULL, idiv32, int16 } from "../runtime/mem.ts";
 import { fromDouble, mul } from "../runtime/x87.ts";
 import { setCdMusicMode } from "./app.ts";
 import { SOUND_SET, SOUND_SLOT_COUNT } from "./application/sound.ts";
-import { CAllyWindow, CHudButton, CInfoWindow, CMessageSendWindow, CMoneyWindow, CMsgLog, CObList, CPacket, CRankWindow, CTextWidget, CTileSet, MUSIC_MODE, Rect, setClass } from "./classes.ts";
+import {
+    CAllyWindow, CHudButton, CInfoWindow, CMessageSendWindow, CMoneyWindow, CMsgLog, CObList, CPacket, CRankWindow,
+    CTextWidget, CTileSet, MUSIC_MODE, Rect, setClass
+} from "./classes.ts";
 import { cString, crtFtol, crtOperatorDelete, crtVecCtor, crtVecDtor } from "./crt.ts";
 import { drawBudgetPanel } from "./gameScreen/budget.ts";
 import * as chatEntry from "./gameScreen/chatEntry.ts";

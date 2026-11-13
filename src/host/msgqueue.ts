@@ -13,7 +13,10 @@
 //   TranslateMessage).
 import { H } from "./state.ts";
 import { hostTickMs } from "../runtime/hosttime.ts";
-import { HTCLIENT, WM_KEYDOWN, WM_KEYUP, WM_MOUSEMOVE, WM_QUIT, WM_RBUTTONDOWN, WM_SETCURSOR, WM_SYSKEYDOWN, WM_SYSKEYUP, WM_TIMER } from "../runtime/winsdk.ts";
+import {
+    HTCLIENT, WM_KEYDOWN, WM_KEYUP, WM_MOUSEMOVE, WM_QUIT, WM_RBUTTONDOWN, WM_SETCURSOR, WM_SYSKEYDOWN, WM_SYSKEYUP,
+    WM_TIMER
+} from "../runtime/winsdk.ts";
 import type { ChildWindow, Hwnd, LParam, QueuedMessage, TimerProc, WParam, WndProc } from "./state.ts";
 import type { WinMsg } from "../port/structs.ts";
 

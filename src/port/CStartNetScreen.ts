@@ -12,20 +12,37 @@ import { loadPictureSurface } from "../host/display.ts";
 import { G } from "../runtime/globals.ts";
 import { NULL, cbyte, int16, uint16 } from "../runtime/mem.ts";
 import { Sleep } from "../runtime/win32.ts";
-import { CDatagram, CInfoWindow, CList, CScrollBar, CTextWidget, CTickerTextList, DATAGRAM_TYPE, GAME_SORT, INFO_WINDOW_MODE, Rect, SockAddrIn } from "./classes.ts";
+import {
+    CDatagram, CInfoWindow, CList, CScrollBar, CTextWidget, CTickerTextList, DATAGRAM_TYPE, GAME_SORT, INFO_WINDOW_MODE,
+    Rect, SockAddrIn
+} from "./classes.ts";
 import { cString, crtOperatorDelete, format } from "./crt.ts";
 import { readTickCount } from "./gameTime.ts";
-import { addChatLine, addOrUpdatePlayer, addPendingPacket, countPendingPackets, destroyChatLineList, destroyPlayerList, destroyReliableMessageList, hasChatMessageId, initChatLineList, initPlayerList, initReliableMessageList, pruneAbsentPlayers, removeAckedPacket, resendDuePackets } from "./lobby.ts";
+import {
+    addChatLine, addOrUpdatePlayer, addPendingPacket, countPendingPackets, destroyChatLineList, destroyPlayerList,
+    destroyReliableMessageList, hasChatMessageId, initChatLineList, initPlayerList, initReliableMessageList,
+    pruneAbsentPlayers, removeAckedPacket, resendDuePackets
+} from "./lobby.ts";
 import { NET_PORT, clearSockAddr, copySockAddr } from "./sockets.ts";
 import { MENU_SOUND } from "./soundIds.ts";
-import { drawAnimation, drawButtonHighlights, drawChatLines, drawConnectStatusPanel, drawLeavePanelOrFocusChat, drawLinkedServerComment, drawLobbyPlayers, drawOnlinePlayerCount, drawSelectedServerStatus, drawServerListPanel, drawSessionRows, drawTicker, redrawTickerStripEdges, updateHasChosenSession, updateListScrollRanges, updateServerStatusBlink } from "./startNetScreen/frame.ts";
-import { AREAS, BUTTON_SPRITE, LOBBY_KEEPALIVE_MS, SERVER_BUTTON, SERVER_LIST, SERVER_SELECT_LOCK_MS, SESSION_LIST, SORT_DESCRIPTION_HEADER, SORT_HOST_HEADER, SORT_MAP_HEADER, SORT_OPTION_HEADER, START_NET_BUTTON, TICKER_STRIP } from "./startNetScreen/layout.ts";
+import {
+    drawAnimation, drawButtonHighlights, drawChatLines, drawConnectStatusPanel, drawLeavePanelOrFocusChat,
+    drawLinkedServerComment, drawLobbyPlayers, drawOnlinePlayerCount, drawSelectedServerStatus, drawServerListPanel,
+    drawSessionRows, drawTicker, redrawTickerStripEdges, updateHasChosenSession, updateListScrollRanges,
+    updateServerStatusBlink
+} from "./startNetScreen/frame.ts";
+import {
+    AREAS, BUTTON_SPRITE, LOBBY_KEEPALIVE_MS, SERVER_BUTTON, SERVER_LIST, SERVER_SELECT_LOCK_MS, SESSION_LIST,
+    SORT_DESCRIPTION_HEADER, SORT_HOST_HEADER, SORT_MAP_HEADER, SORT_OPTION_HEADER, START_NET_BUTTON, TICKER_STRIP
+} from "./startNetScreen/layout.ts";
 import { TEXT_GROUP } from "./textGroups.ts";
 import { appendErrorLog } from "./textLog.ts";
 import { BUTTON_PRESS_MS } from "./uiStyle.ts";
 import { unportedHtons } from "./winsock.ts";
 import type { Surface } from "../host/display.ts";
-import type { CCListCommunication, CGameList, CLobbyChatLine, CLobbyPlayer, CPendingLobbyMessage, CServerList } from "./classes.ts";
+import type {
+    CCListCommunication, CGameList, CLobbyChatLine, CLobbyPlayer, CPendingLobbyMessage, CServerList
+} from "./classes.ts";
 // </imports>
 
 /**

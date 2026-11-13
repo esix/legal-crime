@@ -6,7 +6,11 @@ import { G } from "../../runtime/globals.ts";
 import { highInt16, highUint16, int16, uint16 } from "../../runtime/mem.ts";
 import { PostMessageA, Sleep } from "../../runtime/win32.ts";
 import { WM_CLOSE } from "../../runtime/winsdk.ts";
-import { CAddPlayerControl, CCListCommunication, CCUDPGameCommunication, CCUDPGameServerComm, CDatagram, CInfoWindow, CJoinGameScreen, CMapSetupControl, CNewGameScreen, COMM_SETTING, CONTROL_MSG, CPacket, CStartNetScreen, CWorld, INFO_WINDOW_MODE } from "../classes.ts";
+import {
+    CAddPlayerControl, CCListCommunication, CCUDPGameCommunication, CCUDPGameServerComm, CDatagram, CInfoWindow,
+    CJoinGameScreen, CMapSetupControl, CNewGameScreen, COMM_SETTING, CONTROL_MSG, CPacket, CStartNetScreen, CWorld,
+    INFO_WINDOW_MODE
+} from "../classes.ts";
 import { NO_MESSAGE_POS } from "../app.ts";
 import { cString, crtOperatorDelete, crtSleep, format } from "../crt.ts";
 import { MESSAGE_KIND } from "../ids.ts";

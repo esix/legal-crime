@@ -6,7 +6,9 @@
 import { G } from "../runtime/globals.ts";
 import { NULL, int16, ule } from "../runtime/mem.ts";
 import { playGameSound, postGameMessage, stopGameSound } from "./app.ts";
-import { CMovementCommand, CPoliceCar, FACTORY_EVENT, MOVEMENT_EVENT, findNearestPoliceStation, setClass } from "./classes.ts";
+import {
+    CMovementCommand, CPoliceCar, FACTORY_EVENT, MOVEMENT_EVENT, findNearestPoliceStation, setClass
+} from "./classes.ts";
 import { getMinutesPerHour, readTickCount } from "./gameTime.ts";
 import { FACTORY_ID, FAVOUR, MESSAGE_KIND, WORLD_LIST } from "./ids.ts";
 import { randomBelow } from "./random.ts";

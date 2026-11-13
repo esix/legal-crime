@@ -5,7 +5,9 @@
 // <imports>
 import { int16 } from "../runtime/mem.ts";
 import { playGameSound } from "./app.ts";
-import { CCadillac, CCharacter, CCommand, CGameTimeValue, FACTORY_EVENT, elapsedFraction, setClass } from "./classes.ts";
+import {
+    CCadillac, CCharacter, CCommand, CGameTimeValue, FACTORY_EVENT, elapsedFraction, setClass
+} from "./classes.ts";
 import { UNIT_TYPES } from "./gameData.ts";
 import { FACTORY_ID, FAVOUR, UNIT_TYPE } from "./ids.ts";
 import { SOUND } from "./soundIds.ts";

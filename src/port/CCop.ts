@@ -14,7 +14,9 @@ import { TEXT_GROUP } from "./textGroups.ts";
 import { packPos, posX, posY } from "./world/pos.ts";
 import type { PackedPos } from "./world/pos.ts";
 // </imports>
-import type { CBusinessBuilding, CCharacter, CCopMoveCommand, CMapObject, CPoliceStation, CTileSet, CWorld } from "./classes.ts";
+import type {
+    CBusinessBuilding, CCharacter, CCopMoveCommand, CMapObject, CPoliceStation, CTileSet, CWorld
+} from "./classes.ts";
 
 /** Values of CCop.pursuitState: what the cop has reported to its station; while not IDLE it does not scan. */
 export const COP_PURSUIT = {

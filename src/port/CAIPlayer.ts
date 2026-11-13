@@ -11,11 +11,17 @@
 import { G } from "../runtime/globals.ts";
 import { int16, ugt, uint16 } from "../runtime/mem.ts";
 import { div, fromDouble, fromInt32, mul, x87Lt } from "../runtime/x87.ts";
-import { CBribeAllocationCommand, CExtortCommand, CPlayer, CRecruitCommand, CUnitOrderCommand, CUpgradeBusinessCommand, ORDER_ACTION, setClass } from "./classes.ts";
+import {
+    CBribeAllocationCommand, CExtortCommand, CPlayer, CRecruitCommand, CUnitOrderCommand, CUpgradeBusinessCommand,
+    ORDER_ACTION, setClass
+} from "./classes.ts";
 import { clock } from "./crt.ts";
 import { BUSINESS_TYPES, BUSINESS_TYPE_COUNT, UNIT_TYPES } from "./gameData.ts";
 import { getMinutesPerHour } from "./gameTime.ts";
-import { BRIBE_BODY, BRIBE_BODY_COUNT, DISTRICT_CLASS, FAVOUR, ILLEGAL_KIND, KIND, LIST_OP, PERCENT, RELATION, UNIT_TYPE, WORLD_LIST } from "./ids.ts";
+import {
+    BRIBE_BODY, BRIBE_BODY_COUNT, DISTRICT_CLASS, FAVOUR, ILLEGAL_KIND, KIND, LIST_OP, PERCENT, RELATION, UNIT_TYPE,
+    WORLD_LIST
+} from "./ids.ts";
 import { aiRand } from "./random.ts";
 import { scheduleFrom } from "./schedule.ts";
 import { packPos, posX, posY } from "./world/pos.ts";

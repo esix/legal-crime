@@ -2,7 +2,9 @@
 // unit does about it (attack, order an attack, or step off a crowded cell).
 // <imports>
 import { int16 } from "../../runtime/mem.ts";
-import { ACTION_STATE, CUnitOrderCommand, DIRECTION_DX, DIRECTION_DY, FACTORY_EVENT, ORDER_ACTION, ORDER_MODE } from "../classes.ts";
+import {
+    ACTION_STATE, CUnitOrderCommand, DIRECTION_DX, DIRECTION_DY, FACTORY_EVENT, ORDER_ACTION, ORDER_MODE
+} from "../classes.ts";
 import { FACTORY_ID, FAR_DISTANCE, KIND, LIST_OP, RELATION, STRUCTURE_KIND, UNIT_TYPE } from "../ids.ts";
 import { randomBelow } from "../random.ts";
 import { packPos, posX, posY } from "../world/pos.ts";

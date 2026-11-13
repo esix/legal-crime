@@ -10,10 +10,15 @@ import { loadPictureSurface } from "../host/display.ts";
 import { G } from "../runtime/globals.ts";
 import { int16, uint16 } from "../runtime/mem.ts";
 import { Sleep } from "../runtime/win32.ts";
-import { CDatagram, CGameSetupPlayerList, CInfoWindow, CONTROL_MSG, CPacket, CScrollBar, CTextWidget, INFO_WINDOW_MODE, Rect } from "./classes.ts";
+import {
+    CDatagram, CGameSetupPlayerList, CInfoWindow, CONTROL_MSG, CPacket, CScrollBar, CTextWidget, INFO_WINDOW_MODE, Rect
+} from "./classes.ts";
 import { crtOperatorDelete } from "./crt.ts";
 import { readTickCount } from "./gameTime.ts";
-import { drawGameInfo, drawLeaveButtonAndReadyMark, drawPlayerRows, drawReadyMarks, prunePlayersWithoutPing, updatePlayerScrollRange } from "./joinGameScreen/frame.ts";
+import {
+    drawGameInfo, drawLeaveButtonAndReadyMark, drawPlayerRows, drawReadyMarks, prunePlayersWithoutPing,
+    updatePlayerScrollRange
+} from "./joinGameScreen/frame.ts";
 import { ADDRESS_POLL_MS, HANDSHAKE_POLL_MS, JOIN_LAYOUT } from "./joinGameScreen/layout.ts";
 import { BUTTON_HEIGHT, BUTTON_PRESS_MS } from "./uiStyle.ts";
 import { MENU_SOUND } from "./soundIds.ts";

@@ -8,16 +8,26 @@ import { loadPictureSurface } from "../host/display.ts";
 import { G } from "../runtime/globals.ts";
 import { uint16 } from "../runtime/mem.ts";
 import { Sleep } from "../runtime/win32.ts";
-import { CDatagram, CGameSetupPlayerList, CInfoWindow, CMapList, CONTROL_MSG, CPacket, CScrollBar, CTextWidget, DATAGRAM_TYPE, INFO_WINDOW_MODE, Rect } from "./classes.ts";
+import {
+    CDatagram, CGameSetupPlayerList, CInfoWindow, CMapList, CONTROL_MSG, CPacket, CScrollBar, CTextWidget,
+    DATAGRAM_TYPE, INFO_WINDOW_MODE, Rect
+} from "./classes.ts";
 import { cString, crtOperatorDelete, format, strlen } from "./crt.ts";
 import { readTickCount } from "./gameTime.ts";
-import { clampMaxPlayersToMap, drawAlliedVictoryTick, drawButtons, drawGameSettings, drawMapRows, drawPlayerRows, drawReadyMarks, prunePlayersWithoutPing, updateButtonFlags, updateListScrollRanges } from "./newGameScreen/frame.ts";
-import { DEMO_GAME_TYPE, LIST_ROW_HEIGHT, NG_BUTTON, NG_BUTTONS, NG_LAYOUT, STARTING_MONEY_STEP } from "./newGameScreen/layout.ts";
+import {
+    clampMaxPlayersToMap, drawAlliedVictoryTick, drawButtons, drawGameSettings, drawMapRows, drawPlayerRows,
+    drawReadyMarks, prunePlayersWithoutPing, updateButtonFlags, updateListScrollRanges
+} from "./newGameScreen/frame.ts";
+import {
+    DEMO_GAME_TYPE, LIST_ROW_HEIGHT, NG_BUTTON, NG_BUTTONS, NG_LAYOUT, STARTING_MONEY_STEP
+} from "./newGameScreen/layout.ts";
 import { MENU_SOUND } from "./soundIds.ts";
 import { TEXT_GROUP } from "./textGroups.ts";
 import { appendErrorLog } from "./textLog.ts";
 import type { Surface } from "../host/display.ts";
-import type { CAppConfig, CCListCommunication, CGameSetupPlayer, CListServerLink, GameCommunication } from "./classes.ts";
+import type {
+    CAppConfig, CCListCommunication, CGameSetupPlayer, CListServerLink, GameCommunication
+} from "./classes.ts";
 // </imports>
 
 // Timings, in ms. The game is re-announced to the list server ANNOUNCE_RETRY_MS after a change (of the options or

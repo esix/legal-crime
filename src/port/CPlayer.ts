@@ -7,7 +7,10 @@
 import { G } from "../runtime/globals.ts";
 import { int16, uint16 } from "../runtime/mem.ts";
 import { add, div, fromDouble, fromInt32, mul, sub, toDouble, toFloat32 } from "../runtime/x87.ts";
-import { clearGameHudButton, hideBannerText, NO_MESSAGE_POS, NO_MESSAGE_POS_U32, playGameSound, postGameMessage, setGameHudButton, showBannerText } from "./app.ts";
+import {
+    clearGameHudButton, hideBannerText, NO_MESSAGE_POS, NO_MESSAGE_POS_U32, playGameSound, postGameMessage,
+    setGameHudButton, showBannerText
+} from "./app.ts";
 import { CGameObject, CGameTimeValue, CRecruitCommand, setClass } from "./classes.ts";
 import { cString, crtFtol, crtFtolOf, crtLoadDouble, crtUint32ToDouble, crtVecCtor, format } from "./crt.ts";
 import { PERMIT_FAVOURS, findFavourLadderStep, getBusinessValueTier } from "./favours.ts";
@@ -15,7 +18,11 @@ import { BUSINESS_TYPES, FAVOUR_ACTIONS, FAVOUR_POINT_PRICE, UNIT_TYPES } from "
 import { getMinutesPerHour, getMinutesPerDay, getMinutesPerWeek, readTickCount } from "./gameTime.ts";
 import { FIRST_SMALL_BUTTON } from "./gameScreen/layout.ts";
 import { HUD_SPRITE, RECRUIT_SLOT } from "./hudIds.ts";
-import { BRIBE_BODY, BRIBE_BODY_COUNT, BUSINESS_CATEGORY, DISTRICT_CLASS, FACTORY_ID, FAVOUR, ILLEGAL_KIND, INVESTIGATION_WEEKS, KIND, LIST_OP, MARKET_KIND_COUNT, MESSAGE_KIND, PERCENT, RELATION, RUMOUR_WEEKS, UNIT_TYPE, WORLD_LIST } from "./ids.ts";
+import {
+    BRIBE_BODY, BRIBE_BODY_COUNT, BUSINESS_CATEGORY, DISTRICT_CLASS, FACTORY_ID, FAVOUR, ILLEGAL_KIND,
+    INVESTIGATION_WEEKS, KIND, LIST_OP, MARKET_KIND_COUNT, MESSAGE_KIND, PERCENT, RELATION, RUMOUR_WEEKS, UNIT_TYPE,
+    WORLD_LIST
+} from "./ids.ts";
 import { recomputeEconomy } from "./player/economy.ts";
 import { NEVER_FIRED, runTimedFavourEffects } from "./player/fbiReports.ts";
 import { randomBelow } from "./random.ts";

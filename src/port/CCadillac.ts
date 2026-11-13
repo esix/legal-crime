@@ -6,7 +6,10 @@
 import { G } from "../runtime/globals.ts";
 import { int16 } from "../runtime/mem.ts";
 import { clearGameHudButton, playGameSound } from "./app.ts";
-import { ACTION_STATE, CCharacter, CHARACTER_EVENT, CObjectActionCommand, CUnitOrderCommand, ORDER_ACTION, carBlockSideOffset, carStepOffset, setClass } from "./classes.ts";
+import {
+    ACTION_STATE, CCharacter, CHARACTER_EVENT, CObjectActionCommand, CUnitOrderCommand, ORDER_ACTION,
+    carBlockSideOffset, carStepOffset, setClass
+} from "./classes.ts";
 import { isFightVisible } from "./character/combat.ts";
 import { setUnitButton } from "./character/commands.ts";
 import { getAppTicksPerSecond } from "./gameTime.ts";
