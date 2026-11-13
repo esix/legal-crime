@@ -266,7 +266,7 @@ export class CWorld {
     /**
      * Searches a detour step around an obstacle from start toward goal: the waypoint, or null (world/pathfinding.ts).
      */
-    findDetourWaypoint(actor: CMobileObject, startPos: PackedPos, goalPos: PackedPos, historyOwner: CMovementCommand | 0): number | null { return pathfinding.findDetourWaypoint(this, actor, startPos, goalPos, historyOwner); }
+    findDetourWaypoint(actor: CMobileObject, startPos: PackedPos, goalPos: PackedPos, historyOwner: CMovementCommand | 0): PackedPos | null { return pathfinding.findDetourWaypoint(this, actor, startPos, goalPos, historyOwner); }
 
     // Original: sub_437260 at 0x437260
     /** Returns the sync phase interval in ms (initially 1000) */

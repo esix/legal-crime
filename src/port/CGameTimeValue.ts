@@ -1,6 +1,7 @@
 // A game time in minutes as a 32-bit unsigned value, held as a nested object (CWorld.gameTime, the start and end
-// times of the timed commands, CScheduledEvent, CCollectorRecord, ...). Time arithmetic on plain values is in
-// gameTime.ts. (The reference tree calls this class CPtr.)
+// times of the timed commands, CScheduledEvent, CCollectorRecord, ...); the original also uses it once for a delay
+// (CResidentialBuilding). Time arithmetic on plain values is in gameTime.ts. (The reference tree calls this class
+// CPtr.)
 // Original: size 0x4, no vtable.
 
 // CGameTimeValue has no vtable; its member functions are methods of this class (create one with new CGameTimeValue()).
