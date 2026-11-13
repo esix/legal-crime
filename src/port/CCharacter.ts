@@ -35,7 +35,7 @@ import * as sprites from "./character/sprites.ts";
 import { ANIMATION_KIND, CGameObject, CGameTimeValue, CMobileObject, CUnitOrderCommand, DIRECTION, MOBILE_EVENT, NAME_KIND, SEEN_VISIBLE_MINUTES, setClass } from "./classes.ts";
 import { cString, crtFtoUint16, crtFtoUint16Of } from "./crt.ts";
 import { UNIT_TYPES } from "./gameData.ts";
-import { addGameTime, getAppTicksPerSecond, getMinutesPerHour, getMinutesPerDay, getMinutesPerWeek, getMinutesPerWeekIndirect } from "./gameTime.ts";
+import { DAYS_PER_WEEK, addGameTime, getAppTicksPerSecond, getMinutesPerHour, getMinutesPerDay, getMinutesPerWeek, getMinutesPerWeekIndirect } from "./gameTime.ts";
 import { KIND, LIST_OP, NOTIFY, UNIT_TYPE, WORLD_LIST } from "./ids.ts";
 import { isUnsignedGreater, isUnsignedLess } from "./math.ts";
 import { scheduleAfter, scheduleFrom } from "./schedule.ts";
@@ -127,6 +127,9 @@ export const ORDER_MODE = {
 const RECENT_SHOT_HOURS = 30;
 // Game hours a disguise lasts.
 const DISGUISE_HOURS = 60;
+// Game weeks (getMinutesPerWeek() each) between two CHARACTER_EVENT.MONTH_OF_SERVICE events: a month of service,
+// counted in monthsServed (which nothing reads).
+const SERVICE_MONTH_WEEKS = 4;
 // exposedTime of a unit never exposed (the constructor's value): -(SEEN_VISIBLE_MINUTES + 1), so isExposed is 0 at
 // time 0.
 const NEVER_EXPOSED_TIME = -62;
@@ -293,7 +296,7 @@ export class CCharacter extends CMobileObject {
       super.onAddedToWorld();
       scheduleAfter(this.world, this, CHARACTER_EVENT.PAY_SALARY, 1);
       const now = this.world.getGameTimeValue();
-      scheduleFrom(this.world, this, CHARACTER_EVENT.MONTH_OF_SERVICE, now, 4 * getMinutesPerWeek());
+      scheduleFrom(this.world, this, CHARACTER_EVENT.MONTH_OF_SERVICE, now, SERVICE_MONTH_WEEKS * getMinutesPerWeek());
       this.world.addToCategoryList(this, WORLD_LIST.CHARACTERS);
       if ((this.owner as CPlayer).isPlayer()) {
         this.auxFlag = 1;
@@ -336,7 +339,7 @@ export class CCharacter extends CMobileObject {
         case CHARACTER_EVENT.MONTH_OF_SERVICE: {
           this.monthsServed = int16(this.monthsServed + 1);
           const now = this.world.getGameTimeValue();
-          scheduleFrom(this.world, this, CHARACTER_EVENT.MONTH_OF_SERVICE, now, 4 * getMinutesPerWeek());
+          scheduleFrom(this.world, this, CHARACTER_EVENT.MONTH_OF_SERVICE, now, SERVICE_MONTH_WEEKS * getMinutesPerWeek());
           break;
         }
         case CHARACTER_EVENT.DEATH_ANIMATION: {
@@ -422,13 +425,13 @@ export class CCharacter extends CMobileObject {
     private scheduleNextSalary() {
       const now = this.world.getGameTimeValue();
       const weekLen = getMinutesPerWeekIndirect();
-      scheduleFrom(this.world, this, CHARACTER_EVENT.PAY_SALARY, now, ((weekLen >>> 0) / 7) >>> 0);
+      scheduleFrom(this.world, this, CHARACTER_EVENT.PAY_SALARY, now, ((weekLen >>> 0) / DAYS_PER_WEEK) >>> 0);
     }
 
     /**
-     * Pays a day's salary (salary / 7) and reschedules PAY_SALARY a day later. A unit its owner cannot pay leaves the
-     * owner (the local player hears its resign voice); a collector waits a day instead. Then heals 10% of the maximum
-     * hit points once a day has passed since the last hit.
+     * Pays a day's salary (salary / DAYS_PER_WEEK) and reschedules PAY_SALARY a day later. A unit its owner cannot
+     * pay leaves the owner (the local player hears its resign voice); a collector waits a day instead. Then heals 10%
+     * of the maximum hit points once a day has passed since the last hit.
      *
      * Split from: CCharacter.onTimerEvent (sub_42a535), the CHARACTER_EVENT.PAY_SALARY case.
      */
@@ -439,7 +442,7 @@ export class CCharacter extends CMobileObject {
       if (!this.isAlive()) {
         return;
       }
-      const canPay = this.owner.canAfford((this.salary / 7) | 0);
+      const canPay = this.owner.canAfford((this.salary / DAYS_PER_WEEK) | 0);
       if (!canPay) {
         if (this.unitType !== UNIT_TYPE.COLLECTOR) {
           const localPlayer = this.world.getLocalPlayer();
@@ -452,7 +455,7 @@ export class CCharacter extends CMobileObject {
           this.scheduleNextSalary();
         }
       } else {
-        this.owner.spendMoney((this.salary / 7) | 0);
+        this.owner.spendMoney((this.salary / DAYS_PER_WEEK) | 0);
         this.scheduleNextSalary();
       }
       const maxHp = this.getMaxHitPoints();

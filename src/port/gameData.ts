@@ -63,7 +63,7 @@ export interface UnitType {
     stepDuration: number;
     /** Recruit price. */
     cost: number;
-    /** Weekly salary; CCharacter.paySalaryAndHeal pays salary / 7 a day. */
+    /** Weekly salary; CCharacter.paySalaryAndHeal pays salary / DAYS_PER_WEEK (gameTime.ts) a day. */
     salary: number;
     /** Recruit duration. */
     recruitTime: number;

@@ -8,6 +8,13 @@ import { GetTickCount } from "../runtime/win32.ts";
 // </imports>
 import type { CApp } from "./classes.ts";
 
+/**
+ * Days in a game week: getMinutesPerWeek() is DAYS_PER_WEEK times getMinutesPerDay(). Unit salaries (UNIT_TYPES) are
+ * weekly: CCharacter.paySalaryAndHeal pays salary / DAYS_PER_WEEK at a time, and scheduleNextSalary schedules the next
+ * payment week / DAYS_PER_WEEK game minutes later.
+ */
+export const DAYS_PER_WEEK = 7;
+
 // Original: sub_402ca0 at 0x402ca0
 /** Returns the week length in game minutes (10080) via getMinutesPerWeek. */
 export function getWeekLengthMinutes(): number {
