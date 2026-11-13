@@ -26,7 +26,7 @@ export class CGameSetupPlayer extends CRefItem {
     playerName = "";     // +0x0c int8[20]
     unusedValue20 = 0;   // +0x20 written from every player-info message (always 0), never read
     infoText = "";       // +0x24 int8[52]
-    presentFlag = 0;     // +0x58
+    presentFlag: 0 | 1 = 0;   // +0x58
     selectedFlag = 0;    // +0x5c
     clientId = 0;        // +0x60
     // Original: sub_444d20 at 0x444d20

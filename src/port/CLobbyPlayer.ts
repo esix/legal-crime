@@ -15,7 +15,7 @@ export class CLobbyPlayer extends CRefItem {
     infoText = "";     // +0x59 int8[15]
     playerKey = 0;     // +0x68 the lobby's key for the player: matches later LOBBY_PLAYER records to this entry
     sequence = 0;      // +0x6c the sequence number of the record that created the entry (never read)
-    presentMark = 0;   // +0x70
+    presentMark: 0 | 1 = 0;   // +0x70
     isValid = 0;       // +0x74
     // Original: sub_45fce0 at 0x45fce0
     /** Deleting destructor. */

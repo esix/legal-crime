@@ -22,7 +22,7 @@ export class CListServerLink {
     pendingPackets: CList<CPendingServerPacket> = new CList();   // +0x00 CList
     sequenceNumber = 0;                                          // +0x10
     lastKeepaliveTick = 0;                                       // +0x14
-    connected = 0;                                               // +0x18
+    connected: 0 | 1 = 0;                                        // +0x18
     replyTick = 0;                                               // +0x1c
     serverAddressBlock = new Uint8Array(16);                     // +0x20 uint8[16]
 

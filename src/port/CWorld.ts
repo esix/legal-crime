@@ -114,7 +114,7 @@ export class CWorld {
     localPlayer: CLocalPlayer | 0 = 0;                                                                             // +0x162
     gameTime = new CGameTimeValue();                                                                               // +0x166 CGameTimeValue
     syncIntervalMs = 0;                                                                                            // +0x16a real milliseconds after which CTurnSyncTimer ends the local turn (1000)
-    gameRunning = 0;                                                                                               // +0x16e set by showWelcomeMessageAtLocalHq, cleared when the game ends
+    gameRunning: 0 | 1 = 0;                                                                                        // +0x16e set by showWelcomeMessageAtLocalHq, cleared when the game ends
     timerObject: CTurnSyncTimer = NULL;                                                                            // +0x172
     notifyCallback: WorldNotifyCallback | 0 = 0;                                                                   // +0x17a
     notifyContext: CApp | 0 = 0;                                                                                   // +0x17e
@@ -122,7 +122,7 @@ export class CWorld {
     // the world starts its own turns (acknowledgeSyncPhase, markLocalTurnDoneAndBroadcastNext) and adds network
     // players (addNetworkPlayer); while clear, assignLocalPlayerNumber accepts a number. Not CApp.isHost.
     startsOwnTurns = 0;                                                                                            // +0x182
-    isNetworkGame = 0;                                                                                             // +0x186 issued commands go to commandOutput, see issueCommand
+    isNetworkGame: 0 | 1 = 0;                                                                                      // +0x186 issued commands go to commandOutput, see issueCommand
     localPlayerNumber = 0;                                                                                         // +0x18a int16
     playerCount = 0;                                                                                               // +0x18c int16, players taking part in the turns: the acks a turn waits for
     phaseAckCount = 0;                                                                                             // +0x18e int16, CTurnAckControls counted for the current sync phase

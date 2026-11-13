@@ -114,7 +114,7 @@ export class CPlayer extends CGameObject {
     grossIncome = 0;                                                          // +0x18
     salaryExpenses = 0;                                                       // +0x1c
     playerName = "";                                                          // +0x20 int8[100]
-    alive = 0;                                                                // +0x88
+    alive: 0 | 1 = 0;                                                         // +0x88
     totalPropertyValue = 0;                                                   // +0x8c
     bribeShares = new Float32Array(5);                                        // +0x90 float[5], per body, percent
     bribeTotals = new Int32Array(5);                                          // +0xa4 int32[5]

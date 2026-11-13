@@ -110,7 +110,7 @@ export class CApp {
     gameEndScreen: CGameEndScreen | 0 = 0;                              // +0x3c
     scenarioScreen: CScenarioScreen | 0 = 0;                            // +0x40
     videoPlayer: CVideoPlayer | 0 = 0;                                  // +0x44
-    isInGame = 0;                                                       // +0x48
+    isInGame: 0 | 1 = 0;                                                // +0x48
     gameScreen: CGameScreen | 0 = 0;                                    // +0x4c
     font14: Font | 0 = 0;                                               // +0x50
     font16: Font | 0 = 0;                                               // +0x54
@@ -124,7 +124,7 @@ export class CApp {
     hostPort = 0;                                                       // +0xd0 int16, the game port: NET_PORT.GAME,
                                                                         // or the port of a list server's HOST_ADDRESS
     isJoinPending = 0;                                                  // +0xd4
-    joinViaServer = 0;                                                  // +0xd8
+    joinViaServer: 0 | 1 = 0;                                           // +0xd8
     joinRetryCount = 0;                                                 // +0xdc
     gameComm: GameCommunication | 0 = 0;                                // +0xe0
     audio: AudioSystem | 0 = 0;                                         // +0xe4
@@ -137,7 +137,7 @@ export class CApp {
     infoWindow: CInfoWindow | 0 = 0;                                    // +0xd884
     infoWindowMode = 0;                                                 // +0xd888 INFO_WINDOW_MODE
     gameEndMessage = "";                                                // +0xd88c int8[4100]
-    hasWon = 0;                                                         // +0xe890
+    hasWon: 0 | 1 = 0;                                                  // +0xe890
     schedulerStepMs = 0;                                                // +0xe894
     avgFrameMs = 0;                                                     // +0xe898
     timerPeriodMs = 0;                                                  // +0xe89c
