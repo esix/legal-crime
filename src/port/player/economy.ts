@@ -152,8 +152,8 @@ function addBusinessIncome(player: CPlayer, net: number) {
           // 5-element arrays: kindIncome[5] is kindBuildingCount[0] (+= the negative upkeep) and kindBuildingCount[5]
           // is kindMarketShare[0] (+1 on its float bits). The typed arrays here drop both writes. Nothing observes
           // the difference: kindMarketShare[0] is rewritten by computeMarketShares before any read (the total is at
-          // least MIN_MARKET_TOTAL, never 0), and kindBuildingCount[0] is read only for the LEGAL multiplier, whose
-          // step table is all 1.0 and which is then set to 1. Only the constructor, recomputeEconomy (which zeroes it
+          // least MIN_MARKET_TOTAL, never 0), and kindBuildingCount[0] is read only for the LEGAL kind multiplier,
+          // whose step table is all 1.0 and which is then set to 1. Only the constructor, recomputeEconomy (which zeroes it
           // first) and this function write kindBuildingCount (+0xe4); computeMarketShares reads it. Only the value
           // left in kindBuildingCount[0] between recomputes differs (legal count + upkeep there, legal count here).
           player.kindIncome[kind] = (player.kindIncome[kind] + baseIncome) | 0;

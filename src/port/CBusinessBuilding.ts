@@ -528,7 +528,7 @@ export class CBusinessBuilding extends CStaticObject {
     }
 
     // Original: sub_423a20 at 0x423a20
-    /** Income of the current business type with every factor, the owner's kind multiplier included. */
+    /** Income of the current business type, through computeIncomeForType (the factors and the owner's kind multiplier). */
     computeIncome() {
       return this.computeIncomeForType(this.businessType);
     }

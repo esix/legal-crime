@@ -147,7 +147,7 @@ const CAR_HIT_CHANCE_FACTOR = 0.20000000298023224;
 // may lie and still be selected by it (gameScreen/mouse.ts).
 const UNIT_PICK_HEIGHT = 30;
 // Dying units: the vision radius is visionRadius multiplied by (DEATH_END_STATE - actionState) / DEATH_STATE_SPAN
-// (float32), which falls from 1 at ACTION_STATE.DYING_FIRST towards 0 at ACTION_STATE.GONE (27 and 15).
+// (float32), which falls from 1 at ACTION_STATE.DYING_FIRST towards 0 at ACTION_STATE.GONE (27; the span is 15).
 const DEATH_END_STATE = ACTION_STATE.GONE;
 const DEATH_STATE_SPAN = ACTION_STATE.GONE - ACTION_STATE.DYING_FIRST;
 
@@ -343,7 +343,8 @@ export class CCharacter extends CMobileObject {
         case CHARACTER_EVENT.MONTH_OF_SERVICE: {
           this.monthsServed = int16(this.monthsServed + 1);
           const now = this.world.getGameTimeValue();
-          scheduleFrom(this.world, this, CHARACTER_EVENT.MONTH_OF_SERVICE, now, SERVICE_MONTH_WEEKS * getMinutesPerWeek());
+          scheduleFrom(this.world, this, CHARACTER_EVENT.MONTH_OF_SERVICE, now,
+              SERVICE_MONTH_WEEKS * getMinutesPerWeek());
           break;
         }
         case CHARACTER_EVENT.DEATH_ANIMATION: {
