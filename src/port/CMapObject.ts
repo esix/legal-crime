@@ -499,7 +499,7 @@ export abstract class CMapObject extends CGameObject {
     }
 
     // Original: sub_438b50 at 0x438b50
-    /** Records the current world tick as last-seen time. */
+    /** Records the current game time (in game minutes) as the last-seen time. */
     markSeen() {
       const now = this.world.getGameTimeValue();
       this.lastSeenTime = now | 0;

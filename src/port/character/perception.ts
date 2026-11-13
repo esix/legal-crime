@@ -15,10 +15,15 @@ const CLOSE_ATTACK_DISTANCE = 5;
 // moveOffCrowdedCell steps by DIRECTION_DX / DIRECTION_DY, as stepInDirection moves. (The original copies them onto
 // the stack as four dwords holding the int16 values dy[0..3], dx[0..3].)
 
-/** What the scan found: the nearest enemy unit not in combat, the nearest one in combat, the nearest enemy cell. */
+/**
+ * What the scan found: the nearest target unit not in combat, the nearest one in combat, the nearest enemy cell.
+ *
+ * A target unit is a living, revealed character that isScanTarget accepts: for a scanner with an owner, an enemy or a
+ * unit without an owner; for a scanner without one, a unit with an owner.
+ */
 interface ScanTargets {
-  nearestEnemy: CCharacter | 0;               // nearest enemy unit not under attack
-  nearestFighter: CCharacter | 0;             // nearest enemy unit under attack
+  nearestEnemy: CCharacter | 0;               // nearest target unit not in combat (isInCombat 0)
+  nearestFighter: CCharacter | 0;             // nearest target unit in combat: attacking or hit at most a game hour ago
   nearestCellObj: CStaticObject | 0;          // nearest cell object of an enemy owner
   enemyDist: number;                          // float32 distances; FAR_DISTANCE when none was found
   fighterDist: number;
@@ -102,7 +107,7 @@ function updateVisionMask(character: CCharacter) {
 
 /**
  * Walks the cells of the vision square: reveals what the unit sees (for the local player, or for an informant) and
- * finds the nearest enemy cell object and the nearest enemy units in and out of combat.
+ * finds the nearest enemy cell object and the nearest target units in and out of combat.
  *
  * Part of scanSurroundings in the original.
  */

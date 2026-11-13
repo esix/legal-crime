@@ -54,9 +54,8 @@
 // Faithfulness: the game logic must stay identical to the original; the replays below check it.
 // Construction: `new X()` only creates the object with every field of X set to its zero value, base class first. The
 //   ported C++ constructor is a method, `initX(...)`, so objects are made with `new X().initX(...)`. Like the
-//   original, it typically calls the base constructor (initBase) first,
-//   then setClass(this, X), then sets fields, and returns this. Why not real constructors: the property order must be
-//   the fields' whatever order the constructor writes in (the replay digest hashes it); embedded objects and array
+//   original, it typically calls the base class's constructor first (CRoad.initRoad calls initStaticObject), then
+//   setClass(this, X), then sets fields, and returns this. Why not real constructors: embedded objects and array
 //   elements already exist and are constructed in place (`this.config.initAppConfig()`, crtVecCtor); each level sets
 //   the class itself, so during a base constructor the object is of the base class, as in C++; and some classes have
 //   several constructors (CWorld.initHostWorld / initJoiningWorld / initSinglePlayerWorld). crtOperatorDelete stays
@@ -71,9 +70,10 @@
 //   A subclass may re-`declare` a base field to narrow its type (CPlayer's `world: CWorld`, CHotelHQ's
 //   `owner: CPlayer`); it must stay `declare`, because a plain field would overwrite the base's value.
 // NULL is 0: a pointer that can be NULL is typed `X | 0`; the target style tests it with `!== 0`, but truthiness
-//   tests (`if (screen)`) also occur, mirroring the original's code. A field set by every constructor and never
-//   cleared has a non-zero type and the initial value NULL (runtime/mem.ts). Where the original uses a pointer without
-//   a NULL test, the port casts at the point of use: `(this.foo as Foo).bar()`.
+//   tests (`if (screen)`) also occur, where the port follows the decompiler output it was made from (the binary does
+//   not tell `if (p)` from `p != 0`). A field set by every constructor and never cleared has a non-zero type and the
+//   initial value NULL (runtime/mem.ts). Where the original uses a pointer without a NULL test, the port casts at the
+//   point of use: `(this.foo as Foo).bar()`.
 // null is not a game value. Where the original returns 1 or 0 and stores its result through a pointer argument,
 //   the port returns the result, or null for "none" (CWorld.findDetourWaypoint, CWorld.pickFreeStartPosition, the
 //   CDatagram read* methods).
