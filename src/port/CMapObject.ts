@@ -227,7 +227,12 @@ export abstract class CMapObject extends CGameObject {
     }
 
     // Original: sub_4240f0 at 0x4240f0
-    /** Draws just the current sprite (and first occupant) if visible. */
+    /**
+     * Does nothing.
+     *
+     * CStaticObject overrides it to draw the object's sprite at (x, y), then its first occupant's, and
+     * CBusinessBuilding, CHotelHQ and CPoliceStation override that; nothing in the port calls this family.
+     */
     drawSprite(tileDrawer: CTileSet, x: number, y: number) {
       return;
     }
