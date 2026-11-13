@@ -6,8 +6,8 @@
  * The lines joined into one text: the lines of a paragraph by spaces, a word hyphenated at a line end
  * ("пос-" + "туплений") back into one word; an empty line stays an empty line ("\n").
  *
- * The authors write a dash as
- * "--"; it is kept on one line with the word before it (a no-break space before, a word joiner between the hyphens).
+ * The authors write a dash as "--"; it is kept on one line with the word before it (a no-break space before, a word
+ * joiner between the hyphens).
  */
 export function joinLines(lines: string[]): string {
     let text = '';

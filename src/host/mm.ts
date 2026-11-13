@@ -131,9 +131,8 @@ export function mciWndMoveWindow(hwnd: MciWindow, X: number, Y: number, nWidth: 
 /**
  * Helper for USER32 SendMessageA to an MCIWnd.
  *
- * Only call site: SendMessageA(mci, 0x806, 0, 0) (MCIWndPlay; result
- * ignored). Returns an MCI error because the media is never open here; the video is treated as zero-length and
- * finished (STOP posted at once).
+ * Only call site: SendMessageA(mci, 0x806, 0, 0) (MCIWndPlay; result ignored). Returns an MCI error because the media
+ * is never open here; the video is treated as zero-length and finished (STOP posted at once).
  */
 export function mciWndSendMessage(hwnd: MciWindow, Msg: number, wParam: WParam, lParam: LParam): number {
     if (Msg === MCI_PLAY) {

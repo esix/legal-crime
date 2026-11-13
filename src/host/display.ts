@@ -70,8 +70,7 @@ export class Surface {
     /**
      * Fills rect (a RECT, 0 = whole surface) with an RGB565 colour.
      *
-     * A rect not inside the surface →
-     * DDERR_INVALIDRECT, no change.
+     * A rect not inside the surface → DDERR_INVALIDRECT, no change.
      */
     fill(rect: RectLike | 0, color: number): number {
         let l = 0, t = 0, r = this.w, b = this.h;
@@ -87,9 +86,8 @@ export class Surface {
     /**
      * Draws srcRect of src (NULL = whole source) at (x, y); transparent pixels are skipped.
      *
-     * No clipping: a dest rect
-     * not fully inside this surface or a srcRect not inside src → DDERR_INVALIDRECT, nothing drawn (DirectDraw
-     * BltFast semantics; the game checks the result).
+     * No clipping: a dest rect not fully inside this surface or a srcRect not inside src → DDERR_INVALIDRECT, nothing
+     * drawn (DirectDraw BltFast semantics; the game checks the result).
      */
     drawSurface(src: Surface | 0, srcRect: RectLike | 0, x: number, y: number): number {
         if (src === 0) {

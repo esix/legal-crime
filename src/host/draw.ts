@@ -75,8 +75,7 @@ export type LineStyle = 'solid' | keyof typeof DASHES;
 /**
  * A 1-pixel line from (x0, y0) to (x1, y1), excluding the end pixel.
  *
- * style: 'solid', 'dash' or 'dot'; the gaps of
- * a styled line are filled with gapColor unless it is null.
+ * style: 'solid', 'dash' or 'dot'; the gaps of a styled line are filled with gapColor unless it is null.
  */
 export function drawLine(surface: Surface, x0: number, y0: number, x1: number, y1: number, color: number,
     style: LineStyle = 'solid', gapColor: number | null = null): void {

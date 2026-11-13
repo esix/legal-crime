@@ -19,9 +19,9 @@ const iconCache = new Map<string, IconHandle | 0>();
 /**
  * Host behaviour of LoadCursorA.
  *
- * The game loads "ArrowCur", "GotoCur", "AttackCu" and "ProtectCu" from its own
- * module (names are case-insensitive), and LoadCursorA(NULL, "ARRORCUR") for the window class, which fails: it is
- * not a system cursor. Returns a cursor handle { kind: 'cursor', name, url, hotX, hotY } or 0.
+ * The game loads "ArrowCur", "GotoCur", "AttackCu" and "ProtectCu" from its own module (names are case-insensitive),
+ * and LoadCursorA(NULL, "ARRORCUR") for the window class, which fails: it is not a system cursor. Returns a cursor
+ * handle { kind: 'cursor', name, url, hotX, hotY } or 0.
  */
 export function loadCursor(hInstance: HostModule | 0, cursorName: string | number): CursorHandle | 0 {
     if (typeof cursorName !== 'string') {
@@ -40,8 +40,7 @@ export function loadCursor(hInstance: HostModule | 0, cursorName: string | numbe
 /**
  * Host behaviour of LoadIconA.
  *
- * The game loads "LCICON" only for its window class. Returns an icon handle
- * { kind: 'icon', name } or 0.
+ * The game loads "LCICON" only for its window class. Returns an icon handle { kind: 'icon', name } or 0.
  */
 export function loadIcon(hInstance: HostModule | 0, iconName: string | number): IconHandle | 0 {
     if (typeof iconName !== 'string') {

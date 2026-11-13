@@ -95,9 +95,8 @@ export function CreateWindowExA(dwExStyle: number, lpClassName: CText, lpWindowN
 /**
  * ShowWindow — the game calls ShowWindow(hwnd, 10) once.
  *
- * Marks the window visible and synchronously sends
- * WM_ACTIVATEAPP wParam 1 (the game stores it in its app-active flag; WM_TIMER skips drawing while it is 0).
- * Returns 0 (window was hidden). The window is never deactivated afterwards.
+ * Marks the window visible and synchronously sends WM_ACTIVATEAPP wParam 1 (the game stores it in its app-active flag;
+ * WM_TIMER skips drawing while it is 0). Returns 0 (window was hidden). The window is never deactivated afterwards.
  */
 export function ShowWindow(hWnd: MainWindow | 0, nCmdShow: number): number {
     if (hWnd === 0 || hWnd.destroyed) return 0;
@@ -154,8 +153,8 @@ export function DestroyWindow(hWnd: Hwnd): number {
  * DefWindowProcA — the game's window procedure forwards every message except WM_SETCURSOR here and returns the
  * result.
  *
- * WM_CLOSE (0x10) → DestroyWindow(hwnd), returns 0. Alt+F4 is not emulated. Everything else returns 0
- * with no side effect (WM_PAINT validates).
+ * WM_CLOSE (0x10) → DestroyWindow(hwnd), returns 0. Alt+F4 is not emulated. Everything else returns 0 with no side
+ * effect (WM_PAINT validates).
  */
 export function DefWindowProcA(hWnd: Hwnd, Msg: number, wParam: WParam, lParam: LParam): number {
     if (Msg === WM_CLOSE) {
@@ -168,8 +167,8 @@ export function DefWindowProcA(hWnd: Hwnd, Msg: number, wParam: WParam, lParam: 
 /**
  * GetMessageA — called only by WinMain.
  *
- * Replaced by the inverted loop in src/host/winmain.ts (hostGetMessage in
- * msgqueue.ts); a direct call cannot block on the main thread.
+ * Replaced by the inverted loop in src/host/winmain.ts (hostGetMessage in msgqueue.ts); a direct call cannot block on
+ * the main thread.
  */
 export function GetMessageA(lpMsg: WinMsg, hWnd: Hwnd, wMsgFilterMin: number, wMsgFilterMax: number): never {
     throw new Error('GetMessageA: use winmain pump');
@@ -178,10 +177,9 @@ export function GetMessageA(lpMsg: WinMsg, hWnd: Hwnd, wMsgFilterMin: number, wM
 /**
  * TranslateMessage — called by WinMain for every message.
  *
- * For WM_KEYDOWN carrying a character
- * (KeyboardEvent.key captured with the event) posts WM_CHAR (0x102), wParam = cp1251 byte, same lParam.
- * Enter 0x0D, Esc 0x1B, Backspace 0x08, Tab 0x09; Ctrl+letter → 0x01..0x1A; unmappable → none. No WM_DEADCHAR,
- * no WM_SYSCHAR. Returns 1 if posted else 0.
+ * For WM_KEYDOWN carrying a character (KeyboardEvent.key captured with the event) posts WM_CHAR (0x102), wParam =
+ * cp1251 byte, same lParam. Enter 0x0D, Esc 0x1B, Backspace 0x08, Tab 0x09; Ctrl+letter → 0x01..0x1A; unmappable →
+ * none. No WM_DEADCHAR, no WM_SYSCHAR. Returns 1 if posted else 0.
  */
 export function TranslateMessage(lpMsg: WinMsg): number {
     if (lpMsg.message !== WM_KEYDOWN) return 0;
@@ -214,8 +212,7 @@ export function TranslateMessage(lpMsg: WinMsg): number {
  * DispatchMessageA — game window → its window procedure (mainWindowProc); MCIWnd window → its host procedure;
  * hwnd 0 → 0.
  *
- * WM_TIMER with lParam != 0 calls the TIMERPROC, a function (never the case: the game always passes
- * NULL).
+ * WM_TIMER with lParam != 0 calls the TIMERPROC, a function (never the case: the game always passes NULL).
  */
 export function DispatchMessageA(lpMsg: WinMsg): number {
     const hwnd = lpMsg.hwnd;
@@ -241,8 +238,7 @@ export function PostMessageA(hWnd: Hwnd, Msg: number, wParam: WParam, lParam: LP
 /**
  * PostQuitMessage — called with 0 by the WM_DESTROY handler.
  *
- * Sets quitPending and exitCode; message retrieval
- * returns WM_QUIT once the posted queue is empty.
+ * Sets quitPending and exitCode; message retrieval returns WM_QUIT once the posted queue is empty.
  */
 export function PostQuitMessage(nExitCode: number): void {
     H.msgQueue.quitPending = true;
@@ -264,8 +260,8 @@ export function SendMessageA(hWnd: Hwnd, Msg: number, wParam: WParam, lParam: LP
  * SetTimer — the game sets timer 1 with its frame period (initially 0x7e ms, NULL TIMERPROC) at startup and again
  * after KillTimer when the period changes.
  *
- * Creates/replaces the timer id for hwnd: next due = now + period;
- * WM_TIMER (wParam = id, lParam = 0) is synthesised by the message retrieval. Returns 1.
+ * Creates/replaces the timer id for hwnd: next due = now + period; WM_TIMER (wParam = id, lParam = 0) is synthesised by
+ * the message retrieval. Returns 1.
  */
 export function SetTimer(hWnd: Hwnd, nIDEvent: number, uElapse: number, lpTimerFunc: TimerProc | 0): number {
     if (hWnd !== 0 && hWnd.destroyed) return 0;
@@ -277,8 +273,8 @@ export function SetTimer(hWnd: Hwnd, nIDEvent: number, uElapse: number, lpTimerF
 /**
  * KillTimer — the game calls KillTimer(hwnd, 1) and ignores the result.
  *
- * Removes the timer and its pending WM_TIMER
- * flag. Returns 1 if a timer was removed, 0 otherwise (Win32; the game only reaches the first case).
+ * Removes the timer and its pending WM_TIMER flag. Returns 1 if a timer was removed, 0 otherwise (Win32; the game only
+ * reaches the first case).
  */
 export function KillTimer(hWnd: Hwnd, uIDEvent: number): number {
     return timerKill(hWnd, uIDEvent) ? 1 : 0;
@@ -287,8 +283,7 @@ export function KillTimer(hWnd: Hwnd, uIDEvent: number): number {
 /**
  * GetCursorPos — used by the game screen.
  *
- * Writes the last known pointer position in 800x600 screen pixels
- * (real-time, not message-time); returns 1.
+ * Writes the last known pointer position in 800x600 screen pixels (real-time, not message-time); returns 1.
  */
 export function GetCursorPos(lpPoint: Point): number {
     lpPoint.x = H.cursorPos.x;
@@ -299,8 +294,8 @@ export function GetCursorPos(lpPoint: Point): number {
 /**
  * SetCursor — called by the WM_SETCURSOR handler and the cursor-shape helper.
  *
- * Sets the visible cursor shape
- * (canvas.style.cursor = cursor picture + hotspot; NULL hides it); returns the previous cursor.
+ * Sets the visible cursor shape (canvas.style.cursor = cursor picture + hotspot; NULL hides it); returns the previous
+ * cursor.
  */
 export function SetCursor(hCursor: CursorHandle | 0): CursorHandle | 0 {
     const prev = H.cursor;
@@ -322,9 +317,8 @@ let lastCursorCss = '';
  * LoadCursorA — the game loads "ArrowCur", "GotoCur", "AttackCu" and "ProtectCu" from its module at startup, and
  * LoadCursorA(NULL, "ARRORCUR") for the window class.
  *
- * hInst = game module → case-insensitive lookup of the game's
- * cursors; returns a shared cursor object. hInst = NULL with a string that is not a system cursor id → 0. See
- * cursor.ts loadCursor.
+ * hInst = game module → case-insensitive lookup of the game's cursors; returns a shared cursor object. hInst = NULL
+ * with a string that is not a system cursor id → 0. See cursor.ts loadCursor.
  */
 export function LoadCursorA(hInstance: HostModule | 0, lpCursorName: string | number): CursorHandle | 0 {
     // Assumption: the game never passes a non-NULL hInstance other than its module; that is treated as a failed load.
@@ -335,8 +329,7 @@ export function LoadCursorA(hInstance: HostModule | 0, lpCursorName: string | nu
 /**
  * LoadIconA — the game calls LoadIconA(hInst, "LCICON") for the window class only.
  *
- * Returns an icon object (the
- * page shows the icon as its favicon). See cursor.ts loadIcon.
+ * Returns an icon object (the page shows the icon as its favicon). See cursor.ts loadIcon.
  */
 export function LoadIconA(hInstance: HostModule | 0, lpIconName: string | number): IconHandle | 0 {
     // Assumption: the game never passes a non-NULL hInstance other than its module; that is treated as a failed load.
@@ -347,9 +340,8 @@ export function LoadIconA(hInstance: HostModule | 0, lpIconName: string | number
 /**
  * GetKeyState — the game queries VK_SHIFT 0x10 / VK_CONTROL 0x11 and tests bit 15 of the SHORT.
  *
- * Message-time
- * state (updated when hostGetMessage retrieves keyboard messages): 0xff80 as SHORT when down, bit 0 = toggle;
- * returned sign-extended (int16).
+ * Message-time state (updated when hostGetMessage retrieves keyboard messages): 0xff80 as SHORT when down, bit 0 =
+ * toggle; returned sign-extended (int16).
  */
 export function GetKeyState(nVirtKey: number): number {
     const s = H.keyState[nVirtKey & 0xff];

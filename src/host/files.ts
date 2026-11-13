@@ -74,8 +74,7 @@ function ntfsCompare(a: string, b: string): number {
  * The names (without directory, in their on-disk case) of the files in a directory that match a wildcard
  * pattern, in directory listing order.
  *
- * listFiles('Maps', '*.map') is what FindFirstFileA / FindNextFileA gave the
- * original for "Maps\*.map".
+ * listFiles('Maps', '*.map') is what FindFirstFileA / FindNextFileA gave the original for "Maps\*.map".
  */
 export function listFiles(dir: string, pattern: string): string[] {
     const d = normName(dir);

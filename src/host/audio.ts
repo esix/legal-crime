@@ -40,8 +40,7 @@ function hasWebAudio(): boolean {
 /**
  * Create H.audioCtx (once).
  *
- * Called only from a user gesture or when the page already has user activation, so
- * the context starts running.
+ * Called only from a user gesture or when the page already has user activation, so the context starts running.
  */
 function createAudioContext(): void {
     if (H.audioCtx || !hasWebAudio()) return;

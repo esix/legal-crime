@@ -104,9 +104,9 @@ export function coverBlit(src: RectLike, x: number, y: number): void {
 /**
  * The CSS clip-path showing the screen minus the covers ('' for none).
  *
- * The screen is cut into a grid along every
- * cover edge; the cells no cover contains are the visible area, listed as one polygon whose loops are joined at the
- * corner 0 0 and filled by the even-odd rule (the cells do not overlap, so each is filled once).
+ * The screen is cut into a grid along every cover edge; the cells no cover contains are the visible area, listed as one
+ * polygon whose loops are joined at the corner 0 0 and filled by the even-odd rule (the cells do not overlap, so each
+ * is filled once).
  */
 function clipPath(covers: Rect[]): string {
     if (covers.length === 0) return '';

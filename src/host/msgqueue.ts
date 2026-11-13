@@ -25,9 +25,9 @@ export type InputRecord = Omit<QueuedMessage, 'time' | 'x' | 'y'> & Partial<Pick
  * Main game window: the registered window procedure (mainWindowProc, from RegisterClassA at 0x419fe4) called
  * synchronously.
  *
- * Child host windows (the MCIWnd video window owned by the video module)
- * carry their own host procedure `hostWndProc(hwnd, msg, wParam, lParam)` (contract documented in state.ts).
- * Anything else (0, destroyed window) → 0 without a call, as SendMessage to an invalid window fails.
+ * Child host windows (the MCIWnd video window owned by the video module) carry their own host procedure
+ * `hostWndProc(hwnd, msg, wParam, lParam)` (contract documented in state.ts). Anything else (0, destroyed window) → 0
+ * without a call, as SendMessage to an invalid window fails.
  */
 export function hostSend(hwnd: Hwnd, message: number, wParam: WParam, lParam: LParam): number {
     if (hwnd === 0 || hwnd.destroyed) return 0;
@@ -145,8 +145,8 @@ function fillMsg(msg: WinMsg, hwnd: Hwnd, message: number, wParam: WParam, lPara
 /**
  * Non-blocking GetMessageA(msg, 0, 0, 0) (steps 1..6).
  *
- * Returns 1 (message filled), 0 (WM_QUIT
- * filled) or -1 (nothing available: the original would block here; the caller yields to the browser).
+ * Returns 1 (message filled), 0 (WM_QUIT filled) or -1 (nothing available: the original would block here; the caller
+ * yields to the browser).
  */
 export function hostGetMessage(msg: WinMsg): number {
     const q = H.msgQueue;
@@ -192,8 +192,7 @@ export function hostGetMessage(msg: WinMsg): number {
 /**
  * True when hostGetMessage would return a message now (a queued message or a due timer).
  *
- * Runs the same timer
- * update as step 2.
+ * Runs the same timer update as step 2.
  */
 export function hostPeekMessage(): boolean {
     const q = H.msgQueue;

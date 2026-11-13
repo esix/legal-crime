@@ -14,8 +14,7 @@ import type { CText } from '../runtime/mem.ts';
 /**
  * GetTickCount — used by the game's tick getter.
  *
- * hostTickMs() (src/runtime/hosttime.ts): exact milliseconds,
- * 1 ms resolution, unsigned 32-bit.
+ * hostTickMs() (src/runtime/hosttime.ts): exact milliseconds, 1 ms resolution, unsigned 32-bit.
  */
 export function GetTickCount(): number {
     return hostTickMs();
@@ -50,8 +49,8 @@ export function GetLastError(): number {
 /**
  * CloseHandle.
  *
- * Only the network classes call it (mutex/thread handles, e.g. in CCListCommunication). OS call not
- * implemented (see "What stops it running", CGameCommunication.ts).
+ * Only the network classes call it (mutex/thread handles, e.g. in CCListCommunication). OS call not implemented (see
+ * "What stops it running", CGameCommunication.ts).
  */
 export function CloseHandle(hObject: unknown): never {
     throw new Error('CloseHandle: network handles are not implemented');

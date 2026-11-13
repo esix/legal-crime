@@ -74,8 +74,7 @@ function game(needAliveLocal = true): { app: any, world: any, local: any } | nul
 /**
  * Iterates CWorld list k exactly as the game does: seek(LIST_OP.FIRST, 0), then seek(LIST_OP.NEXT, 0).
  *
- * Returns a JS array
- * snapshot so callers may change the world.
+ * Returns a JS array snapshot so callers may change the world.
  */
 function worldList(world: any, k: number): any[] {
     const list = world.getCategoryList(k);

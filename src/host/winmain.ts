@@ -46,9 +46,8 @@ let winMainResult = 0;
 /**
  * WinMain up to its message loop.
  *
- * Returns { done: true, ret } when WinMain returns before the loop
- * (option errors, allocation failure, window/display init failure), else { done: false }.
- * hPrevInstance is always 0 (Win32) and not read.
+ * Returns { done: true, ret } when WinMain returns before the loop (option errors, allocation failure, window/display
+ * init failure), else { done: false }. hPrevInstance is always 0 (Win32) and not read.
  */
 export function winMainBegin(hInstance: HostModule | 0, hPrevInstance: number, lpCmdLine: Uint8Array, nCmdShow: number): { done: true, ret: number } | { done: false } {
     F.msg = new WinMsg();
@@ -114,8 +113,8 @@ export function winMainBegin(hInstance: HostModule | 0, hPrevInstance: number, l
 /**
  * One iteration of WinMain's message loop.
  *
- * Returns PUMP_IDLE (no message: the original blocks in
- * GetMessageA), PUMP_DONE (GetMessageA returned 0; winMainEnd ran) or the dispatched message number.
+ * Returns PUMP_IDLE (no message: the original blocks in GetMessageA), PUMP_DONE (GetMessageA returned 0; winMainEnd
+ * ran) or the dispatched message number.
  */
 export function winMainPump(): number {
     const msg = F.msg as WinMsg;                        // set by winMainBegin
@@ -187,9 +186,8 @@ function armTimer(): void {
 /**
  * Runs winMainPump while a message or a due timer is available.
  *
- * Yields to the browser after every WM_TIMER
- * dispatch (the frame the WM_TIMER handler flipped is presented when the task returns), so that a
- * handler slower than the timer period cannot starve painting and input.
+ * Yields to the browser after every WM_TIMER dispatch (the frame the WM_TIMER handler flipped is presented when the
+ * task returns), so that a handler slower than the timer period cannot starve painting and input.
  */
 function runPump(): void {
     if (stopped) return;
@@ -218,8 +216,7 @@ function runPump(): void {
 /**
  * Top level: only HostExit is caught; the canvas keeps its last frame.
  *
- * Any other error stops the
- * pump and propagates.
+ * Any other error stops the pump and propagates.
  */
 function topLevelCatch(e: unknown): void {
     stopped = true;

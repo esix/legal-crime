@@ -8,8 +8,7 @@ import type { CText } from '../runtime/mem.ts';
 /**
  * Bytes of the NUL-terminated string at p (string or byte view), without the NUL.
  *
- * A byte view without a NUL ends at
- * its last element (cbyte would throw past the end).
+ * A byte view without a NUL ends at its last element (cbyte would throw past the end).
  */
 export function cstrBytes(p: CText): Uint8Array {
     if (typeof p === 'string') return encodeCp1251(p);

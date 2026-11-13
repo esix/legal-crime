@@ -223,8 +223,7 @@ export function toDouble(a: X87): number {
  * fst/fstp dword: round the 64-bit significand ONCE to binary32 (RN-even, CW 0x13BF), including
  * gradual underflow to a denormal and overflow to inf (both masked).
  *
- * Never use
- * Math.fround(toDouble(a)) instead: it rounds twice. Returns the binary32 value as a JS number.
+ * Never use Math.fround(toDouble(a)) instead: it rounds twice. Returns the binary32 value as a JS number.
  */
 export function toFloat32(a: X87): number {
     if (a.k === 1) return a.s ? -0 : 0;
@@ -457,8 +456,7 @@ export function floorDown(a: X87): X87 {
 /**
  * fprem of a by 0.5 (the float 0.5 at 0x49fb08).
  *
- * For a in [0,1) this yields r in [0,0.5)
- * and q = low bit of the truncated quotient a/0.5 (0 or 1). Exact.
+ * For a in [0,1) this yields r in [0,0.5) and q = low bit of the truncated quotient a/0.5 (0 or 1). Exact.
  */
 export function fpremHalf(a: X87): { r: X87, q: number } {
     if (a.k === 1) return { r: a, q: 0 };
