@@ -31,6 +31,13 @@ export class CAppStats {
     columnSamples = 0;                                                         // +0x1f10
     lastSampleTick = 0;                                                        // +0x1f14
 
+    // Original: sub_460b20 at 0x460b20
+    /** Constructor (CAppStats): resets all history tables. */
+    initStats(): this {
+      this.resetStats();
+      return this;
+    }
+
     // Original: sub_43ddf0 at 0x43ddf0
     /**
      * Returns header counter k (0 = tracked player count, 1 = current sample column, ...).
@@ -73,13 +80,6 @@ export class CAppStats {
     /** Returns the stored name of a tracked player. */
     getPlayerName(playerIndex: number) {
       return this.playerNames[playerIndex];
-    }
-
-    // Original: sub_460b20 at 0x460b20
-    /** Constructor (CAppStats): resets all history tables. */
-    initStats(): this {
-      this.resetStats();
-      return this;
     }
 
     // Original: sub_460b36 at 0x460b36

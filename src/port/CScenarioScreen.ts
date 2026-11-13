@@ -52,12 +52,6 @@ export class CScenarioScreen {
     unused24 = 0;                         // +0x24 only zeroed by the constructor
     scrollBar = new CScrollBar();         // +0x28 CScrollBar
 
-    // Original: sub_41f180 at 0x41f180
-    /** Returns the selected scenario index. */
-    getSelectedScenario() {
-      return this.selectedScenario;
-    }
-
     // Original: sub_4644a1 at 0x4644a1
     /**
      * Constructor (CScenarioScreen): builds map list and scroll bar, and loads scenario texts from episode files once.
@@ -111,6 +105,12 @@ export class CScenarioScreen {
       this.buttonSurface = 0;
       this.scrollBar.destructSlider();
       this.mapList.destroyMapList();
+    }
+
+    // Original: sub_41f180 at 0x41f180
+    /** Returns the selected scenario index. */
+    getSelectedScenario() {
+      return this.selectedScenario;
     }
 
     // Original: sub_4648c5 at 0x4648c5

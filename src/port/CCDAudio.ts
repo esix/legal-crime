@@ -40,6 +40,34 @@ export class CCDAudio {
     currentTrack = 0;   // +0x18
     trackCount = 0;     // +0x1c
 
+    // Original: sub_460846 at 0x460846
+    /**
+     * Constructor (CCDAudio).
+     *
+     * Called from the static initializer constructCDAudioGlobal.
+     */
+    initCDAudio(): this {
+      setClass(this, CCDAudio);
+      this.isDeviceOpen = 0;
+      this.currentTrack = 2;
+      this.trackCount = 14;
+      return this;
+    }
+
+    // Original: sub_460868 at 0x460868
+    /**
+     * Destructor (CCDAudio): closes the MCI CD device if it was opened.
+     *
+     * Called by the atexit callback destroyCdAudioAtExit.
+     */
+    destroy() {
+      setClass(this, CCDAudio);
+      if (this.isDeviceOpen !== 0) {
+        mciSendCommandA(this.deviceId, MCI_CLOSE, 0, 0);
+      }
+      return;
+    }
+
     // Original: sub_460990 at 0x460990
     /**
      * MCI-plays the current CD track; closes device on failure.
@@ -84,20 +112,6 @@ export class CCDAudio {
       }
       mciSendCommandA(this.deviceId, MCI_CLOSE, 0, 0);
       return 0;
-    }
-
-    // Original: sub_460868 at 0x460868
-    /**
-     * Destructor (CCDAudio): closes the MCI CD device if it was opened.
-     *
-     * Called by the atexit callback destroyCdAudioAtExit.
-     */
-    destroy() {
-      setClass(this, CCDAudio);
-      if (this.isDeviceOpen !== 0) {
-        mciSendCommandA(this.deviceId, MCI_CLOSE, 0, 0);
-      }
-      return;
     }
 
     // Original: sub_460890 at 0x460890
@@ -200,20 +214,6 @@ export class CCDAudio {
         return;
       }
       this.musicLevel = newLevel;
-    }
-
-    // Original: sub_460846 at 0x460846
-    /**
-     * Constructor (CCDAudio).
-     *
-     * Called from the static initializer constructCDAudioGlobal.
-     */
-    initCDAudio(): this {
-      setClass(this, CCDAudio);
-      this.isDeviceOpen = 0;
-      this.currentTrack = 2;
-      this.trackCount = 14;
-      return this;
     }
 
 }

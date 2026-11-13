@@ -80,6 +80,15 @@ export class CLicenceScreen {
       return this;
     }
 
+    // Original: sub_45c8b1 at 0x45c8b1
+    /** Destructor (CLicenceScreen): clears both surface fields, then destroys the seven embedded input widgets. */
+    destroyLicenceScreen() {
+      this.backgroundSurface = 0;
+      this.buttonSurface = 0;
+      destroyLicenceTextWidgets(this.numberInputs);
+      return;
+    }
+
     // Original: sub_45c920 at 0x45c920
     /** Loads the licence screen surfaces; returns 1 on success, 0 on failure. */
     openScreen(): 0 | 1 {
@@ -198,15 +207,6 @@ export class CLicenceScreen {
       }
       const str = G.stringTable.getString(TEXT_GROUP.LICENCE, 0);   // "For a license number contact http://www.byteench..."
       showShadowedTextAligned(str, 400, 580, 780, FONT.ARIAL16_BOLD + ALIGN_CENTER, ALIGNED_TEXT_COLOR.YELLOW);
-    }
-
-    // Original: sub_45c8b1 at 0x45c8b1
-    /** Destructor (CLicenceScreen): clears both surface fields, then destroys the seven embedded input widgets. */
-    destroyLicenceScreen() {
-      this.backgroundSurface = 0;
-      this.buttonSurface = 0;
-      destroyLicenceTextWidgets(this.numberInputs);
-      return;
     }
 
     // Original: sub_45cd91 at 0x45cd91

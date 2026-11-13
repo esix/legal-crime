@@ -15,6 +15,18 @@ export class CAllyWindowIcon extends CRefItem {
     world: CWorld = NULL;      // +0x0c set by the constructor, never cleared
     iconX = 0;                 // +0x10
     iconY = 0;                 // +0x14
+    // Original: sub_45b700 at 0x45b700
+    /** Constructor (CAllyWindowIcon). */
+    initAllyWindowIcon(playerObj: CPlayer, worldObj: CWorld): this {
+      this.initRefItem(0);
+      setClass(this, CAllyWindowIcon);
+      this.player = playerObj;
+      this.world = worldObj;
+      this.iconX = 400;
+      this.iconY = 300;
+      return this;
+    }
+
     // Original: sub_45c210 at 0x45c210
     /** Deleting destructor (CAllyWindowIcon). */
     destroy(flags: number) {
@@ -61,18 +73,6 @@ export class CAllyWindowIcon extends CRefItem {
     /** Returns the icon's x position. */
     getIconX() {
       return this.iconX;
-    }
-
-    // Original: sub_45b700 at 0x45b700
-    /** Constructor (CAllyWindowIcon). */
-    initAllyWindowIcon(playerObj: CPlayer, worldObj: CWorld): this {
-      this.initRefItem(0);
-      setClass(this, CAllyWindowIcon);
-      this.player = playerObj;
-      this.world = worldObj;
-      this.iconX = 400;
-      this.iconY = 300;
-      return this;
     }
 
     // Original: sub_45c2a0 at 0x45c2a0

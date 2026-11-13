@@ -82,12 +82,6 @@ export class CStartNetScreen {
     chosenButton = 0;                                             // +0x2d4
     serverSelectTick = 0;                                         // +0x2d8
 
-    // Original: sub_41f070 at 0x41f070
-    /** Stores the server-reported player count shown on the screen. */
-    setOnlinePlayerCount(playerCount: number) {
-      this.onlinePlayerCount = playerCount | 0;
-    }
-
     // Original: sub_433db0 at 0x433db0
     /**
      * Constructor (CStartNetScreen): builds widgets/lists, loads the TEXT_GROUP.START_NET game type names, sets scroll
@@ -187,6 +181,12 @@ export class CStartNetScreen {
       this.serverScrollBar.destructSlider();
       this.tickerMessages.destroyTickerTextList();
       this.sessionScrollBar.destructSlider();
+    }
+
+    // Original: sub_41f070 at 0x41f070
+    /** Stores the server-reported player count shown on the screen. */
+    setOnlinePlayerCount(playerCount: number) {
+      this.onlinePlayerCount = playerCount | 0;
     }
 
     // Original: sub_434322 at 0x434322

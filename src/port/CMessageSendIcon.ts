@@ -14,6 +14,19 @@ export class CMessageSendIcon extends CRefItem {
     world: CWorld = NULL;      // +0x0c set by the constructor, never cleared
     iconX = 0;                 // +0x10
     iconY = 0;                 // +0x14
+    // Original: sub_45d0b0 at 0x45d0b0
+    /** Constructor (CMessageSendIcon). */
+    initMessageSendIcon(playerObj: CPlayer, worldObj: CWorld): this {
+        this.initRefItem(0);                 // tag 0
+        setClass(this, CMessageSendIcon);
+        // player and world are object references, stored as-is (no `| 0`).
+        this.player = playerObj;
+        this.world = worldObj;
+        this.iconX = 400;
+        this.iconY = 300;
+        return this;
+    }
+
     // Original: sub_45dca0 at 0x45dca0
     /** Deleting destructor (CMessageSendIcon). */
     destroy(flags: number) {
@@ -65,19 +78,6 @@ export class CMessageSendIcon extends CRefItem {
     /** Returns the icon's x position. */
     getIconX() {
         return this.iconX;
-    }
-
-    // Original: sub_45d0b0 at 0x45d0b0
-    /** Constructor (CMessageSendIcon). */
-    initMessageSendIcon(playerObj: CPlayer, worldObj: CWorld): this {
-        this.initRefItem(0);                 // tag 0
-        setClass(this, CMessageSendIcon);
-        // player and world are object references, stored as-is (no `| 0`).
-        this.player = playerObj;
-        this.world = worldObj;
-        this.iconX = 400;
-        this.iconY = 300;
-        return this;
     }
 
     // Original: sub_45dd30 at 0x45dd30

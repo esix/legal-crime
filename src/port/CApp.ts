@@ -158,109 +158,6 @@ export class CApp {
     playerList = new CGameSetupPlayerList();                            // +0x10824 CGameSetupPlayerList
     kickedGames = new CKickedGameList();                                // +0x10834 CKickedGameList
 
-    // Original: sub_4072c0 at 0x4072c0
-    /** Stores the focused text widget pointer. */
-    setFocusedWidget(widget: CTextWidget | 0) {
-        this.focusedWidget = widget;
-    }
-
-    // Original: sub_407800 at 0x407800
-    /** Returns the Display primary surface (it exists from initWindowAndDisplay on; callers do not test it). */
-    getPrimarySurface(): Surface {
-        return this.primarySurface as Surface;
-    }
-
-    // Original: sub_407820 at 0x407820
-    /** Returns the Display object. */
-    getDisplay() {
-        return this.display;
-    }
-
-    // Original: sub_408d80 at 0x408d80
-    /** Returns TIMER_MS_PER_SECOND (1011) / frame-timer period, or 10 when the period is not positive. */
-    getTicksPerSecond() {
-        const periodMs = this.timerPeriodMs;
-        if (periodMs > 0) {
-            return (TIMER_MS_PER_SECOND / periodMs) | 0;
-        }
-        return 10;
-    }
-
-    // Original: sub_408dd0 at 0x408dd0
-    /** Returns the in-game CGameScreen. */
-    getGameScreen() {
-        return this.gameScreen;
-    }
-
-    // Original: sub_408e80 at 0x408e80
-    /** Returns the network communication object. */
-    getCommObject() {
-        return this.gameComm;
-    }
-
-    // Original: sub_414b20 at 0x414b20
-    /** Returns the CWorld. */
-    getWorld() {
-        return this.world;
-    }
-
-    // Original: sub_414b40 at 0x414b40
-    /** Returns the embedded CAppConfig. */
-    getConfig() {
-        return this.config;
-    }
-
-    // Original: sub_414b80 at 0x414b80
-    /** Resets the embedded CAppStats. */
-    resetStats() {
-        this.stats.resetStats();
-    }
-
-    // Original: sub_414e50 at 0x414e50
-    /** Returns the embedded CAppStats. */
-    getStats() {
-        return this.stats;
-    }
-
-    // Original: sub_414e70 at 0x414e70
-    /** Returns 1 if an info window is open, else 0. */
-    hasInfoWindow(): 0 | 1 {
-        return this.infoWindow !== 0 ? 1 : 0;
-    }
-
-    // Original: sub_419020 at 0x419020
-    /** Returns the focused text widget pointer. */
-    getFocusedWidget() {
-        return this.focusedWidget;
-    }
-
-    // Original: sub_4192f5 at 0x4192f5
-    /**
-     * World callback: on NOTIFY.WORLD_LOADED creates the game screen.
-     *
-     * CWorld notification callback, registered while a world loads.
-     */
-    onWorldLoadNotify(unused1: CGameObject | 0, code: number) {
-        if (code === NOTIFY.WORLD_LOADED) {
-            createGameScreen(this);
-        }
-        return;
-    }
-
-    // Original: sub_419310 at 0x419310
-    /**
-     * World callback: posts WM_WORLD_NOTIFY (code, value) to the main window unless code is SELECTION_REMOVED.
-     *
-     * Used once the game screen exists. The SELECTION_REMOVED test reads the low word of code; wParam is (int16)code
-     * sign-extended, lParam the value.
-     */
-    forwardWorldNotify(value: CGameObject | 0, code: number) {
-        const code16 = code & 0xffff;
-        if (code16 !== NOTIFY.SELECTION_REMOVED) {
-            PostMessageA(G.mainWindow, WM_WORLD_NOTIFY, int16(code16), value);
-        }
-    }
-
     // Original: sub_419337 at 0x419337
     /** Constructor (CApp): builds embedded sub-objects and zeroes the fields. */
     initApp(): this {
@@ -433,6 +330,109 @@ export class CApp {
         emptyAppConfigDtor();
         destroySoundSlotArray(this.soundSlots);
         this.gameList.destroySortedList();
+    }
+
+    // Original: sub_4072c0 at 0x4072c0
+    /** Stores the focused text widget pointer. */
+    setFocusedWidget(widget: CTextWidget | 0) {
+        this.focusedWidget = widget;
+    }
+
+    // Original: sub_407800 at 0x407800
+    /** Returns the Display primary surface (it exists from initWindowAndDisplay on; callers do not test it). */
+    getPrimarySurface(): Surface {
+        return this.primarySurface as Surface;
+    }
+
+    // Original: sub_407820 at 0x407820
+    /** Returns the Display object. */
+    getDisplay() {
+        return this.display;
+    }
+
+    // Original: sub_408d80 at 0x408d80
+    /** Returns TIMER_MS_PER_SECOND (1011) / frame-timer period, or 10 when the period is not positive. */
+    getTicksPerSecond() {
+        const periodMs = this.timerPeriodMs;
+        if (periodMs > 0) {
+            return (TIMER_MS_PER_SECOND / periodMs) | 0;
+        }
+        return 10;
+    }
+
+    // Original: sub_408dd0 at 0x408dd0
+    /** Returns the in-game CGameScreen. */
+    getGameScreen() {
+        return this.gameScreen;
+    }
+
+    // Original: sub_408e80 at 0x408e80
+    /** Returns the network communication object. */
+    getCommObject() {
+        return this.gameComm;
+    }
+
+    // Original: sub_414b20 at 0x414b20
+    /** Returns the CWorld. */
+    getWorld() {
+        return this.world;
+    }
+
+    // Original: sub_414b40 at 0x414b40
+    /** Returns the embedded CAppConfig. */
+    getConfig() {
+        return this.config;
+    }
+
+    // Original: sub_414b80 at 0x414b80
+    /** Resets the embedded CAppStats. */
+    resetStats() {
+        this.stats.resetStats();
+    }
+
+    // Original: sub_414e50 at 0x414e50
+    /** Returns the embedded CAppStats. */
+    getStats() {
+        return this.stats;
+    }
+
+    // Original: sub_414e70 at 0x414e70
+    /** Returns 1 if an info window is open, else 0. */
+    hasInfoWindow(): 0 | 1 {
+        return this.infoWindow !== 0 ? 1 : 0;
+    }
+
+    // Original: sub_419020 at 0x419020
+    /** Returns the focused text widget pointer. */
+    getFocusedWidget() {
+        return this.focusedWidget;
+    }
+
+    // Original: sub_4192f5 at 0x4192f5
+    /**
+     * World callback: on NOTIFY.WORLD_LOADED creates the game screen.
+     *
+     * CWorld notification callback, registered while a world loads.
+     */
+    onWorldLoadNotify(unused1: CGameObject | 0, code: number) {
+        if (code === NOTIFY.WORLD_LOADED) {
+            createGameScreen(this);
+        }
+        return;
+    }
+
+    // Original: sub_419310 at 0x419310
+    /**
+     * World callback: posts WM_WORLD_NOTIFY (code, value) to the main window unless code is SELECTION_REMOVED.
+     *
+     * Used once the game screen exists. The SELECTION_REMOVED test reads the low word of code; wParam is (int16)code
+     * sign-extended, lParam the value.
+     */
+    forwardWorldNotify(value: CGameObject | 0, code: number) {
+        const code16 = code & 0xffff;
+        if (code16 !== NOTIFY.SELECTION_REMOVED) {
+            PostMessageA(G.mainWindow, WM_WORLD_NOTIFY, int16(code16), value);
+        }
     }
 
     // Original: sub_419c00 at 0x419c00

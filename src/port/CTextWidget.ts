@@ -38,6 +38,47 @@ export class CTextWidget extends CTextWidgetBase {
     // The focus chain of a text box links text boxes only (or the box itself).
     declare nextWidget: CTextWidget;
     declare prevWidget: CTextWidget;
+    // Original: sub_4060a1 at 0x4060a1
+    /** Constructor (CTextWidget). */
+    initTextWidget(): this {
+        this.initTextWidgetBase(0);
+        setClass(this, CTextWidget);
+        this.text = 0;
+        this.capacity = 0;
+        this.x = 0;
+        this.y = 0;
+        this.width = 100;
+        this.height = 10;
+        this.fontIndex = 1;
+        this.caretPos = 0;
+        this.scrollOffset = 0;
+        this.isAltColor = 0;
+        this.isScrollWhenFull = 0;
+        this.isCaretVisible = 1;
+        this.lastBlinkTick = readTickCount() >>> 0;
+        return this;
+    }
+
+    // Original: sub_406114 at 0x406114
+    /** Destructor (CTextWidget): non-virtual; restores the vtable and frees the text. */
+    destructTextBox() {
+        setClass(this, CTextWidget);
+    }
+
+    // Original: sub_45d080 at 0x45d080
+    /**
+     * Element destructor (CTextWidget): runs the CTextWidget dtor and frees the object when bit 0 of the flags is set.
+     *
+     * Element destructor of a CTextWidget array (called by the vector destructor with flags 2).
+     */
+    destroyArrayElement(deleteFlags: number) {
+      this.destructTextBox();
+      if ((deleteFlags & 1) !== 0) {
+        crtOperatorDelete(this);
+      }
+      return this;
+    }
+
     // Original: sub_406133 at 0x406133
     /**
      * Shows the text and the blinking caret (an HTML text box, ui/textBox.ts), then advances the blink.
@@ -175,12 +216,6 @@ export class CTextWidget extends CTextWidgetBase {
         }
     }
 
-    // Original: sub_406114 at 0x406114
-    /** Destructor (CTextWidget): non-virtual; restores the vtable and frees the text. */
-    destructTextBox() {
-        setClass(this, CTextWidget);
-    }
-
     // Original: sub_4068a6 at 0x4068a6
     /**
      * Sets position/size/font and the capacity, and empties the text.
@@ -276,46 +311,11 @@ export class CTextWidget extends CTextWidgetBase {
         return this.widgetKind;
     }
 
-    // Original: sub_4060a1 at 0x4060a1
-    /** Constructor (CTextWidget). */
-    initTextWidget(): this {
-        this.initTextWidgetBase(0);
-        setClass(this, CTextWidget);
-        this.text = 0;
-        this.capacity = 0;
-        this.x = 0;
-        this.y = 0;
-        this.width = 100;
-        this.height = 10;
-        this.fontIndex = 1;
-        this.caretPos = 0;
-        this.scrollOffset = 0;
-        this.isAltColor = 0;
-        this.isScrollWhenFull = 0;
-        this.isCaretVisible = 1;
-        this.lastBlinkTick = readTickCount() >>> 0;
-        return this;
-    }
-
     // Original: sub_418fc0 at 0x418fc0
     /** Sets isScrollWhenFull: when 1, typing into a full buffer drops the first character. */
     setScrollWhenFull(enabled: number) {
         const flag = enabled | 0;
         this.isScrollWhenFull = flag;
-    }
-
-    // Original: sub_45d080 at 0x45d080
-    /**
-     * Element destructor (CTextWidget): runs the CTextWidget dtor and frees the object when bit 0 of the flags is set.
-     *
-     * Element destructor of a CTextWidget array (called by the vector destructor with flags 2).
-     */
-    destroyArrayElement(deleteFlags: number) {
-      this.destructTextBox();
-      if ((deleteFlags & 1) !== 0) {
-        crtOperatorDelete(this);
-      }
-      return this;
     }
 }
 

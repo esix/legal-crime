@@ -57,46 +57,6 @@ export class CNewGameScreen {
     lastDescriptionLength = 0;                    // +0x508
     isJoinRequestSent = 0;                        // +0x50c
 
-    // Original: sub_41eef0 at 0x41eef0
-    /** Returns the game key, the second value of the server's GAME_REGISTERED reply (-1 until received). */
-    getRegisteredGameKey() {
-      return this.registeredGameKey;
-    }
-
-    // Original: sub_41ef10 at 0x41ef10
-    /** Returns the session id the list server gave the hosted game (its GAME_REGISTERED reply; -1 until received). */
-    getRegisteredSessionId() {
-      return this.registeredSessionId;
-    }
-
-    // Original: sub_41f0e0 at 0x41f0e0
-    /**
-     * Returns the embedded joined-player list object.
-     *
-     * It is the CGameSetupPlayerList wrapper; its CList is its items.
-     */
-    getPlayerEntryList() {
-      return this.playerEntries;
-    }
-
-    // Original: sub_41f100 at 0x41f100
-    /**
-     * Returns the allied-victory tick box state.
-     *
-     * The host's allied-victory switch: createNetworkGameWorld passes it to initMapSetupControl as the allied
-     * victory mode, and the game settings message sends it to the joining players.
-     */
-    isAlliedVictoryChecked() {
-      return this.alliedVictory;
-    }
-
-    // Original: sub_41f120 at 0x41f120
-    /** Returns the starting money: the money spinner's value times STARTING_MONEY_STEP. */
-    getStartingMoney() {
-      const value = this.startingMoneySpinner.getValue();
-      return Math.imul(value, STARTING_MONEY_STEP);
-    }
-
     // Original: sub_424360 at 0x424360
     /**
      * Constructor (CNewGameScreen): builds the widgets and lists and initializes all screen fields.
@@ -141,6 +101,63 @@ export class CNewGameScreen {
       this.lastDescriptionLength = 0;
       this.isJoinRequestSent = 0;
       return this;
+    }
+
+    // Original: sub_424880 at 0x424880
+    /** Destructor (CNewGameScreen): clears focus and the surface fields, destroys widgets and lists. */
+    destroyNewGameScreen() {
+      G.app.setFocusedWidget(0);
+      this.backgroundSurface = 0;
+      this.buttonSurface = 0;
+      this.gameDescriptionInput.destructTextBox();
+      this.mapList.destroyMapList();
+      this.playerEntries.destroySetupPlayerList();
+      this.startingMoneySpinner.destructSlider();
+      this.playerInfoTextInput.destructTextBox();
+      this.mapListScrollBar.destructSlider();
+      this.playerListScrollBar.destructSlider();
+      this.gameTypeSpinner.destructSlider();
+      this.maxPlayersSpinner.destructSlider();
+    }
+
+    // Original: sub_41eef0 at 0x41eef0
+    /** Returns the game key, the second value of the server's GAME_REGISTERED reply (-1 until received). */
+    getRegisteredGameKey() {
+      return this.registeredGameKey;
+    }
+
+    // Original: sub_41ef10 at 0x41ef10
+    /** Returns the session id the list server gave the hosted game (its GAME_REGISTERED reply; -1 until received). */
+    getRegisteredSessionId() {
+      return this.registeredSessionId;
+    }
+
+    // Original: sub_41f0e0 at 0x41f0e0
+    /**
+     * Returns the embedded joined-player list object.
+     *
+     * It is the CGameSetupPlayerList wrapper; its CList is its items.
+     */
+    getPlayerEntryList() {
+      return this.playerEntries;
+    }
+
+    // Original: sub_41f100 at 0x41f100
+    /**
+     * Returns the allied-victory tick box state.
+     *
+     * The host's allied-victory switch: createNetworkGameWorld passes it to initMapSetupControl as the allied
+     * victory mode, and the game settings message sends it to the joining players.
+     */
+    isAlliedVictoryChecked() {
+      return this.alliedVictory;
+    }
+
+    // Original: sub_41f120 at 0x41f120
+    /** Returns the starting money: the money spinner's value times STARTING_MONEY_STEP. */
+    getStartingMoney() {
+      const value = this.startingMoneySpinner.getValue();
+      return Math.imul(value, STARTING_MONEY_STEP);
     }
 
     /**
@@ -239,23 +256,6 @@ export class CNewGameScreen {
       const infoEdit = this.playerInfoTextInput;
       descEdit.setNextWidget(infoEdit);
       descEdit.setPrevWidget(infoEdit);
-    }
-
-    // Original: sub_424880 at 0x424880
-    /** Destructor (CNewGameScreen): clears focus and the surface fields, destroys widgets and lists. */
-    destroyNewGameScreen() {
-      G.app.setFocusedWidget(0);
-      this.backgroundSurface = 0;
-      this.buttonSurface = 0;
-      this.gameDescriptionInput.destructTextBox();
-      this.mapList.destroyMapList();
-      this.playerEntries.destroySetupPlayerList();
-      this.startingMoneySpinner.destructSlider();
-      this.playerInfoTextInput.destructTextBox();
-      this.mapListScrollBar.destructSlider();
-      this.playerListScrollBar.destructSlider();
-      this.gameTypeSpinner.destructSlider();
-      this.maxPlayersSpinner.destructSlider();
     }
 
     // Original: sub_424950 at 0x424950

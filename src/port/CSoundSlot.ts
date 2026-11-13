@@ -31,6 +31,20 @@ export class CSoundSlot {
         return this;
     }
 
+    // Original: sub_41ee40 at 0x41ee40
+    /**
+     * Scalar deleting destructor (CSoundSlot): releases the sound and frees memory when flag bit 0 is set.
+     *
+     * Used as the vector-destructor callback for the application's slot array.
+     */
+    destroySoundSlot(deleteFlags: number) {
+        this.releaseSound();
+        if ((deleteFlags & 1) !== 0) {
+            crtOperatorDelete(this);
+        }
+        return this;
+    }
+
     // Original: sub_408570 at 0x408570
     /** Stops and releases the sound. */
     releaseSound() {
@@ -106,20 +120,6 @@ export class CSoundSlot {
         if (this.soundBuffer) {
             this.soundBuffer.stop();
         }
-    }
-
-    // Original: sub_41ee40 at 0x41ee40
-    /**
-     * Scalar deleting destructor (CSoundSlot): releases the sound and frees memory when flag bit 0 is set.
-     *
-     * Used as the vector-destructor callback for the application's slot array.
-     */
-    destroySoundSlot(deleteFlags: number) {
-        this.releaseSound();
-        if ((deleteFlags & 1) !== 0) {
-            crtOperatorDelete(this);
-        }
-        return this;
     }
 }
 

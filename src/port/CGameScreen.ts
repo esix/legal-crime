@@ -137,12 +137,6 @@ export class CGameScreen {
     edgeScrollSpeed = 0;                                               // +0xaec
     infoWindow: CInfoWindow | 0 = 0;                                   // +0xaf0
 
-    // Original: sub_408e20 at 0x408e20
-    /** Clears the banner-visible flag. */
-    hideBanner() {
-      this.isBannerShown = 0;
-    }
-
     // Original: sub_4094b0 at 0x4094b0
     /**
      * Constructor (CGameScreen): builds HUD buttons, lists, colour table, view rect and default state.
@@ -209,6 +203,70 @@ export class CGameScreen {
       this.edgeScrollSpeed = 50;
       this.infoWindow = 0;
       return this;
+    }
+
+    // Original: sub_409855 at 0x409855
+    /**
+     * Destructor (CGameScreen): the cleanup before delete; clears selection/groups, deletes dialogs, clears the surface
+     * fields, releases the sprite set.
+     */
+    destroyGameScreen() {
+      selectionOps.selectOnly(this, 0);
+      let k = 0;                                          // index into unitGroups
+      do {
+        const group = this.unitGroups[k];
+        let item = group.seek(LIST_OP.FIRST, 0);
+        while (item !== 0) {
+          group.removeCurrent();
+          item = group.seek(LIST_OP.FIRST, 0);
+        }
+        k = k + 1;
+      } while (k < selectionOps.UNIT_GROUP_COUNT);
+      G.app.setCursor(CURSOR.ARROW);
+      G.app.loadSoundSlots(SOUND_SET.MENU);
+      let soundId = 0;
+      do {
+        G.app.stopSound(soundId);
+        soundId = soundId + 1;
+      } while (soundId < SOUND_SLOT_COUNT);
+      G.app.setFocusedWidget(0);
+      if (this.infoWindow !== 0) {
+        this.infoWindow.destroyInfoWindow();
+        crtOperatorDelete(this.infoWindow);
+        this.infoWindow = 0;
+      }
+      for (const field of SUB_WINDOW_FIELDS) {
+        closeSubWindow(this, field);
+      }
+      if (this.textEntryWidget !== 0) {
+        this.textEntryWidget.destructTextBox();
+        crtOperatorDelete(this.textEntryWidget);
+        this.textEntryWidget = 0;
+      }
+      this.bloodSurface = 0;
+      this.menuSurface = 0;
+      this.syncSurface = 0;
+      this.backSurface = 0;
+      this.buttonSurface = 0;
+      this.minimapSurface = 0;
+      if (this.sprites !== 0) {
+        this.sprites.destroyTileSet();
+        crtOperatorDelete(this.sprites);
+        this.sprites = 0;
+      }
+      destroyUnitGroupLists(this.unitGroups);
+      this.messageLog.clearMessages();
+      const selList = this.selectionList;
+      setClass(selList, CObList);
+      selList.items.destroyList();
+      destroySmallHudButtons(this.hudButtons.slice(6));
+      destroyLargeHudButtons(this.hudButtons);
+    }
+
+    // Original: sub_408e20 at 0x408e20
+    /** Clears the banner-visible flag. */
+    hideBanner() {
+      this.isBannerShown = 0;
     }
 
     /**
@@ -289,64 +347,6 @@ export class CGameScreen {
       if (this.mapViewHeight > MAP_VIEW.FULL_HEIGHT) {
         this.mapViewHeight = MAP_VIEW.FULL_HEIGHT;
       }
-    }
-
-    // Original: sub_409855 at 0x409855
-    /**
-     * Destructor (CGameScreen): the cleanup before delete; clears selection/groups, deletes dialogs, clears the surface
-     * fields, releases the sprite set.
-     */
-    destroyGameScreen() {
-      selectionOps.selectOnly(this, 0);
-      let k = 0;                                          // index into unitGroups
-      do {
-        const group = this.unitGroups[k];
-        let item = group.seek(LIST_OP.FIRST, 0);
-        while (item !== 0) {
-          group.removeCurrent();
-          item = group.seek(LIST_OP.FIRST, 0);
-        }
-        k = k + 1;
-      } while (k < selectionOps.UNIT_GROUP_COUNT);
-      G.app.setCursor(CURSOR.ARROW);
-      G.app.loadSoundSlots(SOUND_SET.MENU);
-      let soundId = 0;
-      do {
-        G.app.stopSound(soundId);
-        soundId = soundId + 1;
-      } while (soundId < SOUND_SLOT_COUNT);
-      G.app.setFocusedWidget(0);
-      if (this.infoWindow !== 0) {
-        this.infoWindow.destroyInfoWindow();
-        crtOperatorDelete(this.infoWindow);
-        this.infoWindow = 0;
-      }
-      for (const field of SUB_WINDOW_FIELDS) {
-        closeSubWindow(this, field);
-      }
-      if (this.textEntryWidget !== 0) {
-        this.textEntryWidget.destructTextBox();
-        crtOperatorDelete(this.textEntryWidget);
-        this.textEntryWidget = 0;
-      }
-      this.bloodSurface = 0;
-      this.menuSurface = 0;
-      this.syncSurface = 0;
-      this.backSurface = 0;
-      this.buttonSurface = 0;
-      this.minimapSurface = 0;
-      if (this.sprites !== 0) {
-        this.sprites.destroyTileSet();
-        crtOperatorDelete(this.sprites);
-        this.sprites = 0;
-      }
-      destroyUnitGroupLists(this.unitGroups);
-      this.messageLog.clearMessages();
-      const selList = this.selectionList;
-      setClass(selList, CObList);
-      selList.items.destroyList();
-      destroySmallHudButtons(this.hudButtons.slice(6));
-      destroyLargeHudButtons(this.hudButtons);
     }
 
     // Original: sub_409c23 at 0x409c23

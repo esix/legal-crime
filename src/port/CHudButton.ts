@@ -52,6 +52,21 @@ export class CHudButton {
       return this;
     }
 
+    // Original: sub_414c70 at 0x414c70
+    /**
+     * Element destructor (CHudButton): runs cleanup and frees the button when flag bit 0 is set.
+     *
+     * Used by the array destructor of the game screen's button array.
+     */
+    destroyHudButton(deleteFlags: number) {
+      // The base destructor is empty and does not read this.
+      emptyHudButtonBaseDtor();
+      if ((deleteFlags & 1) !== 0) {
+        crtOperatorDelete(this);
+      }
+      return this;
+    }
+
     // Original: sub_402050 at 0x402050
     /** Clears the button: sprite -1, empty tooltip text, no hotkeys. */
     clearCommand() {
@@ -157,21 +172,6 @@ export class CHudButton {
       this.hotkeyLower = int16(keyCase);
       keyCase = toupper(key);
       this.hotkeyUpper = int16(keyCase);
-    }
-
-    // Original: sub_414c70 at 0x414c70
-    /**
-     * Element destructor (CHudButton): runs cleanup and frees the button when flag bit 0 is set.
-     *
-     * Used by the array destructor of the game screen's button array.
-     */
-    destroyHudButton(deleteFlags: number) {
-      // The base destructor is empty and does not read this.
-      emptyHudButtonBaseDtor();
-      if ((deleteFlags & 1) !== 0) {
-        crtOperatorDelete(this);
-      }
-      return this;
     }
 
     // Original: sub_414d40 at 0x414d40

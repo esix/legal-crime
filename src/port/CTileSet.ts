@@ -26,30 +26,6 @@ export class CTileSet {
     clipBottom = 0;                           // +0x24
     colorKey = 0;                             // +0x28 uint8, palette index byte
 
-    // Original: sub_414ca0 at 0x414ca0
-    /** Advances the global animation frame modulo the max frame count. */
-    advanceGlobalFrame() {
-      const next = (this.globalFrame + 1) | 0;
-      // signed remainder (maxFrameCount is never 0: the constructor sets 1 and loadTileFile only raises it)
-      this.globalFrame = next % this.maxFrameCount;
-    }
-
-    // Original: sub_414d10 at 0x414d10
-    /** Sets the sprite clipping rectangle (left, top, right, bottom). */
-    setClipRect(left: number, top: number, right: number, bottom: number) {
-      this.clipLeft = left | 0;
-      this.clipTop = top | 0;
-      this.clipRight = right | 0;
-      this.clipBottom = bottom | 0;
-    }
-
-    // Original: sub_414e30 at 0x414e30
-    /** Sets the colour-key palette index byte used for transparency. */
-    setColorKey(colorKey: number) {
-      const keyByte = colorKey & 0xff;
-      this.colorKey = keyByte;
-    }
-
     // Original: sub_437693 at 0x437693
     /** Constructor (CTileSet): zeroes the tile set, frame max 1, colour key 0xf2. */
     initTileSet(): this {
@@ -88,6 +64,30 @@ export class CTileSet {
       if (this.imageSurfaces !== 0) {
         crtOperatorDelete(this.imageSurfaces);
       }
+    }
+
+    // Original: sub_414ca0 at 0x414ca0
+    /** Advances the global animation frame modulo the max frame count. */
+    advanceGlobalFrame() {
+      const next = (this.globalFrame + 1) | 0;
+      // signed remainder (maxFrameCount is never 0: the constructor sets 1 and loadTileFile only raises it)
+      this.globalFrame = next % this.maxFrameCount;
+    }
+
+    // Original: sub_414d10 at 0x414d10
+    /** Sets the sprite clipping rectangle (left, top, right, bottom). */
+    setClipRect(left: number, top: number, right: number, bottom: number) {
+      this.clipLeft = left | 0;
+      this.clipTop = top | 0;
+      this.clipRight = right | 0;
+      this.clipBottom = bottom | 0;
+    }
+
+    // Original: sub_414e30 at 0x414e30
+    /** Sets the colour-key palette index byte used for transparency. */
+    setColorKey(colorKey: number) {
+      const keyByte = colorKey & 0xff;
+      this.colorKey = keyByte;
     }
 
     // Original: sub_437780 at 0x437780

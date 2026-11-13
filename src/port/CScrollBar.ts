@@ -70,6 +70,44 @@ export class CScrollBar extends CTextWidgetBase {
     lastRepeatTick = 0;                           // +0x94
     pressedPart = 0;                              // +0x98
     stepMode = 0;                                 // +0x9c
+    // Original: sub_406996 at 0x406996
+    /** Constructor (CScrollBar). */
+    initScrollBar(): this {
+      this.initTextWidgetBase(1);
+      setClass(this, CScrollBar);
+      this.minValue = 0;
+      this.maxValue = 10;
+      this.currentValue = 0;
+      this.stepSize = 1;
+      this.isVertical = 0;
+      this.sourceSurface = 0;                   // NULL surface
+      this.trackLength = 1;
+      this.trackOrigin = 0;
+      // the bar rectangle and the five embedded picture RECTs (the original zeroes them in a loop over byte offsets)
+      this.barLeft = 0;
+      this.barTop = 0;
+      this.barRight = 0;
+      this.barBottom = 0;
+      for (const r of [this.decButtonSrcRect, this.incButtonSrcRect, this.thumbSrcRect, this.decButtonPressedSrcRect,
+        this.incButtonPressedSrcRect]) {
+        r.left = 0;
+        r.top = 0;
+        r.right = 0;
+        r.bottom = 0;
+      }
+      this.lastRepeatTick = readTickCount() >>> 0;
+      this.pressedPart = 0;
+      this.stepMode = 0;
+      return this;
+    }
+
+    // Original: sub_406a34 at 0x406a34
+    /** Destructor (CScrollBar): the non-virtual body; restores the slider vtable and returns this. */
+    destructSlider(): this {
+      setClass(this, CScrollBar);
+      return this;
+    }
+
     // Original: sub_406a95 at 0x406a95
     /**
      * Draw.
@@ -120,13 +158,6 @@ export class CScrollBar extends CTextWidgetBase {
       const y = (this.barBottom - ((this.incButtonSrcRect.bottom - this.incButtonSrcRect.top) | 0)) | 0;
       const x = (this.barRight - ((this.incButtonSrcRect.right - this.incButtonSrcRect.left) | 0)) | 0;
       backBuffer.drawSurface(this.sourceSurface, this.incButtonPressedSrcRect, x, y);
-    }
-
-    // Original: sub_406a34 at 0x406a34
-    /** Destructor (CScrollBar): the non-virtual body; restores the slider vtable and returns this. */
-    destructSlider(): this {
-      setClass(this, CScrollBar);
-      return this;
     }
 
     // Original: sub_406a48 at 0x406a48
@@ -511,37 +542,6 @@ export class CScrollBar extends CTextWidgetBase {
     /** Returns the current slider value. */
     getValue() {
       return this.currentValue;
-    }
-
-    // Original: sub_406996 at 0x406996
-    /** Constructor (CScrollBar). */
-    initScrollBar(): this {
-      this.initTextWidgetBase(1);
-      setClass(this, CScrollBar);
-      this.minValue = 0;
-      this.maxValue = 10;
-      this.currentValue = 0;
-      this.stepSize = 1;
-      this.isVertical = 0;
-      this.sourceSurface = 0;                   // NULL surface
-      this.trackLength = 1;
-      this.trackOrigin = 0;
-      // the bar rectangle and the five embedded picture RECTs (the original zeroes them in a loop over byte offsets)
-      this.barLeft = 0;
-      this.barTop = 0;
-      this.barRight = 0;
-      this.barBottom = 0;
-      for (const r of [this.decButtonSrcRect, this.incButtonSrcRect, this.thumbSrcRect, this.decButtonPressedSrcRect,
-        this.incButtonPressedSrcRect]) {
-        r.left = 0;
-        r.top = 0;
-        r.right = 0;
-        r.bottom = 0;
-      }
-      this.lastRepeatTick = readTickCount() >>> 0;
-      this.pressedPart = 0;
-      this.stepMode = 0;
-      return this;
     }
 
     // Original: sub_4268f0 at 0x4268f0
