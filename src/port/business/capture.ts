@@ -203,7 +203,11 @@ function computeCaptureChance(building: CBusinessBuilding, attacker: CCharacter)
   return chance;
 }
 
-/** Part of computeCaptureChance: the income's segment of CAPTURE_CHANCE_CURVE, interpolated from its upper end. */
+/**
+ * Returns the chance of the income's segment of CAPTURE_CHANCE_CURVE, interpolated from its upper end.
+ *
+ * Split from: computeCaptureChance (sub_423330).
+ */
 function captureChanceFromIncome(income: number) {
   let segment = 0;
   while (CAPTURE_CHANCE_CURVE[segment + 1].income < income) {

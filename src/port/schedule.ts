@@ -22,9 +22,11 @@ import { addGameTime } from "./gameTime.ts";
 import type { CGameObject, CWorld } from "./classes.ts";
 
 /**
- * Helper (not an original function): reads the game time, adds delayMinutes (addGameTime, a 32-bit add) and
- * schedules eventCode for target at the result as a uint32. Callers compute delayMinutes first, as the original
- * computes it before it reads the time (or the delay is a constant).
+ * Reads the game time, adds delayMinutes (addGameTime, a 32-bit add) and schedules eventCode for target at the result
+ * as a uint32. Callers compute delayMinutes first, as the original computes it before it reads the time (or the delay
+ * is a constant).
+ *
+ * Helper (not an original function).
  */
 export function scheduleAfter(world: CWorld, target: CGameObject, eventCode: number, delayMinutes: number) {
   const now = world.getGameTimeValue();
@@ -33,8 +35,10 @@ export function scheduleAfter(world: CWorld, target: CGameObject, eventCode: num
 }
 
 /**
- * Helper (not an original function): schedules eventCode for target at now + delayMinutes (a 32-bit add) as a
- * uint32. `now` is the game time the caller read before it computed delayMinutes, as the original reads it first.
+ * Schedules eventCode for target at now + delayMinutes (a 32-bit add) as a uint32. `now` is the game time the caller
+ * read before it computed delayMinutes, as the original reads it first.
+ *
+ * Helper (not an original function).
  */
 export function scheduleFrom(world: CWorld, target: CGameObject, eventCode: number, now: number, delayMinutes: number) {
   world.scheduleEvent(target, eventCode, ((now + delayMinutes) | 0) >>> 0);

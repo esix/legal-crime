@@ -113,10 +113,11 @@ export function drawBusiness(building: CBusinessBuilding, tileDrawer: CTileSet, 
 }
 
 /**
- * Helper (not an original function): the animation step of draw(): the next frame of spriteId, wrapping at its frame
- * count.
+ * Advances the building's animation: the next frame of spriteId, wrapping at its frame count.
  *
  * faultAddress is the original's idiv site, for the divide fault.
+ *
+ * Split from: drawBusiness (sub_422276), its animation step.
  */
 function advanceBuildingAnimFrame(building: CBusinessBuilding, surface: CTileSet, spriteId: number, faultAddress: number) {
   const nextFrame = (building.buildingAnimFrame + 1) | 0;
@@ -124,10 +125,10 @@ function advanceBuildingAnimFrame(building: CBusinessBuilding, surface: CTileSet
 }
 
 /**
- * Helper (not an original function): the category ladder that draw() repeats for each relation of an illegal
- * business (0x422aac is the shared copy for the block's brownout).
+ * Picks the sprite of an illegal business by business category, then by illegal kind.
  *
- * Picks the sprite by business category, then by illegal kind.
+ * Split from: drawBusiness (sub_422276), which repeats this category ladder for each relation of an illegal business
+ * (0x422aac is the shared copy for the block's brownout).
  */
 function pickIllegalBuildingSprite(building: CBusinessBuilding, sprites: IllegalBuildingSprites) {
   const category = BUSINESS_TYPES[building.displayedBusinessType].category;

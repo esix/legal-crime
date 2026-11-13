@@ -105,7 +105,11 @@ export function MCIWndCreateA(hwndParent: MainWindow | 0, hInstance: HostModule 
     return hostRegisterChildWindow(hwndParent, w) as MciWindow;
 }
 
-/** Helper (not an original function): is `hwnd` an MCIWnd host object made by MCIWndCreateA? */
+/**
+ * Returns true if `hwnd` is an MCIWnd host object made by MCIWndCreateA.
+ *
+ * Helper (not an original function).
+ */
 export function isMciWnd(hwnd: Hwnd): hwnd is MciWindow {
     return typeof hwnd === 'object' && hwnd !== null && hwnd.kind === 'MCIWnd';
 }

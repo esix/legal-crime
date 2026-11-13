@@ -44,11 +44,12 @@ export function drawBusinessInfoPanel(building: CBusinessBuilding, surface: CTil
 }
 
 /**
- * Part of drawBusinessInfoPanel (sub_421370): the open business type menu (BUILDING_COMMAND.MENU_BOOTLEGGING ..
- * MENU_SUPPORT).
+ * Fills the open business type menu (BUILDING_COMMAND.MENU_BOOTLEGGING .. MENU_SUPPORT).
  *
  * An "Upgrade to %s" button for each of the first five business types of the menu's illegal kind that fit the block's
  * district and this business's tier and that the owner may open, then "Back".
+ *
+ * Split from: drawBusinessInfoPanel (sub_421370).
  */
 function fillBusinessTypeMenu(building: CBusinessBuilding) {
   let row = 0;
@@ -98,11 +99,13 @@ function fillBusinessTypeMenu(building: CBusinessBuilding) {
 }
 
 /**
- * Part of drawBusinessInfoPanel (sub_421370): the buttons of the local player's idle building.
+ * Fills the buttons of the local player's idle building.
  *
  * A legal business offers the five business type menus; an illegal one offers repair while damaged, or sale at full hit
  * points; a training centre that is not yet the recruit base offers "Set as primary training center" (its
  * isIdleOrRecruiting test always passes: the panel calls this only for a building with no command).
+ *
+ * Split from: drawBusinessInfoPanel (sub_421370).
  */
 function fillOwnBuildingButtons(building: CBusinessBuilding) {
   if (building.getIllegalKind() === ILLEGAL_KIND.LEGAL) {
@@ -144,11 +147,13 @@ function fillOwnBuildingButtons(building: CBusinessBuilding) {
 }
 
 /**
- * Part of drawBusinessInfoPanel (sub_421370): the favour buttons of a building that is not the local player's idle one.
+ * Fills the favour buttons of a building that is not the local player's idle one.
  *
  * Only for a building of another player (or of no player) that the local player has seen as its current type:
  * raid and demolish (an illegal business, with the favours for its district and tier), and brownout (no brownout
  * running).
+ *
+ * Split from: drawBusinessInfoPanel (sub_421370).
  */
 function fillRivalBuildingButtons(building: CBusinessBuilding) {
   if (building.isOwnedByLocalPlayer()) {

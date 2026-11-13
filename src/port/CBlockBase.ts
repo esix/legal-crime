@@ -109,11 +109,11 @@ export class CBlockBase extends CStaticObject {
     }
 
     /**
-     * Helper (not an original function): the record search that onCollectorLost and onCollectorStarted each have a
-     * copy of.
-     *
      * Returns the first record of collectorRecords whose collectorId matches the collector's object id (low 16 bits),
      * asking the collector for its id once per record, or 0.
+     *
+     * Split from: CBlockBase.onCollectorLost (sub_41fda0) and onCollectorStarted (sub_41fe20), which each have a copy
+     * of this record search.
      */
     private findRecordOfCollector(collector: CCharacter) {
       const records = this.collectorRecords;
@@ -134,11 +134,11 @@ export class CBlockBase extends CStaticObject {
     }
 
     /**
-     * Helper (not an original function): the collector spawn that ensureCollectorFor and onTimerEvent each have a copy
-     * of.
-     *
      * Constructs the allocated collector as a UNIT_TYPE.COLLECTOR unit of owner on a free road cell near hqOwner's HQ
      * (the original assumes there is one), registers it and starts its CCollectorCommand at once. Returns the unit.
+     *
+     * Split from: CBlockBase.ensureCollectorFor (sub_41fc15) and onTimerEvent (sub_41ff60), which each have a copy of
+     * this collector spawn.
      */
     private spawnCollector(collector: CCharacter, owner: CPlayer, hqOwner: CPlayer | 0) {
       const hq = this.findHeadquartersOfOwner(hqOwner) as CHotelHQ;

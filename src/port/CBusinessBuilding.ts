@@ -542,11 +542,11 @@ export class CBusinessBuilding extends CStaticObject {
     }
 
     /**
-     * Helper (not an original function): the tail that rerollBusinessType and onObjectAction's SELL each have a
-     * copy of.
-     *
      * Rerolls the business type for the block's district and the current tier, drops the accumulated income and
      * releases the business to no owner.
+     *
+     * Split from: CBusinessBuilding.rerollBusinessType (sub_422d82) and onObjectAction's SELL (sub_421e40), which each
+     * have a copy of this tail.
      */
     private rerollAndRelease() {
       const tier = BUSINESS_TYPES[this.businessType].tier;
@@ -559,10 +559,11 @@ export class CBusinessBuilding extends CStaticObject {
     }
 
     /**
-     * The money the owner gets for selling the business.
+     * Returns the money the owner gets for selling the business: price * SALE_PRICE_FACTOR (float64 0.5), truncated to
+     * int32.
      *
-     * Helper (not an original function): the sale price that onObjectAction's SELL and the info panel's sell button
-     * each compute: price * SALE_PRICE_FACTOR (float64 0.5), truncated to int32.
+     * Split from: CBusinessBuilding.onObjectAction (sub_421e40) and drawBusinessInfoPanel (sub_421370), which each
+     * compute the sale price, for the SELL action and the sell button.
      */
     getSalePrice() {
       const price = fromInt32(BUSINESS_TYPES[this.businessType].price);
@@ -699,10 +700,10 @@ export class CBusinessBuilding extends CStaticObject {
     }
 
     /**
-     * Part of scanSurroundings (sub_423500).
-     *
      * Fills G.businessVisionGrid and walks its square: reveals each visible cell and its occupant to a local owner, and
      * returns the last occupant that isFortificationTarget accepts, or 0.
+     *
+     * Split from: CBusinessBuilding.scanSurroundings (sub_423500).
      */
     private findFortificationTarget(): CCharacter | 0 {
       let target: CCharacter | 0 = 0;
@@ -742,7 +743,9 @@ export class CBusinessBuilding extends CStaticObject {
     }
 
     /**
-     * Part of scanSurroundings (sub_423500): a living, revealed character that is this owner's ENEMY or has no owner.
+     * Returns true for a living, revealed character that is this owner's ENEMY or has no owner.
+     *
+     * Split from: CBusinessBuilding.scanSurroundings (sub_423500).
      */
     private isFortificationTarget(occupant: CMobileObject) {
       if (occupant.getKind() !== KIND.CHARACTER || !occupant.isAlive() || !(occupant as CCharacter).isRevealed()) {
@@ -947,9 +950,10 @@ export class CBusinessBuilding extends CStaticObject {
     }
 
     /**
-     * Helper (not an original function): the part that computeIncomeForType and computeIncomeWithoutOwnerBonus share
-     * after their negative-income test: the income formula of the player/economy.ts header up to the owner's
-     * multiplier.
+     * Computes the income formula of the player/economy.ts header up to the owner's multiplier.
+     *
+     * Split from: CBusinessBuilding.computeIncomeForType (sub_422af4) and computeIncomeWithoutOwnerBonus (sub_422bc5),
+     * which share this part after their negative-income test.
      */
     private computeIncomeBeforeOwnerBonus(businessType: number) {
       const percentShare = div(fromInt32(int16(this.incomePercent)), fromDouble(FULL_INCOME_PERCENT));
@@ -964,12 +968,13 @@ export class CBusinessBuilding extends CStaticObject {
     }
 
     /**
-     * BUSINESS_EVENT.INCOME_SLOT of onTimerEvent (business types with a nonzero income), split out only for readability
-     * (from 0x42101f).
+     * Handles BUSINESS_EVENT.INCOME_SLOT (business types with a nonzero income).
      *
      * Each slot adds income / INCOME_WEEK_DIVISOR of a positive weekly income (while no brownout runs in the block, no
      * command runs and collectorActive is set); the same share of a negative income is paid by the owner. Reschedules
      * for the next slot with a random jitter. Returns 1.
+     *
+     * Split from: CBusinessBuilding.onTimerEvent (sub_420ed5), from 0x42101f, split out only for readability.
      */
     private onIncomeSlotEvent() {
       const nowValue = this.world.getGameTimeValue() >>> 0;
@@ -997,10 +1002,11 @@ export class CBusinessBuilding extends CStaticObject {
     }
 
     /**
-     * Helper (not an original function): the rescheduling code that onIncomeSlotEvent repeats on both paths.
-     *
      * Schedules the next BUSINESS_EVENT.INCOME_SLOT at the start of slot + 1 of the current week plus a random jitter
      * below one slot.
+     *
+     * Split from: CBusinessBuilding.onTimerEvent (sub_420ed5), by way of onIncomeSlotEvent, which repeats this
+     * rescheduling code on both paths.
      */
     private scheduleNextIncomeSlot(nowValue: number, slot: number) {
       const weekLen = getMinutesPerWeek();
@@ -1018,8 +1024,9 @@ export class CBusinessBuilding extends CStaticObject {
 }
 
 /**
- * Helper (not an original function): the length of an income slot in game minutes (a week / INCOME_WEEK_DIVISOR,
- * unsigned and truncated: 22), which the original computes inline each time, reading the week length anew.
+ * Returns the length of an income slot in game minutes (a week / INCOME_WEEK_DIVISOR, unsigned and truncated: 22).
+ *
+ * Helper (not an original function). The original computes it inline each time, reading the week length anew.
  */
 function incomeSlotLength() {
   return (getMinutesPerWeek() / INCOME_WEEK_DIVISOR) >>> 0;

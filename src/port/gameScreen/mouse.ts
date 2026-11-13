@@ -135,9 +135,11 @@ const MENU_HOVER_ZONES = [
 ];
 
 /**
- * onLeftButtonDown, part 1: an open sub-window takes the click.
+ * Lets an open sub-window take the click.
  *
  * Returns true when one is open.
+ *
+ * Split from: onLeftButtonDown (sub_411f84), part 1.
  */
 function clickOpenWindow(screen: CGameScreen, mouseX: number, mouseY: number): boolean {
   if (screen.infoWindow !== 0) {
@@ -164,9 +166,11 @@ function clickOpenWindow(screen: CGameScreen, mouseX: number, mouseY: number): b
 }
 
 /**
- * onLeftButtonDown, part 2: the menu button and the items of the open game menu.
+ * Handles a click on the menu button and the items of the open game menu.
  *
  * Returns the click's result, or null when the click is not on them.
+ *
+ * Split from: onLeftButtonDown (sub_411f84), part 2.
  */
 function clickGameMenu(screen: CGameScreen, x: number, y: number, menuHover: number): number | null {
   // the menu button (signed compares)
@@ -229,8 +233,10 @@ function clickGameMenu(screen: CGameScreen, x: number, y: number, menuHover: num
 }
 
 /**
- * onLeftButtonDown, part 3: a click below the map view (y > HUD.minimap.top): the recruit buttons, the budget
- * sliders, the large command buttons and the minimap.
+ * Handles a click below the map view (y > HUD.minimap.top): the recruit buttons, the budget sliders, the large command
+ * buttons and the minimap.
+ *
+ * Split from: onLeftButtonDown (sub_411f84), part 3.
  */
 function clickLowerHud(screen: CGameScreen, x: number, y: number, localPlayer: CLocalPlayer | 0): number {
   // ---- lower HUD panel / minimap ----
@@ -501,8 +507,10 @@ function minimapPointToCell(screen: CGameScreen, x: number, y: number, big: bool
 }
 
 /**
- * onLeftButtonDown, part 4: a message icon, then the map view: start a rubber band, or issue the armed command at
- * the clicked object.
+ * Handles a click on a message icon, then on the map view: starts a rubber band, or issues the armed command at the
+ * clicked object.
+ *
+ * Split from: onLeftButtonDown (sub_411f84), part 4.
  */
 function clickMapView(screen: CGameScreen, x: number, y: number): number {
   // click on a message icon

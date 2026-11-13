@@ -64,8 +64,10 @@ export function rebalanceSliders(screen: CGameScreen, changedIndex: number, push
 }
 
 /**
- * rebalanceSliders: converts the five slider pixel values to percentages in percents; returns the sum of all but the
- * changed one (float32).
+ * Converts the five slider pixel values to percentages in percents; returns the sum of all but the changed one
+ * (float32).
+ *
+ * Split from: rebalanceSliders (sub_409c60).
  */
 function slidersToPercents(screen: CGameScreen, changedIndex: number, percents: number[]): number {
   let total = 0;
@@ -86,8 +88,10 @@ function slidersToPercents(screen: CGameScreen, changedIndex: number, percents: 
 }
 
 /**
- * rebalanceSliders: scales the other four percentages so that they sum to remaining (100 minus the changed one), or,
- * when their sum (total) is not positive, gives each a quarter of remaining.
+ * Scales the other four percentages so that they sum to remaining (100 minus the changed one), or, when their sum
+ * (total) is not positive, gives each a quarter of remaining.
+ *
+ * Split from: rebalanceSliders (sub_409c60).
  */
 function rescaleOtherSliders(changedIndex: number, percents: number[], total: number, remaining: number) {
   let st;
@@ -132,8 +136,10 @@ function rescaleOtherSliders(changedIndex: number, percents: number[], total: nu
 }
 
 /**
- * rebalanceSliders: sums the five percentages again and adds what is missing to 100 to the slider after the changed
- * one (slider 0 after slider 4).
+ * Sums the five percentages again and adds what is missing to 100 to the slider after the changed one (slider 0 after
+ * slider 4).
+ *
+ * Split from: rebalanceSliders (sub_409c60).
  */
 function addRoundingRemainder(changedIndex: number, percents: number[]) {
   let st;
@@ -156,7 +162,11 @@ function addRoundingRemainder(changedIndex: number, percents: number[]) {
   }
 }
 
-/** rebalanceSliders: converts the percentages of all but the changed slider back to pixel values in sliderValues. */
+/**
+ * Converts the percentages of all but the changed slider back to pixel values in sliderValues.
+ *
+ * Split from: rebalanceSliders (sub_409c60).
+ */
 function percentsToSliders(screen: CGameScreen, changedIndex: number, percents: number[]) {
   const values = screen.sliderValues;
   let i = 0;

@@ -71,7 +71,11 @@ function drawStatusLine(text: string, relation: number, maxRelation: number) {
   }
 }
 
-/** drawSelectionInfo: the status line of a unit or a business, or the HQ lines. */
+/**
+ * Draws the status line of a unit or a business, or the HQ lines.
+ *
+ * Split from: drawSelectionInfo (sub_40a997).
+ */
 function drawStatusLines(screen: CGameScreen, localPlayer: CLocalPlayer | 0, selected: CMapObject) {
   let textBuf: string;
   let sharePercent: number;
@@ -146,7 +150,11 @@ function drawStatusLines(screen: CGameScreen, localPlayer: CLocalPlayer | 0, sel
   }
 }
 
-/** drawSelectionInfo: the health bar. */
+/**
+ * Draws the health bar.
+ *
+ * Split from: drawSelectionInfo (sub_40a997).
+ */
 function drawHealthBar(backBuf: Surface, selected: CMapObject) {
   let healthPercent: number;
   let barColor: number;
@@ -178,8 +186,10 @@ function drawHealthBar(backBuf: Surface, selected: CMapObject) {
 }
 
 /**
- * drawSelectionInfo: the local player's own object: salary or income, uncollected income and market share, carried
+ * Draws the details of the local player's own object: salary or income, uncollected income and market share, carried
  * money.
+ *
+ * Split from: drawSelectionInfo (sub_40a997).
  */
 function drawOwnObjectDetails(localPlayer: CLocalPlayer | 0, selected: CMapObject) {
   let textBuf: string;
@@ -222,7 +232,11 @@ function drawOwnObjectDetails(localPlayer: CLocalPlayer | 0, selected: CMapObjec
   }
 }
 
-/** drawSelectionInfo: another player's object, once seen: its owner. */
+/**
+ * Draws the owner of another player's object, once seen.
+ *
+ * Split from: drawSelectionInfo (sub_40a997).
+ */
 function drawOwnerLine(screen: CGameScreen, selected: CMapObject) {
   let textBuf: string;
   const owner = selected.getOwner();
@@ -237,7 +251,11 @@ function drawOwnerLine(screen: CGameScreen, selected: CMapObject) {
   }
 }
 
-/** drawSelectionInfo: the progress bar of the command running in the local player's own business (not a recruit). */
+/**
+ * Draws the progress bar of the command running in the local player's own business (not a recruit).
+ *
+ * Split from: drawSelectionInfo (sub_40a997).
+ */
 function drawCommandProgress(screen: CGameScreen, backBuf: Surface, selected: CMapObject) {
   if (selected.getKind() !== KIND.BUSINESS) {
     return;

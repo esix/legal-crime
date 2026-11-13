@@ -352,7 +352,11 @@ function objectDrawPoint(screen: CGameScreen, object: CMapObject, mobileDy: numb
   return { x: (drawX + dx) | 0, y: (drawY + dy) | 0 };
 }
 
-/** drawMapView, part 1: the visible map blocks, walking the cells diagonally from the top right. */
+/**
+ * Draws the visible map blocks, walking the cells diagonally from the top right.
+ *
+ * Split from: drawMapView (sub_40b914), part 1.
+ */
 function drawMapCells(screen: CGameScreen) {
   let stepX = 0;
   const viewTopY = screen.scrollY;
@@ -396,7 +400,11 @@ function drawMapCells(screen: CGameScreen) {
   }
 }
 
-/** drawMapView, part 2: the markers of the selected objects. */
+/**
+ * Draws the markers of the selected objects.
+ *
+ * Split from: drawMapView (sub_40b914), part 2.
+ */
 function drawSelectionMarkers(screen: CGameScreen) {
   const selList = screen.selectionList;
   for (let selected = selList.seek(LIST_OP.FIRST, 0); selected !== 0; selected = selList.seek(LIST_OP.NEXT, 0)) {
@@ -405,7 +413,11 @@ function drawSelectionMarkers(screen: CGameScreen) {
   }
 }
 
-/** drawMapView, part 3: one frame of the animation on the order's target, until it has played once. */
+/**
+ * Draws one frame of the animation on the order's target, until it has played once.
+ *
+ * Split from: drawMapView (sub_40b914), part 3.
+ */
 function drawOrderTargetMarker(screen: CGameScreen) {
   const marked = screen.markedObject;
   if (marked !== 0) {
@@ -419,7 +431,11 @@ function drawOrderTargetMarker(screen: CGameScreen) {
   }
 }
 
-/** drawMapView, part 4: the selected group's number above each of its objects that is well inside the view. */
+/**
+ * Draws the selected group's number above each of its objects that is well inside the view.
+ *
+ * Split from: drawMapView (sub_40b914), part 4.
+ */
 function drawGroupNumbers(screen: CGameScreen) {
   const groupNum = screen.selectedGroupNumber;
   if (groupNum >= 0) {
@@ -439,7 +455,11 @@ function drawGroupNumbers(screen: CGameScreen) {
   }
 }
 
-/** drawMapView, part 5: the rubber-band rectangle while it is dragged. */
+/**
+ * Draws the rubber-band rectangle while it is dragged.
+ *
+ * Split from: drawMapView (sub_40b914), part 5.
+ */
 function drawRubberBand(screen: CGameScreen, backBuf: Surface) {
   if (screen.rubberBandState === 2) {
     let left, top, right, bottom;

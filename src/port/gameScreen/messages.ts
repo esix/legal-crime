@@ -177,7 +177,11 @@ export function drawMessagesAndTooltips(screen: CGameScreen) {
   }
 }
 
-/** drawMessagesAndTooltips, part 1: the message log, one line per message, coloured by message kind. */
+/**
+ * Draws the message log, one line per message, coloured by message kind.
+ *
+ * Split from: drawMessagesAndTooltips (sub_40c2c2), part 1.
+ */
 function drawMessageLog(screen: CGameScreen) {
   let lineY = HUD.menuButton.bottom;
   const msgLog = screen.messageLog;
@@ -206,10 +210,12 @@ function drawMessageLog(screen: CGameScreen) {
 }
 
 /**
- * drawMessagesAndTooltips, part 2: the hover text under the cursor.
+ * Draws the hover text under the cursor.
  *
  * Above the HUD (y < 380) it is the label of the map object under the cursor; over the HUD, unless a HUD button shows
  * its tooltip, the budget slider texts.
+ *
+ * Split from: drawMessagesAndTooltips (sub_40c2c2), part 2.
  */
 function drawHoverText(screen: CGameScreen, cursor: Point) {
   if (cursor.y < 380) {
@@ -346,7 +352,11 @@ function drawBudgetSliderTexts(screen: CGameScreen, cursor: Point) {
   }
 }
 
-/** drawMessagesAndTooltips, part 3: the prompt of the open chat entry ("Message:", or the mode's key). */
+/**
+ * Draws the prompt of the open chat entry ("Message:", or the mode's key).
+ *
+ * Split from: drawMessagesAndTooltips (sub_40c2c2), part 3.
+ */
 function drawTextEntryPrompt(screen: CGameScreen) {
   let textBuf: string;
   if (screen.textEntryWidget !== 0) {
@@ -365,7 +375,11 @@ function drawTextEntryPrompt(screen: CGameScreen) {
   }
 }
 
-/** drawMessagesAndTooltips, part 4: one message icon per log line. */
+/**
+ * Draws one message icon per log line.
+ *
+ * Split from: drawMessagesAndTooltips (sub_40c2c2), part 4.
+ */
 function drawMessageIcons(screen: CGameScreen, backBuf: Surface) {
   let iconY = HUD.menuButton.bottom;
   const iconRect = new Rect();
