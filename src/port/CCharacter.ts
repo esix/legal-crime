@@ -210,6 +210,8 @@ export class CCharacter extends CMobileObject {
     shotEffectFrame = 0;                         // +0xf4 SHOT_EFFECT
     aiControlDisabled = 0;                       // +0xf8 int16
 
+    // ---- Construction and timer events ----
+
     // Original: sub_42a150 at 0x42a150
     /** Constructor (CCharacter). */
     initCharacter(world: CWorld, host: CRoad, type: number, player: CPlayer): this {
@@ -301,6 +303,21 @@ export class CCharacter extends CMobileObject {
       }
     }
 
+    // Original: sub_42a8c0 at 0x42a8c0
+    /**
+     * Cancels the current command.
+     *
+     * The original calls CGameObject's version (sub_414f55) directly and so skips CMapObject.onRemovedFromWorld:
+     * removing a selected unit sends no NOTIFY.SELECTION_REMOVED. Do not turn this into super.onRemovedFromWorld().
+     */
+    onRemovedFromWorld() {
+      CGameObject.prototype.onRemovedFromWorld.call(this);
+      const command = this.currentCommand;
+      if (command !== 0) {
+        command.cancelCommand();
+      }
+    }
+
     // Original: sub_42a535 at 0x42a535
     /**
      * Timer events (16-bit code): CHARACTER_EVENT.PAY_SALARY pays the daily salary and heals (paySalaryAndHeal),
@@ -346,6 +363,59 @@ export class CCharacter extends CMobileObject {
       }
       return 1;
     }
+
+    // Original: sub_42ece0 at 0x42ece0
+    /**
+     * Returns 1 if the unit may be deleted, 0 if it is inactive.
+     *
+     * An inactive unit (markForRemoval) is never deleted: its HP is set to 0 and the delete queue, which asks this
+     * after removing the entry, drops it.
+     */
+    canBeDeleted(): 0 | 1 {
+      if (this.isActive !== 0) {
+        return 1;
+      }
+      this.hitPoints = 0;
+      return 0;
+    }
+
+    // Original: sub_42fbc0 at 0x42fbc0
+    /** Clears isActive (a retiring collector): the delete queue then drops the unit without deleting it. */
+    markForRemoval() {
+      this.isActive = 0;
+    }
+
+    // ---- Identity ----
+
+    // Original: sub_42f9f0 at 0x42f9f0
+    getKind(): number {
+      return KIND.CHARACTER;
+    }
+
+    // Original: sub_42fac0 at 0x42fac0
+    /** Returns the unit type index into the unit stats table. */
+    getUnitType() {
+      return this.unitType;
+    }
+
+    // Original: sub_42fa00 at 0x42fa00
+    /** Returns the unit's own name. */
+    getTypeName(): string | 0 {
+      return this.unitName;
+    }
+
+    // Original: sub_42f9c0 at 0x42f9c0
+    /** Sets the unit's name (up to 100 chars). */
+    setUnitName(name: string | 0) {
+      this.unitName = cString(name).slice(0, 100);         // strncpy into char[0x64]
+    }
+
+    // Original: sub_42fa20 at 0x42fa20
+    getFootprintSize() {
+      return 0;
+    }
+
+    // ---- Salary and carried money ----
 
     /** Schedules CHARACTER_EVENT.PAY_SALARY a day (a seventh of a week) from now. */
     private scheduleNextSalary() {
@@ -404,30 +474,37 @@ export class CCharacter extends CMobileObject {
       super.adjustHitPoints(healAmount, 0);
     }
 
-    // Original: sub_42a890 at 0x42a890
-    /** Sets the current command and clears unusedB4; a non-zero command also clears orderTarget. */
-    setCurrentCommand(command: CUnitOrderCommand | 0) {
-      this.currentCommand = command;
-      this.unusedB4 = 0;
-      if (this.currentCommand !== 0) {
-        this.orderTarget = 0;
-      }
+    // Original: sub_42fa80 at 0x42fa80
+    /** Returns the unit's salary. */
+    getSalary() {
+      return this.salary;
     }
 
-    // Original: sub_42a8c0 at 0x42a8c0
-    /**
-     * Cancels the current command.
-     *
-     * The original calls CGameObject's version (sub_414f55) directly and so skips CMapObject.onRemovedFromWorld:
-     * removing a selected unit sends no NOTIFY.SELECTION_REMOVED. Do not turn this into super.onRemovedFromWorld().
-     */
-    onRemovedFromWorld() {
-      CGameObject.prototype.onRemovedFromWorld.call(this);
-      const command = this.currentCommand;
-      if (command !== 0) {
-        command.cancelCommand();
-      }
+    // Original: sub_42faa0 at 0x42faa0
+    /** Sets the unit's salary. */
+    setSalary(salary: number) {
+      this.salary = salary | 0;
     }
+
+    // Original: sub_42fb60 at 0x42fb60
+    /** Returns money the unit is carrying. */
+    getCarriedMoney() {
+      return this.carriedMoney;
+    }
+
+    // Original: sub_42fb80 at 0x42fb80
+    /** Adds amount to the carried money. */
+    addCarriedMoney(amount: number) {
+      this.carriedMoney = (this.carriedMoney + amount) | 0;
+    }
+
+    // Original: sub_42fba0 at 0x42fba0
+    /** Resets carried money to zero. */
+    clearCarriedMoney() {
+      this.carriedMoney = 0;
+    }
+
+    // ---- Movement ----
 
     // Original: sub_42a9d0 at 0x42a9d0
     /** Starts one step in a DIRECTION (16-bit); returns the step duration. */
@@ -465,174 +542,10 @@ export class CCharacter extends CMobileObject {
       return UNIT_TYPES[this.unitType].stepDuration;
     }
 
+    // ---- Vision and stealth ----
+
     /** Periodic vision and target scan (character/perception.ts). */
     scanSurroundings() { perception.scanSurroundings(this); }
-
-    // Original: sub_42b3c0 at 0x42b3c0
-    /**
-     * Returns 1 if the unit can be seen: not hidden by a disguise or, for a hit man, by not having fired recently.
-     *
-     * A disguised unit is visible only within RECENT_SHOT_HOURS of its last shot; a UNIT_TYPE.HITMAN is always
-     * treated that way. (The original takes an observer argument that it never reads.)
-     */
-    isRevealed(): 0 | 1 {
-      if (this.unitType === UNIT_TYPE.HITMAN) {
-        // fired within the last RECENT_SHOT_HOURS
-        const now = this.world.getGameTimeValue();
-        const windowEnd = recentShotWindowEnd(this) >>> 0;
-        if (!isUnsignedGreater(windowEnd, now)) {
-          return 0;
-        }
-        return 1;
-      }
-      const now = this.world.getGameTimeValue();
-      const disguiseEnd = disguiseEndTime(this);
-      if ((now | 0) >= disguiseEnd) {
-        return 1;                           // no disguise running
-      }
-      const windowEnd = recentShotWindowEnd(this);
-      // fired within the last RECENT_SHOT_HOURS (the original reads the time again here)
-      if (uge(windowEnd, this.world.getGameTimeValue())) {
-        return 1;
-      }
-      return 0;
-    }
-
-    // Original: sub_42b6f0 at 0x42b6f0
-    /** Returns 1 if another object in the cell is in combat (isInCombat). */
-    isCombatInCell(cellObject: CStaticObject): 0 | 1 {
-      const list = cellObject.getOccupantList();
-      let unit = list.seek(LIST_OP.FIRST, 0);
-      if (unit === 0) {
-        return 0;
-      }
-      while (unit !== 0) {
-        if (unit !== this && unit.isInCombat()) {
-          return 1;
-        }
-        unit = list.seek(LIST_OP.NEXT, 0);
-      }
-      return 0;
-    }
-
-    /** Returns 1 if the target is in the vision mask, within the type's range and alive (character/combat.ts). */
-    isTargetInRange(target: CMapObject | 0): 0 | 1 { return combat.isTargetInRange(this, target); }
-
-    /** Death: sound, carried money to the killer's owner, the death animation (character/combat.ts). */
-    onDestroyed(killer: CMapObject | 0): void { combat.onDestroyed(this, killer); }
-
-    // Original: sub_42bbb0 at 0x42bbb0
-    /**
-     * Ticks between shots: 1 if fire rate >= 1, else 1/fireRate.
-     *
-     * f = UNIT_TYPES[type].fireRate (float32): returns 1 if 1.0 <= f, else 1.0 / f truncated to uint16.
-     */
-    getFireInterval() {
-      if (1 <= UNIT_TYPES[this.unitType].fireRate) {
-        return 1;
-      }
-      return crtFtoUint16(div(fromInt32(1), fromDouble(UNIT_TYPES[this.unitType].fireRate)));
-    }
-
-    /** Takes damage or healing, resets the attack counters, records the hit time (character/combat.ts). */
-    adjustHitPoints(delta: number, source: CMapObject | 0) { combat.adjustHitPoints(this, delta, source); }
-
-    // Original: sub_42bcf7 at 0x42bcf7
-    /** Returns per-type game-time delay between shots (UNIT_TYPES[type].reloadTime). */
-    getReloadTime() {
-      return UNIT_TYPES[this.unitType].reloadTime;
-    }
-
-    /** Paces the attack, fires through CMapObject.attack when ready, faces the target (character/combat.ts). */
-    attack(target: CMapObject): void { combat.attack(this, target); }
-
-    /** Runs a HUD command that needs no target cell (character/commands.ts). */
-    issueHudCommand(commandId: number) { commands.issueHudCommand(this, commandId); }
-
-    /** Returns 1 if the cell holds an HQ, business or unit of another owner, allied or not (character/commands.ts). */
-    isEnemyAt(pos: PackedPos): 0 | 1 { return commands.isEnemyAt(this, pos); }
-
-    /** Runs an armed HUD command at a map cell (character/commands.ts). */
-    issueHudCommandAtCell(commandId: number, cellPos: PackedPos) { commands.issueHudCommandAtCell(this, commandId, cellPos); }
-
-    /** A UNIT_COMMAND a player sends this unit: stand ground, disguise, arrest, buy (character/commands.ts). */
-    onObjectAction(commandId: number, sender: CPlayer | 0) { commands.onObjectAction(this, commandId, sender); }
-
-    /**
-     * The default order on a clicked object; the modifier picks the forced one (character/commands.ts, which also
-     * says why a car ignores most of these orders).
-     */
-    issueOrderOnTarget(target: CMapObject, modifier: number) { commands.issueOrderOnTarget(this, target, modifier); }
-
-    // Original: sub_42c868 at 0x42c868
-    /** Returns UNIT_TYPES[type].fireRate (float32) truncated to uint16. */
-    getShotsPerAttack() {
-      return crtFtoUint16Of(UNIT_TYPES[this.unitType].fireRate);
-    }
-
-    /** Minimum damage against the target; a hit man's fixed value after a recent shot (character/combat.ts). */
-    getMinDamage(target: CMapObject) { return combat.getMinDamage(this, target); }
-
-    /** Maximum damage against the target; a hit man's fixed value after a recent shot (character/combat.ts). */
-    getMaxDamage(target: CMapObject) { return combat.getMaxDamage(this, target); }
-
-    // Original: sub_42ca30 at 0x42ca30
-    /**
-     * Returns the unit type's hitChance.
-     *
-     * distance is never read. Shooting from a car scales the value by 0.2.
-     */
-    getHitChance(distance: number) {
-      const host = this.getHostObject();
-      if (host.getKind() === KIND.CHARACTER) {
-        const hitChance = UNIT_TYPES[this.unitType].hitChance;
-        return crtFtoUint16(mul(fromInt32(hitChance), fromDouble(CAR_HIT_CHANCE_FACTOR)));
-      }
-      return UNIT_TYPES[this.unitType].hitChance;
-    }
-
-    // Original: sub_42ca90 at 0x42ca90
-    getMaxHitPoints() {
-      return UNIT_TYPES[this.unitType].maxHitPoints;
-    }
-
-    // Original: sub_42cab0 at 0x42cab0
-    getAttackRadius() {
-      return UNIT_TYPES[this.unitType].attackRadius;
-    }
-
-    // Original: sub_42cad0 at 0x42cad0
-    getScatterChance() {
-      return UNIT_TYPES[this.unitType].scatterChance;
-    }
-
-    /** Returns 1 if the given command id may be executed by this unit now (character/commands.ts). */
-    canExecuteCommand(commandId: number): 0 | 1 { return commands.canExecuteCommand(this, commandId); }
-
-    /** Returns 1 if the command panel shows the button for this command id (character/commands.ts). */
-    hasCommandButton(commandId: number): 0 | 1 { return commands.hasCommandButton(this, commandId); }
-
-    // Original: sub_42ced7 at 0x42ced7
-    /** Returns 1 if the exposure time is the INFORMANT_EXPOSED_TIME sentinel. */
-    isInformant(): 0 | 1 {
-      if (this.exposedTime === INFORMANT_EXPOSED_TIME) return 1;
-      return 0;
-    }
-
-    /** Plays the unit's voice for a SOUND_EVENT (character/commands.ts). */
-    playEventSound(eventId: number) { commands.playEventSound(this, eventId); }
-
-    /** Fills the HUD buttons and portrait of the info panel for this unit (character/commands.ts). */
-    drawInfoPanel(surface: CTileSet, shiftHeld: number) { commands.drawInfoPanel(this, surface, shiftHeld); }
-
-    /** Fills the HUD buttons of the group panel for this unit (character/commands.ts). */
-    drawGroupPanel(surface: CTileSet, shiftHeld: number) { commands.drawGroupPanel(this, surface, shiftHeld); }
-
-    /** Returns 1 if the HUD command needs a target cell (see CMapObject.needsTargetCell) (character/commands.ts). */
-    needsTargetCell(commandId: number): 0 | 1 { return commands.needsTargetCell(this, commandId); }
-
-    /** Sprite index for the current state (character/sprites.ts). */
-    getSpriteId() { return sprites.getSpriteId(this); }
 
     // Original: sub_42e385 at 0x42e385
     /**
@@ -677,6 +590,157 @@ export class CCharacter extends CMobileObject {
       return UNIT_TYPES[this.unitType].visionRadius;
     }
 
+    // Original: sub_42b3c0 at 0x42b3c0
+    /**
+     * Returns 1 if the unit can be seen: not hidden by a disguise or, for a hit man, by not having fired recently.
+     *
+     * A disguised unit is visible only within RECENT_SHOT_HOURS of its last shot; a UNIT_TYPE.HITMAN is always
+     * treated that way. (The original takes an observer argument that it never reads.)
+     */
+    isRevealed(): 0 | 1 {
+      if (this.unitType === UNIT_TYPE.HITMAN) {
+        // fired within the last RECENT_SHOT_HOURS
+        const now = this.world.getGameTimeValue();
+        const windowEnd = recentShotWindowEnd(this) >>> 0;
+        if (!isUnsignedGreater(windowEnd, now)) {
+          return 0;
+        }
+        return 1;
+      }
+      const now = this.world.getGameTimeValue();
+      const disguiseEnd = disguiseEndTime(this);
+      if ((now | 0) >= disguiseEnd) {
+        return 1;                           // no disguise running
+      }
+      const windowEnd = recentShotWindowEnd(this);
+      // fired within the last RECENT_SHOT_HOURS (the original reads the time again here)
+      if (uge(windowEnd, this.world.getGameTimeValue())) {
+        return 1;
+      }
+      return 0;
+    }
+
+    // Original: sub_42ec08 at 0x42ec08
+    /** Returns 1 if disguised within the last DISGUISE_HOURS and not fired within the last RECENT_SHOT_HOURS. */
+    isDisguised(): 0 | 1 {
+      const now = this.world.getGameTimeValue();
+      const disguiseEnd = disguiseEndTime(this);
+      if ((now | 0) >= disguiseEnd) {          // a signed compare in the original
+        return 0;
+      }
+      const readyTime = addGameTime(this.lastShotTime.value, Math.imul(getMinutesPerHour(), RECENT_SHOT_HOURS) >>> 0);
+      return ult(readyTime, this.world.getGameTimeValue()) ? 1 : 0;
+    }
+
+    // Original: sub_42ec88 at 0x42ec88
+    /** Returns 1 while now < exposure time + SEEN_VISIBLE_MINUTES (61), i.e. location revealed. */
+    isExposed(): 0 | 1 {
+      const now = this.world.getGameTimeValue();
+      const deadline = (this.exposedTime + SEEN_VISIBLE_MINUTES) | 0;
+      if (now < deadline) {
+        return 1;
+      }
+      return 0;
+    }
+
+    // Original: sub_42ecc2 at 0x42ecc2
+    /** Sets the exposure timestamp; INFORMANT_EXPOSED_TIME marks a permanent informant. */
+    setExposedTime(time: number) {
+      this.exposedTime = time | 0;
+    }
+
+    // Original: sub_42ced7 at 0x42ced7
+    /** Returns 1 if the exposure time is the INFORMANT_EXPOSED_TIME sentinel. */
+    isInformant(): 0 | 1 {
+      if (this.exposedTime === INFORMANT_EXPOSED_TIME) return 1;
+      return 0;
+    }
+
+    // ---- Combat ----
+
+    /** Paces the attack, fires through CMapObject.attack when ready, faces the target (character/combat.ts). */
+    attack(target: CMapObject): void { combat.attack(this, target); }
+
+    // Original: sub_42bbb0 at 0x42bbb0
+    /**
+     * Ticks between shots: 1 if fire rate >= 1, else 1/fireRate.
+     *
+     * f = UNIT_TYPES[type].fireRate (float32): returns 1 if 1.0 <= f, else 1.0 / f truncated to uint16.
+     */
+    getFireInterval() {
+      if (1 <= UNIT_TYPES[this.unitType].fireRate) {
+        return 1;
+      }
+      return crtFtoUint16(div(fromInt32(1), fromDouble(UNIT_TYPES[this.unitType].fireRate)));
+    }
+
+    // Original: sub_42bcf7 at 0x42bcf7
+    /** Returns per-type game-time delay between shots (UNIT_TYPES[type].reloadTime). */
+    getReloadTime() {
+      return UNIT_TYPES[this.unitType].reloadTime;
+    }
+
+    // Original: sub_42e4f3 at 0x42e4f3
+    /** Per-type flag (UNIT_TYPES[type].canFireFromCar); gates attacking while riding in a car. */
+    canFireFromCar() {
+      return UNIT_TYPES[this.unitType].canFireFromCar;
+    }
+
+    /** Returns 1 if the target is in the vision mask, within the type's range and alive (character/combat.ts). */
+    isTargetInRange(target: CMapObject | 0): 0 | 1 { return combat.isTargetInRange(this, target); }
+
+    // Original: sub_42c868 at 0x42c868
+    /** Returns UNIT_TYPES[type].fireRate (float32) truncated to uint16. */
+    getShotsPerAttack() {
+      return crtFtoUint16Of(UNIT_TYPES[this.unitType].fireRate);
+    }
+
+    /** Minimum damage against the target; a hit man's fixed value after a recent shot (character/combat.ts). */
+    getMinDamage(target: CMapObject) { return combat.getMinDamage(this, target); }
+
+    /** Maximum damage against the target; a hit man's fixed value after a recent shot (character/combat.ts). */
+    getMaxDamage(target: CMapObject) { return combat.getMaxDamage(this, target); }
+
+    // Original: sub_42ca30 at 0x42ca30
+    /**
+     * Returns the unit type's hitChance.
+     *
+     * distance is never read. Shooting from a car scales the value by 0.2.
+     */
+    getHitChance(distance: number) {
+      const host = this.getHostObject();
+      if (host.getKind() === KIND.CHARACTER) {
+        const hitChance = UNIT_TYPES[this.unitType].hitChance;
+        return crtFtoUint16(mul(fromInt32(hitChance), fromDouble(CAR_HIT_CHANCE_FACTOR)));
+      }
+      return UNIT_TYPES[this.unitType].hitChance;
+    }
+
+    // Original: sub_42cab0 at 0x42cab0
+    getAttackRadius() {
+      return UNIT_TYPES[this.unitType].attackRadius;
+    }
+
+    // Original: sub_42cad0 at 0x42cad0
+    getScatterChance() {
+      return UNIT_TYPES[this.unitType].scatterChance;
+    }
+
+    // Original: sub_42ca90 at 0x42ca90
+    getMaxHitPoints() {
+      return UNIT_TYPES[this.unitType].maxHitPoints;
+    }
+
+    // Original: sub_42fb20 at 0x42fb20
+    /** Sets current hit points (16-bit). */
+    setCurrentHp(hp: number) {
+      const value = hp & 0xffff;
+      this.hitPoints = value;
+    }
+
+    /** Takes damage or healing, resets the attack counters, records the hit time (character/combat.ts). */
+    adjustHitPoints(delta: number, source: CMapObject | 0) { combat.adjustHitPoints(this, delta, source); }
+
     // Original: sub_42e454 at 0x42e454
     /**
      * Returns 1 while attacking (actionState 5..8) or when the last hit is no older than one game hour
@@ -696,14 +760,164 @@ export class CCharacter extends CMobileObject {
       return 1;
     }
 
+    // Original: sub_42b6f0 at 0x42b6f0
+    /** Returns 1 if another object in the cell is in combat (isInCombat). */
+    isCombatInCell(cellObject: CStaticObject): 0 | 1 {
+      const list = cellObject.getOccupantList();
+      let unit = list.seek(LIST_OP.FIRST, 0);
+      if (unit === 0) {
+        return 0;
+      }
+      while (unit !== 0) {
+        if (unit !== this && unit.isInCombat()) {
+          return 1;
+        }
+        unit = list.seek(LIST_OP.NEXT, 0);
+      }
+      return 0;
+    }
+
+    /** Death: sound, carried money to the killer's owner, the death animation (character/combat.ts). */
+    onDestroyed(killer: CMapObject | 0): void { combat.onDestroyed(this, killer); }
+
     /** Zeroes HP, cancels the command, posts NOTIFY.UNIT_REMOVED, leaves the world (character/combat.ts). */
     arrest() { combat.arrest(this); }
 
-    // Original: sub_42e4f3 at 0x42e4f3
-    /** Per-type flag (UNIT_TYPES[type].canFireFromCar); gates attacking while riding in a car. */
-    canFireFromCar() {
-      return UNIT_TYPES[this.unitType].canFireFromCar;
+    /**
+     * Arrests the unit (arrest): the vtable slot +0x1a0, which CCharacter fills with arrest.
+     *
+     * CCop.arrestTarget calls it through the slot with a stray argument, which arrest never reads. No cop is ever
+     * created (see CPoliceStation), so this never runs.
+     */
+    arrestSlot(unusedArg: number) {
+      this.arrest();
     }
+
+    // ---- Orders and HUD commands ----
+
+    // Original: sub_42a890 at 0x42a890
+    /** Sets the current command and clears unusedB4; a non-zero command also clears orderTarget. */
+    setCurrentCommand(command: CUnitOrderCommand | 0) {
+      this.currentCommand = command;
+      this.unusedB4 = 0;
+      if (this.currentCommand !== 0) {
+        this.orderTarget = 0;
+      }
+    }
+
+    // Original: sub_42fa30 at 0x42fa30
+    getCurrentCommand() {
+      return this.currentCommand;
+    }
+
+    // Original: sub_42fae0 at 0x42fae0
+    /** Sets the behaviour/order mode used by the vision/target scan. */
+    setOrderMode(mode: number) {
+      this.orderMode = mode | 0;
+    }
+
+    // Original: sub_42fb00 at 0x42fb00
+    /** Sets the order/attack target object. */
+    setOrderTarget(target: CMapObject | 0) {
+      this.orderTarget = target;
+    }
+
+    // Original: sub_42fbe0 at 0x42fbe0
+    /** Sets aiControlDisabled (scenario flag; nonzero makes AI skip ordering this unit). */
+    setAiControlDisabled(disabled: number) {
+      const value = disabled & 0xffff;
+      this.aiControlDisabled = int16(value);
+    }
+
+    // Original: sub_42fc00 at 0x42fc00
+    /** Returns aiControlDisabled; AI gives no orders to units with it set. */
+    isAiControlDisabled() {
+      // Divergence: the upper 16 bits of the original's result are garbage here; the port returns the int16 field
+      // value.
+      return this.aiControlDisabled;
+    }
+
+    /** Runs a HUD command that needs no target cell (character/commands.ts). */
+    issueHudCommand(commandId: number) { commands.issueHudCommand(this, commandId); }
+
+    /** Returns 1 if the cell holds an HQ, business or unit of another owner, allied or not (character/commands.ts). */
+    isEnemyAt(pos: PackedPos): 0 | 1 { return commands.isEnemyAt(this, pos); }
+
+    /** Runs an armed HUD command at a map cell (character/commands.ts). */
+    issueHudCommandAtCell(commandId: number, cellPos: PackedPos) { commands.issueHudCommandAtCell(this, commandId, cellPos); }
+
+    /** A UNIT_COMMAND a player sends this unit: stand ground, disguise, arrest, buy (character/commands.ts). */
+    onObjectAction(commandId: number, sender: CPlayer | 0) { commands.onObjectAction(this, commandId, sender); }
+
+    /**
+     * The default order on a clicked object; the modifier picks the forced one (character/commands.ts, which also
+     * says why a car ignores most of these orders).
+     */
+    issueOrderOnTarget(target: CMapObject, modifier: number) { commands.issueOrderOnTarget(this, target, modifier); }
+
+    /** Returns 1 if the given command id may be executed by this unit now (character/commands.ts). */
+    canExecuteCommand(commandId: number): 0 | 1 { return commands.canExecuteCommand(this, commandId); }
+
+    /** Returns 1 if the command panel shows the button for this command id (character/commands.ts). */
+    hasCommandButton(commandId: number): 0 | 1 { return commands.hasCommandButton(this, commandId); }
+
+    /** Returns 1 if the HUD command needs a target cell (see CMapObject.needsTargetCell) (character/commands.ts). */
+    needsTargetCell(commandId: number): 0 | 1 { return commands.needsTargetCell(this, commandId); }
+
+    /** Plays the unit's voice for a SOUND_EVENT (character/commands.ts). */
+    playEventSound(eventId: number) { commands.playEventSound(this, eventId); }
+
+    // ---- Info panel ----
+
+    /** Fills the HUD buttons and portrait of the info panel for this unit (character/commands.ts). */
+    drawInfoPanel(surface: CTileSet, shiftHeld: number) { commands.drawInfoPanel(this, surface, shiftHeld); }
+
+    /** Fills the HUD buttons of the group panel for this unit (character/commands.ts). */
+    drawGroupPanel(surface: CTileSet, shiftHeld: number) { commands.drawGroupPanel(this, surface, shiftHeld); }
+
+    // Original: sub_42eb70 at 0x42eb70
+    /** Portrait sprite per unit type (a jump table in the original); types 6, 10 and unknown ones use getSpriteId(). */
+    getPortraitSprite() {
+      const portrait = forType(PORTRAIT_SPRITES, this.unitType);
+      if (portrait === USE_SPRITE_ID) {
+        return this.getSpriteId();
+      }
+      return portrait;
+    }
+
+    // ---- Drawing and animation ----
+
+    /** Sprite index for the current state (character/sprites.ts). */
+    getSpriteId() { return sprites.getSpriteId(this); }
+
+    // Original: sub_42e610 at 0x42e610
+    /**
+     * Animation class of the current state (ANIMATION_KIND): WALKING (or any other state with a command),
+     * ATTACKING, STANDING (or any other state without a command), DYING.
+     */
+    getAnimationKind() {
+      // (A jump table for states 0..8 in the original.)
+      const state = this.actionState;
+      if (state === ACTION_STATE.STANDING) {
+        return ANIMATION_KIND.STANDING;
+      }
+      if (state >= ACTION_STATE.WALK_Y_MINUS && state <= ACTION_STATE.WALK_X_MINUS) {
+        return ANIMATION_KIND.WALKING;
+      }
+      if (state >= ACTION_STATE.ATTACK_Y_MINUS && state <= ACTION_STATE.ATTACK_X_MINUS) {
+        return ANIMATION_KIND.ATTACKING;
+      }
+      if (state >= ACTION_STATE.DYING_FIRST && state < ACTION_STATE.GONE) {
+        return ANIMATION_KIND.DYING;
+      }
+      return this.currentCommand !== 0 ? ANIMATION_KIND.WALKING : ANIMATION_KIND.STANDING;
+    }
+
+    /** Animation tick (character/animation.ts). */
+    advanceAnimation(tileSet: CTileSet, force: number): void { animation.advanceAnimation(this, tileSet, force); }
+
+    /** Draws the unit at (drawX, drawY) (character/animation.ts). */
+    drawMobile(tileSet: CTileSet, drawX: number, drawY: number, animate: number) { animation.drawMobile(this, tileSet, drawX, drawY, animate); }
 
     // Original: sub_42e511 at 0x42e511
     /**
@@ -760,202 +974,6 @@ export class CCharacter extends CMobileObject {
     // Original: sub_42e600 at 0x42e600
     getPickHeight() {
       return 30;
-    }
-
-    // Original: sub_42e610 at 0x42e610
-    /**
-     * Animation class of the current state (ANIMATION_KIND): WALKING (or any other state with a command),
-     * ATTACKING, STANDING (or any other state without a command), DYING.
-     */
-    getAnimationKind() {
-      // (A jump table for states 0..8 in the original.)
-      const state = this.actionState;
-      if (state === ACTION_STATE.STANDING) {
-        return ANIMATION_KIND.STANDING;
-      }
-      if (state >= ACTION_STATE.WALK_Y_MINUS && state <= ACTION_STATE.WALK_X_MINUS) {
-        return ANIMATION_KIND.WALKING;
-      }
-      if (state >= ACTION_STATE.ATTACK_Y_MINUS && state <= ACTION_STATE.ATTACK_X_MINUS) {
-        return ANIMATION_KIND.ATTACKING;
-      }
-      if (state >= ACTION_STATE.DYING_FIRST && state < ACTION_STATE.GONE) {
-        return ANIMATION_KIND.DYING;
-      }
-      return this.currentCommand !== 0 ? ANIMATION_KIND.WALKING : ANIMATION_KIND.STANDING;
-    }
-
-    /** Animation tick (character/animation.ts). */
-    advanceAnimation(tileSet: CTileSet, force: number): void { animation.advanceAnimation(this, tileSet, force); }
-
-    /** Draws the unit at (drawX, drawY) (character/animation.ts). */
-    drawMobile(tileSet: CTileSet, drawX: number, drawY: number, animate: number) { animation.drawMobile(this, tileSet, drawX, drawY, animate); }
-
-    // Original: sub_42eb70 at 0x42eb70
-    /** Portrait sprite per unit type (a jump table in the original); types 6, 10 and unknown ones use getSpriteId(). */
-    getPortraitSprite() {
-      const portrait = forType(PORTRAIT_SPRITES, this.unitType);
-      if (portrait === USE_SPRITE_ID) {
-        return this.getSpriteId();
-      }
-      return portrait;
-    }
-
-    // Original: sub_42ec08 at 0x42ec08
-    /** Returns 1 if disguised within the last DISGUISE_HOURS and not fired within the last RECENT_SHOT_HOURS. */
-    isDisguised(): 0 | 1 {
-      const now = this.world.getGameTimeValue();
-      const disguiseEnd = disguiseEndTime(this);
-      if ((now | 0) >= disguiseEnd) {          // a signed compare in the original
-        return 0;
-      }
-      const readyTime = addGameTime(this.lastShotTime.value, Math.imul(getMinutesPerHour(), RECENT_SHOT_HOURS) >>> 0);
-      return ult(readyTime, this.world.getGameTimeValue()) ? 1 : 0;
-    }
-
-    // Original: sub_42ec88 at 0x42ec88
-    /** Returns 1 while now < exposure time + SEEN_VISIBLE_MINUTES (61), i.e. location revealed. */
-    isExposed(): 0 | 1 {
-      const now = this.world.getGameTimeValue();
-      const deadline = (this.exposedTime + SEEN_VISIBLE_MINUTES) | 0;
-      if (now < deadline) {
-        return 1;
-      }
-      return 0;
-    }
-
-    // Original: sub_42ecc2 at 0x42ecc2
-    /** Sets the exposure timestamp; INFORMANT_EXPOSED_TIME marks a permanent informant. */
-    setExposedTime(time: number) {
-      this.exposedTime = time | 0;
-    }
-
-    // Original: sub_42ece0 at 0x42ece0
-    /**
-     * Returns 1 if the unit may be deleted, 0 if it is inactive.
-     *
-     * An inactive unit (markForRemoval) is never deleted: its HP is set to 0 and the delete queue, which asks this
-     * after removing the entry, drops it.
-     */
-    canBeDeleted(): 0 | 1 {
-      if (this.isActive !== 0) {
-        return 1;
-      }
-      this.hitPoints = 0;
-      return 0;
-    }
-
-    // Original: sub_42f9c0 at 0x42f9c0
-    /** Sets the unit's name (up to 100 chars). */
-    setUnitName(name: string | 0) {
-      this.unitName = cString(name).slice(0, 100);         // strncpy into char[0x64]
-    }
-
-    // Original: sub_42f9f0 at 0x42f9f0
-    getKind(): number {
-      return KIND.CHARACTER;
-    }
-
-    // Original: sub_42fa00 at 0x42fa00
-    /** Returns the unit's own name. */
-    getTypeName(): string | 0 {
-      return this.unitName;
-    }
-
-    // Original: sub_42fa20 at 0x42fa20
-    getFootprintSize() {
-      return 0;
-    }
-
-    // Original: sub_42fa30 at 0x42fa30
-    getCurrentCommand() {
-      return this.currentCommand;
-    }
-
-    // Original: sub_42fa80 at 0x42fa80
-    /** Returns the unit's salary. */
-    getSalary() {
-      return this.salary;
-    }
-
-    // Original: sub_42faa0 at 0x42faa0
-    /** Sets the unit's salary. */
-    setSalary(salary: number) {
-      this.salary = salary | 0;
-    }
-
-    // Original: sub_42fac0 at 0x42fac0
-    /** Returns the unit type index into the unit stats table. */
-    getUnitType() {
-      return this.unitType;
-    }
-
-    // Original: sub_42fae0 at 0x42fae0
-    /** Sets the behaviour/order mode used by the vision/target scan. */
-    setOrderMode(mode: number) {
-      this.orderMode = mode | 0;
-    }
-
-    // Original: sub_42fb00 at 0x42fb00
-    /** Sets the order/attack target object. */
-    setOrderTarget(target: CMapObject | 0) {
-      this.orderTarget = target;
-    }
-
-    // Original: sub_42fb20 at 0x42fb20
-    /** Sets current hit points (16-bit). */
-    setCurrentHp(hp: number) {
-      const value = hp & 0xffff;
-      this.hitPoints = value;
-    }
-
-    // Original: sub_42fb60 at 0x42fb60
-    /** Returns money the unit is carrying. */
-    getCarriedMoney() {
-      return this.carriedMoney;
-    }
-
-    // Original: sub_42fb80 at 0x42fb80
-    /** Adds amount to the carried money. */
-    addCarriedMoney(amount: number) {
-      this.carriedMoney = (this.carriedMoney + amount) | 0;
-    }
-
-    // Original: sub_42fba0 at 0x42fba0
-    /** Resets carried money to zero. */
-    clearCarriedMoney() {
-      this.carriedMoney = 0;
-    }
-
-    // Original: sub_42fbc0 at 0x42fbc0
-    /** Clears isActive (a retiring collector): the delete queue then drops the unit without deleting it. */
-    markForRemoval() {
-      this.isActive = 0;
-    }
-
-    // Original: sub_42fbe0 at 0x42fbe0
-    /** Sets aiControlDisabled (scenario flag; nonzero makes AI skip ordering this unit). */
-    setAiControlDisabled(disabled: number) {
-      const value = disabled & 0xffff;
-      this.aiControlDisabled = int16(value);
-    }
-
-    // Original: sub_42fc00 at 0x42fc00
-    /** Returns aiControlDisabled; AI gives no orders to units with it set. */
-    isAiControlDisabled() {
-      // Divergence: the upper 16 bits of the original's result are garbage here; the port returns the int16 field
-      // value.
-      return this.aiControlDisabled;
-    }
-
-    /**
-     * Arrests the unit (arrest): the vtable slot +0x1a0, which CCharacter fills with arrest.
-     *
-     * CCop.arrestTarget calls it through the slot with a stray argument, which arrest never reads. No cop is ever
-     * created (see CPoliceStation), so this never runs.
-     */
-    arrestSlot(unusedArg: number) {
-      this.arrest();
     }
 
 }
