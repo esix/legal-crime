@@ -559,8 +559,8 @@ export class CBusinessBuilding extends CStaticObject {
      * Scales businessType's table income by incomePercent, the condition factor and, for a legal type, the district
      * factor: the income formula of the player/economy.ts header up to the owner's kind multiplier.
      *
-     * Split from: CBusinessBuilding.computeIncomeForType (sub_422af4) and computeIncomeWithoutOwnerBonus (sub_422bc5),
-     * which share this part after their negative-income test.
+     * Split from: CBusinessBuilding.computeIncomeForType (sub_422af4) and computeIncomeWithoutKindMultiplier
+     * (sub_422bc5), which share this part after their negative-income test.
      */
     private scaleTableIncome(businessType: number) {
       const percentShare = div(fromInt32(int16(this.incomePercent)), fromDouble(FULL_INCOME_PERCENT));
@@ -576,7 +576,7 @@ export class CBusinessBuilding extends CStaticObject {
 
     // Original: sub_422bc5 at 0x422bc5
     /** computeIncome without the owner's kind multiplier: the scaled table income (a negative one as it is). */
-    computeIncomeWithoutOwnerBonus() {
+    computeIncomeWithoutKindMultiplier() {
       const baseIncome = BUSINESS_TYPES[this.businessType].income;
       if (baseIncome < 0) {
         return baseIncome;

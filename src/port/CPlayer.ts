@@ -488,7 +488,10 @@ export class CPlayer extends CGameObject {
     }
 
     // Original: sub_432ce0 at 0x432ce0
-    /** Returns the income multiplier for an illegal kind (set by recomputeEconomy in player/economy.ts). */
+    /**
+     * Returns the kind multiplier: the income multiplier of an illegal kind (set by recomputeEconomy,
+     * player/economy.ts).
+     */
     getKindMultiplier(kind: number): number {
       // Divergence: a kind outside the array gives Infinity (fromDouble and toFloat32 of undefined, so not
       // Math.fround); the original reads the memory after the array. The only caller,

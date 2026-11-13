@@ -258,7 +258,7 @@ export abstract class CStaticObject extends CMapObject {
 
     // Original: sub_439370 at 0x439370
     /**
-     * Income of a business-table entry, scaled by condition, district and owner bonuses (0 default).
+     * Income of a business-table entry, scaled by condition, district and the owner's kind multiplier (0 default).
      *
      * Shares its vtable slot with the mobiles' getDrawOffset, which draw() calls on occupants.
      */

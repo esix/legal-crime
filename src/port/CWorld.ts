@@ -153,7 +153,7 @@ export class CWorld {
     isAlliedVictory = 0;                           // +0x4ea
     initError = 0;                                 // +0x4ee
     // The world-wide legalization level (0..3) of each illegal kind, by ILLEGAL_KIND: raised by the HQ's LEGALIZE
-    // commands (CHotelHQ.legalizeNextLevel), read by the income multipliers (player/economy.ts).
+    // commands (CHotelHQ.legalizeNextLevel), read by the kind multipliers (player/economy.ts).
     legalizationLevels = new Int16Array(6);        // +0x4f2 int16[6]
     startingMoney = 0;                             // +0x4fe
     // The sync phase runSchedulerTick last advanced to (-1 before the first)
