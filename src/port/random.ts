@@ -61,7 +61,13 @@ export function randomCoinFlip() {
 }
 
 // Original: sub_43b187 at 0x43b187
-/** Returns rand() modulo the int16 limit. */
+/**
+ * Returns rand() modulo the int16 limit.
+ *
+ * In the original this is a CWorld method: its callers pass a world in ECX (CCityBlock.pickRandomBusinessType passes
+ * its world at 0x4202c9, CWorld.pickFreeStartPosition its this at 0x43beab), and it never reads it. The port makes it a
+ * free function without that argument.
+ */
 export function randomBelow(limit: number) {
     const r = rand();
     const n = int16(limit);

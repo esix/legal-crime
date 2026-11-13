@@ -103,7 +103,11 @@ export class CBusinessBuilding extends CStaticObject {
     }
 
     // Original: sub_420e70 at 0x420e70
-    /** Returns the district multiplier (1.0, 1.25, 1.875). */
+    /**
+     * Returns the district multiplier (1.0, 1.25, 1.875).
+     *
+     * The original stores the factor through a float* argument and returns that pointer; the port returns the value.
+     */
     getDistrictIncomeFactor(): number {
       const blk = this.parentBlock as CCityBlock;
       const districtClass = blk.getDistrictClass();
@@ -600,6 +604,9 @@ export class CBusinessBuilding extends CStaticObject {
      * Returns the HP-ratio income multiplier.
      *
      * 1.0 at full HP, 0.0 at or below 75% of max HP, else (hp - 0.75 * maxHp) / (0.25 * maxHp).
+     *
+     * The original stores the factor (a float32) through a float* argument and returns that pointer; the port returns
+     * the value.
      */
     getConditionIncomeFactor(): number {
       let maxHp = this.getMaxHitPoints();
