@@ -36,10 +36,11 @@ function zoneIndexOf(x: number): number {
 }
 
 /**
- * A dragged icon's top-left (x, y) clamped into the zone that x falls in: y to the zone rows (the same for every zone),
+ * Clamps a dragged icon's top-left (x, y) into the zone that x falls in: y to the zone rows (the same for every zone),
  * x to [zone.left + 22, zone.right - 52], as 16-bit values.
  *
- * (The original has one copy per zone in handleMouseUp and handleMouseMove.)
+ * Split from: CMessageSendWindow.handleMouseUp (sub_45d840) and handleMouseMove (sub_45da20), which each have one copy
+ * per zone.
  */
 function clampIconIntoZone(x: number, y: number): { x: number; y: number } {
   const zone = ZONES[zoneIndexOf(x)];
@@ -192,8 +193,10 @@ export class CMessageSendWindow {
     }
 
     /**
-     * drawWindow, pass 1: removes and destroys the icons whose player has left (getPlayerNameIfPresent gives 0),
-     * starting over from the first icon after each removal.
+     * Removes and destroys the icons whose player has left (getPlayerNameIfPresent gives 0), starting over from the
+     * first icon after each removal.
+     *
+     * Split from: CMessageSendWindow.drawWindow (sub_45d3e0), pass 1.
      */
     private dropLeftPlayers() {
       const pruneList = this.playerItems;
@@ -209,7 +212,11 @@ export class CMessageSendWindow {
       }
     }
 
-    /** drawWindow, pass 2: blits each icon at its position, the dragged one from the alternate source rect. */
+    /**
+     * Blits each icon at its position, the dragged one from the alternate source rect.
+     *
+     * Split from: CMessageSendWindow.drawWindow (sub_45d3e0), pass 2.
+     */
     private drawIcons(backBuffer: Surface, srcRect: Rect) {
       srcRect.left = 200;
       srcRect.top = 400;
@@ -233,7 +240,11 @@ export class CMessageSendWindow {
       }
     }
 
-    /** drawWindow, pass 3: shows each player's name under its icon. */
+    /**
+     * Shows each player's name under its icon.
+     *
+     * Split from: CMessageSendWindow.drawWindow (sub_45d3e0), pass 3.
+     */
     private showPlayerNames() {
       // The names go into the HTML layer (ui/iconNames.ts) instead of the frame. The original draws each here with
       // sub_41a648 (showShadowedTextAligned) in ARIAL16 green, centred on the icon's x + 15, at the icon's y +

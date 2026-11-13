@@ -242,7 +242,11 @@ export class CAppConfig {
       return 0;
     }
 
-    /** loadConfigFile, line 8: the five commSettings, if the line is longer than 8 characters. */
+    /**
+     * Applies line 8 of the config file: the five commSettings, if the line is longer than 8 characters.
+     *
+     * Split from: CAppConfig.loadConfigFile (sub_405850).
+     */
     private applyCommSettingsLine(line: string) {
       if (line.length > 8) {
         // The original's format has six "%ld" for five settings; a sixth number lands in the line buffer, which is
@@ -257,8 +261,10 @@ export class CAppConfig {
     }
 
     /**
-     * loadConfigFile, line 10: the four usageCounters; usageCounters[3] becomes 100 unless the line holds all four
-     * numbers.
+     * Applies line 10 of the config file: the four usageCounters; usageCounters[3] becomes 100 unless the line holds
+     * all four numbers.
+     *
+     * Split from: CAppConfig.loadConfigFile (sub_405850).
      */
     private applyUsageCountersLine(line: string) {
       if (line.length !== 0) {

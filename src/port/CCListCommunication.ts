@@ -812,7 +812,8 @@ export class CCListCommunication {
     /**
      * Sends the whole message to address `to` with sendto: 1 when sendto reports the message's length, else 0.
      *
-     * (Not an original function: the step every destination of the three send methods below repeats.)
+     * Split from: CCListCommunication.sendToListServers (sub_441ab6), sendToLocalListServer (sub_441c40) and
+     * sendToDiscoveryOrLicenceServer (sub_441d74), the step they repeat for every destination.
      */
     sendWhole(message: CDatagram, to: SockAddrIn): 0 | 1 {
       const len = message.getPayloadLength();
@@ -1118,11 +1119,13 @@ function licenceChecksum(licenceWords: Int32Array): number {
 }
 
 /**
- * The body of addLicenceServerFromMessage and addListServerFromMessage (the original has two identical copies):
- * builds a CNetAddress for the address read from the message and appends it to the list unless an item with the
- * same address (sinAddr) and port (sinPort) is already there; otherwise deletes it.
+ * Builds a CNetAddress for the address read from the message and appends it to the list unless an item with the same
+ * address (sinAddr) and port (sinPort) is already there; otherwise deletes it.
  *
  * The message is always deleted.
+ *
+ * Split from: CCListCommunication.addLicenceServerFromMessage (sub_4401e1) and addListServerFromMessage (sub_4402e0),
+ * which each have an identical copy.
  */
 function addAddressIfNew(list: CList<CNetAddress>, message: CDatagram, address: { host: string; port: number } | null): void {
   if (address !== null) {

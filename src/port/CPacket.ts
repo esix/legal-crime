@@ -481,10 +481,12 @@ export class CPacket extends CRefItem {
     }
 
     /**
-     * The body of readPingMessage and readPingReplyMessage (the original has two identical copies): parses a
-     * control packet of the given type "<x> <x> <int16> <int32>".
+     * Parses a control packet of the given type "<x> <x> <int16> <int32>".
      *
      * ok is 1 on success, else 0; the fields parsed before a failure are still set.
+     *
+     * Split from: CPacket.readPingMessage (sub_443752) and readPingReplyMessage (sub_443814), which each have an
+     * identical copy.
      */
     readIdAndTick(type: number): { ok: number; playerId?: number; tick?: number } {
       let playerId: number | undefined;

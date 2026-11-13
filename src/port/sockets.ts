@@ -124,12 +124,13 @@ export function listCommNetworkThreadMain(owner: CCListCommunication): void {
 }
 
 /**
- * The network objects' socket opening (the original repeats it in CCUDPGameCommunication.openSocket,
- * CCUDPGameServerComm.openSocket and CCListCommunication.start): WSAStartup(1.1), then a UDP socket stored in
- * owner.socket.
+ * Opens the network objects' socket: WSAStartup(1.1), then a UDP socket stored in owner.socket.
  *
  * Returns 0, or the failure code 1 (WSAStartup failed), 2 (not Winsock 1.1; after WSACleanup) or 3 (no socket; after
  * WSACleanup).
+ *
+ * Split from: CCUDPGameCommunication.openSocket (sub_4584b2), CCUDPGameServerComm.openSocket (sub_4654b3) and
+ * CCListCommunication.start (sub_440c90), which each have a copy.
  */
 export function startUdpSocket(owner: { socket: number }, wsaData: Uint8Array): number {
     const rc = WSAStartup(0x101, wsaData);
@@ -172,11 +173,14 @@ export function isDottedQuad(host: string): boolean {
 }
 
 /**
- * Resolves host into addr as CGameSessionInfo and CGameServerEntry do it (the original repeats it): a name is looked
- * up first (returns 0 when gethostbyname fails, addr untouched); then sinFamily = AF_INET and sinAddr is the name's
- * first address (h_length bytes, setSinAddr) or inet_addr of the dotted address.
+ * Resolves host into addr: a name is looked up first (returns 0 when gethostbyname fails, addr untouched); then
+ * sinFamily = AF_INET and sinAddr is the name's first address (h_length bytes, setSinAddr) or inet_addr of the dotted
+ * address.
  *
  * Returns 1. The port is the caller's.
+ *
+ * Split from: CGameSessionInfo.initGameSessionInfo (sub_43dee0) and CGameServerEntry.initGameServerEntry (sub_45ec80),
+ * which each have a copy.
  */
 export function resolveHostInto(addr: SockAddrIn, host: string): 0 | 1 {
     let hostEnt: HostEnt | 0 = 0;                     // set only on the gethostbyname path, read only there

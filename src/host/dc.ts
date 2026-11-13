@@ -35,7 +35,12 @@ const ARIAL_WIN_ASCENT = 1854;             // Assumption: Arial OS/2 usWinAscent
 const ARIAL_WIN_DESCENT = 434;             // Assumption: Arial OS/2 usWinDescent (font file)
 const ARIAL_CELL_UNITS = ARIAL_WIN_ASCENT + ARIAL_WIN_DESCENT;
 
-/** cellH: character cell height in pixels. */
+/**
+ * Returns a GdiFont whose canvas CSS font has the given weight, italic and face, at the em size that makes the
+ * character cell cellH pixels high (cellH * 2048 / 2288, Arial's cell).
+ *
+ * cellH: character cell height in pixels.
+ */
 export function makeFont(cellH: number, weight: number, italic: number, face: string): GdiFont {
     const emPx = (cellH * ARIAL_EM_UNITS) / ARIAL_CELL_UNITS;
     const css = (italic ? 'italic ' : '') + weight + ' ' + emPx + 'px "' + face + '"';

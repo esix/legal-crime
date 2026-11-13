@@ -155,7 +155,7 @@ export class CTextWidget extends CTextWidgetBase {
     /**
      * Scrolls right until the caret and the character under it (or a 10-wide caret at the end) fit the box.
      *
-     * (Inlined three times in the original's handleKey.)
+     * Split from: CTextWidget.handleKey (sub_406470), which has three copies inline.
      */
     scrollToCaret(font: Font) {
         const text = this.text || "";

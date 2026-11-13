@@ -555,7 +555,7 @@ export function exp2m1(a: X87): X87 {
     return fromScaled(0, m1, Number(-PREC), false);
 }
 
-/** helper: a (normal, 0 <= a < 1 expected) as fixed-point BigInt a * 2^PREC. */
+/** Returns a (normal, 0 <= a < 1 expected) as the fixed-point BigInt a * 2^PREC. */
 function scaleToFix(a: X87): bigint {
     if (a.k !== 0) return B0;
     // a = m * 2^(e-63); a*2^PREC = m * 2^(e-63+PREC). shift amount:

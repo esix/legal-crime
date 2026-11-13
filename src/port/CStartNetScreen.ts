@@ -29,8 +29,10 @@ import type { CCListCommunication, CGameList, CLobbyChatLine, CLobbyPlayer, CPen
 // </imports>
 
 /**
- * The setup the constructor gives each of the three list scroll bars (written out three times in the original): empty
- * range, the step, vertical, the bar rectangle and the sprite rectangles of the thumb and the two buttons.
+ * Sets up one of the three list scroll bars as the constructor does: empty range, the step, vertical, the bar rectangle
+ * and the sprite rectangles of the thumb and the two buttons.
+ *
+ * Split from: CStartNetScreen.initStartNetScreen (sub_433db0), which writes it out three times.
  */
 function setUpListScrollBar(bar: CScrollBar, step: number, left: number, top: number, right: number, bottom: number) {
   bar.setMaxValue(0);

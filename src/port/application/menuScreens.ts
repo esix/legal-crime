@@ -104,8 +104,11 @@ export function deleteListCommunication(app: CApp) {
  * Starts the list-server communication (unless it runs already), then replaces the current screen by the start-net
  * screen: creates it, clears the screen, lets closeOldScreen delete the old one and prepares the new one.
  *
- * On any failure posts WM_CLOSE to hwnd. (Inlined three times in the original: after the licence screen, the main
- * menu's multiplayer button and a network game's end screen.)
+ * On any failure posts WM_CLOSE to hwnd.
+ *
+ * Split from: handleLicenceScreenClick (sub_41d170), handleMainMenuClick (sub_41a7d6) and handleGameEndScreenClick
+ * (sub_41abb0), which each have a copy inline: after the licence screen, the main menu's multiplayer button and a
+ * network game's end screen.
  */
 function openStartNetWithListServer(app: CApp, hwnd: Hwnd, closeOldScreen: () => void) {
     if (app.listCommunication === 0) {
@@ -129,7 +132,8 @@ function openStartNetWithListServer(app: CApp, hwnd: Hwnd, closeOldScreen: () =>
  * Creates the world of a single-player episode (G.selectedScenario) and starts loading it; on failure logs the
  * error (logLine is the original's __LINE__) and posts WM_CLOSE to hwnd.
  *
- * (The scenario screen's start button and the game menu's restart item.)
+ * Split from: handleScenarioScreenClick (sub_41e590) and CApp.windowProc (sub_41adb0), by way of onInfoWindowClick,
+ * which each have a copy: the scenario screen's start button and the game menu's restart item.
  */
 export function startSinglePlayerEpisode(app: CApp, hwnd: Hwnd, logLine: number) {
     const str = G.stringTable.getString(TEXT_GROUP.APP, 0x43);   // "Initializing single player game. Please, wait!"

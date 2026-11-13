@@ -126,8 +126,10 @@ export function translateCharCode(charCode: number): number {
 }
 
 /**
- * The first `count` lines of a text ("" past its end): the episode texts are read this way, a line at a time up to
- * the next newline (the original's line-copy helpers sub_447a00, sub_464460, sub_466450).
+ * Returns the first `count` lines of a text ("" past its end): the episode texts are read this way, a line at a time up
+ * to the next newline.
+ *
+ * Helper (not an original function). It stands for the original's line-copy helpers sub_447a00, sub_464460, sub_466450.
  */
 export function textLines(text: string, count: number): string[] {
     const lines = text.split("\n");

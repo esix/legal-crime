@@ -742,9 +742,12 @@ export class CApp {
     }
 
     /**
-     * The cursor handle of a CURSOR index; an index past EXTORT gives the arrow.
+     * Returns the cursor handle of a CURSOR index; an index past EXTORT gives the arrow.
      *
-     * (Inlined in setCursor and in windowProc's WM_SETCURSOR in the original; every index passed is an integer.)
+     * Every index passed is an integer.
+     *
+     * Split from: CApp.setCursor (sub_41e970) and windowProc's WM_SETCURSOR (sub_41adb0), which each have a copy
+     * inline.
      */
     cursorHandle(cursorIndex: number) {
         if (cursorIndex > CURSOR.EXTORT) {

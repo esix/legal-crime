@@ -128,8 +128,10 @@ export class CGameServerEntry extends CRefItem {
     /**
      * Returns 1 if host:port resolves to this entry's address, else 0.
      *
-     * Not an original function: the check isPacketFromHostAddress and refreshHostFromPacket write inline. Resolves
-     * host into addr (with htons(port)) and compares the address and the port with this entry's address.
+     * Resolves host into addr (with htons(port)) and compares the address and the port with this entry's address.
+     *
+     * Split from: CGameServerEntry.isPacketFromHostAddress (sub_45edb6) and refreshHostFromPacket (sub_45ee60), which
+     * each write the check inline.
      */
     private resolvesToOwnAddress(addr: SockAddrIn, host: string, port: number): 0 | 1 {
         if (!resolveHostInto(addr, host)) {

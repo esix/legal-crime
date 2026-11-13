@@ -27,7 +27,9 @@ const PREFS_BUTTONS = [
 
 /**
  * Places a horizontal preferences slider: its bar from x 400 to 690 and barTop to barTop + 20, and the thumb and
- * step-button pictures (the same for the three sliders; written out three times in the original).
+ * step-button pictures (the same for the three sliders).
+ *
+ * Split from: CPreferencesScreen.initPreferencesScreen (sub_432ee0), which writes it out three times.
  */
 function placeSlider(slider: CScrollBar, barTop: number) {
   slider.setBarRect(400, barTop, 690, (barTop + 20) | 0, 0);

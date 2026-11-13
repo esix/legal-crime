@@ -13,8 +13,9 @@ import type { Hwnd } from "../../host/state.ts";
 import type { CApp, CGameObject, CLocalPlayer } from "../classes.ts";
 
 /**
- * Posting WM_CLOSE (the application then shuts down), shared by the application modules; the original writes the
- * PostMessage call inline at each site.
+ * Posts WM_CLOSE to hwnd (the application then shuts down); shared by the application modules.
+ *
+ * Helper (not an original function). The original writes the PostMessage call inline at each site.
  */
 export function postCloseToHwnd(hwnd: Hwnd) {
     PostMessageA(hwnd, WM_CLOSE, 0, 0);

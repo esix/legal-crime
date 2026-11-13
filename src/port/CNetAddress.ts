@@ -78,7 +78,8 @@ export class CNetAddress extends CRefItem {
     /**
      * Copies the family, port and address into addr; its sinZero stays as it is.
      *
-     * Not an original function: the first 8 bytes of a memcpy of the item's fields to a SOCKADDR_IN, field by field.
+     * Helper (not an original function). It stands for the first 8 bytes of a memcpy of the item's fields to a
+     * SOCKADDR_IN, done field by field.
      */
     copyAddressTo(addr: SockAddrIn): void {
       addr.sinFamily = this.sinFamily & 0xffff;
@@ -87,10 +88,11 @@ export class CNetAddress extends CRefItem {
     }
 
     /**
-     * A new SockAddrIn holding this address.
+     * Returns a new SockAddrIn holding this address.
      *
-     * Not an original function: where the original uses the item's fields as a SOCKADDR_IN in place. Its trailing 8
-     * bytes (never written) are zero here.
+     * Its trailing 8 bytes (never written) are zero here.
+     *
+     * Helper (not an original function). The original uses the item's fields as a SOCKADDR_IN in place.
      */
     getSockAddr(): SockAddrIn {
       const addr = new SockAddrIn();
