@@ -32,13 +32,12 @@ export function tickRandomCountdown(): 0 | 1 {
 /**
  * Initializes the string table and seeds the global countdown from the tick count.
  *
- * A static constructor of the original (run at boot by host/winmain.ts). Returns the tick count divided by 100.
+ * A static constructor of the original (run at boot by host/winmain.ts).
  */
-export function initStringTableAndCountdown(): number {
+export function initStringTableAndCountdown(): void {
     G.stringTable.initStringTable(2);
     const ticks = readTickCount() | 0;
     G.randomCountdown = (ticks % 100) | 0;
-    return (ticks / 100) | 0;
 }
 
 // Original: sub_461660 at 0x461660
