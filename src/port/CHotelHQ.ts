@@ -242,7 +242,7 @@ export class CHotelHQ extends CStaticObject {
         // overwritten.
         clearLargeHudButtons();
         if (this.currentCommand === 0 && this.isOwnedByLocalPlayer()) {
-        // ---- the local player owns this HQ and no command is pending ----
+            // ---- the local player owns this HQ and no command is pending ----
             if ((this.world.getLocalPlayer() as CLocalPlayer).hasFavoursFor(FAVOUR.BRIBING_INVESTIGATION)) {
                 const line = favourButtonText(FAVOUR.BRIBING_INVESTIGATION, TEXT_GROUP.HQ, 3, 4);   // "Ask Mayor to start bribing investigations"
                 setGameHudButton(BUILDING_COMMAND.BRIBING_INVESTIGATION, 0, HUD_SPRITE.MAYOR, line, 0x72);
@@ -253,7 +253,7 @@ export class CHotelHQ extends CStaticObject {
                 for (let level = 0; level < 3; level++) {
                     const favour = LEGALIZE_FAVOURS[level];
                     if ((this.world.getLocalPlayer() as CLocalPlayer).hasFavoursFor(favour) &&
-                this.world.getLegalizationLevel(entry.kind) === level) {
+                        this.world.getLegalizationLevel(entry.kind) === level) {
                         const [pluralMsg, singularMsg] = entry.buttonTexts[level];
                         const line = favourButtonText(favour, TEXT_GROUP.HQ, pluralMsg, singularMsg);
                         setGameHudButton(entry.command, entry.slot, entry.sprite, line, 0x72);
@@ -278,7 +278,7 @@ export class CHotelHQ extends CStaticObject {
                 // (The original writes out the code of each button.)
                 for (const action of RIVAL_HQ_ACTIONS) {
                     if ((this.world.getLocalPlayer() as CLocalPlayer).hasFavoursFor(action.favour) &&
-                (action.isActive === undefined || !action.isActive(this.owner))) {
+                        (action.isActive === undefined || !action.isActive(this.owner))) {
                         const line = favourButtonText(action.favour, TEXT_GROUP.HQ, action.buttonText[0], action.buttonText[1]);
                         setGameHudButton(action.command, action.slot, action.sprite, line, 0x72);
                     }
@@ -308,11 +308,11 @@ export class CHotelHQ extends CStaticObject {
             return;
         }
         if (commandCode === BUILDING_COMMAND.SET_TRAINING_CENTER || commandCode === BUILDING_COMMAND.FBI_TALK_TO_BOSS ||
-          commandCode === BUILDING_COMMAND.INVESTIGATION || commandCode === BUILDING_COMMAND.EVIL_RUMOUR ||
-          commandCode === BUILDING_COMMAND.SNITCH_RUMOUR || commandCode === BUILDING_COMMAND.ANNOUNCE_DEATH ||
-          commandCode === BUILDING_COMMAND.LEGALIZE_BOOTLEGGING || commandCode === BUILDING_COMMAND.LEGALIZE_ENTERTAINMENT ||
-          commandCode === BUILDING_COMMAND.LEGALIZE_GAMBLING || commandCode === BUILDING_COMMAND.BRIBING_INVESTIGATION ||
-          commandCode === BUILDING_COMMAND.FBI_SNITCH) {
+            commandCode === BUILDING_COMMAND.INVESTIGATION || commandCode === BUILDING_COMMAND.EVIL_RUMOUR ||
+            commandCode === BUILDING_COMMAND.SNITCH_RUMOUR || commandCode === BUILDING_COMMAND.ANNOUNCE_DEATH ||
+            commandCode === BUILDING_COMMAND.LEGALIZE_BOOTLEGGING || commandCode === BUILDING_COMMAND.LEGALIZE_ENTERTAINMENT ||
+            commandCode === BUILDING_COMMAND.LEGALIZE_GAMBLING || commandCode === BUILDING_COMMAND.BRIBING_INVESTIGATION ||
+            commandCode === BUILDING_COMMAND.FBI_SNITCH) {
             const command = new CObjectActionCommand().initObjectActionCommand(this.world, this, commandId);
             this.world.issueCommand(command);
         }
@@ -418,7 +418,7 @@ export class CHotelHQ extends CStaticObject {
                 this.currentCommand = 0;
                 return;
             }
-        // not a running recruit command: falls through the remaining tests (none matches)
+            // not a running recruit command: falls through the remaining tests (none matches)
         }
         if (code === BUILDING_COMMAND.SET_TRAINING_CENTER) {
             this.owner.setRecruitBase(this);
@@ -428,7 +428,7 @@ export class CHotelHQ extends CStaticObject {
         const rivalAction = RIVAL_HQ_ACTIONS.find((action) => action.command === code && action.apply !== undefined);
         if (rivalAction !== undefined) {
             if ((rivalAction.isActive === undefined || rivalAction.isActive(this.owner) === 0) &&
-            player.spendFavoursFor(rivalAction.favour)) {
+                player.spendFavoursFor(rivalAction.favour)) {
                 (rivalAction.apply as (owner: CPlayer) => void)(this.owner);
             }
             return;
@@ -470,7 +470,7 @@ export class CHotelHQ extends CStaticObject {
         let unit: CCharacter | 0 = units.seek(LIST_OP.FIRST, 0);
         while (unit !== 0) {
             if (unit.isAlive() && unit.getUnitType() !== UNIT_TYPE.COLLECTOR && unit.getOwner() === this.owner &&
-            !unit.isExposed()) {
+                !unit.isExposed()) {
                 playGameSound(SOUND.FBI_INFORMS, 0);
                 unit.setExposedTime(INFORMANT_EXPOSED_TIME);
                 const message = G.stringTable.getString(TEXT_GROUP.HQ, 0x31);   // "Snitch at ..."
@@ -493,7 +493,7 @@ export class CHotelHQ extends CStaticObject {
     legalizeNextLevel(player: CPlayer, entry: LegalizeKind) {
         for (let level = 0; level < 3; level++) {
             if (this.world.getLegalizationLevel(entry.kind) === level &&
-            player.spendFavoursFor(LEGALIZE_FAVOURS[level])) {
+                player.spendFavoursFor(LEGALIZE_FAVOURS[level])) {
                 this.world.setLegalizationLevel(entry.kind, level + 1);
                 const message = G.stringTable.getString(TEXT_GROUP.HQ, entry.announcements[level]);
                 postGameMessage(MESSAGE_KIND.INFO, NO_MESSAGE_POS, message);

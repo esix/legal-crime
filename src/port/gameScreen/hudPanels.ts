@@ -106,7 +106,7 @@ function drawRecruitButtons(screen: CGameScreen) {
             screen.recruitButtonSlot = -1;
         }
     } else {
-    // the 12 small buttons (elements 6..17)
+        // the 12 small buttons (elements 6..17)
         let k = 0;
         do {
             screen.hudButtons[FIRST_SMALL_BUTTON + k].drawIcon((screen.sprites as CTileSet));
@@ -146,7 +146,7 @@ function drawLargeButtons(screen: CGameScreen) {
         }
     }
     if (screen.armedCommand === -1) {
-    // release the 6 large buttons
+        // release the 6 large buttons
         k = 0;
         do {
             screen.hudButtons[k].setPressed(0);
@@ -180,7 +180,7 @@ export function drawMenuStrip(screen: CGameScreen) {
     backBuf.drawSurface(screen.buttonSurface, srcRect, HUD.menuButton.left, HUD.menuButton.top);
     const buttonIdx = screen.hoveredMenuButton;
     if (buttonIdx <= 7) {
-    // the picture of the menu with this item hovered (MENU_PICTURE)
+        // the picture of the menu with this item hovered (MENU_PICTURE)
         const left = (buttonIdx % MENU_PICTURE.columns) * MENU_PICTURE.width;
         const top = ((buttonIdx / MENU_PICTURE.columns) | 0) * MENU_PICTURE.height;
         srcRect.left = left;

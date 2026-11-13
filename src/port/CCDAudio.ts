@@ -136,8 +136,8 @@ export class CCDAudio {
         wr32(setParms, 4, MCI_FORMAT_TMSF);   // dwTimeFormat
         err = mciSendCommandA(this.deviceId, MCI_SET, MCI_SET_TIME_FORMAT, setParms);
         if (err === 0) {
-        // MCI_STATUS_PARMS.dwCallback (+0x0) and dwTrack (+0xc) are never written (stack garbage) and never read: flags
-        // 0x100 (MCI_STATUS_ITEM) only, no MCI_NOTIFY (0x1) or MCI_TRACK (0x10). Kept as 0.
+            // MCI_STATUS_PARMS.dwCallback (+0x0) and dwTrack (+0xc) are never written (stack garbage) and never read: flags
+            // 0x100 (MCI_STATUS_ITEM) only, no MCI_NOTIFY (0x1) or MCI_TRACK (0x10). Kept as 0.
             const statusParms = new Uint8Array(0x10); // MCI_STATUS_PARMS
             wr32(statusParms, 8, MCI_STATUS_NUMBER_OF_TRACKS);   // dwItem
             err = mciSendCommandA(this.deviceId, MCI_STATUS, MCI_STATUS_ITEM, statusParms);

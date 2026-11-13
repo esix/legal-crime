@@ -189,8 +189,8 @@ export class CPoliceStation extends CStaticObject {
     issueCopOrders(cop: CCop, report: number, target: CMapObject | 0) {
         const code = int16(report);
         if ((code === COP_REPORT.PATROL || code === COP_REPORT.ARREST_DONE) && int16(this.isCancellingOrder) === 0) {
-        // destX / destY are uninitialised stack words in the original, but every jump-table case writes both and
-        // randomBelow(4) is always 0..3, so the uninitialised values are never observed.
+            // destX / destY are uninitialised stack words in the original, but every jump-table case writes both and
+            // randomBelow(4) is always 0..3, so the uninitialised values are never observed.
             let destX = 0;
             let destY = 0;
             let inBounds;

@@ -153,7 +153,7 @@ export class CLicenceScreen {
             this.licenceNumbers[i] = n | 0;
             numText = format("%ld", n);
             if (strcmp(numText, input.getText()) !== 0 &&
-            (this.licenceNumbers[i] !== 0 || cbyte(input.getText(), 0) !== 0)) {
+                (this.licenceNumbers[i] !== 0 || cbyte(input.getText(), 0) !== 0)) {
                 input.setText(numText);
             }
             input.draw();

@@ -121,10 +121,10 @@ export function attemptBusinessCapture(building: CBusinessBuilding, attacker: CC
 
     let goSuccess;
     if (building.getIllegalKind() === ILLEGAL_KIND.LEGAL &&
-      int16(randomBelow(100)) <= chance) {
+        int16(randomBelow(100)) <= chance) {
         goSuccess = true;
     } else {
-    // captured when hpRatio < 0.15
+        // captured when hpRatio < 0.15
         goSuccess = hpRatio < CAPTURE_HP_RATIO;
     }
 

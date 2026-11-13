@@ -96,10 +96,10 @@ function drawStatusLines(screen: CGameScreen, localPlayer: CLocalPlayer | 0, sel
         }
         drawStatusLine(textBuf, selected.getLocalRelation(), 4);
     } else if (selected.getKind() === KIND.BUSINESS) {
-    // the business type is shown for the local player's own, enemy and ownerless businesses (relation 4 is tested
-    // by the original but never stored; RELATION.UNSEEN is 5)
+        // the business type is shown for the local player's own, enemy and ownerless businesses (relation 4 is tested
+        // by the original but never stored; RELATION.UNSEEN is 5)
         if (selected.getLocalRelation() === RELATION.SELF || selected.getLocalRelation() === 4 ||
-        selected.getLocalRelation() === RELATION.ENEMY || selected.getLocalRelation() === RELATION.NO_OWNER) {
+            selected.getLocalRelation() === RELATION.ENEMY || selected.getLocalRelation() === RELATION.NO_OWNER) {
             const illegalKind = (selected as CBusinessBuilding).getIllegalKind();
             if (illegalKind > 5) {
                 textBuf = cString(G.stringTable.getString(TEXT_GROUP.GAME_SCREEN, 0x18));   // "Unknown"

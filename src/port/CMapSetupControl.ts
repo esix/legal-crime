@@ -231,7 +231,7 @@ export class CMapSetupControl extends CControl {
         this.world.initMapGrid(this.mapWidth, this.mapHeight);
         this.world.setStartPositions(this.startPoints, this.startPointCount);
         for (let i = 0; i < this.blockRecordCount; i++) {
-        // (The original has two identical copies of this code, for i <= 0x7f and for larger i.)
+            // (The original has two identical copies of this code, for i <= 0x7f and for larger i.)
             const rec = this.blockRecords[i];
             const packedPos = packPos(rec.x, rec.y);
             let block = new CCityBlock();

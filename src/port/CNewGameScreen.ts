@@ -267,7 +267,7 @@ export class CNewGameScreen {
     loadMapListAndBitmaps(): 0 | 1 {
         const scanned = this.mapList.scanMapFiles();
         if (!scanned) {
-        // "Game map list loading failed!"
+            // "Game map list loading failed!"
             appendErrorLog("Game map list loading failed!", 1);
             return 0;
         }
@@ -342,7 +342,7 @@ export class CNewGameScreen {
         let surface = loadPictureSurface("Pics\\NewGame.bmp");
         this.backgroundSurface = surface;
         if (surface !== 0) {
-        // "Pics\NewGameB.bmp"
+            // "Pics\NewGameB.bmp"
             surface = loadPictureSurface("Pics\\NewGameB.bmp");
             this.buttonSurface = surface;
             if (surface !== 0) {
@@ -672,7 +672,7 @@ function announceGameIfDue(screen: CNewGameScreen, listServerLink: CListServerLi
         screen.lastDescriptionLength = strlen(descInput.getText()) | 0;
     }
     if ((screen.isAnnounceDirty !== 0 && (readTickCount() | 0) > ((screen.lastAnnounceTick + ANNOUNCE_RETRY_MS) | 0)) ||
-      (readTickCount() | 0) > ((screen.lastAnnounceTick + ANNOUNCE_PERIOD_MS) | 0)) {
+        (readTickCount() | 0) > ((screen.lastAnnounceTick + ANNOUNCE_PERIOD_MS) | 0)) {
         const announce = new CDatagram().initDatagram(); // new memory is zero-filled
         writeGameAnnounce(screen, announce, announceConfig, listComm);
         listServerLink.enqueuePacket(announce);
@@ -721,7 +721,7 @@ function writeGameAnnounce(screen: CNewGameScreen, announce: CDatagram, announce
 function sendSetupStatusPackets(screen: CNewGameScreen, comm: GameCommunication | 0, config: CAppConfig, listComm: CCListCommunication | 0) {
     const statusPacket = new CPacket().initPacket();  // new memory is zero-filled
     if (screen.localPlayerId < 1) {
-    // no slot yet: the CONTROL_MSG.JOIN_REQUEST (nobody reads it), until one was sent; a packet not sent is deleted
+        // no slot yet: the CONTROL_MSG.JOIN_REQUEST (nobody reads it), until one was sent; a packet not sent is deleted
         let sent = false;
         if (screen.isJoinRequestSent === 0) {
             statusPacket.writeJoinRequestMessage();

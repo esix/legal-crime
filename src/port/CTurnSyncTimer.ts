@@ -30,7 +30,7 @@ export class CTurnSyncTimer extends CGameObject {
     declare world: CWorld;   // set by the constructor, never cleared
     syncStartTick = 0;     // +0x10
     isLocalTurnDone = 0;   // +0x14 this period's turn was ended (sync interval timed out, or on a server comm)
-    // (a separate flag from CWorld.isLocalTurnDone)
+                           // (a separate flag from CWorld.isLocalTurnDone)
     hasSentTurnAck = 0;    // +0x18 this period's CTurnAckControl was issued
     lastSyncPhase = 0;     // +0x1c int8
 
@@ -92,7 +92,7 @@ export class CTurnSyncTimer extends CGameObject {
                 }
             } while (this.world.receiveNetworkCommand());
             if (this.world.getSyncPhase() !== this.lastSyncPhase &&
-            (!this.world.isEpisodeLoadedAndJoined() || this.isLocalTurnDone !== 0)) {
+                (!this.world.isEpisodeLoadedAndJoined() || this.isLocalTurnDone !== 0)) {
                 this.isLocalTurnDone = 0;
                 this.hasSentTurnAck = 0;
                 this.lastSyncPhase = int8(this.world.getSyncPhase());

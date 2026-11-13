@@ -30,7 +30,7 @@ const FAVOUR_TEXT_THRESHOLD = 1.5;          // favour above this selects the sec
 const BRIBE_HOVER_TEXTS = [
     { share: 0x3f, points: 0, point: 0 },          // "%1.0f%% of income goes to savings" (no favour line)
     { share: 0x40, points: 0x41, point: 0x42 },    // "%1.0f%% of income is used to bribe army", "Army own %1.0f points
-    // worth of favour", "... point worth ..."
+                                                   // worth of favour", "... point worth ..."
     { share: 0x43, points: 0x44, point: 0x45 },    // "... bribe FBI", "FBI own %1.0f points worth of favour", ...
     { share: 0x46, points: 0x47, point: 0x48 },    // "... bribe politician", "Politician own %1.0f points ...", ...
     { share: 0x49, points: 0x4a, point: 0x4b },    // "... bribe police", "Police own %1.0f points ...", ...
@@ -71,7 +71,7 @@ function hoverLabelPosition(screen: CGameScreen, hovered: CMapObject): { x: numb
  */
 function isInsideMapView(screen: CGameScreen, x: number, y: number): boolean {
     return !(screen.mapViewLeft >= x) && !(((screen.mapViewLeft + screen.mapViewWidth) | 0) <= x)
-      && !(screen.mapViewTop >= y) && !(((screen.mapViewTop + screen.mapViewHeight) | 0) <= y);
+        && !(screen.mapViewTop >= y) && !(((screen.mapViewTop + screen.mapViewHeight) | 0) <= y);
 }
 
 /**
@@ -180,7 +180,7 @@ export function drawMessagesAndTooltips(screen: CGameScreen) {
     drawMessageIcons(screen, backBuf);
     const widget = screen.textEntryWidget;
     if (widget !== 0) {
-    // textEntryWidget is either 0 or a CTextWidget, so this is CTextWidget.draw.
+        // textEntryWidget is either 0 or a CTextWidget, so this is CTextWidget.draw.
         widget.draw();
     }
 }
@@ -339,9 +339,9 @@ function drawBudgetSliderTexts(screen: CGameScreen, cursor: Point) {
     for (let body = 0; body < BRIBE_BODY_COUNT; body++) {
         const slider = SLIDERS[body];
         if (slider.left < cursor.x &&
-        ((slider.right + 40) | 0) > cursor.x &&
-        slider.top < cursor.y &&
-        slider.bottom > cursor.y) {
+            ((slider.right + 40) | 0) > cursor.x &&
+            slider.top < cursor.y &&
+            slider.bottom > cursor.y) {
             const texts = BRIBE_HOVER_TEXTS[body];
             const p = screen.world.getBribeSharePercent(body);
             textBuf = format(G.stringTable.getString(TEXT_GROUP.GAME_SCREEN, texts.share), p);

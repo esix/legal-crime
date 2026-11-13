@@ -260,7 +260,7 @@ export class CAllyWindow {
         }
         while (item !== 0) {
             if ((item.getIconX() | 0) < clickX && ((item.getIconX() + ICON_SIZE) | 0) > clickX &&
-            (item.getIconY() | 0) < clickY && ((item.getIconY() + ICON_SIZE) | 0) > clickY) {
+                (item.getIconY() | 0) < clickY && ((item.getIconY() + ICON_SIZE) | 0) > clickY) {
                 this.draggedItem = item;
                 return 0;
             }

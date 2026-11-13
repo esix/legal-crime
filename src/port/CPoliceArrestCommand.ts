@@ -74,7 +74,7 @@ export class CPoliceArrestCommand extends CMovementCommand {
         // Only the low 16 bits of the event are used, also when passed on to the base class.
         const evt = int16(eventCode);
         if (evt === FACTORY_EVENT.EXECUTE) {
-        // The original assumes a station exists; with none, the next call throws.
+            // The original assumes a station exists; with none, the next call throws.
             const station = this.findNearestPoliceStation() as CPoliceStation;
             this.policeStation = station;
             const spawnRoad = this.world.findFreeUnrestrictedRoadCellNearObject(station);

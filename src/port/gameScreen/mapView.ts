@@ -184,7 +184,7 @@ export function centerViewOnCell(screen: CGameScreen, pos: PackedPos) {
     limit = Math.imul(limit, TILE.halfWidth);
     limit = (limit - screen.mapViewWidth) | 0;
     if (limit < screenX) {
-    // the same expression is recomputed (both getters called again)
+        // the same expression is recomputed (both getters called again)
         limit = int16(screen.world.getMapWidth());
         limit = (limit + int16(screen.world.getMapHeight())) | 0;
         limit = Math.imul(limit, TILE.halfWidth);
@@ -444,7 +444,7 @@ function drawGroupNumbers(screen: CGameScreen) {
         for (let selected = groupList.seek(LIST_OP.FIRST, 0); selected !== 0; selected = groupList.seek(LIST_OP.NEXT, 0)) {
             const label = objectDrawPoint(screen, selected, -8, 0);
             if (((label.x - 15) | 0) > screen.mapViewLeft &&
-          ((label.x + 15) | 0) < ((screen.mapViewLeft + screen.mapViewWidth) | 0)) {
+                ((label.x + 15) | 0) < ((screen.mapViewLeft + screen.mapViewWidth) | 0)) {
                 const viewTop = screen.mapViewTop;
                 if (((label.y - 30) | 0) > viewTop && label.y < ((viewTop + screen.mapViewHeight) | 0)) {
                     showShadowedText(numText, label.x, (label.y - 20) | 0, 25,

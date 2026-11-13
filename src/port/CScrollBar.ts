@@ -134,7 +134,7 @@ export class CScrollBar extends CTextWidgetBase {
             const thumbY = (((scaled / ((this.maxValue - minValue) | 0)) | 0) + this.trackOrigin) | 0;
             backBuffer.drawSurface(this.sourceSurface, this.thumbSrcRect, this.barLeft, thumbY);
         } else {
-        // same thumb position formula
+            // same thumb position formula
             const minValue = this.minValue;
             const scaled = Math.imul((this.currentValue - minValue) | 0, this.trackLength);
             const thumbX = (((scaled / ((this.maxValue - minValue) | 0)) | 0) + this.trackOrigin) | 0;
@@ -337,7 +337,7 @@ export class CScrollBar extends CTextWidgetBase {
      */
     handleMouseDown(mouseX: number, mouseY: number) {
         if (this.minValue === this.maxValue || this.barLeft >= mouseX || this.barRight <= mouseX ||
-          this.barTop >= mouseY || this.barBottom <= mouseY) {
+            this.barTop >= mouseY || this.barBottom <= mouseY) {
             return 0;
         }
         this.lastRepeatTick = readTickCount() >>> 0;
@@ -361,7 +361,7 @@ export class CScrollBar extends CTextWidgetBase {
         const decHeight = (this.decButtonSrcRect.bottom - this.decButtonSrcRect.top) | 0;
         const barLeft = this.barLeft;
         if (barLeft < mouseX && ((barLeft + decWidth) | 0) > mouseX && this.barTop < mouseY && ((this.barTop + decHeight) | 0) > mouseY) {
-        // button 1 (up/left)
+            // button 1 (up/left)
             if (this.stepMode === 1) {
                 this.currentValue = (this.currentValue - 1) | 0;
             } else {

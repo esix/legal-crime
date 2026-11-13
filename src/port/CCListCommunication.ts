@@ -201,9 +201,9 @@ export class CCListCommunication {
         }
         // ---- each licence server
         for (;;) {
-        // Same 16-byte copy as in continueWithoutLicence: address fields field-wise, the trailing 8 bytes zeroed into
-        // sin_zero.
-        // Divergence: in the original those heap bytes are whatever operator new left there.
+            // Same 16-byte copy as in continueWithoutLicence: address fields field-wise, the trailing 8 bytes zeroed into
+            // sin_zero.
+            // Divergence: in the original those heap bytes are whatever operator new left there.
             addrItem.copyAddressTo(this.licenceServerAddress);
             this.licenceServerAddress.sinZero.fill(0);            // sin_zero
             retryCount = 0;
@@ -317,9 +317,9 @@ export class CCListCommunication {
     private continueWithoutLicence(): void {
         const addrItem = this.licenceServerList.moveFirst();
         if (addrItem !== 0) {
-        // The original copies 16 bytes of the CNetAddress item: its family/port/address fields go into
-        // sin_family/sin_port/sin_addr, and its 8 never-written trailing bytes land in sin_zero (zeroed here).
-        // Divergence: in the original those heap bytes are whatever operator new left there.
+            // The original copies 16 bytes of the CNetAddress item: its family/port/address fields go into
+            // sin_family/sin_port/sin_addr, and its 8 never-written trailing bytes land in sin_zero (zeroed here).
+            // Divergence: in the original those heap bytes are whatever operator new left there.
             addrItem.copyAddressTo(this.licenceServerAddress);
             this.licenceServerAddress.sinZero.fill(0);              // sin_zero
         }
@@ -837,14 +837,14 @@ export class CCListCommunication {
         const storedAddr = new SockAddrIn();
         const type = message.getMessageType();
         if (type === DATAGRAM_TYPE.JOIN_REQUEST || type === DATAGRAM_TYPE.UNUSED_2 || type === DATAGRAM_TYPE.UNUSED_3 ||
-          type === DATAGRAM_TYPE.LOBBY_JOIN || type === DATAGRAM_TYPE.LOBBY_LEAVE ||
-          type === DATAGRAM_TYPE.LOBBY_PLAYER || type === DATAGRAM_TYPE.LOBBY_CHAT ||
-          type === DATAGRAM_TYPE.LOBBY_ACK ||
-          type === DATAGRAM_TYPE.SERVER_LOGIN || type === DATAGRAM_TYPE.SERVER_PRESENCE ||
-          type === DATAGRAM_TYPE.LIST_RECORD || type === DATAGRAM_TYPE.LIST_REMOVE ||
-          type === DATAGRAM_TYPE.GAME_REGISTERED || type === DATAGRAM_TYPE.GAME_ANNOUNCE ||
-          type === DATAGRAM_TYPE.SERVER_ACK) {
-        // the address stored in the message (the original has this branch twice, for the two groups of types)
+            type === DATAGRAM_TYPE.LOBBY_JOIN || type === DATAGRAM_TYPE.LOBBY_LEAVE ||
+            type === DATAGRAM_TYPE.LOBBY_PLAYER || type === DATAGRAM_TYPE.LOBBY_CHAT ||
+            type === DATAGRAM_TYPE.LOBBY_ACK ||
+            type === DATAGRAM_TYPE.SERVER_LOGIN || type === DATAGRAM_TYPE.SERVER_PRESENCE ||
+            type === DATAGRAM_TYPE.LIST_RECORD || type === DATAGRAM_TYPE.LIST_REMOVE ||
+            type === DATAGRAM_TYPE.GAME_REGISTERED || type === DATAGRAM_TYPE.GAME_ANNOUNCE ||
+            type === DATAGRAM_TYPE.SERVER_ACK) {
+            // the address stored in the message (the original has this branch twice, for the two groups of types)
             message.copyPeerAddressTo(storedAddr);
             if (ntohs(storedAddr.sinPort) === 0) {
                 return 1;
@@ -880,8 +880,8 @@ export class CCListCommunication {
         const addr = new SockAddrIn();
         const type = message.getMessageType();
         if (type === DATAGRAM_TYPE.LOBBY_JOIN || type === DATAGRAM_TYPE.LOBBY_LEAVE ||
-          type === DATAGRAM_TYPE.LOBBY_PLAYER || type === DATAGRAM_TYPE.LOBBY_CHAT ||
-          type === DATAGRAM_TYPE.LOBBY_ACK) {
+            type === DATAGRAM_TYPE.LOBBY_PLAYER || type === DATAGRAM_TYPE.LOBBY_CHAT ||
+            type === DATAGRAM_TYPE.LOBBY_ACK) {
             copySockAddr(addr, this.localListServerAddress);
             addr.sinPort = htons(NET_PORT.LOBBY) & 0xffff;
             return this.sendWhole(message, addr);
@@ -949,7 +949,7 @@ export class CCListCommunication {
         }
         this.isRunning = 0;
         if ((WaitForSingleObject(this.networkThread, STOP_WAIT_MS) | 0) === -1) {
-        // "CCListCommunication::Stop wait failed"
+            // "CCListCommunication::Stop wait failed"
             appendErrorLog("CCListCommunication::Stop wait failed", GetLastError());
         }
         if ((this.sessionId | 0) <= -1) {
@@ -1067,7 +1067,7 @@ export class CCListCommunication {
         let sender = listServers.moveFirst();
         if (sender === 0) return datagram;
         for (;;) {
-        // (a CNetAddress holds the port as int16, a SOCKADDR_IN as uint16)
+            // (a CNetAddress holds the port as int16, a SOCKADDR_IN as uint16)
             if ((sender.sinPort & 0xffff) === fromAddr.sinPort && (sender.sinAddr | 0) === (fromAddr.sinAddr | 0)) {
                 break;
             }

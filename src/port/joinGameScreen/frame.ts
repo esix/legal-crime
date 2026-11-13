@@ -83,7 +83,7 @@ export function drawGameInfo(screen: CJoinGameScreen) {
     showShadowedTextAligned(cashText, 327, 409, 200, FONT.ARIAL24_BOLD, ALIGNED_TEXT_COLOR.YELLOW);
     // the host's allied-victory switch, as "Yes" / "No"
     if (screen.hostAlliedVictory !== 0) {
-    // sprintf with the table string as format, no further arguments
+        // sprintf with the table string as format, no further arguments
         text = format(G.stringTable.getString(TEXT_GROUP.JOIN_GAME, 0));   // "Yes"
     } else {
         text = format(G.stringTable.getString(TEXT_GROUP.JOIN_GAME, 1));   // "No"

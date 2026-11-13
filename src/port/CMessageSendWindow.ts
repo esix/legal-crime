@@ -300,9 +300,9 @@ export class CMessageSendWindow {
         const hitList = this.playerItems;
         for (let item = hitList.moveFirst(); item !== 0; item = hitList.moveNext()) {
             if ((item.getIconX() | 0) < clickX
-            && ((item.getIconX() + 30) | 0) > clickX
-            && (item.getIconY() | 0) < clickY
-            && ((item.getIconY() + 30) | 0) > clickY) {
+                && ((item.getIconX() + 30) | 0) > clickX
+                && (item.getIconY() | 0) < clickY
+                && ((item.getIconY() + 30) | 0) > clickY) {
                 this.draggedItem = item;
                 return 0;
             }

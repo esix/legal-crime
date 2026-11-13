@@ -107,7 +107,7 @@ export function getSpriteId(character: CCharacter) {
                 return spriteFromTable(character, DEATH_SPRITES, getSpriteView(character));
             }
     }
-    if (character.currentCommand === 0 && !attacking) {   // 0x42d907
+    if (character.currentCommand === 0 && !attacking) {     // 0x42d907
         const sprite = spriteFromTable(character, IDLE_SPRITES, getSpriteView(character));
         if (sprite !== USE_WALK_SPRITE) {
             return sprite;

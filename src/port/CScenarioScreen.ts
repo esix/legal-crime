@@ -64,7 +64,7 @@ export class CScenarioScreen {
         this.mapList.initMapList();
         this.scrollBar.initScrollBar();
         if (G.scenarioTextsLoaded === 0) {
-        // Empty story and objective lines are 0 (the original frees them).
+            // Empty story and objective lines are 0 (the original frees them).
             SCENARIO_FILE_NAMES.forEach((fileName, episode) => {
                 const texts = G.scenarioTexts[episode];
                 texts.name = readEpisodeSection("SCENARIONAME", fileName, 0x1000);
@@ -277,7 +277,7 @@ export class CScenarioScreen {
         const primarySurf = G.app.getPrimarySurface();
         // index-up area (signed compares)
         if (mx >= SCEN_INDEX_UP.left && mx <= SCEN_INDEX_UP.right && my >= SCEN_INDEX_UP.top &&
-          my <= SCEN_INDEX_UP.bottom) {
+            my <= SCEN_INDEX_UP.bottom) {
             if ((this.selectedScenario | 0) < SCENARIO.FINAL_EPISODE) {
                 const highestEpisode = G.app.getConfig().getHighestEpisode();
                 if ((highestEpisode | 0) > (this.selectedScenario | 0)) {
@@ -289,7 +289,7 @@ export class CScenarioScreen {
         }
         // index-down area (signed compares)
         if (mx >= SCEN_INDEX_DOWN.left && mx <= SCEN_INDEX_DOWN.right && my >= SCEN_INDEX_DOWN.top &&
-          my <= SCEN_INDEX_DOWN.bottom) {
+            my <= SCEN_INDEX_DOWN.bottom) {
             if ((this.selectedScenario | 0) > 0) {
                 this.selectedScenario = (this.selectedScenario - 1) | 0;
                 G.app.playSound(MENU_SOUND.BUTTON_CLICK, 0);
@@ -298,7 +298,7 @@ export class CScenarioScreen {
         }
         let btnIndex = 0;
         for (;;) {
-        // left <= x <= right, top <= y <= bottom (signed)
+            // left <= x <= right, top <= y <= bottom (signed)
             const r = SCEN_BUTTONS[btnIndex];
             if (r.left <= mx && mx <= r.right && my >= r.top && my <= r.bottom) {
                 G.app.playSound(MENU_SOUND.BUTTON_CLICK, 0);
@@ -347,7 +347,7 @@ export class CScenarioScreen {
         this.scrollBar.dragThumb(mx, my, 0);
         let i = 0;
         do {
-        // left <= x <= right, top <= y <= bottom (signed)
+            // left <= x <= right, top <= y <= bottom (signed)
             const r = SCEN_BUTTONS[i];
             if (r.left <= mx && uint16(x) <= r.right && my >= r.top && my <= r.bottom) {
                 hovered = i;

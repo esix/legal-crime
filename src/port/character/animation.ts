@@ -186,7 +186,7 @@ export function drawMobile(character: CCharacter, tileSet: CTileSet, drawX: numb
         return;
     }
     let frame: number;
-    let showsShotEffect = false;            // the sniper's and shotgun man's muzzle flash: frame = shotEffectFrame
+    let showsShotEffect = false;                // the sniper's and shotgun man's muzzle flash: frame = shotEffectFrame
     if (int16(character.getAnimationKind()) === ANIMATION_KIND.ATTACKING) {
         switch (character.unitType) {              // attacking: a jump table for types 0..9
             case UNIT_TYPE.THUG:                // 0x42e947
@@ -226,7 +226,7 @@ export function drawMobile(character: CCharacter, tileSet: CTileSet, drawX: numb
                 break;
         }
     } else {
-    // 0x42eaa6: dying units use the death table (the original's test includes state 0x1b here).
+        // 0x42eaa6: dying units use the death table (the original's test includes state 0x1b here).
         const state = character.actionState;
         if (state < ACTION_STATE.DYING_FIRST || state > ACTION_STATE.GONE) {
             frame = character.animFrame;

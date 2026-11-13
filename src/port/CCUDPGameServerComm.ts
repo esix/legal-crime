@@ -711,7 +711,7 @@ export class CCUDPGameServerComm implements GameCommunication {
      */
     acceptIncomingPacket(packet: CPacketAck): void {
         if (packet.isTextControlMessage() && packet.getControlMessageType() === CONTROL_MSG.PING_REPLY) {
-        // Original bug: when the stamp does not parse, the original uses stack garbage; 0 here.
+            // Original bug: when the stamp does not parse, the original uses stack garbage; 0 here.
             this.recordPingReply(packet.readPingReplyMessage().echoedTick ?? 0);
             return;
         }

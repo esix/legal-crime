@@ -722,7 +722,7 @@ export class CPlayer extends CGameObject {
         if (base === 0) {
             base = this.findFirstBase(buildings,
                 (candidate) => candidate.getOwner() === this && candidate.getKind() === KIND.BUSINESS &&
-            (candidate as CBusinessBuilding).getBusinessCategory() === BUSINESS_CATEGORY.TRAINING_CENTER);
+                    (candidate as CBusinessBuilding).getBusinessCategory() === BUSINESS_CATEGORY.TRAINING_CENTER);
             if (base === 0) {
                 return 0;
             }
@@ -960,7 +960,7 @@ export class CPlayer extends CGameObject {
         const list = this.world.getCategoryList(WORLD_LIST.CHARACTERS);
         for (let entry = list.seek(LIST_OP.FIRST, 0); entry !== 0; entry = list.seek(LIST_OP.NEXT, 0)) {
             if (entry.isAlive() && entry.getUnitType() !== UNIT_TYPE.COLLECTOR && entry.getOwner() === this &&
-            int16(randomBelow(100)) < 30) {
+                int16(randomBelow(100)) < 30) {
                 if (this.isLocalPlayer()) {
                     playGameSound(0x2c, 0);                // slot 0x2c has no wave file, so this is silent
                 }
@@ -985,7 +985,7 @@ export class CPlayer extends CGameObject {
         for (let character = characters.seek(LIST_OP.FIRST, 0); character !== 0;
             character = characters.seek(LIST_OP.NEXT, 0)) {
             if (character.isAlive() && character.getUnitType() !== UNIT_TYPE.COLLECTOR && character.getOwner() === this &&
-            int16(randomBelow(100)) < 50) {
+                int16(randomBelow(100)) < 50) {
                 if (this.isLocalPlayer()) {
                     playGameSound(0x2d, 0);                // slot 0x2d has no wave file, so this is silent
                 }

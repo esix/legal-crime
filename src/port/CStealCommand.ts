@@ -54,7 +54,7 @@ export class CStealCommand extends CUnitOrderCommand {
                 // A destination owned by another player is robbed. One with the thief's own owner gets the carried money
                 // (if it is a depot); an ownerless destination does nothing for an owned thief.
                 if ((this.destination as CMapObject).getOwner() &&
-              (this.destination as CMapObject).getOwner() !== actor.getOwner()) {
+                    (this.destination as CMapObject).getOwner() !== actor.getOwner()) {
                     this.stealFromDestination();
                 } else if ((this.destination as CMapObject).getOwner() === actor.getOwner()) {
                     this.depositCarriedMoney();
@@ -125,7 +125,7 @@ export class CStealCommand extends CUnitOrderCommand {
         const actor = this.actor as CCharacter;
         actor.addCarriedMoney(amount);
         if (actor.getOwner() !== this.world.getLocalPlayer()) {
-        // a rival's thief: a message only when the local player is the victim
+            // a rival's thief: a message only when the local player is the victim
             if (destination.getOwner() !== this.world.getLocalPlayer()) {
                 return;
             }

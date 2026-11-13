@@ -69,7 +69,7 @@ export class CNetAddress extends CRefItem {
         }
         this.sinFamily = AF_INET;
         if (!isDottedQuad(host)) {
-        // Copies h_addr_list[0] into sinAddr. Assumption: the hostent shape comes from the WSOCK32 host stub.
+            // Copies h_addr_list[0] into sinAddr. Assumption: the hostent shape comes from the WSOCK32 host stub.
             setItemSinAddr(this, (hostEnt as HostEnt).h_addr_list[0], int16((hostEnt as HostEnt).h_length));
         } else {
             this.sinAddr = inet_addr(host) | 0;

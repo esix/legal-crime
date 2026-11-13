@@ -53,7 +53,7 @@ export class CLocalPlayer extends CPlayer {
      */
     onTimerEvent(eventCode: number) {
         if (int16(eventCode) !== LOCAL_PLAYER_EVENT.BRIBE_ALLOCATION) {
-        // the base class result is returned (not 1)
+            // the base class result is returned (not 1)
             return super.onTimerEvent(eventCode);
         }
         let command = new CBribeAllocationCommand();

@@ -29,7 +29,7 @@ export class CRoad_S extends CRoad {
      */
     canBeEnteredBy(mobile: CMobileObject): 0 | 1 {
         if (mobile.getKind() === KIND.CHARACTER &&
-          (mobile as CCharacter).getUnitType() === UNIT_TYPE.CADILLAC) {   // KIND.CHARACTER is a CCharacter
+            (mobile as CCharacter).getUnitType() === UNIT_TYPE.CADILLAC) {   // KIND.CHARACTER is a CCharacter
             return 0;
         }
         if (mobile.getKind() === KIND.COP) {

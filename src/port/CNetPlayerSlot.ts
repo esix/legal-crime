@@ -156,7 +156,7 @@ export class CNetPlayerSlot extends CRefItem {
         const list = this.unackedList;
         let packet = list.moveFirst();
         while (packet !== 0) {
-        // stop at the first packet whose resend timeout has run out ...
+            // stop at the first packet whose resend timeout has run out ...
             const tick = readTickCount();
             const lastSend = packet.getLastSendTick();
             const resends = packet.getResendCount() & 0xff;
@@ -195,7 +195,7 @@ export class CNetPlayerSlot extends CRefItem {
             return;
         }
         for (;;) {
-        // the id byte is zero-extended
+            // the id byte is zero-extended
             const playerByte = this.playerId & 0xff;
             // a debug line the original formats into a local buffer and never shows
             format("Msg %ld (player %d) acknowledged.", packet.getSequence(), playerByte);
@@ -227,7 +227,7 @@ export class CNetPlayerSlot extends CRefItem {
         this.acknowledgeUpTo(ackSequence);
         let isDuplicate = this.isSeqAtOrBefore(sequence, this.lastInOrderSeq) !== 0;   // already delivered
         if (!isDuplicate) {
-        // insert it before the first queued packet that does not come before it
+            // insert it before the first queued packet that does not come before it
             const scanList = this.receivedList;
             let item = scanList.moveFirst();
             while (item !== 0 && this.isSeqBefore(item.getSequence(), sequence)) {
@@ -243,7 +243,7 @@ export class CNetPlayerSlot extends CRefItem {
             }
         }
         if (!isDuplicate) {
-        // advance the last in-order sequence over the run of queued packets
+            // advance the last in-order sequence over the run of queued packets
             const runList = this.receivedList;
             for (let item = runList.moveFirst(); item !== 0; item = runList.moveNext()) {
                 const seqCmp = this.isNextSeq(item.getSequence(), this.lastInOrderSeq);
@@ -531,7 +531,7 @@ export class CNetPlayerSlot extends CRefItem {
     /** If in game, return count of queued TURN_ACK packets; else 1. */
     isTurnReady() {
         if (this.inGameFlag !== 0) {
-        // a narrow (16-bit) value on this path; see the header's Divergence note
+            // a narrow (16-bit) value on this path; see the header's Divergence note
             return this.turnAckCount;
         }
         return 1;

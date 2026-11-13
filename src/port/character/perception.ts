@@ -77,7 +77,7 @@ export function scanSurroundings(character: CCharacter): void {
 function followHost(character: CCharacter): boolean {
     let host = character.getHostObject();
     if (host.getKind() === KIND.CHARACTER) {
-    // riding in a car: take the car's position
+        // riding in a car: take the car's position
         host = character.getHostObject();
         character.mobileCellPos = host.getPosition() | 0;
         return true;
@@ -126,7 +126,7 @@ function findTargets(character: CCharacter): ScanTargets {
         return found;
     }
     do {
-    // outer loop (column x)
+        // outer loop (column x)
         const centerY = posY(character.mobileCellPos);
         const maxY = centerY + radius;
         let cellY = int16(centerY - radius);
@@ -373,7 +373,7 @@ function actOnOwnInitiative(character: CCharacter, nearestUnit: CCharacter | 0, 
     const orderTarget = character.orderTarget;
     if (orderTarget) {
         if (character.isTargetInRange(orderTarget) &&
-        (character.isAutoTargeting === 0 || (character.orderTarget as CMapObject).isMobileObject())) {
+            (character.isAutoTargeting === 0 || (character.orderTarget as CMapObject).isMobileObject())) {
             character.attack(character.orderTarget as CMapObject);
             return;
         }
@@ -509,7 +509,7 @@ function findNeighbourRoad(character: CCharacter, startDir: number, requireFree:
         if (character.world.isCellInMapBounds(newPos)) {
             const neighbor = character.world.getStaticObjectAt(newPos);
             if (neighbor.getStructureKind() === STRUCTURE_KIND.ROAD &&
-          (!requireFree || isCellFreeOfIdleUnits(character, neighbor))) {
+                (!requireFree || isCellFreeOfIdleUnits(character, neighbor))) {
                 return dir;
             }
         }

@@ -126,7 +126,7 @@ function fillOwnBuildingButtons(building: CBusinessBuilding) {
         setGameHudButton(BUILDING_COMMAND.REPAIR, 5, HUD_SPRITE.REPAIR, message, 0x72);
     }
     if (building.getHitPoints() === building.getMaxHitPoints() &&   // both asked again
-      building.getIllegalKind() !== ILLEGAL_KIND.LEGAL) {
+        building.getIllegalKind() !== ILLEGAL_KIND.LEGAL) {
         const salePrice = building.getSalePrice();
         const fmt = G.stringTable.getString(TEXT_GROUP.BUSINESS, 7);   // "Sell for $%ld"
         const message = format(fmt, salePrice);

@@ -482,7 +482,7 @@ export class CCUDPGameCommunication extends CGameCommunication implements GameCo
      */
     private sendPingIfDue(): void {
         if (this.isPingEnabled !== 0 && int16(this.playerSlots.getCount()) > 1 &&
-          (readTickCount() | 0) > ((this.lastPingTick + PING_INTERVAL_MS) | 0)) {
+            (readTickCount() | 0) > ((this.lastPingTick + PING_INTERVAL_MS) | 0)) {
             const pingPkt = new CPacketAck().initPacketAck();
             this.lastPingTick = readTickCount() | 0;
             let slot = this.playerSlots.moveFirst();
@@ -660,7 +660,7 @@ export class CCUDPGameCommunication extends CGameCommunication implements GameCo
                     }
                 }
                 if (slot.isConnected() !== 0 || int16(slot.getDropNoticeCount()) < dropQuorum ||
-              (slot.getDropTurn() | 0) !== int8(this.turnSequence)) {
+                    (slot.getDropTurn() | 0) !== int8(this.turnSequence)) {
                     slot = slots.moveNext();
                 } else {
                     const dropNotice = new CPacket().initPacket();
@@ -739,7 +739,7 @@ export class CCUDPGameCommunication extends CGameCommunication implements GameCo
     setRetryTimeout(index: number, ms: number) {
         const idx = int16(index);
         if (idx < 3) {
-        // Original bug: a negative index writes before the array in the original; the typed array ignores it.
+            // Original bug: a negative index writes before the array in the original; the typed array ignores it.
             this.retryTimeouts[idx] = ms | 0;
         }
     }
@@ -753,7 +753,7 @@ export class CCUDPGameCommunication extends CGameCommunication implements GameCo
     getRetryTimeout(index: number) {
         const idx = int16(index);
         if (idx < 2) {
-        // Original bug: a negative index reads before the array in the original; the typed array yields no element.
+            // Original bug: a negative index reads before the array in the original; the typed array yields no element.
             return this.retryTimeouts[idx];
         }
         return this.retryTimeouts[2];
@@ -915,7 +915,7 @@ export class CCUDPGameCommunication extends CGameCommunication implements GameCo
         if (this.findSlotByAddress(sender) !== 0) return;         // a known player: nothing to do
         const slots = this.playerSlots;
         if (int16(slots.getCount()) >= int16(this.maxPlayers)) {
-        // ---- game full
+            // ---- game full
             const fullReply = new CPacketAck().initPacketAck();
             fullReply.buildGameFullReply();
             this.sendUnsequencedReply(fullReply, packet);
@@ -1060,7 +1060,7 @@ export class CCUDPGameCommunication extends CGameCommunication implements GameCo
         }
         let slot: CNetPlayerSlot | 0;
         if (packet.getControlMessageType() === CONTROL_MSG.START_GAME && this.localPlayerId === 1) {
-        // ---- host, message 0
+            // ---- host, message 0
             const slots = this.playerSlots;
             slot = slots.moveFirst();
             if (slot !== 0) {

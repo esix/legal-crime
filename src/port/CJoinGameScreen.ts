@@ -125,7 +125,7 @@ export class CJoinGameScreen {
         let surf = loadPictureSurface("Pics\\JoinGame.bmp");
         this.backgroundSurface = surf;
         if (surf === 0) {
-        // "Couldn't load Pics\JoinGame.bmp"
+            // "Couldn't load Pics\JoinGame.bmp"
             appendErrorLog("Couldn't load Pics\\JoinGame.bmp", 0);
             return 0;
         }
@@ -133,7 +133,7 @@ export class CJoinGameScreen {
         surf = loadPictureSurface("Pics\\JoinGaBu.bmp");
         this.buttonSurface = surf;
         if (surf === 0) {
-        // "Couldn't load Pics\JoinGaBu.bmp"
+            // "Couldn't load Pics\JoinGaBu.bmp"
             appendErrorLog("Couldn't load Pics\\JoinGaBu.bmp", 0);
             return 0;
         }
@@ -241,7 +241,7 @@ export class CJoinGameScreen {
         const mx = uint16(x);
         let hover = -1;
         if (mx >= JOIN_LAYOUT.leaveButton.left && mx <= JOIN_LAYOUT.leaveButton.right && uint16(y) >= JOIN_LAYOUT.leaveButton.top &&
-          uint16(y) <= JOIN_LAYOUT.leaveButton.bottom) {
+            uint16(y) <= JOIN_LAYOUT.leaveButton.bottom) {
             hover = 0;
         }
         if (hover !== -1 && (this.hoveredButton | 0) !== hover) {

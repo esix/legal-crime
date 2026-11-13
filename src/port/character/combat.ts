@@ -57,7 +57,7 @@ export function isFightVisible(host: CMapObject, other: CMapObject): boolean {
 export function isTargetInRange(character: CCharacter, target: CMapObject | 0): 0 | 1 {
     const host = character.hostObject;
     if (host.getKind() !== KIND.CHARACTER &&
-      character.isCombatInCell(character.hostObject as CStaticObject)) {   // not KIND.CHARACTER: a static object
+        character.isCombatInCell(character.hostObject as CStaticObject)) {   // not KIND.CHARACTER: a static object
         return 0;
     }
     if (target === 0) {
@@ -181,9 +181,9 @@ export function adjustHitPoints(character: CCharacter, delta: number, source: CM
         character.fireAnimCounter = 0;
     }
     if (character.unitType === UNIT_TYPE.COLLECTOR && character.isOwnedByLocalPlayer() &&
-      (character.getMaxHitPoints() >>> 1) < uint16(oldHp) &&
-      (character.getMaxHitPoints() >>> 1) >= uint16(character.hitPoints)) {
-    // signed remainder
+        (character.getMaxHitPoints() >>> 1) < uint16(oldHp) &&
+        (character.getMaxHitPoints() >>> 1) >= uint16(character.hitPoints)) {
+        // signed remainder
         const soundIdx = (readTickCount() | 0) % 3;
         if (soundIdx === 0) {
             playGameSound(SOUND.COLLECTOR_HIT1, 0);

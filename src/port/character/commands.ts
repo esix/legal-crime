@@ -256,7 +256,7 @@ export function issueHudCommandAtCell(character: CCharacter, commandId: number, 
 function issueGoToCommand(character: CCharacter, targetObj: CStaticObject | CMobileObject, cellObj: CStaticObject) {
     let boardCar = false;
     if (targetObj.getKind() === KIND.CHARACTER && (targetObj as CCharacter).getUnitType() === UNIT_TYPE.CADILLAC &&
-      character.getUnitType() !== UNIT_TYPE.CADILLAC) {
+        character.getUnitType() !== UNIT_TYPE.CADILLAC) {
         boardCar = true;
     }
     if (boardCar) {
@@ -322,13 +322,13 @@ export function onObjectAction(character: CCharacter, commandId: number, sender:
         let favoursSpent = false;
         let typeId = character.unitType;
         if ((typeId === UNIT_TYPE.THUG || typeId === UNIT_TYPE.PISTOL_MAN) &&
-        sender.spendFavoursFor(FAVOUR.ARREST_LOW)) {
+            sender.spendFavoursFor(FAVOUR.ARREST_LOW)) {
             favoursSpent = true;
         }
         if (!favoursSpent) {
             typeId = character.unitType;
             if ((typeId === UNIT_TYPE.SHOTGUN_MAN || typeId === UNIT_TYPE.TERRORIST || typeId === UNIT_TYPE.THOMPSON_MAN) &&
-          sender.spendFavoursFor(FAVOUR.ARREST_MID)) {
+                sender.spendFavoursFor(FAVOUR.ARREST_MID)) {
                 favoursSpent = true;
             }
         }
@@ -387,7 +387,7 @@ export function issueOrderOnTarget(character: CCharacter, target: CMapObject, mo
     }
     let isMoveOrAttack = true;              // false: extort (UNIT_COMMAND.EXTORT)
     if (target.getKind() === KIND.BUSINESS && target.getOwner() !== character.owner &&
-      (target as CBusinessBuilding).getBusinessCategory() !== BUSINESS_CATEGORY.FORTIFICATION) {   // KIND.BUSINESS is a CBusinessBuilding
+        (target as CBusinessBuilding).getBusinessCategory() !== BUSINESS_CATEGORY.FORTIFICATION) {   // KIND.BUSINESS is a CBusinessBuilding
         const player = character.owner;
         if (!player) {
             isMoveOrAttack = false;
@@ -438,7 +438,7 @@ function isCommandableUnit(character: CCharacter): 0 | 1 {
  */
 function refusedAsNonFighter(character: CCharacter, cmd: number) {
     if (character.getMaxDamage(character) === 0 &&
-      (cmd === UNIT_COMMAND.ATTACK || cmd === UNIT_COMMAND.EXTORT || cmd === UNIT_COMMAND.PATROL)) return true;
+        (cmd === UNIT_COMMAND.ATTACK || cmd === UNIT_COMMAND.EXTORT || cmd === UNIT_COMMAND.PATROL)) return true;
     return false;
 }
 
@@ -454,8 +454,8 @@ export function canExecuteCommand(character: CCharacter, commandId: number): 0 |
     if (character.isOwnedByLocalPlayer()) {
         if (refusedAsNonFighter(character, cmd)) return 0;
         if (cmd === UNIT_COMMAND.GO_TO || cmd === UNIT_COMMAND.ATTACK || cmd === UNIT_COMMAND.FORCE_GO_TO ||
-        cmd === UNIT_COMMAND.STAND_GROUND || cmd === UNIT_COMMAND.FORCE_ATTACK || cmd === UNIT_COMMAND.FRENZY ||
-        cmd === UNIT_COMMAND.EXTORT || cmd === UNIT_COMMAND.PATROL) {
+            cmd === UNIT_COMMAND.STAND_GROUND || cmd === UNIT_COMMAND.FORCE_ATTACK || cmd === UNIT_COMMAND.FRENZY ||
+            cmd === UNIT_COMMAND.EXTORT || cmd === UNIT_COMMAND.PATROL) {
             return 1;
         }
         if (cmd !== UNIT_COMMAND.DISGUISE) return 0;
@@ -482,7 +482,7 @@ export function hasCommandButton(character: CCharacter, commandId: number): 0 | 
         if (refusedAsNonFighter(character, cmd)) return 0;
         if (cmd === UNIT_COMMAND.EXTORT && (character.owner as CPlayer).isRacketEconomyEnabled() === 0) return 0;
         if (cmd === UNIT_COMMAND.GO_TO || cmd === UNIT_COMMAND.ATTACK || cmd === UNIT_COMMAND.EXTORT ||
-        cmd === UNIT_COMMAND.PATROL) return 1;
+            cmd === UNIT_COMMAND.PATROL) return 1;
         if (cmd !== UNIT_COMMAND.DISGUISE) return 0;
         return canStartDisguise(character);
     }

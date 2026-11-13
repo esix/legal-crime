@@ -822,7 +822,7 @@ export class CBusinessBuilding extends CStaticObject {
         const category = this.getBusinessCategory();
         let result = -1;
         if (category === BUSINESS_CATEGORY.FORTIFICATION) {
-        // (The original replaces only the low 16 bits of the -1; the only caller, CMapObject.attack, reads only those.)
+            // (The original replaces only the low 16 bits of the -1; the only caller, CMapObject.attack, reads only those.)
             result = UNIT_TYPES[UNIT_TYPE.PISTOL_MAN].hitChance;
         }
         return result;
@@ -854,7 +854,7 @@ export class CBusinessBuilding extends CStaticObject {
     arrestSlot(outFactor: number): never {
         this.getDistrictIncomeFactor();   // the district class lookup runs before the store, as in the original
         throw new Error("CBusinessBuilding.arrestSlot: getDistrictIncomeFactor stores through its float* argument 0x" + outFactor.toString(16) +
-        " (an access violation in the original)");
+            " (an access violation in the original)");
     }
 
     // Original: sub_422de0 at 0x422de0

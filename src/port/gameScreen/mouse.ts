@@ -93,7 +93,7 @@ function dragActiveSlider(screen: CGameScreen, mx: number) {
  */
 function isInMapView(screen: CGameScreen, x: number, y: number): boolean {
     return x >= screen.mapViewLeft && ((screen.mapViewLeft + screen.mapViewWidth) | 0) > x
-      && y >= screen.mapViewTop && ((screen.mapViewTop + screen.mapViewHeight) | 0) > y;
+        && y >= screen.mapViewTop && ((screen.mapViewTop + screen.mapViewHeight) | 0) > y;
 }
 
 /**
@@ -220,7 +220,7 @@ function clickGameMenu(screen: CGameScreen, x: number, y: number, menuHover: num
     }
     // menu item: restart
     if (menuOpen && x >= MENU_ITEMS.restart.left && x <= MENU_ITEMS.restart.right && y >= MENU_ITEMS.restart.top &&
-      y <= MENU_ITEMS.restart.bottom && !screen.world.isInNetworkGame()) {
+        y <= MENU_ITEMS.restart.bottom && !screen.world.isInNetworkGame()) {
         screen.hoveredMenuButton = noButton;
         return openExitConfirmWindow(INFO_WINDOW_MODE.RESTART_EPISODE);
     }
@@ -265,7 +265,7 @@ function clickLowerHud(screen: CGameScreen, x: number, y: number, localPlayer: C
 function clickRecruitPanel(screen: CGameScreen, x: number, y: number, localPlayer: CLocalPlayer | 0): number {
     const recruitSlot = screen.recruitButtonSlot;
     if (recruitSlot >= 0 &&
-      screen.hudButtons[FIRST_SMALL_BUTTON + recruitSlot].containsPoint((screen.sprites as CTileSet), x, y, 1)) {
+        screen.hudButtons[FIRST_SMALL_BUTTON + recruitSlot].containsPoint((screen.sprites as CTileSet), x, y, 1)) {
         if (localPlayer === 0) {
             return 0;
         }
@@ -314,7 +314,7 @@ function clickRecruitPanel(screen: CGameScreen, x: number, y: number, localPlaye
 function clickBudgetSliders(screen: CGameScreen, x: number, y: number): number {
     let sliderIndex = 0;                                            // index into SLIDER_HIT_RECTS
     for (;;) {
-    // hit test against slider entry {left, top, right, bottom} (signed)
+        // hit test against slider entry {left, top, right, bottom} (signed)
         const rect = SLIDER_HIT_RECTS[sliderIndex];
         if (rect.left <= x && x <= rect.right && y >= rect.top && y <= rect.bottom) {
             screen.activeSlider = sliderIndex;
@@ -458,12 +458,12 @@ function clickMinimap(screen: CGameScreen, x: number, y: number): number {
         return markTargetCell(screen, clickPos);
     }
     while (unit) {
-    // Original bug: armedCommand, a command id, is used as a HUD button index, and that button's code is issued (a
-    // cleared button keeps its last code). Ids 0..2 sit on their own buttons. FORCE_GO_TO (5) reads large button 5 and
-    // issues PATROL; FORCE_ATTACK (6) reads recruit slot 0 and issues GO_TO; PATROL (8) reads recruit slot 2 and issues
-    // EXTORT once the Thompson button has been filled (on the cell object, with no kind test, see
-    // issueHudCommandAtCell), GO_TO before that. A new targeted id 13..17 issues what that recruit button holds: GO_TO
-    // while unfilled, and 14 becomes PATROL once the thief button has been filled.
+        // Original bug: armedCommand, a command id, is used as a HUD button index, and that button's code is issued (a
+        // cleared button keeps its last code). Ids 0..2 sit on their own buttons. FORCE_GO_TO (5) reads large button 5 and
+        // issues PATROL; FORCE_ATTACK (6) reads recruit slot 0 and issues GO_TO; PATROL (8) reads recruit slot 2 and issues
+        // EXTORT once the Thompson button has been filled (on the cell object, with no kind test, see
+        // issueHudCommandAtCell), GO_TO before that. A new targeted id 13..17 issues what that recruit button holds: GO_TO
+        // while unfilled, and 14 becomes PATROL once the thief button has been filled.
         const bi = int16(screen.armedCommand);
         // Original bug: an index outside 0..17 addresses memory outside the 18 hudButtons elements; the port throws.
         if (bi < 0 || bi >= 18) throw new Error("clickLowerHud: hudButtons index " + bi + " is outside its 18 elements");
@@ -570,7 +570,7 @@ function clickMapView(screen: CGameScreen, x: number, y: number): number {
         return markTargetCell(screen, clickPos);
     }
     while (unit) {
-    // armedCommand is passed as the command id here, as on the minimap of a map up to 100 cells wide
+        // armedCommand is passed as the command id here, as on the minimap of a map up to 100 cells wide
         unit.issueHudCommandAtCell(screen.armedCommand, clickPos);
         unit = selList.seek(LIST_OP.NEXT, 0);
     }
@@ -621,7 +621,7 @@ export function onMouseButtonUp(screen: CGameScreen, mouseX: number, mouseY: num
     const mx = uint16(mouseX);
     const allyWindow = screen.allyWindow;
     if (allyWindow !== 0) {
-    // reads only the low 16 bits of both
+        // reads only the low 16 bits of both
         allyWindow.handleMouseUp(mx, mouseY);
         return;
     }
@@ -741,10 +741,10 @@ function finishRubberBandSelection(screen: CGameScreen, mx: number, mouseY: numb
     for (let unit = units.seek(LIST_OP.FIRST, 0); unit !== 0; unit = units.seek(LIST_OP.NEXT, 0)) {
         const { x: screenX, y: screenY } = cellToScreen(screen, unit.getPosition());
         if (screen.rubberBandStartX < screenX
-        && screen.rubberBandEndX > screenX
-        && screen.rubberBandStartY < screenY
-        && ((unit.getPickHeight() + screen.rubberBandEndY) | 0) > screenY
-        && unit.getUnitType() !== UNIT_TYPE.COLLECTOR) {
+            && screen.rubberBandEndX > screenX
+            && screen.rubberBandStartY < screenY
+            && ((unit.getPickHeight() + screen.rubberBandEndY) | 0) > screenY
+            && unit.getUnitType() !== UNIT_TYPE.COLLECTOR) {
             if (selectedAny) {
                 toggleObjectSelection(screen, unit);
             } else {
@@ -804,7 +804,7 @@ export function onMouseMove(screen: CGameScreen, mouseX: number, mouseY: number)
         dragActiveSlider(screen, mx);
     }
     if (isInMapView(screen, mx, uint16(mouseY))) {
-    // (the original subtracts y from the x end point here; ported as written)
+        // (the original subtracts y from the x end point here; ported as written)
         let distY = (screen.rubberBandEndX - uint16(mouseY)) | 0;
         let distX = (screen.rubberBandStartX - mx) | 0;
         if (distX < 0) {
@@ -861,8 +861,8 @@ export function onRightButtonDown(screen: CGameScreen, mouseX: number, mouseY: n
     if (screen.moneyWindow !== 0) return;
     const mx = uint16(mouseX);
     if (mx >= HUD.minimap.left && mx <= HUD.minimap.right
-      && uint16(mouseY) >= HUD.minimap.top && uint16(mouseY) <= HUD.minimap.bottom) {
-    // click on the minimap rectangle
+        && uint16(mouseY) >= HUD.minimap.top && uint16(mouseY) <= HUD.minimap.bottom) {
+        // click on the minimap rectangle
         const big = int16(screen.world.getMapWidth()) > 100;
         const pos = minimapPointToCell(screen, mx, uint16(mouseY), big);
         if (pos === null) return;

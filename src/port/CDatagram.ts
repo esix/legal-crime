@@ -278,7 +278,7 @@ export const GAME_STARTED_LAYOUT = Object.freeze({
 // The list server messages SERVER_LOGIN..GAME_ANNOUNCE_WITH_HOST (0x78..0x7f), SERVER_ACK included.
 export const SERVER_MESSAGE_LAYOUT = Object.freeze({
     sequence: 2,            // dword, the sequence number: the builders write 0 and CListServerLink.enqueuePacket
-    // stamps it; a SERVER_ACK carries the one it acknowledges
+                            // stamps it; a SERVER_ACK carries the one it acknowledges
 });
 
 // SERVER_LOGIN (0x78), as built.
@@ -1183,7 +1183,7 @@ export class CDatagram extends CRefItem {
         const buf = this.payload;
         if (this.payloadLength < 8) return null;
         if ((this.getMessageType() | 0) !== DATAGRAM_TYPE.LIST_RECORD &&
-          (this.getMessageType() | 0) !== DATAGRAM_TYPE.LIST_REMOVE) return null;
+            (this.getMessageType() | 0) !== DATAGRAM_TYPE.LIST_REMOVE) return null;
         const word = int16(ntohs(rd16u(buf, LIST_RECORD_LAYOUT.kind)));
         return word;
     }

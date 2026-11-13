@@ -350,7 +350,7 @@ export class CAIPlayer extends CPlayer {
                 return;
             }
             if (this.getNetIncome() < this.aiParams[AI_PARAM.BUSINESS_HUNT_INCOME] &&
-            unit.getUnitType() !== UNIT_TYPE.CADILLAC) {
+                unit.getUnitType() !== UNIT_TYPE.CADILLAC) {
                 toBusinessSearch = true;
             }
         }
@@ -428,8 +428,8 @@ export class CAIPlayer extends CPlayer {
         const objList = this.world.getCategoryList(WORLD_LIST.CHARACTERS);
         for (let unit = objList.seek(LIST_OP.FIRST, 0); unit !== 0; unit = objList.seek(LIST_OP.NEXT, 0)) {
             if (unit.isAlive() && unit.getUnitType() !== UNIT_TYPE.COLLECTOR &&
-            unit.getUnitType() !== this.aiParams[AI_PARAM.UNORDERED_UNIT_TYPE] && unit.getOwner() === this &&
-            unit.getCurrentCommand() === 0 && !unit.isInCombat()) {
+                unit.getUnitType() !== this.aiParams[AI_PARAM.UNORDERED_UNIT_TYPE] && unit.getOwner() === this &&
+                unit.getCurrentCommand() === 0 && !unit.isInCombat()) {
                 this.assignUnitOrder(unit);
             }
         }
@@ -469,7 +469,7 @@ export class CAIPlayer extends CPlayer {
                 match = false;
             }
             if (match && bizEntry.tier === BUSINESS_TYPES[curType].tier &&
-            bizEntry.illegalKind === this.businessPreference && this.canOpenBusiness(bizType)) {
+                bizEntry.illegalKind === this.businessPreference && this.canOpenBusiness(bizType)) {
                 const budget = (this.getCash() + BUSINESS_BUDGET_SLACK) | 0;
                 const cost = bizEntry.price;
                 if (ugt(budget, cost) && cost > bestCost) {
@@ -501,7 +501,7 @@ export class CAIPlayer extends CPlayer {
         let building = objList.seek(LIST_OP.FIRST, 0);
         while (building !== 0) {
             if (building.getOwner() === this && building.getKind() === KIND.BUSINESS && (building as CBusinessBuilding).getIllegalKind() === ILLEGAL_KIND.LEGAL &&
-            building.getCurrentCommand() === 0) {
+                building.getCurrentCommand() === 0) {
                 const distance = building.getDistanceTo(base);
                 if (distance < bestDist) {
                     const bizType = this.chooseBusinessType(building as CBusinessBuilding);
@@ -642,8 +642,8 @@ export class CAIPlayer extends CPlayer {
         // cash left after the planned recruits
         let budget = this.getCash();
         if (this.chooseRecruitType() !== UNIT_TYPE.THUG &&
-          ((this.isOutgunned !== 0 && this.aiParams[AI_PARAM.RECRUIT_WHEN_OUTGUNNED] !== 0) ||
-           this.aiParams[AI_PARAM.ATTACK_LOCAL_PLAYER] !== 0)) {
+            ((this.isOutgunned !== 0 && this.aiParams[AI_PARAM.RECRUIT_WHEN_OUTGUNNED] !== 0) ||
+             this.aiParams[AI_PARAM.ATTACK_LOCAL_PLAYER] !== 0)) {
             const minCash = this.aiParams[AI_PARAM.CASH_RESERVE];
             if (minCash < budget || (budget > -RECRUIT_DEBT_LIMIT && this.foreignUnitTarget !== 0)) {
                 this.wantsRecruitBest = 1;
@@ -651,13 +651,13 @@ export class CAIPlayer extends CPlayer {
             }
         }
         if (thugCount < this.aiParams[AI_PARAM.THUG_TARGET] && this.aiParams[AI_PARAM.CASH_RESERVE] < budget &&
-          this.wantsRecruitBest === 0) {
+            this.wantsRecruitBest === 0) {
             this.wantsRecruitThug = 1;
             budget = (budget - UNIT_TYPES[UNIT_TYPE.THUG].cost) | 0;
         }
         if (this.wantsRecruitBest === 0 && this.wantsRecruitThug === 0 &&
-          this.aiParams[AI_PARAM.CASH_RESERVE] < budget) {
-        // Recruit while the salaries stay below AI_PARAM.SALARY_PERCENT percent of the gross income.
+            this.aiParams[AI_PARAM.CASH_RESERVE] < budget) {
+            // Recruit while the salaries stay below AI_PARAM.SALARY_PERCENT percent of the gross income.
             const fraction = div(fromInt32(this.aiParams[AI_PARAM.SALARY_PERCENT]), fromDouble(PERCENT));
             const salaryBudget = mul(fraction, fromInt32(this.grossIncome));
             if (x87Lt(fromInt32(salaryTotal), salaryBudget)) {
@@ -666,7 +666,7 @@ export class CAIPlayer extends CPlayer {
             }
         }
         if (this.wantsRecruitBest === 0 && this.wantsRecruitThug === 0 && this.getNetIncome() > RICH_NET_INCOME &&
-          this.aiParams[AI_PARAM.CASH_RESERVE] < budget && ((incomeGap / 2) | 0) > salaryTotal) {
+            this.aiParams[AI_PARAM.CASH_RESERVE] < budget && ((incomeGap / 2) | 0) > salaryTotal) {
             this.wantsRecruitBest = 1;
             budget = (budget - UNIT_TYPES[this.chooseRecruitType()].cost) | 0;
         }

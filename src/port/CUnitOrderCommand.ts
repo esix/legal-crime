@@ -92,7 +92,7 @@ export class CUnitOrderCommand extends CMovementCommand {
             if (this.actor.getCurrentCommand() !== 0) {
                 const previous = this.actor.getCurrentCommand() as CUnitOrderCommand;
                 if (previous.getFactoryId() === FACTORY_ID.EXTORT && this.getFactoryId() === FACTORY_ID.EXTORT &&
-              previous.getTargetObject() === this.destination) {
+                    previous.getTargetObject() === this.destination) {
                     // FACTORY_ID.EXTORT is CExtortCommand
                     const attempts = (previous as CExtortCommand).getAttemptCount();
                     (this as CUnitOrderCommand as CExtortCommand).setAttemptCount(attempts);

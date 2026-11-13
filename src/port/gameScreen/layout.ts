@@ -5,7 +5,7 @@
 export const TILE = {
     width: 40,        // full tile width (half of it is the column phase of the draw walk)
     overhang: 101,    // how far tall objects reach above their cell: scroll Y may go this far above 0 and rows this
-    // far below the view are still drawn
+                      // far below the view are still drawn
     stepX: 40,        // x step between two cells drawn along one row of the draw walk
     height: 20,       // full tile height
     halfWidth: 20,    // screen x per map cell step

@@ -14,7 +14,7 @@ interface IllegalBuildingSprites {
     collectionCenter: number;
     fortification: number;
     other: number;                   // a racket category with illegal kind 5 or above (no shipped type: the support
-    // rows, kind 5, are picked by category); also gives the frame count
+                                     // rows, kind 5, are picked by category); also gives the frame count
     bootlegging: number;
     entertainment: number;
     gambling: number;

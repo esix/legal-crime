@@ -194,7 +194,7 @@ export abstract class CStaticObject extends CMapObject {
             }
         }
         if (occupant !== 0) {
-        // --- own occupants: draw those whose two draw offsets coincide ---
+            // --- own occupants: draw those whose two draw offsets coincide ---
             const occupantList = this.occupants;
             do {
                 const a = occupant.getDrawOffset(0);

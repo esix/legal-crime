@@ -441,7 +441,7 @@ export function drawTicker(screen: CStartNetScreen) {
         ALIGNED_TEXT_COLOR.GREEN);
     screen.tickerX = (screen.tickerX - 3) | 0;
     if (screen.tickerX < 0) {
-    // advance by the width (in font 0) of the character that scrolled out
+        // advance by the width (in font 0) of the character that scrolled out
         const charWidth = textWidth(G.app.getFont(0), cadd(G.netTickerText, screen.tickerCharIndex), 1);
         screen.tickerX = (screen.tickerX + charWidth) | 0;
         screen.tickerCharIndex = (screen.tickerCharIndex + 1) >>> 0;

@@ -566,7 +566,7 @@ export class CCharacter extends CMobileObject {
     getVisionRadius() {
         const state = this.actionState;
         if (state === ACTION_STATE.WALK_Y_MINUS || state === ACTION_STATE.WALK_Y_PLUS || state === ACTION_STATE.WALK_X_MINUS ||
-          state === ACTION_STATE.WALK_X_PLUS) {
+            state === ACTION_STATE.WALK_X_PLUS) {
             return UNIT_TYPES[this.unitType].walkVisionRadius;
         }
         if (this.actionState < ACTION_STATE.DYING_FIRST) {
@@ -592,8 +592,8 @@ export class CCharacter extends CMobileObject {
     getMaxVisionRadius() {
         const maxRadius = UNIT_TYPES[this.unitType].walkVisionRadius;
         if (maxRadius > UNIT_TYPES[this.unitType].visionRadius) {
-        // Divergence: the upper 16 bits of the original's result are garbage here; the port returns only the 16-bit
-        // value.
+            // Divergence: the upper 16 bits of the original's result are garbage here; the port returns only the 16-bit
+            // value.
             return maxRadius & 0xffff;
         }
         return UNIT_TYPES[this.unitType].visionRadius;
@@ -608,7 +608,7 @@ export class CCharacter extends CMobileObject {
      */
     isRevealed(): 0 | 1 {
         if (this.unitType === UNIT_TYPE.HITMAN) {
-        // fired within the last RECENT_SHOT_HOURS
+            // fired within the last RECENT_SHOT_HOURS
             const now = this.world.getGameTimeValue();
             const windowEnd = recentShotWindowEnd(this) >>> 0;
             if (!isUnsignedGreater(windowEnd, now)) {
@@ -758,7 +758,7 @@ export class CCharacter extends CMobileObject {
     isInCombat(): 0 | 1 {
         const state = this.actionState;
         if (state === ACTION_STATE.ATTACK_Y_MINUS || state === ACTION_STATE.ATTACK_X_PLUS || state === ACTION_STATE.ATTACK_Y_PLUS ||
-          state === ACTION_STATE.ATTACK_X_MINUS) {
+            state === ACTION_STATE.ATTACK_X_MINUS) {
             return 1;
         }
         const expireTime = addGameTime(this.lastHitTime.value, getMinutesPerHour());

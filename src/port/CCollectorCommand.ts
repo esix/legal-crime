@@ -68,7 +68,7 @@ export class CCollectorCommand extends CUnitOrderCommand {
             return;
         }
         if (this.destination.getKind() === KIND.BUSINESS &&
-          (this.destination as CBusinessBuilding).getBusinessCategory() === BUSINESS_CATEGORY.COLLECTION_CENTER) {
+            (this.destination as CBusinessBuilding).getBusinessCategory() === BUSINESS_CATEGORY.COLLECTION_CENTER) {
             this.depositAndStartNextRound();
             return;
         }
@@ -261,7 +261,7 @@ export class CCollectorCommand extends CUnitOrderCommand {
                 if (obj.getKind() === KIND.HQ) {
                     match = true;
                 } else if (obj.getKind() === KIND.BUSINESS &&
-              (obj as CBusinessBuilding).getBusinessCategory() === BUSINESS_CATEGORY.COLLECTION_CENTER) {
+                    (obj as CBusinessBuilding).getBusinessCategory() === BUSINESS_CATEGORY.COLLECTION_CENTER) {
                     match = true;
                 }
                 if (match) {

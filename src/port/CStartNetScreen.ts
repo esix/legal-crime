@@ -248,7 +248,7 @@ export class CStartNetScreen {
         let surface = loadPictureSurface("Pics\\StartNet.bmp");
         this.backgroundSurface = surface;
         if (surface !== 0) {
-        // "Pics\StartNBu.bmp"
+            // "Pics\StartNBu.bmp"
             surface = loadPictureSurface("Pics\\StartNBu.bmp");
             this.buttonsSurface = surface;
             if (surface !== 0) {
@@ -388,7 +388,7 @@ export class CStartNetScreen {
         }
         const pointX = uint16(x);
         if (pointX >= SERVER_BUTTON.left && pointX <= SERVER_BUTTON.right && mouseY >= SERVER_BUTTON.top && mouseY <= SERVER_BUTTON.bottom &&
-          (this.leaveState | 0) < 0) {
+            (this.leaveState | 0) < 0) {
             if (this.isServerListOpen === 0) {
                 const now = readTickCount();
                 if ((now | 0) < ((this.serverSelectTick + SERVER_SELECT_LOCK_MS) | 0)) {
@@ -419,7 +419,7 @@ export class CStartNetScreen {
             do {
                 const button = AREAS[i];
                 if (button.left <= mouseX && uint16(x) <= button.right && mouseY >= button.top &&
-              mouseY <= button.bottom) {
+                    mouseY <= button.bottom) {
                     return pressButtonAndLeaveLobby(this, i, primary);
                 }
                 i = (i + 1) | 0;
@@ -465,7 +465,7 @@ export class CStartNetScreen {
             do {
                 const button = AREAS[i];
                 if (button.left <= mouseX && mouseX <= button.right && mouseY >= button.top &&
-              mouseY <= button.bottom && (i !== START_NET_BUTTON.HOST || this.isListServerConnected !== 0)) {
+                    mouseY <= button.bottom && (i !== START_NET_BUTTON.HOST || this.isListServerConnected !== 0)) {
                     hovered = i;
                 }
                 i = (i + 1) | 0;

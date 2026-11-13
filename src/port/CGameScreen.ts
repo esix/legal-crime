@@ -371,8 +371,8 @@ export class CGameScreen {
     clearHudButton(buttonIndex: number) {
         const idx = buttonIndex | 0;
         if (idx < 6) {
-        // Original bug: a negative index addresses memory before hudButtons in the original. That is not
-        // representable: here the element lookup below yields undefined and the call throws.
+            // Original bug: a negative index addresses memory before hudButtons in the original. That is not
+            // representable: here the element lookup below yields undefined and the call throws.
             this.hudButtons[idx].clearCommand();
         }
         if (idx > 5 && idx < 18) {
@@ -571,8 +571,8 @@ export class CGameScreen {
     setHudButton(commandCode: number, buttonIndex: number, spriteIndex: number, text: CText | 0, hotkey: number) {
         const btnIndex = buttonIndex | 0;
         if (btnIndex < 6) {
-        // Original bug: a negative index addresses memory before hudButtons in the original. That is not
-        // representable: here the element lookup below yields undefined and the call throws.
+            // Original bug: a negative index addresses memory before hudButtons in the original. That is not
+            // representable: here the element lookup below yields undefined and the call throws.
             this.hudButtons[btnIndex].setCommand(commandCode, spriteIndex, text, hotkey);
         }
         if (btnIndex > 5 && btnIndex < 18) {
@@ -760,8 +760,8 @@ function updateEdgeScroll(screen: CGameScreen) {
 function advanceCharacterAnimations(screen: CGameScreen) {
     const chars = screen.world.getCategoryList(WORLD_LIST.CHARACTERS);
     for (let character = chars.seek(LIST_OP.FIRST, 0); character !== 0; character = chars.seek(LIST_OP.NEXT, 0)) {
-    // WORLD_LIST.CHARACTERS holds only CCharacter / CCadillac objects; both implement advanceAnimation(sprites,
-    // flag).
+        // WORLD_LIST.CHARACTERS holds only CCharacter / CCadillac objects; both implement advanceAnimation(sprites,
+        // flag).
         character.advanceAnimation(screen.sprites as CTileSet, screen.isAnimFrameDue);
     }
 }

@@ -234,7 +234,7 @@ export class CGameEndScreen {
         const commObj = G.app.getCommObject();
         const stats = G.app.getStats();
         if (commObj !== 0) {
-        // Drop the game packets that are still queued.
+            // Drop the game packets that are still queued.
             for (let packet = commObj.receiveGamePacket(); packet !== 0; packet = commObj.receiveGamePacket()) {
                 packet.destroy(1);
             }
@@ -519,7 +519,7 @@ export class CGameEndScreen {
     private drawGraphZeroLine(backBuffer: Surface, graphMin: number, graphMax: number, minD: number, maxD: number,
         text: GameEndText) {
         if (graphMin < 0 && graphMax > 0) {
-        // 457.0 - (-min * 280.0) / (max - min)
+            // 457.0 - (-min * 280.0) / (max - min)
             const zeroLabelY80 = sub(fromDouble(GRAPH.zeroLabelBaseY),
                 div(mul(neg(fromDouble(minD)), fromDouble(GRAPH.height)), sub(fromDouble(maxD), fromDouble(minD))));
             const zeroLabelY = crtFtol(zeroLabelY80);

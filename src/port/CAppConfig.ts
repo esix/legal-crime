@@ -250,8 +250,8 @@ export class CAppConfig {
      */
     private applyCommSettingsLine(line: string) {
         if (line.length > 8) {
-        // The original's format has six "%ld" for five settings; a sixth number lands in the line buffer, which is
-        // not read again.
+            // The original's format has six "%ld" for five settings; a sixth number lands in the line buffer, which is
+            // not read again.
             const values = scanText(line.slice(0, -1), "%ld %ld %ld %ld %ld %ld").values;
             for (let i = 0; i < 5; i++) {
                 if (values[i] !== undefined) {
@@ -269,8 +269,8 @@ export class CAppConfig {
      */
     private applyUsageCountersLine(line: string) {
         if (line.length !== 0) {
-        // Each %d stores 32 bits into a 16-bit counter, so its high half lands in the next word: the next counter
-        // (until that one is read too) or, after the last counter, usageFlags[0].
+            // Each %d stores 32 bits into a 16-bit counter, so its high half lands in the next word: the next counter
+            // (until that one is read too) or, after the last counter, usageFlags[0].
             const { count, values } = scanText(line.slice(0, -1), "%d %d %d %d");
             values.forEach((value, i) => {
                 if (value === undefined) {
@@ -460,7 +460,7 @@ export class CAppConfig {
             slot = 0;
         }
         if (slot === 5) {
-        // Index 5 is past the end of commSettings: the original reads localAddress[0..3] as a little-endian dword.
+            // Index 5 is past the end of commSettings: the original reads localAddress[0..3] as a little-endian dword.
             const bytes = encodeCp1251(this.localAddress.slice(0, 4));
             return (bytes[0] | bytes[1] << 8 | bytes[2] << 16 | bytes[3] << 24) | 0;   // past the text: its NUL and zeros
         }

@@ -62,12 +62,12 @@ export class CBusinessesInAreaCondition extends CVictoryCondition {
                     kindMatches = true;
                 } else {
                     if ((obj as CBusinessBuilding).getIllegalKind() !== ILLEGAL_KIND.LEGAL &&
-                this.illegalKind === ANY_ILLEGAL_KIND) {
+                        this.illegalKind === ANY_ILLEGAL_KIND) {
                         kindMatches = true;
                     }
                 }
                 if (kindMatches && posX(this.boxMin) <= posX(pos) && posX(this.boxMax) >= posX(pos) &&
-              posY(this.boxMin) <= posY(pos) && posY(this.boxMax) >= posY(pos)) {
+                    posY(this.boxMin) <= posY(pos) && posY(this.boxMax) >= posY(pos)) {
                     count = int16(count + 1);
                     if (this.requiredCount <= count) {
                         return 1;

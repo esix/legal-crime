@@ -123,7 +123,7 @@ export class CApp {
     lastHousekeepingTick = 0;                                           // +0x7c
     hostAddress = "";                                                   // +0x80 int8[80]
     hostPort = 0;                                                       // +0xd0 int16, the game port: NET_PORT.GAME,
-    // or the port of a list server's HOST_ADDRESS
+                                                                        // or the port of a list server's HOST_ADDRESS
     isJoinPending = 0;                                                  // +0xd4
     joinViaServer: 0 | 1 = 0;                                           // +0xd8
     joinRetryCount = 0;                                                 // +0xdc

@@ -375,7 +375,7 @@ function assignUnitGroup(screen: CGameScreen, groupIdx: number) {
         return;
     }
     if (entry.isMobileObject() && entry.getOwner() === screen.world.getLocalPlayer() &&
-      (entry as CCharacter).getUnitType() !== UNIT_TYPE.COLLECTOR) {   // a mobile of the local player is a CCharacter
+        (entry as CCharacter).getUnitType() !== UNIT_TYPE.COLLECTOR) {   // a mobile of the local player is a CCharacter
         playGameSound(SOUND.CLICK, 0);
         const grp = screen.unitGroups[groupIdx];
         while (grp.seek(LIST_OP.FIRST, 0) !== 0) {

@@ -757,13 +757,13 @@ export class CPacket extends CRefItem {
         const type = (scanText(this.payload.subarray(1), "%d").values[0] ?? 0) & 0xffff;
         let result: 0 | 1;
         if (type === FACTORY_ID.MAP_SETUP ||
-          type === FACTORY_ID.MAP_BLOCK_CHUNK ||
-          type === FACTORY_ID.MAP_START_POINT_CHUNK ||
-          type === FACTORY_ID.ADD_PLAYER ||
-          type === FACTORY_ID.START_GAME ||
-          type === FACTORY_ID.ASSIGN_PLAYER_NUMBER ||
-          type === FACTORY_ID.JOIN_CONFIRMED ||
-          type === FACTORY_ID.NO_OP) {
+            type === FACTORY_ID.MAP_BLOCK_CHUNK ||
+            type === FACTORY_ID.MAP_START_POINT_CHUNK ||
+            type === FACTORY_ID.ADD_PLAYER ||
+            type === FACTORY_ID.START_GAME ||
+            type === FACTORY_ID.ASSIGN_PLAYER_NUMBER ||
+            type === FACTORY_ID.JOIN_CONFIRMED ||
+            type === FACTORY_ID.NO_OP) {
             result = 1;
         } else {
             result = 0;

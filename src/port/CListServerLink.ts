@@ -125,7 +125,7 @@ export class CListServerLink {
     /** Periodic tick: sends keepalives, resends queued packets and drops all after too many retries. */
     updateQueue(): void {
         if (G.app.getListCommunication() === 0) {
-        // (the original's inline loops here and below make the calls of CList.deleteAllItems)
+            // (the original's inline loops here and below make the calls of CList.deleteAllItems)
             this.pendingPackets.deleteAllItems();
             return;
         }

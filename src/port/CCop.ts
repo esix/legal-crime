@@ -79,8 +79,8 @@ export class CCop extends CMobileObject {
     /** Sets the assigned command; clearing it reports to the station, first raiding or arresting a target in reach. */
     setCurrentCommand(command: CCopMoveCommand | 0) {
         if (command === 0) {
-        // Clearing the command: when it was a cop move command and the cop is within one cell of its target, raid,
-        // arrest or report the target; otherwise report ORDER_DONE to the station.
+            // Clearing the command: when it was a cop move command and the cop is within one cell of its target, raid,
+            // arrest or report the target; otherwise report ORDER_DONE to the station.
             handled: {
                 defaultOrder: {
                     const current = this.assignedCommand;
@@ -95,7 +95,7 @@ export class CCop extends CMobileObject {
                         break defaultOrder;
                     }
                     if (target.getKind() === KIND.BUSINESS && target.getOwner() &&
-                (target as CBusinessBuilding).getIllegalKind()) {   // KIND.BUSINESS is a CBusinessBuilding
+                        (target as CBusinessBuilding).getIllegalKind()) {   // KIND.BUSINESS is a CBusinessBuilding
                         this.raidBuilding(target as CBusinessBuilding);
                         this.policeStation.issueCopOrders(this, COP_REPORT.RAID_DONE, 0);
                         break handled;
@@ -161,10 +161,10 @@ export class CCop extends CMobileObject {
                         const cellObj = this.world.getStaticObjectAt(packPos(cellX, cellY));
                         // an owned illegal business (KIND.BUSINESS) in range
                         if (cellObj.isInRangeOfCell(this.mobileCellPos) &&
-                  cellObj.getKind() === KIND.BUSINESS &&
-                  cellObj.getOwner() &&
-                  (cellObj as CBusinessBuilding).getIllegalKind() &&
-                  (cellObj as CBusinessBuilding).isReportableToCops()) {   // always 0
+                            cellObj.getKind() === KIND.BUSINESS &&
+                            cellObj.getOwner() &&
+                            (cellObj as CBusinessBuilding).getIllegalKind() &&
+                            (cellObj as CBusinessBuilding).isReportableToCops()) {   // always 0
                             this.policeStation.issueCopOrders(this, COP_REPORT.SAW_RACKET, cellObj);
                             this.pursuitState = COP_PURSUIT.RACKET_REPORTED;
                             return;

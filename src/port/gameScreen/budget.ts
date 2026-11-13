@@ -148,7 +148,7 @@ function addRoundingRemainder(changedIndex: number, percents: number[]) {
         total = toFloat32(add(fromDouble(percents[k]), fromDouble(total)));
     }
     if (total < SLIDER_CURVE.totalPercent) {
-    // the rounding remainder goes to the next slider (the first one after the last)
+        // the rounding remainder goes to the next slider (the first one after the last)
         const changed = changedIndex | 0;
         if (changed < 4) {
             st = sub(fromDouble(SLIDER_CURVE.totalPercent), fromDouble(total));
@@ -258,7 +258,7 @@ export function drawBudgetPanel(screen: CGameScreen) {
     textBuf = formatted;
     showShadowedText(textBuf, INCOME_TEXT.x, INCOME_TEXT.y, INCOME_TEXT.width, FONT.ARIAL16_BOLD, TEXT_COLOR.PALE_YELLOW);
     if (cash >= CASH_IN_THOUSANDS_FROM) {
-    // truncating signed division
+        // truncating signed division
         formatted = formatNumberWithSpaces((cash / 1000) | 0);
         textBuf = format("%sK", formatted);
     } else {
@@ -277,7 +277,7 @@ export function drawBudgetPanel(screen: CGameScreen) {
         maxWidth = ((slider.right - slider.left) - 22) | 0;
         let favourPoints = (localPlayer as CLocalPlayer).getFavourPoints(i);
         const scaledWidth = mul(div(sqrt(fromDouble(favourPoints)), fromDouble(scale)), fromInt32(maxWidth));
-        barWidth = crtFtol(scaledWidth);                    // truncate to int32
+        barWidth = crtFtol(scaledWidth);                  // truncate to int32
         if (barWidth > maxWidth) {
             favourPoints = (localPlayer as CLocalPlayer).getFavourPoints(i);
             const excessPoints = sub(fromDouble(favourPoints), mul(fromDouble(scale), fromDouble(scale)));

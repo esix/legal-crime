@@ -71,7 +71,7 @@ export class CInfoWindow {
         this.title = cString(title);
         this.tipIndex = tipIndex | 0;
         if (G.tipTableLoaded === 0) {
-        // 18 lines per file; an empty line is 0 (the original frees it)
+            // 18 lines per file; an empty line is 0 (the original frees it)
             EPISODE_FILE_NAME_PTRS.forEach((fileName, row) => {
                 const lines = textLines(readEpisodeSection("TIPTEXT", fileName, 0x1000), 18);
                 G.infoTipLines[row] = lines.map((line) => line || 0);
@@ -175,13 +175,13 @@ export class CInfoWindow {
             buttonLabels = [G.stringTable.getString(TEXT_GROUP.INFO_WINDOW, 0)];   // "OK"
         } else if (this.buttonMode === 2) {
             buttonLabels = [G.stringTable.getString(TEXT_GROUP.INFO_WINDOW, 1),    // "OK"
-                G.stringTable.getString(TEXT_GROUP.INFO_WINDOW, 2)];                 // "Cancel"
+                G.stringTable.getString(TEXT_GROUP.INFO_WINDOW, 2)];               // "Cancel"
         }
         let lines: (string | 0)[];
         if (this.tipIndex === -1) {
             lines = this.bodyLines;   // 10 lines (char[0x51] each in the original)
         } else {
-        // Original bug: a tip index outside 0..20 reads outside the TIPTEXT table in the original (no range check).
+            // Original bug: a tip index outside 0..20 reads outside the TIPTEXT table in the original (no range check).
             lines = G.infoTipLines[this.tipIndex].slice(0, 17);   // the 17 lines of the tip (an empty one is 0)
         }
         showInfoWindowText({
@@ -267,8 +267,8 @@ export class CInfoWindow {
     setBodyLine(lineIndex: number, text: CText | 0) {
         const lineIdx = lineIndex | 0;
         if (lineIdx < 10) {
-        // Original bug: a negative line index writes before bodyLines in the original (only `>= 10` is rejected);
-        // here the store would add a "-1"-style property to the array instead. No caller passes one: all pass 0..9.
+            // Original bug: a negative line index writes before bodyLines in the original (only `>= 10` is rejected);
+            // here the store would add a "-1"-style property to the array instead. No caller passes one: all pass 0..9.
             this.bodyLines[lineIdx] = cString(text);
         }
     }

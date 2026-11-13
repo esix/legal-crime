@@ -48,8 +48,8 @@ export class CBoardCarCommand extends CUnitOrderCommand {
                         do {
                             // A UNIT_TYPE.CADILLAC character is always a CCadillac, the only class with boardPassenger.
                             if (occupant.getKind() === KIND.CHARACTER &&
-                    (occupant as CCharacter).getUnitType() === UNIT_TYPE.CADILLAC &&
-                    (occupant as CCadillac).boardPassenger(this.actor as CCharacter)) {
+                                (occupant as CCharacter).getUnitType() === UNIT_TYPE.CADILLAC &&
+                                (occupant as CCadillac).boardPassenger(this.actor as CCharacter)) {
                                 boarded = true;
                             }
                             occupant = occupants.seek(LIST_OP.NEXT, 0);

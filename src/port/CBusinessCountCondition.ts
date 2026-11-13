@@ -39,7 +39,7 @@ export class CBusinessCountCondition extends CVictoryCondition {
         const objList = world.getCategoryList(WORLD_LIST.BUILDINGS);
         for (let obj = objList.seek(LIST_OP.FIRST, 0); obj !== 0; obj = objList.seek(LIST_OP.NEXT, 0)) {
             if (obj.getKind() === KIND.BUSINESS && obj.getOwner() === this.player &&   // owner object identity compare
-            ((obj as CBusinessBuilding).getIllegalKind() | 0) === this.illegalKind) {
+                ((obj as CBusinessBuilding).getIllegalKind() | 0) === this.illegalKind) {
                 count = int16(count + 1);
             }
         }
