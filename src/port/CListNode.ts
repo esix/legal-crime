@@ -12,6 +12,19 @@ export class CListNode extends CRefItem {
     prev: CListNode | 0 = 0;   // +0x0c
     item: CRefItem = NULL;     // +0x10 set by the constructor and never cleared
     sortKey = 0;               // +0x14
+    // Original: sub_41f1a0 at 0x41f1a0
+    /** Constructor (CListNode). */
+    initListNode(tag: number, refItem: CRefItem, key: number): this {
+        this.initRefItem(tag);              // CRefItem ctor
+        setClass(this, CListNode);
+        this.next = 0;
+        this.prev = 0;
+        this.item = refItem;
+        this.sortKey = key | 0;
+        this.item.addRef();
+        return this;
+    }
+
     // Original: sub_41f7c0 at 0x41f7c0
     /** Deleting destructor (CListNode). */
     destroy(flags: number) {
@@ -58,19 +71,6 @@ export class CListNode extends CRefItem {
     /** Returns the previous node (+0xc). */
     getPrev() {
         return this.prev;
-    }
-
-    // Original: sub_41f1a0 at 0x41f1a0
-    /** Constructor (CListNode). */
-    initListNode(tag: number, refItem: CRefItem, key: number): this {
-        this.initRefItem(tag);              // CRefItem ctor
-        setClass(this, CListNode);
-        this.next = 0;
-        this.prev = 0;
-        this.item = refItem;
-        this.sortKey = key | 0;
-        this.item.addRef();
-        return this;
     }
 
 }

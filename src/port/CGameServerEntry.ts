@@ -20,17 +20,6 @@ export class CGameServerEntry extends CRefItem {
     selectedFlag = 0;             // +0xb4
     isValid = 0;                  // +0xb8
     address = new SockAddrIn();   // +0xbc SOCKADDR_IN
-    // Original: sub_45f290 at 0x45f290
-    /** Deleting destructor (CGameServerEntry). */
-    destroy(flags: number) {
-            setClass(this, CGameServerEntry);
-            this.destructRefItem();
-            if ((flags & 1) !== 0) {
-                crtOperatorDelete(this);
-            }
-        return this;
-    }
-
     // Original: sub_45ec80 at 0x45ec80
     /**
      * Constructor (CGameServerEntry).
@@ -64,6 +53,17 @@ export class CGameServerEntry extends CRefItem {
         // htons; reads the low word
         this.address.sinPort = htons(hostPort.port) & 0xffff;
         this.selectedFlag = 0;
+        return this;
+    }
+
+    // Original: sub_45f290 at 0x45f290
+    /** Deleting destructor (CGameServerEntry). */
+    destroy(flags: number) {
+            setClass(this, CGameServerEntry);
+            this.destructRefItem();
+            if ((flags & 1) !== 0) {
+                crtOperatorDelete(this);
+            }
         return this;
     }
 

@@ -32,6 +32,15 @@ export class CNetAddress extends CRefItem {
     sinPort = 0;     // +0x0a int16
     sinAddr = 0;     // +0x0c
     isActive = 0;    // +0x18 set by a LIST_SERVER_STATUS (flag 1, compatible version); cleared before each keep-alive
+    // Original: sub_43e580 at 0x43e580
+    /** Constructor (CNetAddress). */
+    initNetAddress(): this {
+      this.initRefItem(0);
+      setClass(this, CNetAddress);
+      this.isActive = 0;
+      return this;
+    }
+
     // Original: sub_442110 at 0x442110
     /** Deleting destructor (CNetAddress). */
     destroy(flags: number) {
@@ -40,15 +49,6 @@ export class CNetAddress extends CRefItem {
         if ((flags & 1) !== 0) {
           crtOperatorDelete(this);
         }
-      return this;
-    }
-
-    // Original: sub_43e580 at 0x43e580
-    /** Constructor (CNetAddress). */
-    initNetAddress(): this {
-      this.initRefItem(0);
-      setClass(this, CNetAddress);
-      this.isActive = 0;
       return this;
     }
 

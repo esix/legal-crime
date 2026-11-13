@@ -13,17 +13,6 @@ export class CKickedGameEntry extends CRefItem {
     hostName = "";   // +0x0c int8[16]
     port = 0;        // +0x1c int16
     timestamp = 0;   // +0x20
-    // Original: sub_464370 at 0x464370
-    /** Deleting destructor (CKickedGameEntry). */
-    destroy(flags: number) {
-            setClass(this, CKickedGameEntry);
-            this.destructRefItem();
-            if ((flags & 1) !== 0) {
-                crtOperatorDelete(this);
-            }
-        return this;
-    }
-
     // Original: sub_464160 at 0x464160
     /**
      * Constructor (CKickedGameEntry).
@@ -37,6 +26,17 @@ export class CKickedGameEntry extends CRefItem {
         this.hostName = cString(host);
         this.port = int16(portNum);
         this.timestamp = readTickCount() | 0;
+        return this;
+    }
+
+    // Original: sub_464370 at 0x464370
+    /** Deleting destructor (CKickedGameEntry). */
+    destroy(flags: number) {
+            setClass(this, CKickedGameEntry);
+            this.destructRefItem();
+            if ((flags & 1) !== 0) {
+                crtOperatorDelete(this);
+            }
         return this;
     }
 

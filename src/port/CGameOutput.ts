@@ -7,6 +7,13 @@ import { setClass } from "./classes.ts";
 
 // vtable 0x47654c
 export class CGameOutput {
+    // Original: sub_405297 at 0x405297
+    /** Constructor (CGameOutput). */
+    initGameOutput(): this {
+        setClass(this, CGameOutput);
+        return this;
+    }
+
     // Original: sub_405270 at 0x405270
     /** Terminates the message, wraps it in a packet and sends it. */
     endWrite() {
@@ -41,13 +48,6 @@ export class CGameOutput {
     /** Resets the output buffer write cursor for a new message. */
     beginWrite() {
         return;
-    }
-
-    // Original: sub_405297 at 0x405297
-    /** Constructor (CGameOutput). */
-    initGameOutput(): this {
-        setClass(this, CGameOutput);
-        return this;
     }
 
 }

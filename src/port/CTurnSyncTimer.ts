@@ -34,6 +34,16 @@ export class CTurnSyncTimer extends CGameObject {
     hasSentTurnAck = 0;    // +0x18 this period's CTurnAckControl was issued
     lastSyncPhase = 0;     // +0x1c int8
 
+    // Original: sub_436f80 at 0x436f80
+    /** Constructor (CTurnSyncTimer). */
+    initTurnSyncTimer(gameWorld: CWorld): this {
+      this.initGameObjectDefault();
+      setClass(this, CTurnSyncTimer);
+      this.world = gameWorld;
+      this.syncStartTick = 0;
+      return this;
+    }
+
     // Original: sub_436fa7 at 0x436fa7
     /** Starts the first sync period. */
     onAddedToWorld() {
@@ -129,15 +139,5 @@ export class CTurnSyncTimer extends CGameObject {
     // Original: sub_437250 at 0x437250
     getKind() {
       return KIND.TURN_SYNC_TIMER;
-    }
-
-    // Original: sub_436f80 at 0x436f80
-    /** Constructor (CTurnSyncTimer). */
-    initTurnSyncTimer(gameWorld: CWorld): this {
-      this.initGameObjectDefault();
-      setClass(this, CTurnSyncTimer);
-      this.world = gameWorld;
-      this.syncStartTick = 0;
-      return this;
     }
 }

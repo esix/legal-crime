@@ -11,6 +11,16 @@ import type { CPlayer } from "./classes.ts";
 export class CMoneyRecipient extends CRefItem {
     player: CPlayer = NULL;   // +0x08 set by the constructor, never cleared
     checked = 0;              // +0x0c
+    // Original: sub_462960 at 0x462960
+    /** Constructor (CMoneyRecipient). */
+    initMoneyRecipient(playerObj: CPlayer): this {
+        this.initRefItem(0);               // CRefItem tag 0
+        setClass(this, CMoneyRecipient);
+        this.player = playerObj;
+        this.checked = 0;
+        return this;
+    }
+
     // Original: sub_463520 at 0x463520
     /** Deleting destructor (CMoneyRecipient). */
     destroy(flags: number) {
@@ -32,16 +42,6 @@ export class CMoneyRecipient extends CRefItem {
     /** Returns the recipient's checked flag in the money-transfer window. */
     isRecipientChecked() {
         return this.checked;
-    }
-
-    // Original: sub_462960 at 0x462960
-    /** Constructor (CMoneyRecipient). */
-    initMoneyRecipient(playerObj: CPlayer): this {
-        this.initRefItem(0);               // CRefItem tag 0
-        setClass(this, CMoneyRecipient);
-        this.player = playerObj;
-        this.checked = 0;
-        return this;
     }
 
     // Original: sub_463570 at 0x463570

@@ -11,17 +11,6 @@ import type { CDatagram } from "./classes.ts";
 // vtable 0x48e234
 export class CTickerText extends CRefItem {
     messageText = "";   // +0x08 int8[256]
-    // Original: sub_45c590 at 0x45c590
-    /** Deleting destructor (CTickerText). */
-    destroy(flags: number) {
-            setClass(this, CTickerText);
-            this.destructRefItem();
-            if ((flags & 1) !== 0) {
-                crtOperatorDelete(this);
-            }
-        return this;
-    }
-
     // Original: sub_45c2c0 at 0x45c2c0
     /**
      * Constructor (CTickerText).
@@ -33,6 +22,17 @@ export class CTickerText extends CRefItem {
         setClass(this, CTickerText);
         this.messageText = packet.readTickerMessage() ?? this.messageText;
         packet.destroy(1);
+        return this;
+    }
+
+    // Original: sub_45c590 at 0x45c590
+    /** Deleting destructor (CTickerText). */
+    destroy(flags: number) {
+            setClass(this, CTickerText);
+            this.destructRefItem();
+            if ((flags & 1) !== 0) {
+                crtOperatorDelete(this);
+            }
         return this;
     }
 

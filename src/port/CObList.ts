@@ -14,6 +14,25 @@ import type { CGameObject, CMapObject, CPlayer, CVictoryCondition } from "./clas
 export class CObList<T extends CGameObject | CVictoryCondition> {
     items: CList<CObjectRef> = new CList();   // +0x04 CList
 
+    // Original: sub_414bc0 at 0x414bc0
+    /** Constructor (CObList). */
+    initObList(): this {
+        this.items.initList();         // CList init
+        setClass(this, CObList);
+        return this;
+    }
+
+    // Original: sub_414c40 at 0x414c40
+    /** Deleting destructor (CObList): frees the embedded list and deletes this if flags bit 0 set. */
+    destroyList(flags: number) {
+        setClass(this, CObList);
+        this.items.destroyList();     // CList destroy
+        if ((flags & 1) !== 0) {
+            crtOperatorDelete(this);
+        }
+        return this;
+    }
+
     // Original: sub_4169b0 at 0x4169b0
     /**
      * Moves cursor by a LIST_OP (3 current, 4 first, 5 next, ...); returns wrapped pointer or 0.
@@ -58,17 +77,6 @@ export class CObList<T extends CGameObject | CVictoryCondition> {
         }
     }
 
-    // Original: sub_414c40 at 0x414c40
-    /** Deleting destructor (CObList): frees the embedded list and deletes this if flags bit 0 set. */
-    destroyList(flags: number) {
-        setClass(this, CObList);
-        this.items.destroyList();     // CList destroy
-        if ((flags & 1) !== 0) {
-            crtOperatorDelete(this);
-        }
-        return this;
-    }
-
     // Original: sub_43afa5 at 0x43afa5
     /**
      * Returns 1 if any element has the given owner and display name, else 0.
@@ -89,14 +97,6 @@ export class CObList<T extends CGameObject | CVictoryCondition> {
             entry = this.seek(LIST_OP.NEXT, 0);
         }
         return found;
-    }
-
-    // Original: sub_414bc0 at 0x414bc0
-    /** Constructor (CObList). */
-    initObList(): this {
-        this.items.initList();         // CList init
-        setClass(this, CObList);
-        return this;
     }
 
     // Original: sub_43af56 at 0x43af56

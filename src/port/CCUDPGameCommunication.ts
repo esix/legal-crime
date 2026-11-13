@@ -93,6 +93,96 @@ export class CCUDPGameCommunication extends CGameCommunication implements GameCo
     maxPlayers = 0;                                     // +0x2bc int16
     isPingEnabled = 0;                                  // +0x2c0
     lastPingTick = 0;                                   // +0x2c4
+    // Original: sub_458200 at 0x458200
+    /** Constructor (CCUDPGameCommunication). */
+    initCUDPGameCommunication(): this {
+      this.initGameCommunication();
+      this.unusedPacketList.initList();
+      this.gamePacketQueue.initList();
+      this.messagePacketQueue.initList();
+      this.playerSlots.initList();
+      setClass(this, CCUDPGameCommunication);
+      this.socket = -1;
+      this.hostName = "";
+      this.port = 0;
+      this.mutex = 0;
+      // CreateMutexA(NULL, FALSE, NULL)
+      this.mutex = CreateMutexA(0, 0, 0);              // HANDLE: host object
+      this.isThreadRunning = 0;
+      this.localPlayerId = 0;
+      this.nextPlayerId = 2;
+      this.threadHandle = 0;
+      this.turnSequence = 0x7f;
+      this.keepAliveInterval = DEFAULT_KEEPALIVE_MS;
+      this.retryTimeouts[0] = DEFAULT_RETRY0_MS;
+      this.retryTimeouts[1] = DEFAULT_RETRY_MS;
+      this.retryTimeouts[2] = DEFAULT_RETRY_MS;
+      this.sendWindow = 2;
+      this.statsStartTick = readTickCount() | 0;
+      this.bytesReceived = 0;
+      this.bytesSent = 0;
+      this.packetsSent = 0;
+      this.packetsReceived = 0;
+      this.resendCount = 0;
+      this.turnCount = 0;
+      this.maxTurnElapsed = 0;
+      this.creationTick = readTickCount() | 0;
+      this.unusedStat14c = 0;
+      this.statsState = 0;
+      this.keepAlivesSent = 0;
+      this.maxPlayers = 2;
+      this.isPingEnabled = 1;
+      this.lastPingTick = -PING_INTERVAL_MS;              // so the first ping is due at once
+      G.udpGameComm = this;
+      // Original bug: playerTableParam is never written in the original (operator new does not zero memory, so the
+      // original reads heap garbage there); it stays at its initial 0.
+      return this;
+    }
+
+    // Original: sub_45b3a0 at 0x45b3a0
+    /** Deleting destructor (CCUDPGameCommunication). */
+    destroy(flags: number) {
+        this.destructCUDPGameCommunication();
+        if ((flags & 1) !== 0) {
+          crtOperatorDelete(this);
+        }
+      return this;
+    }
+
+    // Original: sub_458364 at 0x458364
+    /**
+     * Destructor (CCUDPGameCommunication): does not free the object.
+     *
+     * Stops the thread, deletes the items of the three packet lists, closes the socket and the mutex, destroys the
+     * four CLists and runs the base destructor.
+     */
+    destructCUDPGameCommunication(): void {
+      setClass(this, CCUDPGameCommunication);
+      CCUDPGameCommunication.prototype.stop.call(this);
+      // ---- unusedPacketList
+      // (the original drains the list with an inline loop: the calls of CList.deleteAllItems)
+      this.unusedPacketList.deleteAllItems();
+      // ---- gamePacketQueue
+      this.gamePacketQueue.deleteAllItems();
+      // ---- messagePacketQueue
+      this.messagePacketQueue.deleteAllItems();
+      const sock = this.socket;
+      if ((sock | 0) !== -1) {
+        closesocket(sock);
+        this.socket = -1;
+      }
+      const mutex = this.mutex;
+      if (mutex !== 0) {
+        CloseHandle(mutex);
+        this.mutex = 0;
+      }
+      this.playerSlots.destroyList();
+      this.messagePacketQueue.destroyList();
+      this.gamePacketQueue.destroyList();
+      this.unusedPacketList.destroyList();
+      this.destructGameCommunication();
+    }
+
     // Original: sub_4584b2 at 0x4584b2
     /**
      * WSAStartup(1.1), creates the UDP socket, stores the local host address into localAddress, binds the socket to
@@ -722,16 +812,6 @@ export class CCUDPGameCommunication extends CGameCommunication implements GameCo
       return slot.getAverageRoundTrip();
     }
 
-    // Original: sub_45b3a0 at 0x45b3a0
-    /** Deleting destructor (CCUDPGameCommunication). */
-    destroy(flags: number) {
-        this.destructCUDPGameCommunication();
-        if ((flags & 1) !== 0) {
-          crtOperatorDelete(this);
-        }
-      return this;
-    }
-
     // Original: sub_458a60 at 0x458a60
     /**
      * Receives one datagram (recvfrom) as a new CPacketAck, updating the receive stats; returns it, or 0.
@@ -1111,86 +1191,6 @@ export class CCUDPGameCommunication extends CGameCommunication implements GameCo
       const to = addressSource.copyAddressTo(addrOut);
       const sendLength = (packet.getPayloadLength() + 9) | 0;
       sendto(this.socket, sendBuf, sendLength, 0, to, 0x10);
-    }
-
-    // Original: sub_458200 at 0x458200
-    /** Constructor (CCUDPGameCommunication). */
-    initCUDPGameCommunication(): this {
-      this.initGameCommunication();
-      this.unusedPacketList.initList();
-      this.gamePacketQueue.initList();
-      this.messagePacketQueue.initList();
-      this.playerSlots.initList();
-      setClass(this, CCUDPGameCommunication);
-      this.socket = -1;
-      this.hostName = "";
-      this.port = 0;
-      this.mutex = 0;
-      // CreateMutexA(NULL, FALSE, NULL)
-      this.mutex = CreateMutexA(0, 0, 0);              // HANDLE: host object
-      this.isThreadRunning = 0;
-      this.localPlayerId = 0;
-      this.nextPlayerId = 2;
-      this.threadHandle = 0;
-      this.turnSequence = 0x7f;
-      this.keepAliveInterval = DEFAULT_KEEPALIVE_MS;
-      this.retryTimeouts[0] = DEFAULT_RETRY0_MS;
-      this.retryTimeouts[1] = DEFAULT_RETRY_MS;
-      this.retryTimeouts[2] = DEFAULT_RETRY_MS;
-      this.sendWindow = 2;
-      this.statsStartTick = readTickCount() | 0;
-      this.bytesReceived = 0;
-      this.bytesSent = 0;
-      this.packetsSent = 0;
-      this.packetsReceived = 0;
-      this.resendCount = 0;
-      this.turnCount = 0;
-      this.maxTurnElapsed = 0;
-      this.creationTick = readTickCount() | 0;
-      this.unusedStat14c = 0;
-      this.statsState = 0;
-      this.keepAlivesSent = 0;
-      this.maxPlayers = 2;
-      this.isPingEnabled = 1;
-      this.lastPingTick = -PING_INTERVAL_MS;              // so the first ping is due at once
-      G.udpGameComm = this;
-      // Original bug: playerTableParam is never written in the original (operator new does not zero memory, so the
-      // original reads heap garbage there); it stays at its initial 0.
-      return this;
-    }
-
-    // Original: sub_458364 at 0x458364
-    /**
-     * Destructor (CCUDPGameCommunication): does not free the object.
-     *
-     * Stops the thread, deletes the items of the three packet lists, closes the socket and the mutex, destroys the
-     * four CLists and runs the base destructor.
-     */
-    destructCUDPGameCommunication(): void {
-      setClass(this, CCUDPGameCommunication);
-      CCUDPGameCommunication.prototype.stop.call(this);
-      // ---- unusedPacketList
-      // (the original drains the list with an inline loop: the calls of CList.deleteAllItems)
-      this.unusedPacketList.deleteAllItems();
-      // ---- gamePacketQueue
-      this.gamePacketQueue.deleteAllItems();
-      // ---- messagePacketQueue
-      this.messagePacketQueue.deleteAllItems();
-      const sock = this.socket;
-      if ((sock | 0) !== -1) {
-        closesocket(sock);
-        this.socket = -1;
-      }
-      const mutex = this.mutex;
-      if (mutex !== 0) {
-        CloseHandle(mutex);
-        this.mutex = 0;
-      }
-      this.playerSlots.destroyList();
-      this.messagePacketQueue.destroyList();
-      this.gamePacketQueue.destroyList();
-      this.unusedPacketList.destroyList();
-      this.destructGameCommunication();
     }
 
     // Original: sub_459340 at 0x459340

@@ -11,6 +11,14 @@ import type { CWorld } from "./classes.ts";
 export class CGameInput {
     world: CWorld = NULL;   // +0x04 set by the constructor and never cleared
 
+    // Original: sub_404ca0 at 0x404ca0
+    /** Constructor (CGameInput). */
+    initGameInput(gameWorld: CWorld): this {
+      setClass(this, CGameInput);
+      this.world = gameWorld;
+      return this;
+    }
+
     // Original: sub_404cb7 at 0x404cb7
     /**
      * Reads the next number as int16.
@@ -67,14 +75,6 @@ export class CGameInput {
     /** Returns the world pointer. */
     getWorld() {
       return this.world;
-    }
-
-    // Original: sub_404ca0 at 0x404ca0
-    /** Constructor (CGameInput). */
-    initGameInput(gameWorld: CWorld): this {
-      setClass(this, CGameInput);
-      this.world = gameWorld;
-      return this;
     }
 
 }

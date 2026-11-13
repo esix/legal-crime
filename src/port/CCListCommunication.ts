@@ -63,18 +63,6 @@ export class CCListCommunication {
     localListServerAddress = new SockAddrIn();             // +0x180 SOCKADDR_IN
     challengeWord = 0;                                     // +0x190 int16
 
-    // Original: sub_419180 at 0x419180
-    /** Returns the client id assigned by the server in message 0x15. */
-    getClientId() {
-      return this.clientId;
-    }
-
-    // Original: sub_41eed0 at 0x41eed0
-    /** Returns the licence id read from LCData.bin. */
-    getLicenceId() {
-      return this.licenceId;
-    }
-
     // Original: sub_440001 at 0x440001
     /**
      * Constructor (CCListCommunication): inits queues, picks a random discovery server, stores port, creates the mutex.
@@ -128,6 +116,18 @@ export class CCListCommunication {
       this.incomingQueue.destroyList();
       this.outgoingQueue.destroyList();
       return;
+    }
+
+    // Original: sub_419180 at 0x419180
+    /** Returns the client id assigned by the server in message 0x15. */
+    getClientId() {
+      return this.clientId;
+    }
+
+    // Original: sub_41eed0 at 0x41eed0
+    /** Returns the licence id read from LCData.bin. */
+    getLicenceId() {
+      return this.licenceId;
     }
 
     // Original: sub_4401e1 at 0x4401e1

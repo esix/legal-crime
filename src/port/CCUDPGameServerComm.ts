@@ -74,6 +74,93 @@ export class CCUDPGameServerComm implements GameCommunication {
     pingSentTicks = new Int32Array(10);                 // +0x1dc int32[10]
     pingRingIndex = 0;                                  // +0x204
 
+    // Original: sub_4651e4 at 0x4651e4
+    /** Constructor (CCUDPGameServerComm). */
+    initCUDPGameServerComm(): this {
+      this.receiveQueue.initList();
+      this.sendQueue.initList();
+      this.gamePacketInbox.initList();
+      this.messagePacketInbox.initList();
+      this.awaitingAckList.initList();
+      setClass(this, CCUDPGameServerComm);
+      this.socket = -1;
+      this.serverPort = 0;
+      this.mutex = 0;
+      this.mutex = CreateMutexA(0, 0, 0) | 0;
+      this.isThreadRunning = 0;
+      this.threadHandle = 0;
+      this.serverHostName = "";
+      this.keepAliveInterval = DEFAULT_KEEPALIVE_MS;
+      this.retryTimeouts[0] = DEFAULT_RETRY0_MS;
+      this.retryTimeouts[1] = DEFAULT_RETRY_MS;
+      this.retryTimeouts[2] = DEFAULT_RETRY_MS;
+      this.sendWindow = 2;
+      this.localPlayerId = 0;
+      this.maxPlayers = 2;
+      this.isPingEnabled = 1;
+      this.lastPingTick = -PING_INTERVAL_MS;              // so the first ping is due at once
+      let i = 0;
+      do {
+        const idx = int16(i);
+        this.roundTripSamples[idx] = INITIAL_ROUND_TRIP_MS;
+        this.pingSentTicks[idx] = NO_PING_STAMP;
+        i = (i + 1) & 0xffff;
+      } while (i < PING_RING_SIZE);
+      this.nextSendSequence = 1;
+      this.receiveSequence = 0;
+      this.queuedGamePacketCount = 0;
+      return this;
+    }
+
+    // Original: sub_466400 at 0x466400
+    /** Deleting destructor (CCUDPGameServerComm): frees memory when flags bit 0 set. */
+    destroy(flags: number) {
+        this.destructCUDPGameServerComm();
+        if ((flags & 1) !== 0) {
+          crtOperatorDelete(this);
+        }
+      return this;
+    }
+
+    // Original: sub_4652f1 at 0x4652f1
+    /**
+     * Destructor (CCUDPGameServerComm): does not free the object.
+     *
+     * Stops the thread, drains the five queues (deleting each item), closes the socket and the mutex, then destroys
+     * the five CLists.
+     */
+    destructCUDPGameServerComm(): void {
+      setClass(this, CCUDPGameServerComm);
+      CCUDPGameServerComm.prototype.stop.call(this);
+      // receiveQueue
+      // (the original drains the list with an inline loop: the calls of CList.deleteAllItems)
+      this.receiveQueue.deleteAllItems();
+      // gamePacketInbox
+      this.gamePacketInbox.deleteAllItems();
+      // messagePacketInbox
+      this.messagePacketInbox.deleteAllItems();
+      // sendQueue
+      this.sendQueue.deleteAllItems();
+      // awaitingAckList
+      this.awaitingAckList.deleteAllItems();
+      const sock = this.socket;
+      if ((sock | 0) !== -1) {
+        closesocket(sock);
+        this.socket = -1;
+      }
+      const mutex = this.mutex;
+      if (mutex !== 0) {
+        CloseHandle(mutex);
+        this.mutex = 0;
+      }
+      this.awaitingAckList.destroyList();
+      this.messagePacketInbox.destroyList();
+      this.gamePacketInbox.destroyList();
+      this.sendQueue.destroyList();
+      this.receiveQueue.destroyList();
+      return;
+    }
+
     // Original: sub_4654b3 at 0x4654b3
     /**
      * WSAStartup, create and bind the UDP socket; returns 0 or an error code.
@@ -487,16 +574,6 @@ export class CCUDPGameServerComm implements GameCommunication {
       } while (count > i);
     }
 
-    // Original: sub_466400 at 0x466400
-    /** Deleting destructor (CCUDPGameServerComm): frees memory when flags bit 0 set. */
-    destroy(flags: number) {
-        this.destructCUDPGameServerComm();
-        if ((flags & 1) !== 0) {
-          crtOperatorDelete(this);
-        }
-      return this;
-    }
-
     // Original: sub_465940 at 0x465940
     /**
      * Receives one datagram (recvfrom) as a new CPacketAck; returns it, or 0 when nothing was read.
@@ -750,83 +827,6 @@ export class CCUDPGameServerComm implements GameCommunication {
           if (!isSequenceAtOrBefore(packet.getSequence(), ackSequence)) break;
         }
       }
-    }
-
-    // Original: sub_4651e4 at 0x4651e4
-    /** Constructor (CCUDPGameServerComm). */
-    initCUDPGameServerComm(): this {
-      this.receiveQueue.initList();
-      this.sendQueue.initList();
-      this.gamePacketInbox.initList();
-      this.messagePacketInbox.initList();
-      this.awaitingAckList.initList();
-      setClass(this, CCUDPGameServerComm);
-      this.socket = -1;
-      this.serverPort = 0;
-      this.mutex = 0;
-      this.mutex = CreateMutexA(0, 0, 0) | 0;
-      this.isThreadRunning = 0;
-      this.threadHandle = 0;
-      this.serverHostName = "";
-      this.keepAliveInterval = DEFAULT_KEEPALIVE_MS;
-      this.retryTimeouts[0] = DEFAULT_RETRY0_MS;
-      this.retryTimeouts[1] = DEFAULT_RETRY_MS;
-      this.retryTimeouts[2] = DEFAULT_RETRY_MS;
-      this.sendWindow = 2;
-      this.localPlayerId = 0;
-      this.maxPlayers = 2;
-      this.isPingEnabled = 1;
-      this.lastPingTick = -PING_INTERVAL_MS;              // so the first ping is due at once
-      let i = 0;
-      do {
-        const idx = int16(i);
-        this.roundTripSamples[idx] = INITIAL_ROUND_TRIP_MS;
-        this.pingSentTicks[idx] = NO_PING_STAMP;
-        i = (i + 1) & 0xffff;
-      } while (i < PING_RING_SIZE);
-      this.nextSendSequence = 1;
-      this.receiveSequence = 0;
-      this.queuedGamePacketCount = 0;
-      return this;
-    }
-
-    // Original: sub_4652f1 at 0x4652f1
-    /**
-     * Destructor (CCUDPGameServerComm): does not free the object.
-     *
-     * Stops the thread, drains the five queues (deleting each item), closes the socket and the mutex, then destroys
-     * the five CLists.
-     */
-    destructCUDPGameServerComm(): void {
-      setClass(this, CCUDPGameServerComm);
-      CCUDPGameServerComm.prototype.stop.call(this);
-      // receiveQueue
-      // (the original drains the list with an inline loop: the calls of CList.deleteAllItems)
-      this.receiveQueue.deleteAllItems();
-      // gamePacketInbox
-      this.gamePacketInbox.deleteAllItems();
-      // messagePacketInbox
-      this.messagePacketInbox.deleteAllItems();
-      // sendQueue
-      this.sendQueue.deleteAllItems();
-      // awaitingAckList
-      this.awaitingAckList.deleteAllItems();
-      const sock = this.socket;
-      if ((sock | 0) !== -1) {
-        closesocket(sock);
-        this.socket = -1;
-      }
-      const mutex = this.mutex;
-      if (mutex !== 0) {
-        CloseHandle(mutex);
-        this.mutex = 0;
-      }
-      this.awaitingAckList.destroyList();
-      this.messagePacketInbox.destroyList();
-      this.gamePacketInbox.destroyList();
-      this.sendQueue.destroyList();
-      this.receiveQueue.destroyList();
-      return;
     }
 }
 

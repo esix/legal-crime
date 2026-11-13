@@ -15,6 +15,15 @@ export class CGameInput_Packet extends CGameInput {
     comm: GameCommunication = NULL;    // +0x08 set by the constructor and never cleared
     packetData = new Int8Array(260);   // +0x0c int8[260]
     readCursor = 0;                    // +0x110
+    // Original: sub_405176 at 0x405176
+    /** Constructor (CGameInput_Packet). */
+    initGameInputPacket(world: CWorld, gameComm: GameCommunication): this {
+        this.initGameInput(world);
+        setClass(this, CGameInput_Packet);
+        this.comm = gameComm;
+        return this;
+    }
+
     // Original: sub_404f58 at 0x404f58
     /** Fetches the next packet into packetData. */
     beginRead(): 0 | 1 {
@@ -92,15 +101,6 @@ export class CGameInput_Packet extends CGameInput {
         const length = this.packetData[lengthPos];
         // Original bug: a negative length byte is a huge copy count in the original; here it reads nothing.
         return cString(this.packetData.subarray(lengthPos + 1, lengthPos + 1 + Math.max(length, 0)));
-    }
-
-    // Original: sub_405176 at 0x405176
-    /** Constructor (CGameInput_Packet). */
-    initGameInputPacket(world: CWorld, gameComm: GameCommunication): this {
-        this.initGameInput(world);
-        setClass(this, CGameInput_Packet);
-        this.comm = gameComm;
-        return this;
     }
 
     // Original: sub_414fd0 at 0x414fd0

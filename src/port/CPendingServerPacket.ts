@@ -16,16 +16,6 @@ export class CPendingServerPacket extends CRefItem {
     lastSendTick = 0;            // +0x08
     packet: CDatagram | 0 = 0;   // +0x0c
     sendCount = 0;               // +0x10
-    // Original: sub_4614c0 at 0x4614c0
-    /** Deleting destructor (CPendingServerPacket). */
-    destroy(flags: number) {
-            this.destructPendingServerPacket();
-            if ((flags & 1) !== 0) {
-                crtOperatorDelete(this);
-            }
-        return this;
-    }
-
     // Original: sub_461030 at 0x461030
     /** Constructor (CPendingServerPacket). */
     initPendingServerPacket(pkt: CDatagram): this {
@@ -34,6 +24,16 @@ export class CPendingServerPacket extends CRefItem {
         this.lastSendTick = -5000;                         // long ago: the first send is due at once
         this.packet = pkt;
         this.sendCount = 0;
+        return this;
+    }
+
+    // Original: sub_4614c0 at 0x4614c0
+    /** Deleting destructor (CPendingServerPacket). */
+    destroy(flags: number) {
+            this.destructPendingServerPacket();
+            if ((flags & 1) !== 0) {
+                crtOperatorDelete(this);
+            }
         return this;
     }
 

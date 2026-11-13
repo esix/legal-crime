@@ -14,6 +14,22 @@ export class CMapListEntry extends CRefItem {
     displayText = "";   // +0x108 int8[256]
     selected = 0;       // +0x208
     playerCount = 0;    // +0x20c
+    // Original: sub_448200 at 0x448200
+    /**
+     * Constructor (CMapListEntry).
+     *
+     * Copies name into both mapName and displayText.
+     */
+    initMapListEntry(name: string): this {
+      this.initRefItem(1);
+      setClass(this, CMapListEntry);
+      this.mapName = cString(name);
+      this.displayText = this.mapName;
+      this.selected = 0;
+      this.playerCount = 2;
+      return this;
+    }
+
     // Original: sub_448610 at 0x448610
     /** Deleting destructor (CMapListEntry). */
     destroy(flags: number) {
@@ -75,22 +91,6 @@ export class CMapListEntry extends CRefItem {
       this.playerCount = int16(mapCtl.getStartPointCount());
       crtOperatorDelete(mapCtl);
       return 1;
-    }
-
-    // Original: sub_448200 at 0x448200
-    /**
-     * Constructor (CMapListEntry).
-     *
-     * Copies name into both mapName and displayText.
-     */
-    initMapListEntry(name: string): this {
-      this.initRefItem(1);
-      setClass(this, CMapListEntry);
-      this.mapName = cString(name);
-      this.displayText = this.mapName;
-      this.selected = 0;
-      this.playerCount = 2;
-      return this;
     }
 
     // Original: sub_4269d0 at 0x4269d0

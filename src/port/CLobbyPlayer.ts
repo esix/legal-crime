@@ -17,17 +17,6 @@ export class CLobbyPlayer extends CRefItem {
     sequence = 0;      // +0x6c the sequence number of the record that created the entry (never read)
     presentMark: 0 | 1 = 0;   // +0x70
     isValid = 0;       // +0x74
-    // Original: sub_45fce0 at 0x45fce0
-    /** Deleting destructor (CLobbyPlayer). */
-    destroy(flags: number) {
-            setClass(this, CLobbyPlayer);
-            this.destructRefItem();
-            if ((flags & 1) !== 0) {
-                crtOperatorDelete(this);
-            }
-        return this;
-    }
-
     // Original: sub_45f9d0 at 0x45f9d0
     /**
      * Constructor (CLobbyPlayer).
@@ -52,6 +41,17 @@ export class CLobbyPlayer extends CRefItem {
             this.infoText = info.text;
         }
         packet.destroy(1);
+        return this;
+    }
+
+    // Original: sub_45fce0 at 0x45fce0
+    /** Deleting destructor (CLobbyPlayer). */
+    destroy(flags: number) {
+            setClass(this, CLobbyPlayer);
+            this.destructRefItem();
+            if ((flags & 1) !== 0) {
+                crtOperatorDelete(this);
+            }
         return this;
     }
 

@@ -29,17 +29,6 @@ export class CGameSetupPlayer extends CRefItem {
     presentFlag: 0 | 1 = 0;   // +0x58
     selectedFlag = 0;    // +0x5c
     clientId = 0;        // +0x60
-    // Original: sub_444d20 at 0x444d20
-    /** Deleting destructor (CGameSetupPlayer): vtable slot +0. */
-    destroy(flags: number) {
-        setClass(this, CGameSetupPlayer);
-        this.destructRefItem();
-        if ((flags & 1) !== 0) {
-          crtOperatorDelete(this);
-        }
-      return this;
-    }
-
     // Original: sub_444860 at 0x444860
     /**
      * Constructor (CGameSetupPlayer).
@@ -53,6 +42,17 @@ export class CGameSetupPlayer extends CRefItem {
       this.selectedFlag = 0;
       this.applyPlayerInfo(packet.readPlayerInfoMessage());
       packet.destroy(1);
+      return this;
+    }
+
+    // Original: sub_444d20 at 0x444d20
+    /** Deleting destructor (CGameSetupPlayer): vtable slot +0. */
+    destroy(flags: number) {
+        setClass(this, CGameSetupPlayer);
+        this.destructRefItem();
+        if ((flags & 1) !== 0) {
+          crtOperatorDelete(this);
+        }
       return this;
     }
 

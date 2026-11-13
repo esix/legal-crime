@@ -15,6 +15,16 @@ export class CGameOutput_Text extends CGameOutput {
     comm: GameCommunication = NULL;    // +0x04 set by the constructor and never cleared
     packetText = new Int8Array(260);   // +0x08 int8[260], [0] is the length byte
     writeCursor = 0;                   // +0x10c
+    // Original: sub_4053d4 at 0x4053d4
+    /** Constructor (CGameOutput_Text). */
+    initGameOutputText(gameComm: GameCommunication): this {
+        this.initGameOutput();
+        setClass(this, CGameOutput_Text);
+        this.comm = gameComm;
+        this.writeCursor = 1;
+        return this;
+    }
+
     /** Stores text at the cursor (see storeText) and moves the cursor past it; returns the new cursor. */
     appendText(text: string) {
         this.writeCursor = (this.writeCursor + storeText(this.packetText, this.writeCursor, text)) | 0;
@@ -78,16 +88,6 @@ export class CGameOutput_Text extends CGameOutput {
     /** Resets the cursor. */
     beginWrite() {
         this.writeCursor = 1;
-    }
-
-    // Original: sub_4053d4 at 0x4053d4
-    /** Constructor (CGameOutput_Text). */
-    initGameOutputText(gameComm: GameCommunication): this {
-        this.initGameOutput();
-        setClass(this, CGameOutput_Text);
-        this.comm = gameComm;
-        this.writeCursor = 1;
-        return this;
     }
 
     // Original: sub_415044 at 0x415044

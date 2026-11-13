@@ -48,16 +48,6 @@ export class CPacketAck extends CPacket {
     peerAddress = new SockAddrIn();   // +0x11c SOCKADDR_IN
     lastSendTick = 0;                 // +0x12c
     firstSendTick = 0;                // +0x130
-    // Original: sub_45b410 at 0x45b410
-    /** Deleting destructor (CPacketAck). */
-    destroy(flags: number) {
-            this.destructPacketAck();
-            if ((flags & 1) !== 0) {
-                crtOperatorDelete(this);
-            }
-        return this;
-    }
-
     // Original: sub_45a000 at 0x45a000
     /**
      * Constructor (CPacketAck).
@@ -99,6 +89,16 @@ export class CPacketAck extends CPacket {
         this.lastSendTick = readTickCount() | 0;
         this.resendCount = 0;
         this.firstSendTick = 0;
+        return this;
+    }
+
+    // Original: sub_45b410 at 0x45b410
+    /** Deleting destructor (CPacketAck). */
+    destroy(flags: number) {
+            this.destructPacketAck();
+            if ((flags & 1) !== 0) {
+                crtOperatorDelete(this);
+            }
         return this;
     }
 

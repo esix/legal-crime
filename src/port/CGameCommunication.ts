@@ -123,6 +123,30 @@ export interface GameCommunication {
 
 // vtable 0x48d86c
 export class CGameCommunication {
+    // Original: sub_444770 at 0x444770
+    /** Constructor (CGameCommunication). */
+    initGameCommunication(): this {
+      setClass(this, CGameCommunication);
+      return this;
+    }
+
+    // Original: sub_444810 at 0x444810
+    /** Deleting destructor (CGameCommunication): frees memory when flags bit 0 set. */
+    destroy(flags: number) {
+        this.destructGameCommunication();
+        if ((flags & 1) !== 0) {
+          crtOperatorDelete(this);
+        }
+      return this;
+    }
+
+    // Original: sub_444840 at 0x444840
+    /** Destructor (CGameCommunication): does not free the object. */
+    destructGameCommunication(): this {
+      setClass(this, CGameCommunication);
+      return this;
+    }
+
     // Original: sub_4447d0 at 0x4447d0
     /** Returns average round-trip time of the given player's slot, or 0. */
     getPlayerPing(playerId: number) {
@@ -145,30 +169,6 @@ export class CGameCommunication {
     /** Stub that always returns 0. */
     getCommError() {
       return 0;
-    }
-
-    // Original: sub_444810 at 0x444810
-    /** Deleting destructor (CGameCommunication): frees memory when flags bit 0 set. */
-    destroy(flags: number) {
-        this.destructGameCommunication();
-        if ((flags & 1) !== 0) {
-          crtOperatorDelete(this);
-        }
-      return this;
-    }
-
-    // Original: sub_444770 at 0x444770
-    /** Constructor (CGameCommunication). */
-    initGameCommunication(): this {
-      setClass(this, CGameCommunication);
-      return this;
-    }
-
-    // Original: sub_444840 at 0x444840
-    /** Destructor (CGameCommunication): does not free the object. */
-    destructGameCommunication(): this {
-      setClass(this, CGameCommunication);
-      return this;
     }
 }
 

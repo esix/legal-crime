@@ -11,16 +11,6 @@ import { LIST_INSERT } from "./ids.ts";
 export class CMapList {
     maps: CList<CMapListEntry> = new CList();   // +0x00 CList
 
-    // Original: sub_4269b0 at 0x4269b0
-    /**
-     * Returns the number of maps in the list.
-     *
-     * The CList count is sign-extended from 16 bits.
-     */
-    getMapCount() {
-      return int16(this.maps.getCount());
-    }
-
     // Original: sub_448336 at 0x448336
     /** Constructor (CMapList): constructs the embedded empty list. */
     initMapList(): this {
@@ -38,6 +28,16 @@ export class CMapList {
         mapItem = this.maps.moveFirst();
       }
       this.maps.destroyList();
+    }
+
+    // Original: sub_4269b0 at 0x4269b0
+    /**
+     * Returns the number of maps in the list.
+     *
+     * The CList count is sign-extended from 16 bits.
+     */
+    getMapCount() {
+      return int16(this.maps.getCount());
     }
 
     // Original: sub_448393 at 0x448393

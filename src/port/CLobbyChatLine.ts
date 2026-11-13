@@ -20,17 +20,6 @@ export class CLobbyChatLine extends CRefItem {
     lineCount = 0;                      // +0x130
     messageId = 0;                      // +0x134
     lines: string[] = [];               // not in the original: the wrapped lines as strings
-    // Original: sub_45f980 at 0x45f980
-    /** Deleting destructor (CLobbyChatLine). */
-    destroy(flags: number) {
-            setClass(this, CLobbyChatLine);
-            this.destructRefItem();
-            if ((flags & 1) !== 0) {
-                crtOperatorDelete(this);
-            }
-        return this;
-    }
-
     // Original: sub_45f5a0 at 0x45f5a0
     /**
      * Constructor (CLobbyChatLine).
@@ -75,6 +64,17 @@ export class CLobbyChatLine extends CRefItem {
             maxWidth = 501;
             if (this.lineCount >= CHAT_MAX_LINES || lineEnd >= text.length) break;
         }
+        return this;
+    }
+
+    // Original: sub_45f980 at 0x45f980
+    /** Deleting destructor (CLobbyChatLine). */
+    destroy(flags: number) {
+            setClass(this, CLobbyChatLine);
+            this.destructRefItem();
+            if ((flags & 1) !== 0) {
+                crtOperatorDelete(this);
+            }
         return this;
     }
 

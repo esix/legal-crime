@@ -17,16 +17,6 @@ export class CPendingLobbyMessage extends CRefItem {
     lastSendTick = 0;            // +0x08
     packet: CDatagram | 0 = 0;   // +0x0c
     ackId = 0;                   // +0x10
-    // Original: sub_45f570 at 0x45f570
-    /** Deleting destructor (CPendingLobbyMessage). */
-    destroy(flags: number) {
-            this.destructPendingLobbyMessage();
-            if ((flags & 1) !== 0) {
-                crtOperatorDelete(this);
-            }
-        return this;
-    }
-
     // Original: sub_45f2c0 at 0x45f2c0
     /**
      * Constructor (CPendingLobbyMessage).
@@ -39,6 +29,16 @@ export class CPendingLobbyMessage extends CRefItem {
         this.lastSendTick = -RESEND_AFTER_MS;
         this.packet = pkt;
         this.ackId = id | 0;
+        return this;
+    }
+
+    // Original: sub_45f570 at 0x45f570
+    /** Deleting destructor (CPendingLobbyMessage). */
+    destroy(flags: number) {
+            this.destructPendingLobbyMessage();
+            if ((flags & 1) !== 0) {
+                crtOperatorDelete(this);
+            }
         return this;
     }
 

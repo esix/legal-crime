@@ -34,14 +34,6 @@ export class CList<T extends CRefItem = CRefItem> {
     cursor: CListNode | 0 = 0;   // +0x08
     itemCount = 0;               // +0x0c int16
 
-    // Original: sub_414d80 at 0x414d80
-    /** Returns the 16-bit node count. */
-    getCount() {
-        // Divergence: the original leaves garbage in the upper 16 bits of the result; the original's callers use only
-        // the low 16 bits, so the int16 count is returned.
-        return this.itemCount;
-    }
-
     // Original: sub_41f2b0 at 0x41f2b0
     /** Constructor (CList): clears head, tail, cursor and count. */
     initList(): this {
@@ -66,6 +58,14 @@ export class CList<T extends CRefItem = CRefItem> {
             node = this.head;
         }
         return;
+    }
+
+    // Original: sub_414d80 at 0x414d80
+    /** Returns the 16-bit node count. */
+    getCount() {
+        // Divergence: the original leaves garbage in the upper 16 bits of the result; the original's callers use only
+        // the low 16 bits, so the int16 count is returned.
+        return this.itemCount;
     }
 
     // Original: sub_41f300 at 0x41f300

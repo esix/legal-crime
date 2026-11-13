@@ -51,6 +51,63 @@ export class CNetPlayerSlot extends CRefItem {
     roundTripSamples = new Int32Array(10);               // +0x8c int32[10]
     pingSentTicks = new Int32Array(10);                  // +0xb4 int32[10]
     pingRingIndex = 0;                                   // +0xdc
+    // Original: sub_45aa34 at 0x45aa34
+    /**
+     * Constructor (CNetPlayerSlot).
+     *
+     * From a player id byte, a host string (passed to inet_addr), a port (htons reads the low word) and the local
+     * player id byte stamped into outgoing packets.
+     */
+    initNetPlayerSlotFromHost(id: number, host: string, port: number, senderId: number): this {
+      this.initSlotBegin(id, senderId);
+      clearSockAddr(this.peerAddress);
+      this.peerAddress.sinFamily = AF_INET;
+      this.peerAddress.sinPort = htons(port) & 0xffff;
+      this.peerAddress.sinAddr = inet_addr(host) >>> 0;
+      this.initSlotEnd();
+      return this;
+    }
+
+    // Original: sub_45ab40 at 0x45ab40
+    /**
+     * Constructor (CNetPlayerSlot).
+     *
+     * From a player id byte, a SOCKADDR_IN passed by value as 4 dwords (sin_family | sin_port << 16, sin_addr,
+     * sin_zero[0..3], sin_zero[4..7]) and the local player id byte stamped into outgoing packets.
+     */
+    initNetPlayerSlot(id: number, familyPort: number, addr: number, zero0: number, zero1: number, senderId: number): this {
+      this.initSlotBegin(id, senderId);
+      // 16-byte copy into the embedded SOCKADDR_IN
+      const sockAddr = this.peerAddress;
+      sockAddr.sinFamily = uint16(familyPort);                        // sin_family (low word)
+      sockAddr.sinPort = highUint16(familyPort);                        // sin_port (high word)
+      sockAddr.sinAddr = addr >>> 0;                         // sin_addr
+      wr32(sockAddr.sinZero, 0, zero0);                       // sin_zero[0..3]
+      wr32(sockAddr.sinZero, 4, zero1);                       // sin_zero[4..7]
+      this.initSlotEnd();
+      return this;
+    }
+
+    // Original: sub_45b440 at 0x45b440
+    /**
+     * Deleting destructor (CNetPlayerSlot).
+     *
+     * Destroys the five embedded CLists, then the CRefItem base; frees the object if (flags & 1).
+     */
+    destroy(flags: number) {
+        setClass(this, CNetPlayerSlot);
+        this.archivedTurnList.destroyList();                     // CList dtor
+        this.turnPacketList.destroyList();
+        this.receivedList.destroyList();
+        this.unackedList.destroyList();
+        this.outgoingQueue.destroyList();
+        this.destructRefItem();                                // CRefItem dtor
+        if ((flags & 1) !== 0) {
+          crtOperatorDelete(this);
+        }
+      return this;
+    }
+
     // Original: sub_45ac41 at 0x45ac41
     /** Sets last in-order received sequence. */
     setAckSequence(seq: number) {
@@ -457,26 +514,6 @@ export class CNetPlayerSlot extends CRefItem {
       return this.archivedTurnList.deleteAllItems();    // the original's inline loop makes the same calls
     }
 
-    // Original: sub_45b440 at 0x45b440
-    /**
-     * Deleting destructor (CNetPlayerSlot).
-     *
-     * Destroys the five embedded CLists, then the CRefItem base; frees the object if (flags & 1).
-     */
-    destroy(flags: number) {
-        setClass(this, CNetPlayerSlot);
-        this.archivedTurnList.destroyList();                     // CList dtor
-        this.turnPacketList.destroyList();
-        this.receivedList.destroyList();
-        this.unackedList.destroyList();
-        this.outgoingQueue.destroyList();
-        this.destructRefItem();                                // CRefItem dtor
-        if ((flags & 1) !== 0) {
-          crtOperatorDelete(this);
-        }
-      return this;
-    }
-
     // Original: sub_45b4a0 at 0x45b4a0
     /** Returns number of packets awaiting acknowledgement. */
     getUnackedCount() {
@@ -619,43 +656,6 @@ export class CNetPlayerSlot extends CRefItem {
     setListed(value: number) {
       const flag = int16(value);
       this.listedMark = flag;
-    }
-
-    // Original: sub_45aa34 at 0x45aa34
-    /**
-     * Constructor (CNetPlayerSlot).
-     *
-     * From a player id byte, a host string (passed to inet_addr), a port (htons reads the low word) and the local
-     * player id byte stamped into outgoing packets.
-     */
-    initNetPlayerSlotFromHost(id: number, host: string, port: number, senderId: number): this {
-      this.initSlotBegin(id, senderId);
-      clearSockAddr(this.peerAddress);
-      this.peerAddress.sinFamily = AF_INET;
-      this.peerAddress.sinPort = htons(port) & 0xffff;
-      this.peerAddress.sinAddr = inet_addr(host) >>> 0;
-      this.initSlotEnd();
-      return this;
-    }
-
-    // Original: sub_45ab40 at 0x45ab40
-    /**
-     * Constructor (CNetPlayerSlot).
-     *
-     * From a player id byte, a SOCKADDR_IN passed by value as 4 dwords (sin_family | sin_port << 16, sin_addr,
-     * sin_zero[0..3], sin_zero[4..7]) and the local player id byte stamped into outgoing packets.
-     */
-    initNetPlayerSlot(id: number, familyPort: number, addr: number, zero0: number, zero1: number, senderId: number): this {
-      this.initSlotBegin(id, senderId);
-      // 16-byte copy into the embedded SOCKADDR_IN
-      const sockAddr = this.peerAddress;
-      sockAddr.sinFamily = uint16(familyPort);                        // sin_family (low word)
-      sockAddr.sinPort = highUint16(familyPort);                        // sin_port (high word)
-      sockAddr.sinAddr = addr >>> 0;                         // sin_addr
-      wr32(sockAddr.sinZero, 0, zero0);                       // sin_zero[0..3]
-      wr32(sockAddr.sinZero, 4, zero1);                       // sin_zero[4..7]
-      this.initSlotEnd();
-      return this;
     }
 
     // The two constructors differ only in how they fill peerAddress; these are their common first and last steps.

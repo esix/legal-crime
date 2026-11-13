@@ -11,14 +11,17 @@ export class CRefItem {
     tag = 0;        // +0x04 int16
     refCount = 0;   // +0x06 int16
 
-    // Original: sub_417590 at 0x417590
+    // Original: sub_4176c0 at 0x4176c0
     /**
-     * Returns the key used for ordered list insertion (always 0).
+     * Constructor (CRefItem).
      *
-     * Shared by 26 vtables.
+     * Only the low 16 bits of the tag are used.
      */
-    getSortKey() {
-        return 0;
+    initRefItem(tagValue: number): this {
+        setClass(this, CRefItem);
+        this.tag = int16(tagValue);
+        this.refCount = 0;
+        return this;
     }
 
     // Original: sub_417730 at 0x417730
@@ -39,6 +42,16 @@ export class CRefItem {
         return this;
     }
 
+    // Original: sub_417590 at 0x417590
+    /**
+     * Returns the key used for ordered list insertion (always 0).
+     *
+     * Shared by 26 vtables.
+     */
+    getSortKey() {
+        return 0;
+    }
+
     // Original: sub_41f7a0 at 0x41f7a0
     /** Increments the reference count. */
     addRef() {
@@ -53,19 +66,6 @@ export class CRefItem {
      */
     release() {
         this.refCount = int16(this.refCount - 1);
-    }
-
-    // Original: sub_4176c0 at 0x4176c0
-    /**
-     * Constructor (CRefItem).
-     *
-     * Only the low 16 bits of the tag are used.
-     */
-    initRefItem(tagValue: number): this {
-        setClass(this, CRefItem);
-        this.tag = int16(tagValue);
-        this.refCount = 0;
-        return this;
     }
 
 }

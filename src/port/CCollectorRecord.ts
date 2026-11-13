@@ -13,6 +13,15 @@ export class CCollectorRecord extends CRefItem {
     collectorActive = 0;      // +0x0c
     timeStamp = new CGameTimeValue(); // +0x10 CGameTimeValue
     unused14 = 0;             // +0x14 int16, written (0) when a collector is assigned, never read
+    // Original: sub_420ab0 at 0x420ab0
+    /** Constructor (CCollectorRecord). */
+    initCollectorRecord(): this {
+        this.initRefItem(0);
+        this.timeStamp.clearValue();
+        setClass(this, CCollectorRecord);
+        return this;
+    }
+
     // Original: sub_420ae0 at 0x420ae0
     /** Deleting destructor (CCollectorRecord): vtable slot +0. */
     destroy(flags: number) {
@@ -21,15 +30,6 @@ export class CCollectorRecord extends CRefItem {
         if ((flags & 1) !== 0) {
             crtOperatorDelete(this);
         }
-        return this;
-    }
-
-    // Original: sub_420ab0 at 0x420ab0
-    /** Constructor (CCollectorRecord). */
-    initCollectorRecord(): this {
-        this.initRefItem(0);
-        this.timeStamp.clearValue();
-        setClass(this, CCollectorRecord);
         return this;
     }
 }

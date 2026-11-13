@@ -32,17 +32,6 @@ export class CGameSessionInfo extends CRefItem {
     address = new SockAddrIn();   // +0xf8 SOCKADDR_IN
     hostName = "";                // +0x108 int8[16]
     port = 0;                     // +0x118 int16
-    // Original: sub_43e510 at 0x43e510
-    /** Deleting destructor (CGameSessionInfo). */
-    destroy(flags: number) {
-        setClass(this, CGameSessionInfo);
-        this.destructRefItem();
-        if ((flags & 1) !== 0) {
-          crtOperatorDelete(this);
-        }
-      return this;
-    }
-
     // Original: sub_43dee0 at 0x43dee0
     /**
      * Constructor (CGameSessionInfo).
@@ -67,6 +56,17 @@ export class CGameSessionInfo extends CRefItem {
       this.address.sinPort = htons(this.port) & 0xffff;
       packet.destroy(1);
       this.chosenFlag = 0;
+      return this;
+    }
+
+    // Original: sub_43e510 at 0x43e510
+    /** Deleting destructor (CGameSessionInfo). */
+    destroy(flags: number) {
+        setClass(this, CGameSessionInfo);
+        this.destructRefItem();
+        if ((flags & 1) !== 0) {
+          crtOperatorDelete(this);
+        }
       return this;
     }
 
