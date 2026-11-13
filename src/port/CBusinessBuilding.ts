@@ -48,7 +48,7 @@ const INCOME_WEEK_DIVISOR = 441;
 
 // Full income percent (float32 100).
 const FULL_INCOME_PERCENT = 100;
-// Income multiplier of legal businesses by district class (float32; a slum uses 1).
+// Income factor of legal businesses by district class (float32; a slum uses 1).
 const MIDDLE_CLASS_INCOME_FACTOR = 1.25;
 const CENTER_INCOME_FACTOR = 1.875;
 // A business sells for this fraction of its price (double).
@@ -481,7 +481,7 @@ export class CBusinessBuilding extends CStaticObject {
 
     // Original: sub_420e70 at 0x420e70
     /**
-     * Returns the district multiplier (1.0, 1.25, 1.875).
+     * Returns the district income factor (1.0, 1.25, 1.875).
      *
      * The original stores the factor through a float* argument and returns that pointer; the port returns the value.
      */
@@ -499,7 +499,7 @@ export class CBusinessBuilding extends CStaticObject {
 
     // Original: sub_422e60 at 0x422e60
     /**
-     * Returns the HP-ratio income multiplier.
+     * Returns the HP-ratio income factor.
      *
      * 1.0 at full HP, 0.0 at or below 75% of max HP, else (hp - 0.75 * maxHp) / (0.25 * maxHp).
      *
@@ -528,40 +528,41 @@ export class CBusinessBuilding extends CStaticObject {
     }
 
     // Original: sub_423a20 at 0x423a20
-    /** Income of the current business type including all bonuses. */
+    /** Income of the current business type with every factor, the owner's kind multiplier included. */
     computeIncome() {
       return this.computeIncomeForType(this.businessType);
     }
 
     // Original: sub_422af4 at 0x422af4
     /**
-     * Income of businessType (the formula is in the player/economy.ts header), with the owner's multiplier of the
-     * current type's illegal kind.
+     * Income of businessType (the formula is in the player/economy.ts header), with the owner's kind multiplier of the
+     * current type's illegal kind (getKindMultiplier).
      */
     computeIncomeForType(businessType: number) {
       const baseIncome = BUSINESS_TYPES[businessType].income;
       if (baseIncome < 0) {
         return baseIncome;
       }
-      let income = this.computeIncomeBeforeOwnerBonus(businessType);
+      let income = this.scaleTableIncome(businessType);
       if (this.owner !== 0) {
         const acc = fromInt32(income);
         const illegalKind = this.getIllegalKind();
         const owner = this.owner;
-        const factor = owner.getKindMultiplier(illegalKind);
-        const product = mul(fromDouble(factor), acc);
+        const kindMultiplier = owner.getKindMultiplier(illegalKind);
+        const product = mul(fromDouble(kindMultiplier), acc);
         income = crtFtol(product);
       }
       return income;
     }
 
     /**
-     * Computes the income formula of the player/economy.ts header up to the owner's multiplier.
+     * Scales businessType's table income by incomePercent, the condition factor and, for a legal type, the district
+     * factor: the income formula of the player/economy.ts header up to the owner's kind multiplier.
      *
      * Split from: CBusinessBuilding.computeIncomeForType (sub_422af4) and computeIncomeWithoutOwnerBonus (sub_422bc5),
      * which share this part after their negative-income test.
      */
-    private computeIncomeBeforeOwnerBonus(businessType: number) {
+    private scaleTableIncome(businessType: number) {
       const percentShare = div(fromInt32(int16(this.incomePercent)), fromDouble(FULL_INCOME_PERCENT));
       const percentIncome = mul(percentShare, fromInt32(BUSINESS_TYPES[businessType].income));
       const conditionFactor = this.getConditionIncomeFactor();
@@ -574,13 +575,13 @@ export class CBusinessBuilding extends CStaticObject {
     }
 
     // Original: sub_422bc5 at 0x422bc5
-    /** Current income scaled by condition and district but without owner multiplier. */
+    /** computeIncome without the owner's kind multiplier: the scaled table income (a negative one as it is). */
     computeIncomeWithoutOwnerBonus() {
       const baseIncome = BUSINESS_TYPES[this.businessType].income;
       if (baseIncome < 0) {
         return baseIncome;
       }
-      return this.computeIncomeBeforeOwnerBonus(this.businessType);
+      return this.scaleTableIncome(this.businessType);
     }
 
     /**
