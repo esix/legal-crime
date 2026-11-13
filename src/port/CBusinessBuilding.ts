@@ -1038,7 +1038,8 @@ export class CBusinessBuilding extends CStaticObject {
 /**
  * Returns the length of an income slot in game minutes (a week / INCOME_WEEK_DIVISOR, unsigned and truncated: 22).
  *
- * Helper (not an original function). The original computes it inline each time, reading the week length anew.
+ * Split from: CBusinessBuilding.onTimerEvent (sub_420ed5), by way of onIncomeSlotEvent and scheduleNextIncomeSlot; the
+ * original computes it inline each time, reading the week length anew.
  */
 function incomeSlotLength() {
   return (getMinutesPerWeek() / INCOME_WEEK_DIVISOR) >>> 0;

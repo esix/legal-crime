@@ -1355,7 +1355,8 @@ export function crtFloorOf(x: number): X87 {
     return crtFloor(lo, hi);
 }
 
-/** double classification sub_46c5c9: 0 normal/denormal, 1 zero, 2 inf, 3 sNaN, 4 qNaN. */
+// Original: sub_46c5c9 at 0x46c5c9
+/** Classifies a double: 0 normal/denormal, 1 zero, 2 inf, 3 sNaN, 4 qNaN. */
 function crtFpClass(x: number): number {
     const [lo, hi] = crtDblBits(x);
     if ((hi & 0x7fffffff) === 0 && lo === 0) return 1;
@@ -1364,7 +1365,13 @@ function crtFpClass(x: number): number {
     return (((hi & 0x7ffff) | lo) !== 0) ? 3 : 2;
 }
 
-/** sub_469f58: y is an odd integer — y == truncf((float)y) and |fmod(t, 2)| == 1. */
+// Original: sub_469f58 at 0x469f58
+/**
+ * Returns 1 if y is an odd integer: y == truncf((float)y) and |fmod(t, 2)| == 1.
+ *
+ * The original also saves the CRT's floating-point exception flags around the test (sub_46d830, sub_46d84c,
+ * sub_46d812); the port keeps no such flags.
+ */
 function crtIsOddInt(y: number): 0 | 1 {
     const f = Math.fround(y);                                 // fld qword y
     // sub_46babc(f): rint with RC = chop (0x46bac4 push 0xc00), fstp dword, fld dword (0x46bad7..0x46bae4).

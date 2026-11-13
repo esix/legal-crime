@@ -34,9 +34,12 @@ export class MapStartPoint {
 }
 
 /**
- * The original's memmove of count records, dst[dstIndex...] = src[srcIndex...]. The two arrays are never the same one.
- * A negative count is a huge unsigned size in the original, and running off either array has no memory to reach: both
- * throw (the latter as a TypeError at the first missing element).
+ * Copies count records, dst[dstIndex...] = src[srcIndex...], as the original's memmove does.
+ *
+ * The two arrays are never the same one. A negative count is a huge unsigned size in the original, and running off
+ * either array has no memory to reach: both throw (the latter as a TypeError at the first missing element).
+ *
+ * Helper (not an original function). The original calls memmove at each place.
  */
 export function copyBlockRecords(dst: MapBlockRecord[], dstIndex: number, src: MapBlockRecord[], srcIndex: number, count: number) {
     if (count < 0) throw new Error('copyBlockRecords: negative count ' + count);
@@ -48,7 +51,11 @@ export function copyBlockRecords(dst: MapBlockRecord[], dstIndex: number, src: M
     }
 }
 
-/** copyBlockRecords for start points. */
+/**
+ * Copies count start points, as copyBlockRecords copies block records.
+ *
+ * Helper (not an original function). The original calls memmove at each place.
+ */
 export function copyStartPoints(dst: MapStartPoint[], dstIndex: number, src: MapStartPoint[], srcIndex: number, count: number) {
     if (count < 0) throw new Error('copyStartPoints: negative count ' + count);
     for (let k = 0; k < count; k++) {
@@ -69,8 +76,11 @@ const MIN_MAP_SIZE = 32;
 const MAX_MAP_SIZE = 200;
 
 /**
- * onAfterIssue's loop (two copies in the original): calls issueChunk(first, count) for consecutive chunks of at most
- * chunkSize of the getCount() items, in order. The item count is read again at each test, as the original does.
+ * Calls issueChunk(first, count) for consecutive chunks of at most chunkSize of the getCount() items, in order.
+ *
+ * The item count is read again at each test, as the original does.
+ *
+ * Split from: CMapSetupControl.onAfterIssue (sub_403480), which has two copies of this loop.
  */
 function issueInChunks(getCount: () => number, chunkSize: number, issueChunk: (first: number, count: number) => void) {
     let start = 0;

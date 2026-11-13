@@ -74,11 +74,13 @@ export const MOBILE_EVENT = {
 } as const;
 
 /**
- * The draw offset of a car (CPoliceCar, CCadillac) stepping with a CAR_FACING (CPoliceCar.facing; CCadillac's walking
- * actionState - 1), from its step offsets stepX / stepY; null for any other facing. With fromOwnCell 0 a car in the
- * first half of a step (stepX > 10) gets the offset from the cell it is leaving: stepInDirection has already moved it
- * to the cell it is entering, and stepX runs down to 0 with stepCountdown. The two classes have separate copies in
- * the original.
+ * Returns the draw offset of a car (CPoliceCar, CCadillac) stepping with a CAR_FACING (CPoliceCar.facing; CCadillac's
+ * walking actionState - 1), from its step offsets stepX / stepY; null for any other facing.
+ *
+ * With fromOwnCell 0 a car in the first half of a step (stepX > 10) gets the offset from the cell it is leaving:
+ * stepInDirection has already moved it to the cell it is entering, and stepX runs down to 0 with stepCountdown.
+ *
+ * Split from: CCadillac.getDrawOffset (sub_42f540) and CPoliceCar.getDrawOffset (sub_445a10), which each have a copy.
  */
 export function carStepOffset(facing: number, stepX: number, stepY: number, fromOwnCell: number): { dx: number; dy: number } | null {
     let dx;
@@ -122,9 +124,13 @@ export function carStepOffset(facing: number, stepX: number, stepY: number, from
 }
 
 /**
- * The distances of a car's cell to the right and bottom edges of its city block, and the block's width (x1 - x0),
- * from which carBlockSideOffset and the cadillac's sprite (character/sprites.ts) pick the side of the block the car
- * stands on. (The original computes them in each place.)
+ * Returns the distances of a car's cell to the right and bottom edges of its city block, and the block's width (x1 -
+ * x0), from which carBlockSideOffset and the cadillac's sprite (character/sprites.ts) pick the side of the block the
+ * car stands on.
+ *
+ * Split from: CCadillac.getDrawOffset (sub_42f540) and CPoliceCar.getDrawOffset (sub_445a10), by way of
+ * carBlockSideOffset, and getSpriteId (sub_42d8d0), by way of cadillacSpriteId; the original computes them in each
+ * place.
  */
 export function carBlockEdgeDistances(car: CMobileObject): { toRight: number; toBottom: number; width: number } {
     // The parent block is always a CCityBlock. A null block crashes the original; here it throws.
@@ -139,9 +145,12 @@ export function carBlockEdgeDistances(car: CMobileObject): { toRight: number; to
 }
 
 /**
- * The draw offset of a car that is not stepping: the side of its city block it stands on picks it, by comparing the
- * cell's distances to the block's right and bottom edges with the block width. (The original's two branches compute
- * the same distances from the same values.)
+ * Returns the draw offset of a car that is not stepping: the side of its city block it stands on picks it, by comparing
+ * the cell's distances to the block's right and bottom edges with the block width.
+ *
+ * The original's two branches compute the same distances from the same values.
+ *
+ * Split from: CCadillac.getDrawOffset (sub_42f540) and CPoliceCar.getDrawOffset (sub_445a10), which each have a copy.
  */
 export function carBlockSideOffset(car: CMobileObject): { dx: number; dy: number } {
     const { toRight, toBottom, width } = carBlockEdgeDistances(car);

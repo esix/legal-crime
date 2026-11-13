@@ -247,9 +247,11 @@ export function issueHudCommandAtCell(character: CCharacter, commandId: number, 
 }
 
 /**
- * issueHudCommandAtCell, UNIT_COMMAND.GO_TO: boards a Cadillac target (a unit that is not a Cadillac), steals (a
- * thief), extorts a business the unit's owner does not own (when the unit has an owner with its racket economy
- * enabled), or else moves there (ORDER_ACTION.MOVE_ENGAGE, a terrorist ORDER_ACTION.MOVE).
+ * Issues a UNIT_COMMAND.GO_TO at a cell: boards a Cadillac target (a unit that is not a Cadillac), steals (a thief),
+ * extorts a business the unit's owner does not own (when the unit has an owner with its racket economy enabled), or
+ * else moves there (ORDER_ACTION.MOVE_ENGAGE, a terrorist ORDER_ACTION.MOVE).
+ *
+ * Split from: issueHudCommandAtCell (sub_42c1f6), its UNIT_COMMAND.GO_TO case.
  */
 function issueGoToCommand(character: CCharacter, targetObj: CStaticObject | CMobileObject, cellObj: CStaticObject) {
   let boardCar = false;
@@ -428,8 +430,11 @@ function isCommandableUnit(character: CCharacter): 0 | 1 {
 }
 
 /**
- * The other shared test (also two copies): getMaxDamage against the unit itself is its damage against a person, so 0
- * means a unit that cannot fight, which refuses ATTACK, EXTORT and PATROL.
+ * Returns true if the unit cannot fight and the command is ATTACK, EXTORT or PATROL, which such a unit refuses:
+ * getMaxDamage against the unit itself is its damage against a person, so 0 means a unit that cannot fight.
+ *
+ * Split from: canExecuteCommand (sub_42caf0) and hasCommandButton (sub_42cce5), which each have a copy of this shared
+ * test.
  */
 function refusedAsNonFighter(character: CCharacter, cmd: number) {
   if (character.getMaxDamage(character) === 0 &&

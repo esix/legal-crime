@@ -137,7 +137,7 @@ export class CPlayer extends CGameObject {
     /**
      * True if this is the world's local player.
      *
-     * The original compares the world's local player with this inline.
+     * Helper (not an original function). The original compares the world's local player with this inline.
      */
     private isLocalPlayer(): boolean {
       return this.world.getLocalPlayer() === (this as CPlayer);

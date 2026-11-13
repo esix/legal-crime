@@ -37,8 +37,10 @@ const DEATH_SOUNDS: TypeTable = {
     other: SOUND.THUG_DIE,
 };
 /**
- * Whether a fight between two objects can be seen (it plays its sounds only then): host is visible, or other is, or
- * other is a character whose host is. (The original writes the test out at each place.)
+ * Returns true if a fight between two objects can be seen (it plays its sounds only then): host is visible, or other
+ * is, or other is a character whose host is.
+ *
+ * Helper (not an original function). The original writes the test out at each place.
  */
 export function isFightVisible(host: CMapObject, other: CMapObject): boolean {
     return host.isVisible() !== 0 || other.isVisible() !== 0 ||

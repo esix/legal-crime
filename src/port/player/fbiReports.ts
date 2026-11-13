@@ -120,7 +120,7 @@ function pickRandomRival(player: CPlayer, players: CObList<CPlayer>): CPlayer | 
 /**
  * Reveals an illegal business of a random hostile rival (updates its relation) and reports it.
  *
- * FAVOUR.REVEAL_BUSINESS case of runTimedFavourEffects (sub_431542).
+ * Split from: runTimedFavourEffects (sub_431542), its FAVOUR.REVEAL_BUSINESS case.
  */
 function revealRivalBusiness(player: CPlayer) {
   const players = player.world.getCategoryList(WORLD_LIST.PLAYERS);
@@ -161,9 +161,11 @@ function revealRivalBusiness(player: CPlayer) {
 /**
  * Reports an amount of every living rival, formatted into message textId of TEXT_GROUP.PLAYER.
  *
- * FAVOUR.REPORT_FUNDS and FAVOUR.REPORT_INCOME cases of runTimedFavourEffects (sub_431542), the same code apart from
- * the amount and the message: reportRivalAmounts(player, (rival) => rival.getCash(), 0xa) reports every living
- * rival's cash ("%s's funds are %s"), and with getNetIncome and 0xb its net income ("%s's income is %s").
+ * The two cases are the same code apart from the amount and the message: reportRivalAmounts(player, (rival) =>
+ * rival.getCash(), 0xa) reports every living rival's cash ("%s's funds are %s"), and with getNetIncome and 0xb its net
+ * income ("%s's income is %s").
+ *
+ * Split from: runTimedFavourEffects (sub_431542), its FAVOUR.REPORT_FUNDS and FAVOUR.REPORT_INCOME cases.
  */
 function reportRivalAmounts(player: CPlayer, amountOf: (rival: CPlayer) => number, textId: number) {
   const players = player.world.getCategoryList(WORLD_LIST.PLAYERS);
@@ -192,7 +194,7 @@ function reportRivalAmounts(player: CPlayer, amountOf: (rival: CPlayer) => numbe
 /**
  * Reports every living rival's number of living gangsters (money collectors not counted).
  *
- * FAVOUR.REPORT_GANG_SIZE case of runTimedFavourEffects (sub_431542).
+ * Split from: runTimedFavourEffects (sub_431542), its FAVOUR.REPORT_GANG_SIZE case.
  */
 function reportRivalGangSizes(player: CPlayer) {
   const playerList = player.world.getCategoryList(WORLD_LIST.PLAYERS);
@@ -229,7 +231,7 @@ function reportRivalGangSizes(player: CPlayer) {
 /**
  * Reports every living rival's market share in a random illegal kind (1..4, from clock()).
  *
- * FAVOUR.REPORT_MARKET_SHARE case of runTimedFavourEffects (sub_431542).
+ * Split from: runTimedFavourEffects (sub_431542), its FAVOUR.REPORT_MARKET_SHARE case.
  */
 function reportRivalMarketShares(player: CPlayer) {
   const players = player.world.getCategoryList(WORLD_LIST.PLAYERS);
@@ -262,7 +264,7 @@ function reportRivalMarketShares(player: CPlayer) {
 /**
  * Exposes a gangster of a random hostile rival for GANGSTER_REVEAL_HOURS and reports it.
  *
- * FAVOUR.REVEAL_GANGSTER case of runTimedFavourEffects (sub_431542).
+ * Split from: runTimedFavourEffects (sub_431542), its FAVOUR.REVEAL_GANGSTER case.
  */
 function revealRivalGangster(player: CPlayer) {
   const players = player.world.getCategoryList(WORLD_LIST.PLAYERS);
@@ -307,7 +309,7 @@ function revealRivalGangster(player: CPlayer) {
 /**
  * Reveals the first hostile HQ not yet revealed (updates its relation) and reports it; false if there is none.
  *
- * FAVOUR.REVEAL_HQ case of runTimedFavourEffects (sub_431542).
+ * Split from: runTimedFavourEffects (sub_431542), its FAVOUR.REVEAL_HQ case.
  */
 function revealRivalHq(player: CPlayer): boolean {
   const buildings = player.world.getCategoryList(WORLD_LIST.BUILDINGS);

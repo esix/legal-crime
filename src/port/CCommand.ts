@@ -47,8 +47,10 @@ export function elapsedFraction(world: CWorld, start: CGameTimeValue, end: CGame
 }
 
 /**
- * CCommand.writeToStream's copy (three in the original) for one argument list: a missing list (0) is written as a
- * 32-bit 0; otherwise its 16-bit count, then each element as a 32-bit number (ids keep their low words).
+ * Writes one argument list: a missing list (0) is written as a 32-bit 0; otherwise its 16-bit count, then each element
+ * as a 32-bit number (ids keep their low words).
+ *
+ * Split from: CCommand.writeToStream (sub_426b50), which has three copies, one per argument list.
  */
 function writeArgList(stream: CGameOutput, list: Int16Array | Int32Array | 0, count: number, element: (value: number) => number) {
     if (list === 0) {

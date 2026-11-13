@@ -834,10 +834,12 @@ export class CWorld {
     /**
      * Searches growing squares around (originX, originY) for an unoccupied road, also unrestricted if unrestrictedOnly.
      *
-     * The search loop of findFreeRoadCellNearObject, findFreeUnrestrictedRoadCellNearObject and findFreeRoadCellNearXY
-     * (the original has a copy in each). Each pass scans the whole filled square from origin - radius to origin +
-     * radius, column by column, so inner cells are tested again and the found cell follows that order. It has no other
-     * exit (the counters are int16 and wrap; only after that wrap can negRadius > radius skip a pass).
+     * Each pass scans the whole filled square from origin - radius to origin + radius, column by column, so inner cells
+     * are tested again and the found cell follows that order. It has no other exit (the counters are int16 and wrap;
+     * only after that wrap can negRadius > radius skip a pass).
+     *
+     * Split from: CWorld.findFreeRoadCellNearObject (sub_43b955), findFreeUnrestrictedRoadCellNearObject (sub_43ba34)
+     * and findFreeRoadCellNearXY (sub_43bc06), which each have a copy of this search loop.
      */
     private findFreeRoadCellNear(originX: number, originY: number, unrestrictedOnly: boolean): CRoad {
         let radius = 1;
@@ -1072,8 +1074,8 @@ export class CWorld {
     /**
      * Constructs the 16 category lists and clears the tables, the callback, game time and the ready flags.
      *
-     * The start of every constructor (initHostWorld, initJoiningWorld, initSinglePlayerWorld; the original repeats the
-     * code in each).
+     * Split from: CWorld.initHostWorld (sub_43a100), initJoiningWorld (sub_43a365) and initSinglePlayerWorld
+     * (sub_43a5a7), which each have a copy at their start.
      */
     private initCoreState(startsOwnTurns: number) {
         // 16 CObLists, constructor at 0x414bc0
@@ -1098,7 +1100,9 @@ export class CWorld {
      * Sets isNetworkGame and the defaults, creates the scheduler, the object table and the timer object, whose first
      * event is at time 0.
      *
-     * The middle part of every constructor, after initCoreState (and initHostWorld / initJoiningWorld's initError = 0).
+     * Split from: CWorld.initHostWorld (sub_43a100), initJoiningWorld (sub_43a365) and initSinglePlayerWorld
+     * (sub_43a5a7), which each have a copy in their middle part, after initCoreState (and initHostWorld /
+     * initJoiningWorld's initError = 0).
      */
     private initTablesAndTimer() {
         this.isNetworkGame = 1;

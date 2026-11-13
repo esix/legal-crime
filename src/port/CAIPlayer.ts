@@ -681,7 +681,8 @@ export class CAIPlayer extends CPlayer {
     /**
      * Schedules eventCode for this player the given number of game hours from now.
      *
-     * The rescheduling code of onAddedToWorld and onTimerEvent (the original repeats it at each place).
+     * Split from: CAIPlayer.onAddedToWorld (sub_462480) and onTimerEvent (sub_462590), the rescheduling code the
+     * original repeats at each place.
      */
     private scheduleAfterHours(eventCode: number, hours: number) {
       const time = this.world.getGameTimeValue();
@@ -692,7 +693,7 @@ export class CAIPlayer extends CPlayer {
     /**
      * Issues the command on behalf of this player.
      *
-     * The command issuing code of the AI (the original repeats it at each place).
+     * Helper (not an original function). The original repeats this command issuing code of the AI at each place.
      */
     private issueAsSelf(cmd: CCommand) {
       const issuerId = this.getObjectId();

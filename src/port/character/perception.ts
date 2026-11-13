@@ -490,9 +490,10 @@ function moveOffCrowdedCell(character: CCharacter) {
 }
 
 /**
- * One pass of moveOffCrowdedCell (the original writes the loop twice): the first of the 4 neighbouring cells,
- * starting at direction startDir (0..3), that is a road (and free of idle units, with requireFree); its DIRECTION,
- * or -1.
+ * Returns the DIRECTION of the first of the 4 neighbouring cells, starting at direction startDir (0..3), that is a road
+ * (and free of idle units, with requireFree), or -1.
+ *
+ * Split from: moveOffCrowdedCell (sub_42b500), one pass of its loop, which the original writes twice.
  */
 function findNeighbourRoad(character: CCharacter, startDir: number, requireFree: boolean): number {
   for (let i = 0; i < 4; i++) {
