@@ -350,7 +350,7 @@ export class CWorld {
         return this.initError;
     }
 
-    // ---- Episode and map setup ----
+    // ---- Episode, map and game start ----
 
     /** Stores episode index and loads its episode\epN.epi file (world/episodeFile.ts). */
     loadEpisode(episode: number, unused: string | 0): 0 | 1 { return episodeFile.loadEpisode(this, episode, unused); }
