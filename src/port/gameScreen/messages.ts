@@ -74,8 +74,7 @@ function isInsideMapView(screen: CGameScreen, x: number, y: number): boolean {
  * the first selected object is not a unit, no command is armed, the code of hudButtons[armedCommand] (not the armed
  * button's, see below) is past FORCE_ATTACK, or `texts` has no text for it.
  *
- * (The original's five copies, each a switch
- * on the code; the caller keeps textBuf on null.)
+ * (The original's five copies, each a switch on the code; the caller keeps textBuf on null.)
  */
 function formatArmedCommandText(screen: CGameScreen, hovered: CMapObject, texts: ArmedCommandTexts): string | null {
   const lst = screen.selectionList;
@@ -209,8 +208,8 @@ function drawMessageLog(screen: CGameScreen) {
 /**
  * drawMessagesAndTooltips, part 2: the hover text under the cursor.
  *
- * Above the HUD (y < 380) it is the label of the
- * map object under the cursor; over the HUD, unless a HUD button shows its tooltip, the budget slider texts.
+ * Above the HUD (y < 380) it is the label of the map object under the cursor; over the HUD, unless a HUD button shows
+ * its tooltip, the budget slider texts.
  */
 function drawHoverText(screen: CGameScreen, cursor: Point) {
   if (cursor.y < 380) {

@@ -47,8 +47,8 @@ export function drawBusinessInfoPanel(building: CBusinessBuilding, surface: CTil
  * Part of drawBusinessInfoPanel (sub_421370): the open business type menu (BUILDING_COMMAND.MENU_BOOTLEGGING ..
  * MENU_SUPPORT).
  *
- * An "Upgrade to %s" button for each of the first five business types of the menu's illegal kind
- * that fit the block's district and this business's tier and that the owner may open, then "Back".
+ * An "Upgrade to %s" button for each of the first five business types of the menu's illegal kind that fit the block's
+ * district and this business's tier and that the owner may open, then "Back".
  */
 function fillBusinessTypeMenu(building: CBusinessBuilding) {
   let row = 0;
@@ -100,10 +100,9 @@ function fillBusinessTypeMenu(building: CBusinessBuilding) {
 /**
  * Part of drawBusinessInfoPanel (sub_421370): the buttons of the local player's idle building.
  *
- * A legal business offers
- * the five business type menus; an illegal one offers repair while damaged, or sale at full hit points; a training
- * centre that is not yet the recruit base offers "Set as primary training center" (its isIdleOrRecruiting test always
- * passes: the panel calls this only for a building with no command).
+ * A legal business offers the five business type menus; an illegal one offers repair while damaged, or sale at full hit
+ * points; a training centre that is not yet the recruit base offers "Set as primary training center" (its
+ * isIdleOrRecruiting test always passes: the panel calls this only for a building with no command).
  */
 function fillOwnBuildingButtons(building: CBusinessBuilding) {
   if (building.getIllegalKind() === ILLEGAL_KIND.LEGAL) {

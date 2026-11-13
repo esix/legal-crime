@@ -123,8 +123,8 @@ export function listCommNetworkThreadMain(owner: CCListCommunication): void {
  * CCUDPGameServerComm.openSocket and CCListCommunication.start): WSAStartup(1.1), then a UDP socket stored in
  * owner.socket.
  *
- * Returns 0, or the failure code 1 (WSAStartup failed), 2 (not Winsock 1.1; after WSACleanup) or 3 (no
- * socket; after WSACleanup).
+ * Returns 0, or the failure code 1 (WSAStartup failed), 2 (not Winsock 1.1; after WSACleanup) or 3 (no socket; after
+ * WSACleanup).
  */
 export function startUdpSocket(owner: { socket: number }, wsaData: Uint8Array): number {
     const rc = WSAStartup(0x101, wsaData);

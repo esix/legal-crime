@@ -176,9 +176,8 @@ export function isEnemyAt(character: CCharacter, pos: PackedPos): 0 | 1 {
 /**
  * Command on a target cell (commandId 16-bit, cellPos packed).
  *
- * The target is the cell's first occupant,
- * or the cell object itself.
- * GO_TO, which picks one of four commands, is issued by issueGoToCommand.
+ * The target is the cell's first occupant, or the cell object itself. GO_TO, which picks one of four commands, is
+ * issued by issueGoToCommand.
  */
 export function issueHudCommandAtCell(character: CCharacter, commandId: number, cellPos: PackedPos) {
   const cellObj = character.world.getStaticObjectAt(cellPos);
@@ -527,8 +526,7 @@ export function playEventSound(character: CCharacter, eventId: number) {
 /**
  * Command panel plus portrait (a dying unit shows its death sprite).
  *
- * shiftHeld selects the alternate
- * buttons.
+ * shiftHeld selects the alternate buttons.
  */
 export function drawInfoPanel(character: CCharacter, surface: CTileSet, shiftHeld: number) {
   // Button sprites come from COMMAND_BUTTON_SPRITES[command][unit type].

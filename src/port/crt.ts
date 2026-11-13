@@ -1194,12 +1194,11 @@ function conversionKinds(format: string): ('number' | 'text')[] {
  * scanf over a character source (getc returns -1 at the end; ungetc pushes the last character back), with the
  * format's conversions read into fresh variables.
  *
- * Returns { count, values }: values has one entry per assigning
- * conversion, a number (%d, %ld, %u, %f...) or a string (%s, %c, %[...]), undefined where nothing was assigned;
- * count is what scanf returns, the number of fields assigned or -1 when the input ended first. A string field
- * gets a buffer of textCapacity bytes, which must hold the rest of the input and a NUL. (A %c field that the end
- * of the input cuts short is not counted, so it reads as undefined.) The result type follows the format: see
- * ScanResult.
+ * Returns { count, values }: values has one entry per assigning conversion, a number (%d, %ld, %u, %f...) or a string
+ * (%s, %c, %[...]), undefined where nothing was assigned; count is what scanf returns, the number of fields assigned or
+ * -1 when the input ended first. A string field gets a buffer of textCapacity bytes, which must hold the rest of the
+ * input and a NUL. (A %c field that the end of the input cuts short is not counted, so it reads as undefined.) The
+ * result type follows the format: see ScanResult.
  */
 export function scanFields<F extends string>(getc: () => number, ungetc: (c: number) => void, format: F, textCapacity: number): ScanResult<F> {
     const kinds = conversionKinds(format);
@@ -1630,10 +1629,9 @@ export function crtMul64(aLow: number, aHigh: number, bLow: number, bHigh: numbe
 /**
  * unsigned 64/64 divide core sub_46cb48 (quotient EDX:EAX, remainder ECX:EBX).
  *
- * Ported
- * literally. Original quirk: `jcxz` has a 0x67 prefix, so only CX (16 bits) selects
- * the 32-bit-divisor path, and `cwd` (66 99) clears only DX, leaving EDX's upper 16 bits in the
- * quotient register. Returns [quot.lo, quot.hi, rem.lo, rem.hi].
+ * Ported literally. Original quirk: `jcxz` has a 0x67 prefix, so only CX (16 bits) selects the 32-bit-divisor path, and
+ * `cwd` (66 99) clears only DX, leaving EDX's upper 16 bits in the quotient register. Returns [quot.lo, quot.hi,
+ * rem.lo, rem.hi].
  */
 function crtUDiv64(dvdLo: number, dvdHi: number, divHi: number, divLo: number): [number, number, number, number] {
     dvdLo >>>= 0; dvdHi >>>= 0; divHi >>>= 0; divLo >>>= 0;

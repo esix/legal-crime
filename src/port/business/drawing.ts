@@ -127,8 +127,7 @@ function advanceBuildingAnimFrame(building: CBusinessBuilding, surface: CTileSet
  * Helper (not an original function): the category ladder that draw() repeats for each relation of an illegal
  * business (0x422aac is the shared copy for the block's brownout).
  *
- * Picks the sprite by business category, then by
- * illegal kind.
+ * Picks the sprite by business category, then by illegal kind.
  */
 function pickIllegalBuildingSprite(building: CBusinessBuilding, sprites: IllegalBuildingSprites) {
   const category = BUSINESS_TYPES[building.displayedBusinessType].category;

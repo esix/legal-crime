@@ -127,8 +127,7 @@ function hostNetSession(app: CApp): number {
  * (low word a flag, high word the version), then sends the JOIN_REQUEST datagram and opens the join screen, or shows a
  * CInfoWindow error.
  *
- * Returns 0 (also after the error window), 1 (no chosen game, or the error window did not open) or 7
- * (no join screen).
+ * Returns 0 (also after the error window), 1 (no chosen game, or the error window did not open) or 7 (no join screen).
  */
 function joinNetSession(app: CApp): number {
     const session = app.gameList.findChosenSession();
@@ -478,8 +477,7 @@ export function createNetworkGameWorld(app: CApp) {
  * Helper (not an original function): a joiner's world, built on receipt of START_GAME (step 6 of the session order in
  * CGameCommunication.ts): moves the join screen's player slots to the player list and deletes the screen.
  *
- * Returns 0, or
- * 6 when the world failed.
+ * Returns 0, or 6 when the world failed.
  */
 function createJoinerWorld(app: CApp): number {
     const str = G.stringTable.getString(TEXT_GROUP.APP, 0x42);   // "Game starting! Building city! Please Wait!"
@@ -512,8 +510,7 @@ function createJoinerWorld(app: CApp): number {
  * servers, sends START_GAME to the players, then issues the map's setup control and a CAddPlayerControl per
  * player, and deletes the new-game screen.
  *
- * Returns 0, 3 when the map did not load or 6 when START_GAME could not be
- * sent.
+ * Returns 0, 3 when the map did not load or 6 when START_GAME could not be sent.
  */
 function createHostWorld(app: CApp): number {
     const map = (app.newGameScreen as CNewGameScreen).getSelectedMapName(0);

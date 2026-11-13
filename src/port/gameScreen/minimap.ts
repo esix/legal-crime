@@ -280,8 +280,7 @@ export function plotMinimapObjects(screen: CGameScreen, pixels: PixelRect) {
  * Minimap colour of a building (WORLD_LIST.BUILDINGS) by its relation: 0 and 4 green (4 is tested by the original but
  * never stored), 1 red, 2 yellow, 3 blue; flashing buildings are black on alternate frames (G.blinkPhase).
  *
- * null (not
- * drawn) for relations above 4. colors is colorTable as RGBA words. Shared by plotMinimapObjectsHalfScale and
+ * null (not drawn) for relations above 4. colors is colorTable as RGBA words. Shared by plotMinimapObjectsHalfScale and
  * plotMinimapObjects.
  */
 function minimapBuildingColor(building: CMapObject, colors: number[]) {
@@ -309,8 +308,8 @@ function minimapBuildingColor(building: CMapObject, colors: number[]) {
  * green for a collector; nobody: cyan; another player: yellow for relation 2, red otherwise); an invisible unit is
  * drawn only when it is a cop (KIND.COP, cyan).
  *
- * Flashing units are black on alternate frames (G.blinkPhase). null = not
- * drawn. Shared by plotMinimapObjectsHalfScale and plotMinimapObjects.
+ * Flashing units are black on alternate frames (G.blinkPhase). null = not drawn. Shared by plotMinimapObjectsHalfScale
+ * and plotMinimapObjects.
  */
 function minimapUnitColor(unit: CCharacter, world: CWorld, colors: number[]) {
     const flashing = () => G.blinkPhase !== 0 && unit.shouldFlashOnMinimap() !== 0;

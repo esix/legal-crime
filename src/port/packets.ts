@@ -34,8 +34,7 @@ export function lengthPrefixed(text: string): string {
 /**
  * Stores a Pascal-style message: the text from buffer[1] and its length (low 8 bits) in buffer[0].
  *
- * Returns the
- * length.
+ * Returns the length.
  */
 export function storeMessage(buffer: Uint8Array | Int8Array, text: string): number {
   const length = storeText(buffer, 1, text);

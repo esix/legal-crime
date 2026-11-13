@@ -90,8 +90,7 @@ function dragActiveSlider(screen: CGameScreen, mx: number) {
 /**
  * Whether (x, y) lies in the map view (left / top inclusive, right / bottom exclusive, signed).
  *
- * (The original's
- * copies in onMouseButtonUp and onMouseMove.)
+ * (The original's copies in onMouseButtonUp and onMouseMove.)
  */
 function isInMapView(screen: CGameScreen, x: number, y: number): boolean {
   return !(x < screen.mapViewLeft) && !(((screen.mapViewLeft + screen.mapViewWidth) | 0) <= x)
@@ -101,8 +100,7 @@ function isInMapView(screen: CGameScreen, x: number, y: number): boolean {
 /**
  * Sets the rubber band's end point to the mouse position clamped to the map view.
  *
- * (The original's copies in
- * onMouseButtonUp and onMouseMove.)
+ * (The original's copies in onMouseButtonUp and onMouseMove.)
  */
 function setRubberBandEndInView(screen: CGameScreen, mx: number, mouseY: number) {
   screen.rubberBandEndX = mx;
@@ -168,8 +166,7 @@ function clickOpenWindow(screen: CGameScreen, mouseX: number, mouseY: number): b
 /**
  * onLeftButtonDown, part 2: the menu button and the items of the open game menu.
  *
- * Returns the click's result, or
- * null when the click is not on them.
+ * Returns the click's result, or null when the click is not on them.
  */
 function clickGameMenu(screen: CGameScreen, x: number, y: number, menuHover: number): number | null {
   // the menu button (signed compares)
@@ -466,11 +463,10 @@ function clickMinimap(screen: CGameScreen, x: number, y: number): number {
 /**
  * The map cell under the minimap point (x, y).
  *
- * The minimap shows the map as a diamond centred in HUD.minimap: one
- * pixel per cell for a map up to 100 cells wide, one pixel per two cells for a wider one (big). Returns the cell
- * packed (x | y << 16; the left click clamps it, the right click range-checks it), or null when the point lies right
- * of or below the diamond's box. getMapWidth / getMapHeight are called in the original's order. (The original has
- * four copies: left and right click, each for both map sizes.)
+ * The minimap shows the map as a diamond centred in HUD.minimap: one pixel per cell for a map up to 100 cells wide, one
+ * pixel per two cells for a wider one (big). Returns the cell packed (x | y << 16; the left click clamps it, the right
+ * click range-checks it), or null when the point lies right of or below the diamond's box. getMapWidth / getMapHeight
+ * are called in the original's order. (The original has four copies: left and right click, each for both map sizes.)
  */
 function minimapPointToCell(screen: CGameScreen, x: number, y: number, big: boolean): PackedPos | null {
   const minimapWidth = (HUD.minimap.right - HUD.minimap.left) | 0;
