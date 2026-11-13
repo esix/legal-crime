@@ -52,15 +52,21 @@ export class CPoliceRaidCommand extends CMovementCommand {
     }
 
     // Original: sub_445cf1 at 0x445cf1
-    // Returns the object of WORLD_LIST.POLICE_STATIONS with the smallest distance to the raid target (strictly
-    // below 10000.0f), or 0.
+    /**
+     * Returns the object of WORLD_LIST.POLICE_STATIONS with the smallest distance to the raid target (strictly
+     * below 10000.0f), or 0.
+     */
     findNearestPoliceStation() {
       return findNearestPoliceStation(this.world, this.raidTarget as CBusinessBuilding);
     }
 
     // Original: sub_445d72 at 0x445d72
-    // Execute. FACTORY_EVENT.EXECUTE starts the raid, POLICE_RAID_EVENT.ARRIVED = the car arrived at the business,
-    // POLICE_RAID_EVENT.REROLL = reroll the business type and drive back to the police station.
+    /**
+     * Execute.
+     *
+     * FACTORY_EVENT.EXECUTE starts the raid, POLICE_RAID_EVENT.ARRIVED = the car arrived at the business,
+     * POLICE_RAID_EVENT.REROLL = reroll the business type and drive back to the police station.
+     */
     onTimerEvent(eventCode: number) {
       const code = int16(eventCode);
       if (code === FACTORY_EVENT.EXECUTE) {

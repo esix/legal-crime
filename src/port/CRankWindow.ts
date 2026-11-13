@@ -176,7 +176,7 @@ export class CRankWindow {
 
 }
 
-// The player's units, not counting collectors.
+/** The player's units, not counting collectors. */
 function countUnits(world: CWorld, player: CPlayer | 0) {
   let count = 0;
   const units = world.getCategoryList(WORLD_LIST.CHARACTERS);
@@ -188,7 +188,7 @@ function countUnits(world: CWorld, player: CPlayer | 0) {
   return count;
 }
 
-// The player's businesses, illegal and legal.
+/** The player's businesses, illegal and legal. */
 function countBusinesses(world: CWorld, player: CPlayer | 0) {
   let illegalCount = 0;
   let legalCount = 0;
@@ -205,7 +205,7 @@ function countBusinesses(world: CWorld, player: CPlayer | 0) {
   return { illegalCount, legalCount };
 }
 
-// initGameRank: the minimum and maximum of each stat over the live players, into mm (RANK_MM).
+/** initGameRank: the minimum and maximum of each stat over the live players, into mm (RANK_MM). */
 function scanStatRanges(rank: CRankWindow, world: CWorld, mm: Int32Array) {
   const playerList = world.getCategoryList(WORLD_LIST.PLAYERS);
   for (let player = playerList.seek(LIST_OP.FIRST, 0); player !== 0; player = playerList.seek(LIST_OP.NEXT, 0)) {
@@ -246,8 +246,10 @@ function scanStatRanges(rank: CRankWindow, world: CWorld, mm: Int32Array) {
   }
 }
 
-// initGameRank: each bar's length from the local player's stat within the players' range (a range of 0 keeps the
-// default length), clamped to the bar.
+/**
+ * initGameRank: each bar's length from the local player's stat within the players' range (a range of 0 keeps the
+ * default length), clamped to the bar.
+ */
 function setBarLengths(rank: CRankWindow, world: CWorld, mm: Int32Array) {
   const localPlayer = world.getLocalPlayer();
   // Full bar length: the height of the first bar.

@@ -143,8 +143,10 @@ export class CNewGameScreen {
       return this;
     }
 
-    // initNewGameScreen: the game type, max players and starting money spinners and the player and map list scroll
-    // bars (ranges, values, rectangles and sprite source rectangles).
+    /**
+     * initNewGameScreen: the game type, max players and starting money spinners and the player and map list scroll
+     * bars (ranges, values, rectangles and sprite source rectangles).
+     */
     private initSpinnersAndScrollBars() {
       // an unlicensed game always uses DEMO_GAME_TYPE: its spinner is pinned at 0
       if (uint16(G.versionAndUnlicensedFlag) !== 0) {
@@ -202,8 +204,10 @@ export class CNewGameScreen {
       moneySpin.setIncButtonSrcRects(160, 336, 180, 356, 20);
     }
 
-    // initNewGameScreen: the player info input (empty, focused, linked both ways to the game description input; it
-    // becomes the app's focused widget).
+    /**
+     * initNewGameScreen: the player info input (empty, focused, linked both ways to the game description input; it
+     * becomes the app's focused widget).
+     */
     private initPlayerInfoInput() {
       const infoInput = this.playerInfoTextInput;
       infoInput.configureTextBox(40, NG_LAYOUT.infoInput.left, NG_LAYOUT.infoInput.top, (NG_LAYOUT.infoInput.right - NG_LAYOUT.infoInput.left) | 0, 102,
@@ -217,7 +221,7 @@ export class CNewGameScreen {
       G.app.setFocusedWidget(infoInput);
     }
 
-    // initNewGameScreen: the game description input (empty, unfocused, linked both ways to the player info input).
+    /** initNewGameScreen: the game description input (empty, unfocused, linked both ways to the player info input). */
     private initDescriptionInput() {
       const descEdit = this.gameDescriptionInput;
       descEdit.configureTextBox(38, 183, 491, 590, 102, 24);
@@ -597,8 +601,10 @@ export class CNewGameScreen {
     }
 }
 
-// Helper (not an original function): gives a text input the keyboard focus, taking it from the focused widget, with
-// the click sound (handleMouseDown, for both text inputs).
+/**
+ * Helper (not an original function): gives a text input the keyboard focus, taking it from the focused widget, with
+ * the click sound (handleMouseDown, for both text inputs).
+ */
 function focusTextInput(input: CTextWidget) {
   const focused = G.app.getFocusedWidget();
   if (focused !== 0) {
@@ -609,8 +615,10 @@ function focusTextInput(input: CTextWidget) {
   G.app.playSound(MENU_SOUND.BUTTON_CLICK, 0);
 }
 
-// Helper (not an original function): sends a KICK_PLAYER packet for the player entry; a packet the comm does not take
-// is deleted (kickSelectedPlayers, kickOthersAndCancelGame).
+/**
+ * Helper (not an original function): sends a KICK_PLAYER packet for the player entry; a packet the comm does not take
+ * is deleted (kickSelectedPlayers, kickOthersAndCancelGame).
+ */
 function sendKick(comm: GameCommunication | 0, item: CGameSetupPlayer) {
   const packet = new CPacket().initPacket();
   const playerId = item.getPlayerId();
@@ -620,8 +628,10 @@ function sendKick(comm: GameCommunication | 0, item: CGameSetupPlayer) {
   }
 }
 
-// Helper (not an original function): the error window when the list server connection is lost (no connection, and not
-// started from the command line), unless a window is open already.
+/**
+ * Helper (not an original function): the error window when the list server connection is lost (no connection, and not
+ * started from the command line), unless a window is open already.
+ */
 function showListServerLostWindow() {
   if (G.app.hasInfoWindow()) {
     return;
@@ -640,9 +650,11 @@ function showListServerLostWindow() {
   G.app.setFocusedWidget(0);
 }
 
-// Helper (not an original function): re-announces the hosted game through the list server link (GAME_ANNOUNCE, answered
-// by GAME_REGISTERED): ANNOUNCE_RETRY_MS after the last announce when marked dirty (the description, the
-// map or any mouse-up), else every ANNOUNCE_PERIOD_MS.
+/**
+ * Helper (not an original function): re-announces the hosted game through the list server link (GAME_ANNOUNCE, answered
+ * by GAME_REGISTERED): ANNOUNCE_RETRY_MS after the last announce when marked dirty (the description, the
+ * map or any mouse-up), else every ANNOUNCE_PERIOD_MS.
+ */
 function announceGameIfDue(screen: CNewGameScreen, listServerLink: CListServerLink, listComm: CCListCommunication | 0, announceConfig: CAppConfig) {
   const descInput = screen.gameDescriptionInput;
   if (strlen(descInput.getText()) !== screen.lastDescriptionLength) {
@@ -659,10 +671,14 @@ function announceGameIfDue(screen: CNewGameScreen, listServerLink: CListServerLi
   }
 }
 
-// Helper (not an original function): fills the GAME_ANNOUNCE message. The original writes this three times, by case: an
-// unlicensed game announces DEMO_GAME_TYPE; the others take the config's game type, and a server comm's message also
-// carries the game server's address. Each case makes its calls in this order: each argument list is evaluated last
-// argument first, as the original pushes it.
+/**
+ * Helper (not an original function): fills the GAME_ANNOUNCE message.
+ *
+ * The original writes this three times, by case: an
+ * unlicensed game announces DEMO_GAME_TYPE; the others take the config's game type, and a server comm's message also
+ * carries the game server's address. Each case makes its calls in this order: each argument list is evaluated last
+ * argument first, as the original pushes it.
+ */
 function writeGameAnnounce(screen: CNewGameScreen, announce: CDatagram, announceConfig: CAppConfig, listComm: CCListCommunication | 0) {
   const isUnlicensed = uint16(G.versionAndUnlicensedFlag) !== 0;
   const withHost = !isUnlicensed && G.app.shouldUseServerComm() !== 0;
@@ -685,9 +701,11 @@ function writeGameAnnounce(screen: CNewGameScreen, announce: CDatagram, announce
   }
 }
 
-// Helper (not an original function): the once-a-second packets to the players: before the host has its slot, the
-// CONTROL_MSG.JOIN_REQUEST; then its PLAYER_INFO and the GAME_SETTINGS, and every 17th time a prune of the player
-// entries.
+/**
+ * Helper (not an original function): the once-a-second packets to the players: before the host has its slot, the
+ * CONTROL_MSG.JOIN_REQUEST; then its PLAYER_INFO and the GAME_SETTINGS, and every 17th time a prune of the player
+ * entries.
+ */
 function sendSetupStatusPackets(screen: CNewGameScreen, comm: GameCommunication | 0, config: CAppConfig, listComm: CCListCommunication | 0) {
   const statusPacket = new CPacket().initPacket();  // new memory is zero-filled
   if (screen.localPlayerId < 1) {
@@ -734,8 +752,10 @@ function sendSetupStatusPackets(screen: CNewGameScreen, comm: GameCommunication 
   }
 }
 
-// Helper (not an original function): the screen's title follows the description the game list holds for the registered
-// session.
+/**
+ * Helper (not an original function): the screen's title follows the description the game list holds for the registered
+ * session.
+ */
 function refreshTitleFromGameList(screen: CNewGameScreen) {
   const gameList = G.app.getGameList();   // (the original tests it for NULL: never, it is a CApp member)
   let session = gameList.getFirstOrNextItem(1);
@@ -750,8 +770,12 @@ function refreshTitleFromGameList(screen: CNewGameScreen) {
   } while (session !== 0);
 }
 
-// Helper (not an original function): a click on one of the three buttons (NG_BUTTON): the start and kick buttons only
-// when enabled. Kick stays on this screen; start and back return their button's number, which the caller acts on.
+/**
+ * Helper (not an original function): a click on one of the three buttons (NG_BUTTON): the start and kick buttons only
+ * when enabled.
+ *
+ * Kick stays on this screen; start and back return their button's number, which the caller acts on.
+ */
 function pressSetupButton(screen: CNewGameScreen, index: number, comm: GameCommunication | 0, primary: Surface): number {
   if (index === NG_BUTTON.START) {
     if (screen.canStartGame === 0) {
@@ -781,7 +805,9 @@ function pressSetupButton(screen: CNewGameScreen, index: number, comm: GameCommu
   return index + 1;
 }
 
-// Helper (not an original function): the kick button: every selected player entry is deselected and gets a KICK_PLAYER.
+/**
+ * Helper (not an original function): the kick button: every selected player entry is deselected and gets a KICK_PLAYER.
+ */
 function kickSelectedPlayers(screen: CNewGameScreen, comm: GameCommunication | 0) {
   const entryList = screen.playerEntries;
   let item = entryList.getFirstOrNextItem(1);
@@ -794,8 +820,10 @@ function kickSelectedPlayers(screen: CNewGameScreen, comm: GameCommunication | 0
   }
 }
 
-// Helper (not an original function): the back button: every other player gets a KICK_PLAYER, and everyone the NOTICE
-// that this game will not start.
+/**
+ * Helper (not an original function): the back button: every other player gets a KICK_PLAYER, and everyone the NOTICE
+ * that this game will not start.
+ */
 function kickOthersAndCancelGame(screen: CNewGameScreen, comm: GameCommunication | 0) {
   const entryList = screen.playerEntries;
   let item = entryList.getFirstOrNextItem(1);
@@ -814,7 +842,7 @@ function kickOthersAndCancelGame(screen: CNewGameScreen, comm: GameCommunication
   }
 }
 
-// Helper (not an original function): draws the button's pressed sprite straight to the screen.
+/** Helper (not an original function): draws the button's pressed sprite straight to the screen. */
 function drawPressedButton(screen: CNewGameScreen, primary: Surface, srcRect: Rect, index: number) {
   const pressedSrc = NG_BUTTONS[index].pressedSrc;
   srcRect.left = pressedSrc.left;
@@ -824,8 +852,12 @@ function drawPressedButton(screen: CNewGameScreen, primary: Surface, srcRect: Re
   primary.drawSurface(screen.buttonSurface, srcRect, NG_BUTTONS[index].left, NG_BUTTONS[index].top);
 }
 
-// Helper (not an original function): a click in the map list selects that row's map and deselects the others. A newly
-// selected map marks the announce dirty and sets the max-players spinner's maximum and value to its player count.
+/**
+ * Helper (not an original function): a click in the map list selects that row's map and deselects the others.
+ *
+ * A newly
+ * selected map marks the announce dirty and sets the max-players spinner's maximum and value to its player count.
+ */
 function selectMapRow(screen: CNewGameScreen, clickY: number): number {
   const scrollPos = screen.mapListScrollBar.getValue();
   const index = (scrollPos + ((((clickY - NG_LAYOUT.mapList.top) | 0) / LIST_ROW_HEIGHT) | 0)) | 0;
@@ -861,8 +893,12 @@ function selectMapRow(screen: CNewGameScreen, clickY: number): number {
   }
 }
 
-// Helper (not an original function): a click in the player list toggles that row's selection (for the kick button) and
-// deselects the others. Rows skip this player's own entry.
+/**
+ * Helper (not an original function): a click in the player list toggles that row's selection (for the kick button) and
+ * deselects the others.
+ *
+ * Rows skip this player's own entry.
+ */
 function selectPlayerRow(screen: CNewGameScreen, clickY: number): number {
   const scrollPos = screen.playerListScrollBar.getValue();
   const index = (scrollPos + ((((clickY - NG_LAYOUT.playerList.top) | 0) / LIST_ROW_HEIGHT) | 0)) | 0;

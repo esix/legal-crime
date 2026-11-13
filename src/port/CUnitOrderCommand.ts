@@ -32,8 +32,12 @@ export class CUnitOrderCommand extends CMovementCommand {
     declare actor: CCharacter | 0;   // unit orders are given to characters
     actionMode = 0;   // +0x5c ORDER_ACTION, copied from params[0] at the start
     // Original: sub_428500 at 0x428500
-    // Execute. FACTORY_EVENT.EXECUTE resolves the ids, replaces the actor's current command with this one and sets
-    // its order target and mode; then the movement runs until the target or actor dies.
+    /**
+     * Execute.
+     *
+     * FACTORY_EVENT.EXECUTE resolves the ids, replaces the actor's current command with this one and sets
+     * its order target and mode; then the movement runs until the target or actor dies.
+     */
     onTimerEvent(eventCode: number) {
       if (int16(eventCode) === FACTORY_EVENT.EXECUTE) {
         this.actor = this.world.getObjectById(this.actorId(0)) as CCharacter | 0;
@@ -111,7 +115,7 @@ export class CUnitOrderCommand extends CMovementCommand {
     }
 
     // Original: sub_428711 at 0x428711
-    // Plays the actor's order voice (SOUND_EVENT.ORDER_ACK) when the actor belongs to the local player.
+    /** Plays the actor's order voice (SOUND_EVENT.ORDER_ACK) when the actor belongs to the local player. */
     onBeforeIssue() {
       const actor = this.world.getObjectById(this.actorId(0)) as CCharacter | 0;
       if (!actor) {

@@ -458,8 +458,12 @@ export class CNetPlayerSlot extends CRefItem {
     }
 
     // Original: sub_45b440 at 0x45b440
-    // Deleting destructor. Destroys the five embedded CLists, then the CRefItem base; frees the object if
-    // (flags & 1). Returns this.
+    /**
+     * Deleting destructor.
+     *
+     * Destroys the five embedded CLists, then the CRefItem base; frees the object if
+     * (flags & 1). Returns this.
+     */
     destroy(flags: number) {
         setClass(this, CNetPlayerSlot);
         this.archivedTurnList.destroyList();                     // CList dtor
@@ -656,7 +660,10 @@ export class CNetPlayerSlot extends CRefItem {
     }
 
     // The two constructors differ only in how they fill peerAddress; these are their common first and last steps.
-    // initSlotBegin: the CRefItem and CList constructors, the ids (bytes), the sequence numbers and the receive tick.
+
+    /**
+     * initSlotBegin: the CRefItem and CList constructors, the ids (bytes), the sequence numbers and the receive tick.
+     */
     initSlotBegin(id: number, senderId: number) {
       this.initRefItem(0);                               // CRefItem ctor
       this.outgoingQueue.initList();                        // CList ctor
@@ -673,7 +680,7 @@ export class CNetPlayerSlot extends CRefItem {
       this.turnAckCount = 0;
     }
 
-    // initSlotEnd: in game and connected, no drop yet, and the ping ring reset.
+    /** initSlotEnd: in game and connected, no drop yet, and the ping ring reset. */
     initSlotEnd() {
       this.inGameFlag = 1;
       this.connectedFlag = 1;

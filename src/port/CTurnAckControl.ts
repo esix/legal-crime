@@ -16,13 +16,17 @@ export class CTurnAckControl extends CControl {
     syncPhase = 0;            // +0x12 int8
 
     // Original: sub_404680 at 0x404680
-    // The original returns only a byte.
+    /** The original returns only a byte. */
     getFactoryId() {
       return FACTORY_ID.TURN_ACK;
     }
 
     // Original: sub_404687 at 0x404687
-    // Execute. The event code is never read.
+    /**
+     * Execute.
+     *
+     * The event code is never read.
+     */
     onTimerEvent(eventCode: number) {
       // The original pushes syncPhase as a dword (reading 2 bytes past the 0x14-byte object); the callee reads
       // only the low byte. It never reads the player number.

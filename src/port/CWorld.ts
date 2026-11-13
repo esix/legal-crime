@@ -1365,7 +1365,7 @@ export function destroyWorldObListArray(obLists: CObList<CGameObject | CVictoryC
     return;
 }
 
-// Part of removePlayerAndCheckVictory: the number of living players (a 16-bit counter).
+/** Part of removePlayerAndCheckVictory: the number of living players (a 16-bit counter). */
 function countLivingPlayers(players: CObList<CPlayer>) {
     let count = 0;
     let player = players.seek(LIST_OP.FIRST, 0);
@@ -1378,9 +1378,13 @@ function countLivingPlayers(players: CObList<CPlayer>) {
     return count;
 }
 
-// Part of removePlayerAndCheckVictory: whether a living player is an ENEMY of another (in either direction). Each pass
-// tests the next living candidate against every living player. The inner loop moves the same list cursor, so each pass
-// seeks the candidate again from the start of the list.
+/**
+ * Part of removePlayerAndCheckVictory: whether a living player is an ENEMY of another (in either direction).
+ *
+ * Each pass
+ * tests the next living candidate against every living player. The inner loop moves the same list cursor, so each pass
+ * seeks the candidate again from the start of the list.
+ */
 function anyLivingEnemies(players: CObList<CPlayer>) {
     let firstIndex = 0;
     for (;;) {
@@ -1404,7 +1408,9 @@ function anyLivingEnemies(players: CObList<CPlayer>) {
     }
 }
 
-// Part of removePlayerAndCheckVictory: the first living player at or after list index firstIndex (or 0), and its index.
+/**
+ * Part of removePlayerAndCheckVictory: the first living player at or after list index firstIndex (or 0), and its index.
+ */
 function seekLivingPlayerFrom(players: CObList<CPlayer>, firstIndex: number): [CPlayer | 0, number] {
     let index = 0;                      // 16-bit list index
     let cand = players.seek(LIST_OP.FIRST, 0);

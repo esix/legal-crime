@@ -19,9 +19,11 @@ export class CReachLocationCondition extends CVictoryCondition {
     unitType = 0;              // +0x10 UNIT_TYPE, or ANY_UNIT_TYPE (any type)
 
     // Original: sub_463bc3 at 0x463bc3
-    // Looks up the world object at the target position, then walks the world's unit list: returns 1 for the
-    // first living unit of this player whose distance to the target is not above maxDistance
-    // and whose type matches (ANY_UNIT_TYPE = any type); else 0.
+    /**
+     * Looks up the world object at the target position, then walks the world's unit list: returns 1 for the
+     * first living unit of this player whose distance to the target is not above maxDistance
+     * and whose type matches (ANY_UNIT_TYPE = any type); else 0.
+     */
     isEpisodeEndMet(world: CWorld): 0 | 1 {
       const objList = world.getCategoryList(WORLD_LIST.CHARACTERS);
       let unit = objList.seek(LIST_OP.FIRST, 0);
@@ -48,7 +50,7 @@ export class CReachLocationCondition extends CVictoryCondition {
     }
 
     // Original: sub_463c80 at 0x463c80
-    // Returns 1 if this condition belongs to the given player.
+    /** Returns 1 if this condition belongs to the given player. */
     isVictoryFor(player: CPlayer | 0): 0 | 1 {
       if (this.player === player) {
         return 1;

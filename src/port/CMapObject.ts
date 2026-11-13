@@ -270,7 +270,7 @@ export abstract class CMapObject extends CGameObject {
     }
 
     // Original: sub_438630 at 0x438630
-    // Recomputes localRelation: SELF when the object is a KIND.CHARACTER owned by the local player, else UNSEEN.
+    /** Recomputes localRelation: SELF when the object is a KIND.CHARACTER owned by the local player, else UNSEEN. */
     onAddedToWorld() {
       if (this.getKind() === KIND.CHARACTER) {
         if (this.isOwnedByLocalPlayer()) {
@@ -282,7 +282,7 @@ export abstract class CMapObject extends CGameObject {
     }
 
     // Original: sub_438661 at 0x438661
-    // Removes the object from the world lists; if it was selected, notifies the world (NOTIFY.SELECTION_REMOVED).
+    /** Removes the object from the world lists; if it was selected, notifies the world (NOTIFY.SELECTION_REMOVED). */
     onRemovedFromWorld(): void {
       super.onRemovedFromWorld();
       if (this.isSelected()) {
@@ -315,7 +315,7 @@ export abstract class CMapObject extends CGameObject {
     }
 
     // Original: sub_4386f5 at 0x4386f5
-    // Forwards to the base class.
+    /** Forwards to the base class. */
     notifyChange(changeFlags: number) {
       super.notifyChange(changeFlags);
     }
@@ -350,7 +350,7 @@ export abstract class CMapObject extends CGameObject {
     }
 
     // Original: sub_4387a2 at 0x4387a2
-    // Returns 1 while hit points are non-zero.
+    /** Returns 1 while hit points are non-zero. */
     isAlive(): 0 | 1 {
       const hp = this.hitPoints & 0xffff;
       return hp !== 0 ? 1 : 0;
@@ -485,7 +485,11 @@ export abstract class CMapObject extends CGameObject {
     }
 
     // Original: sub_438b00 at 0x438b00
-    // Clears the six HUD buttons and draws the object's sprite. shiftHeld is never read.
+    /**
+     * Clears the six HUD buttons and draws the object's sprite.
+     *
+     * shiftHeld is never read.
+     */
     drawInfoPanel(surface: CTileSet, shiftHeld: number) {
       clearLargeHudButtons();
       const spriteId = this.getSpriteId();

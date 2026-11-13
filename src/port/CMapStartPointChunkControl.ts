@@ -15,7 +15,7 @@ export class CMapStartPointChunkControl extends CControl {
     startPointCount = 0;                                                   // +0x88 int16
 
     // Original: sub_403fa0 at 0x403fa0
-    // Reads the control from a stream.
+    /** Reads the control from a stream. */
     readFromStream(stream: CGameInput) {
         this.startPointCount = stream.readInt16();
         // Original bug: the original reads past the end of startPoints here when startPointCount > 30 (the count
@@ -29,7 +29,7 @@ export class CMapStartPointChunkControl extends CControl {
     }
 
     // Original: sub_404004 at 0x404004
-    // Writes the control to a stream.
+    /** Writes the control to a stream. */
     writeToStream(stream: CGameOutput) {
         stream.writeInt16(this.startPointCount);
         for (let idx = 0; idx < this.startPointCount; idx++) {
@@ -42,7 +42,11 @@ export class CMapStartPointChunkControl extends CControl {
     }
 
     // Original: sub_404067 at 0x404067
-    // Execute: appends this chunk's start points to the map setup control. The event code is never read.
+    /**
+     * Execute: appends this chunk's start points to the map setup control.
+     *
+     * The event code is never read.
+     */
     onTimerEvent(eventCode: number) {
         const mapSetup = G.currentMapSetupControl;                      // stored by CMapSetupControl.onTimerEvent
         (mapSetup as CMapSetupControl).appendStartPoints(this.startPoints, this.startPointCount);

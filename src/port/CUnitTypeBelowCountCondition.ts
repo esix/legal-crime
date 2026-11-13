@@ -16,8 +16,10 @@ export class CUnitTypeBelowCountCondition extends CVictoryCondition {
     countLimit = 0;            // +0x0c int16
 
     // Original: sub_464051 at 0x464051
-    // Counts (as int16) the living objects of WORLD_LIST.CHARACTERS whose unit type matches; returns 1 if the limit is
-    // greater than that count, else 0.
+    /**
+     * Counts (as int16) the living objects of WORLD_LIST.CHARACTERS whose unit type matches; returns 1 if the limit is
+     * greater than that count, else 0.
+     */
     isEpisodeEndMet(world: CWorld): 0 | 1 {
       let aliveCount = 0;
       const objList = world.getCategoryList(WORLD_LIST.CHARACTERS);
@@ -35,7 +37,7 @@ export class CUnitTypeBelowCountCondition extends CVictoryCondition {
     }
 
     // Original: sub_4640d0 at 0x4640d0
-    // Returns 1 if this condition belongs to the given player.
+    /** Returns 1 if this condition belongs to the given player. */
     isVictoryFor(player: CPlayer | 0): 0 | 1 {
       if (this.player === player) {
         return 1;

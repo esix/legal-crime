@@ -119,7 +119,7 @@ export class CPacket extends CRefItem {
     payload = new Uint8Array(256);   // +0x08 uint8[256]
     payloadLength = 0;               // +0x108
     // Original: sub_444740 at 0x444740
-    // Deleting destructor.
+    /** Deleting destructor. */
     destroy(flags: number) {
             this.destructPacket();
             if ((flags & 1) !== 0) {
@@ -465,9 +465,13 @@ export class CPacket extends CRefItem {
       return { ok: 1, senderName, text };
     }
 
-    // The body of readPingMessage and readPingReplyMessage (the original has two identical copies): parses a
-    // control packet of the given type "<x> <x> <int16> <int32>". ok is 1 on success, else 0; the fields parsed
-    // before a failure are still set.
+    /**
+     * The body of readPingMessage and readPingReplyMessage (the original has two identical copies): parses a
+     * control packet of the given type "<x> <x> <int16> <int32>".
+     *
+     * ok is 1 on success, else 0; the fields parsed
+     * before a failure are still set.
+     */
     readIdAndTick(type: number): { ok: number; playerId?: number; tick?: number } {
       let playerId: number | undefined;
       let tick: number | undefined;

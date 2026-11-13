@@ -21,7 +21,7 @@ export class CPoliceCar extends CMobileObject {
     facing = 0;              // +0x40 a CAR_FACING
 
     // Original: sub_445a10 at 0x445a10..0x445bb2
-    // Draw offset for the facing direction.
+    /** Draw offset for the facing direction. */
     getDrawOffset(fromOwnCell: number): { dx: number; dy: number } {
       this.animFrame = (1 - this.animFrame) | 0;
       // The divisors are never 0: getAppTicksPerSecond always returns a value in 3..10.
@@ -37,14 +37,14 @@ export class CPoliceCar extends CMobileObject {
     }
 
     // Original: sub_445bb4 at 0x445bb4
-    // Sprite base for the facing direction.
+    /** Sprite base for the facing direction. */
     getSpriteId() {
       const dir = this.facing;
       return dir >= 0 && dir < FACING_SPRITES.length ? FACING_SPRITES[dir] : OTHER_FACING_SPRITE;
     }
 
     // Original: sub_445bf6 at 0x445bf6
-    // Moves one step in a direction (only the low 16 bits of direction are used, signed).
+    /** Moves one step in a direction (only the low 16 bits of direction are used, signed). */
     stepInDirection(direction: number, unused: number) {
       const dir = int16(direction);
       // (A jump table for directions 0..3 in the original.) The facing is 3 - direction.
@@ -75,7 +75,11 @@ export class CPoliceCar extends CMobileObject {
     }
 
     // Original: sub_445c80 at 0x445c80
-    // Animation tick. Neither argument is used.
+    /**
+     * Animation tick.
+     *
+     * Neither argument is used.
+     */
     advanceAnimation(tileSet: CTileSet, force: number) {
       if (this.stepCountdown > 0) {
         this.stepCountdown = int16(this.stepCountdown - 3);

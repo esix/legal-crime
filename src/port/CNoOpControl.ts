@@ -19,13 +19,13 @@ export class CNoOpControl extends CControl {
     }
 
     // Original: sub_404a70 at 0x404a70
-    // Writes nothing.
+    /** Writes nothing. */
     writeToStream(stream: CGameOutput) {
       return;
     }
 
     // Original: sub_404a77 at 0x404a77
-    // Reads nothing.
+    /** Reads nothing. */
     readFromStream(stream: CGameInput) {
       return;
     }

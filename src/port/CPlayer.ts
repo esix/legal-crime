@@ -176,8 +176,10 @@ export class CPlayer extends CGameObject {
       this.cash = (this.cash + adjusted) | 0;
     }
 
-    // Helper (not an original function): the x87 expression that addIncome computes three times per body: the body's
-    // share of the bribe pool, bribeShares[body] * pool / PERCENT, kept at x87 precision.
+    /**
+     * Helper (not an original function): the x87 expression that addIncome computes three times per body: the body's
+     * share of the bribe pool, bribeShares[body] * pool / PERCENT, kept at x87 precision.
+     */
     private bribeShareOfPool(body: number, poolF32: number): X87 {
       return div(mul(fromDouble(this.bribeShares[body]), fromDouble(poolF32)), fromDouble(PERCENT));
     }
@@ -248,7 +250,7 @@ export class CPlayer extends CGameObject {
     }
 
     // Original: sub_430980 at 0x430980
-    // Schedules PLAYER_EVENT.ECONOMY, PLAYER_EVENT.DEBT_PAYMENT and PLAYER_EVENT.TIMED_EFFECTS.
+    /** Schedules PLAYER_EVENT.ECONOMY, PLAYER_EVENT.DEBT_PAYMENT and PLAYER_EVENT.TIMED_EFFECTS. */
     onAddedToWorld() {
       this.world.addToCategoryList(this, WORLD_LIST.PLAYERS);
       // one minute from now each (the time is read for each)
@@ -266,7 +268,11 @@ export class CPlayer extends CGameObject {
     }
 
     // Original: sub_430a58 at 0x430a58
-    // Scheduled-event handler (event code read as a 16-bit value). Returns 1.
+    /**
+     * Scheduled-event handler (event code read as a 16-bit value).
+     *
+     * Returns 1.
+     */
     onTimerEvent(eventCode: number) {
       const code = uint16(eventCode);
       if (code === PLAYER_EVENT.DEBT_PAYMENT) {
@@ -381,10 +387,14 @@ export class CPlayer extends CGameObject {
       return this.relationTable[slot].relation;
     }
 
-    // Helper (not an original function): the table search that setRelation and getRelation each have a copy of. Returns
-    // the index of otherId's entry, else of the first empty entry, else RELATION_TABLE_SIZE.
-    // Original bug: after a full table's last entry both copies read the word past it, the low word of
-    // timedEffectTimes[0]. Either outcome of that compare ends the search the same way, so the port does not read it.
+    /**
+     * Helper (not an original function): the table search that setRelation and getRelation each have a copy of.
+     *
+     * Returns
+     * the index of otherId's entry, else of the first empty entry, else RELATION_TABLE_SIZE.
+     * Original bug: after a full table's last entry both copies read the word past it, the low word of
+     * timedEffectTimes[0]. Either outcome of that compare ends the search the same way, so the port does not read it.
+     */
     private findRelationSlot(otherId: number) {
       for (let idx = 0; idx < RELATION_TABLE_SIZE; idx++) {
         const entryId = this.relationTable[idx].playerId;
@@ -484,8 +494,12 @@ export class CPlayer extends CGameObject {
       return base;
     }
 
-    // Helper (not an original function): the two search loops of findRecruitBase. Walks the list from its head and
-    // returns the first building that passes isCandidate and isIdleOrRecruiting, or 0.
+    /**
+     * Helper (not an original function): the two search loops of findRecruitBase.
+     *
+     * Walks the list from its head and
+     * returns the first building that passes isCandidate and isIdleOrRecruiting, or 0.
+     */
     private findFirstBase(buildings: CObList<CHotelHQ | CBusinessBuilding>,
         isCandidate: (candidate: CHotelHQ | CBusinessBuilding) => boolean): CHotelHQ | CBusinessBuilding | 0 {
       let candidate = buildings.seek(LIST_OP.FIRST, 0);

@@ -30,7 +30,7 @@ export class CResidentialBuilding extends CStaticObject {
     inhabitants = 0;   // +0x44
 
     // Original: sub_402430 at 0x402430
-    // Schedules the first shopping event: start of this week plus a random delay.
+    /** Schedules the first shopping event: start of this week plus a random delay. */
     onAddedToWorld() {
       super.onAddedToWorld();
       const now = this.world.getGameTimeValue();
@@ -41,8 +41,12 @@ export class CResidentialBuilding extends CStaticObject {
     }
 
     // Original: sub_402490 at 0x402490
-    // Shopping event: spends at the cheapest business, then reschedules for next week plus a random delay. The
-    // event code is never read.
+    /**
+     * Shopping event: spends at the cheapest business, then reschedules for next week plus a random delay.
+     *
+     * The
+     * event code is never read.
+     */
     onTimerEvent(eventCode: number) {
       const now = this.world.getGameTimeValue();
       this.spendAtCheapestBusiness();
@@ -101,7 +105,7 @@ export class CResidentialBuilding extends CStaticObject {
     }
 
     // Original: sub_4025f0 at 0x4025f0
-    // Returns a sprite index chosen by the parent block's district class.
+    /** Returns a sprite index chosen by the parent block's district class. */
     getSpriteId() {
       if (this.parentBlock === 0) {
         return BUILDING_PORTRAIT.DEFAULT;
@@ -121,7 +125,11 @@ export class CResidentialBuilding extends CStaticObject {
     }
 
     // Original: sub_402680 at 0x402680
-    // Clears the six HUD buttons and draws the building's sprite. shiftHeld is never read.
+    /**
+     * Clears the six HUD buttons and draws the building's sprite.
+     *
+     * shiftHeld is never read.
+     */
     drawInfoPanel(surface: CTileSet, shiftHeld: number) {
       clearLargeHudButtons();
       const spriteId = this.getSpriteId();
@@ -134,7 +142,7 @@ export class CResidentialBuilding extends CStaticObject {
     }
 
     // Original: sub_4026d0 at 0x4026d0
-    // Appends inhabitants (4 bytes) after the base class data; returns the new offset.
+    /** Appends inhabitants (4 bytes) after the base class data; returns the new offset. */
     saveToBuffer(buffer: Uint8Array) {
       const offset = super.saveToBuffer(buffer);
       wr32(buffer, int16(offset), this.inhabitants);
@@ -142,7 +150,7 @@ export class CResidentialBuilding extends CStaticObject {
     }
 
     // Original: sub_402707 at 0x402707
-    // Reads inhabitants (4 bytes) after the base class data; returns the new offset.
+    /** Reads inhabitants (4 bytes) after the base class data; returns the new offset. */
     loadFromBuffer(buffer: Uint8Array) {
       const offset = super.loadFromBuffer(buffer);
       this.inhabitants = rd32(buffer, int16(offset)) >>> 0;

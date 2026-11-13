@@ -11,7 +11,11 @@ import type { CGameObject, CMapObject, CWorld } from "./classes.ts";
 // vtable 0x483af4
 export class CObjectActionCommand extends CCommand {
     // Original: sub_428793 at 0x428793
-    // Execute. The event code is never read.
+    /**
+     * Execute.
+     *
+     * The event code is never read.
+     */
     onTimerEvent(eventCode: number) {
       const object = this.world.getObjectById(this.targetId(0)) as CMapObject | 0;
       if (!object) {

@@ -21,8 +21,12 @@ export class CRepairCommand extends CCommand {
     repairStartTime = new CGameTimeValue(); // +0x28 CGameTimeValue
     repairEndTime = new CGameTimeValue();   // +0x2c CGameTimeValue
     // Original: sub_4289e8 at 0x4289e8
-    // Execute: each step restores 5 hit points, charges the repair cost and reschedules itself
-    // (REPAIR_EVENT.STEP) until the building is at full health. FACTORY_EVENT.EXECUTE marks the start of the repair.
+    /**
+     * Execute: each step restores 5 hit points, charges the repair cost and reschedules itself
+     * (REPAIR_EVENT.STEP) until the building is at full health.
+     *
+     * FACTORY_EVENT.EXECUTE marks the start of the repair.
+     */
     onTimerEvent(eventCode: number) {
       const building = this.world.getObjectById(this.actorId(0)) as CStaticObject | 0;
       const player = this.getIssuingPlayer();

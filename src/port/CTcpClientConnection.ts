@@ -17,7 +17,7 @@ export class CTcpClientConnection extends CRefItem {
     server: 0 = 0;                      // +0x14 the owning TCP server, which is not ported (only zeroed)
     state = 0;                          // +0x18
     // Original: sub_445900 at 0x445900
-    // Deleting destructor.
+    /** Deleting destructor. */
     destroy(flags: number) {
         this.destructTcpClientConnection();
         if ((flags & 1) !== 0) {

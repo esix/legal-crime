@@ -13,9 +13,12 @@ export class CNetIncomeCondition extends CVictoryCondition {
     netIncomeThreshold = 0;    // +0x08
 
     // Original: sub_463610 at 0x463610
-    // Returns 1 if the first player in WORLD_LIST.PLAYERS has net income above the threshold (signed), else 0.
-    // Original quirk: this.player is ignored, so the condition tests the first player whichever
-    // player the episode file names.
+    /**
+     * Returns 1 if the first player in WORLD_LIST.PLAYERS has net income above the threshold (signed), else 0.
+     *
+     * Original quirk: this.player is ignored, so the condition tests the first player whichever
+     * player the episode file names.
+     */
     isEpisodeEndMet(world: CWorld): 0 | 1 {
       const objList = world.getCategoryList(WORLD_LIST.PLAYERS);
       // the original does not check for a null player
@@ -28,7 +31,7 @@ export class CNetIncomeCondition extends CVictoryCondition {
     }
 
     // Original: sub_463650 at 0x463650
-    // Always true; neither this nor the player is read.
+    /** Always true; neither this nor the player is read. */
     isVictoryFor(player: CPlayer | 0): 0 | 1 {
       return 1;
     }

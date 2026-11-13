@@ -16,7 +16,7 @@ export class CPatrolCommand extends CUnitOrderCommand {
     waypointA: CMapObject | 0 = 0;   // +0x60 resolved from targetIds[1] at the start
     waypointB: CMapObject | 0 = 0;   // +0x64 resolved from targetIds[2] at the start
     // Original: sub_429375 at 0x429375
-    // Execute.
+    /** Execute. */
     onTimerEvent(eventCode: number) {
       if (int16(eventCode) === FACTORY_EVENT.EXECUTE) {
         this.waypointA = this.world.getObjectById(this.targetId(1)) as CMapObject | 0;
@@ -33,7 +33,7 @@ export class CPatrolCommand extends CUnitOrderCommand {
     }
 
     // Original: sub_4293c7 at 0x4293c7
-    // Called when the unit arrives: swaps to the other waypoint and reschedules itself.
+    /** Called when the unit arrives: swaps to the other waypoint and reschedules itself. */
     finishCommand() {
       this.resetPositionHistory();
       if (!(this.actor as CCharacter).isAlive()) {
@@ -49,9 +49,13 @@ export class CPatrolCommand extends CUnitOrderCommand {
     }
 
     // Original: sub_429450 at 0x429450
-    // Deliberately skips this class's finishCommand (the turn to the other waypoint): it calls CUnitOrderCommand's
-    // directly, where the inherited cancelCommand would run the virtual one. Do not simplify it to the inherited
-    // version.
+    /**
+     * Deliberately skips this class's finishCommand (the turn to the other waypoint): it calls CUnitOrderCommand's
+     * directly, where the inherited cancelCommand would run the virtual one.
+     *
+     * Do not simplify it to the inherited
+     * version.
+     */
     cancelCommand() {
       this.world.unregisterObject(this);
       super.finishCommand();

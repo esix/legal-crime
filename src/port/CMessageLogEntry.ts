@@ -17,7 +17,7 @@ export class CMessageLogEntry extends CRefItem {
     location: PackedPos = 0; // +0x10c two 16-bit words
     messageKind = 0;    // +0x110 MESSAGE_KIND
     // Original: sub_43c740 at 0x43c740
-    // Deleting destructor.
+    /** Deleting destructor. */
     destroy(flags: number) {
             setClass(this, CMessageLogEntry);
             this.destructRefItem();                                      // CRefItem dtor

@@ -17,8 +17,11 @@ import type { CBusinessBuilding, CCharacter, CMapObject, CPlayer, CWorld } from 
 // vtable 0x4855a8
 export class CStealCommand extends CUnitOrderCommand {
     // Original: sub_42f6e0 at 0x42f6e0
-    // Acts only when the actor is alive and within one cell of the destination; always finishes the command.
-    // The inherited cancelCommand runs it too (see CMovementCommand).
+    /**
+     * Acts only when the actor is alive and within one cell of the destination; always finishes the command.
+     *
+     * The inherited cancelCommand runs it too (see CMovementCommand).
+     */
     finishCommand() {
       const actor = this.actor as CCharacter;
       if (actor.isAlive()) {

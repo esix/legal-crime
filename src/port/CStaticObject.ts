@@ -113,7 +113,7 @@ export abstract class CStaticObject extends CMapObject {
     }
 
     // Original: sub_438bb1 at 0x438bb1
-    // Draws this object's sprite, then its first occupant's.
+    /** Draws this object's sprite, then its first occupant's. */
     drawSprite(tileDrawer: CTileSet, x: number, y: number) {
       if (!this.isVisible()) {
         return;
@@ -133,8 +133,12 @@ export abstract class CStaticObject extends CMapObject {
     }
 
     // Original: sub_438c20 at 0x438c20
-    // Draws the cell: the block's ground sprite, fog-of-war sprites for road cells, then the mobiles of this
-    // cell and of the four neighbouring cells that overlap it. cellPos is the packed cell position.
+    /**
+     * Draws the cell: the block's ground sprite, fog-of-war sprites for road cells, then the mobiles of this
+     * cell and of the four neighbouring cells that overlap it.
+     *
+     * cellPos is the packed cell position.
+     */
     draw(tileDrawer: CTileSet, x: number, y: number, cellPos: PackedPos, animate: number): void {
       // Each occupant is compared by its draw offsets with fromOwnCell 0 (a) and 1 (b).
       const list = this.occupants;
@@ -197,8 +201,12 @@ export abstract class CStaticObject extends CMapObject {
     }
 
     // Original: sub_4392f0 at 0x4392f0
-    // Removes occupant from the list, then inserts it at the front (LIST_INSERT.FRONT). A static occupant only goes
-    // into a CCityBlock's list (see occupants).
+    /**
+     * Removes occupant from the list, then inserts it at the front (LIST_INSERT.FRONT).
+     *
+     * A static occupant only goes
+     * into a CCityBlock's list (see occupants).
+     */
     addOccupant(occupant: CMapObject) {
       const list = this.occupants as CObList<CMapObject>;
       list.removeAll(occupant);
@@ -242,8 +250,10 @@ export abstract class CStaticObject extends CMapObject {
     }
 
     // Original: sub_4393c6 at 0x4393c6
-    // Fills the 31*31 visibility grid G.staticObjectVisionGrid around this object's cell, then for every visible map cell in
-    // the square marks the cell object and its first occupant as seen and updates their relation.
+    /**
+     * Fills the 31*31 visibility grid G.staticObjectVisionGrid around this object's cell, then for every visible map
+     * cell in the square marks the cell object and its first occupant as seen and updates their relation.
+     */
     scanSurroundings(): void {
       const visionRadius = this.getVisionRadius();
       const radius = int16(visionRadius);

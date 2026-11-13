@@ -59,8 +59,12 @@ export class CMovementCommand extends CCommand {
     }
 
     // Original: sub_4279e7 at 0x4279e7
-    // Execute: one path-following step. Asks the world for the move direction toward the destination, looks for a
-    // detour waypoint when blocked, then issues the step to the actor and reschedules itself.
+    /**
+     * Execute: one path-following step.
+     *
+     * Asks the world for the move direction toward the destination, looks for a
+     * detour waypoint when blocked, then issues the step to the actor and reschedules itself.
+     */
     onTimerEvent(eventCode: number) {
       if (int16(eventCode) === FACTORY_EVENT.EXECUTE) {
         this.actorStartPos = (this.actor as CMobileObject).getPosition() | 0;
@@ -140,7 +144,7 @@ export class CMovementCommand extends CCommand {
     }
 
     // Original: sub_428470 at 0x428470
-    // Unschedules the command, then runs the virtual finishCommand: the subclass's arrival action, if it has one.
+    /** Unschedules the command, then runs the virtual finishCommand: the subclass's arrival action, if it has one. */
     cancelCommand(): void {
       this.world.unregisterObject(this);
       this.finishCommand();

@@ -55,8 +55,12 @@ export class CRecruitCommand extends CCommand {
     startTime = new CGameTimeValue();                    // +0x30 CGameTimeValue
     endTime = new CGameTimeValue();                      // +0x34 CGameTimeValue
     // Original: sub_427505 at 0x427505
-    // Execute. The event code is read as a word. The recruit time and the price are the unit type's recruitTime and
-    // cost (UNIT_TYPES).
+    /**
+     * Execute.
+     *
+     * The event code is read as a word. The recruit time and the price are the unit type's recruitTime and
+     * cost (UNIT_TYPES).
+     */
     onTimerEvent(eventCode: number) {
       // getObjectById reads only the low word of the id
       if (!this.world.getObjectById(this.actorId(0))) {

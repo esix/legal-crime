@@ -13,7 +13,11 @@ export class CScheduledEvent extends CObjectRef {
     scheduledTime = new CGameTimeValue(); // +0x0c CGameTimeValue
     eventCode = 0;                // +0x10 int16
     // Original: sub_417680 at 0x417680
-    // Deleting destructor. The CObjectRef destructor is inlined, hence the two consecutive setClass calls.
+    /**
+     * Deleting destructor.
+     *
+     * The CObjectRef destructor is inlined, hence the two consecutive setClass calls.
+     */
     destroy(flags: number) {
         setClass(this, CScheduledEvent);
         setClass(this, CObjectRef);

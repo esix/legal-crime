@@ -19,15 +19,19 @@ export class SourceRect {
     bottom = 0;   // +0x0c
 }
 
-// The value at offset pixels along the track: min + (max - min) * offset / trackLength (stepMode 1).
+/** The value at offset pixels along the track: min + (max - min) * offset / trackLength (stepMode 1). */
 function linearValueAtOffset(bar: CScrollBar, offset: number): number {
   const maxValue = bar.maxValue;
   const minValue = bar.minValue;
   return (((Math.imul((maxValue - minValue) | 0, offset) / bar.trackLength) | 0) + minValue) | 0;
 }
 
-// The same, rounded to the nearest multiple of stepSize above the minimum (any other stepMode). Math.imul keeps the
-// low 32 bits, as the original's imul. (The original's copies in dragThumb and handleMouseDown.)
+/**
+ * The same, rounded to the nearest multiple of stepSize above the minimum (any other stepMode).
+ *
+ * Math.imul keeps the
+ * low 32 bits, as the original's imul. (The original's copies in dragThumb and handleMouseDown.)
+ */
 function steppedValueAtOffset(bar: CScrollBar, offset: number): number {
   const maxValue = bar.maxValue;
   const minValue = bar.minValue;
@@ -65,7 +69,11 @@ export class CScrollBar extends CTextWidgetBase {
     pressedPart = 0;                              // +0x98
     stepMode = 0;                                 // +0x9c
     // Original: sub_406a95 at 0x406a95
-    // Draw. Blits the buttons, thumb and pressed-button rects from the source surface onto the back buffer.
+    /**
+     * Draw.
+     *
+     * Blits the buttons, thumb and pressed-button rects from the source surface onto the back buffer.
+     */
     draw() {
       const backBuffer = G.app.getBackBuffer() as Surface;
       if (((this.maxValue - this.minValue) | 0) === 0) {
@@ -245,9 +253,13 @@ export class CScrollBar extends CTextWidgetBase {
       this.recomputeTrack();
     }
 
-    // Recomputes trackOrigin (the bar start past the decrement button) and trackLength (the bar length minus both
-    // buttons and the thumb, at least 1) along the bar's direction. (Written out in each of
-    // the four setters in the original.)
+    /**
+     * Recomputes trackOrigin (the bar start past the decrement button) and trackLength (the bar length minus both
+     * buttons and the thumb, at least 1) along the bar's direction.
+     *
+     * (Written out in each of
+     * the four setters in the original.)
+     */
     recomputeTrack() {
       let value, trackLen;
       if (this.isVertical !== 0) {
@@ -305,8 +317,10 @@ export class CScrollBar extends CTextWidgetBase {
       return this.applyTrackClickOutcome(outcome);
     }
 
-    // handleMouseDown: a press on step button 1 (up/left) or 2 (down/right) steps the value and returns the pressed
-    // part (2 or 3); 0 when the point is on neither button.
+    /**
+     * handleMouseDown: a press on step button 1 (up/left) or 2 (down/right) steps the value and returns the pressed
+     * part (2 or 3); 0 when the point is on neither button.
+     */
     private pressStepButton(mouseX: number, mouseY: number) {
       const decWidth = (this.decButtonSrcRect.right - this.decButtonSrcRect.left) | 0;
       const decHeight = (this.decButtonSrcRect.bottom - this.decButtonSrcRect.top) | 0;
@@ -346,8 +360,10 @@ export class CScrollBar extends CTextWidgetBase {
       return 0;
     }
 
-    // handleMouseDown: what a click on the track does (see TrackClickOutcome); moving the value to the click
-    // (stepMode != 1) already sets currentValue here.
+    /**
+     * handleMouseDown: what a click on the track does (see TrackClickOutcome); moving the value to the click
+     * (stepMode != 1) already sets currentValue here.
+     */
     private trackClickOutcome(mouseX: number, mouseY: number) {
       // The outcome of a click on the track: grab the thumb, step the value up or down by stepSize (beside the
       // thumb), or move the value to the click (stepMode != 1) and clamp it: 'clampLow' when below the minimum,
@@ -389,7 +405,7 @@ export class CScrollBar extends CTextWidgetBase {
       return outcome;
     }
 
-    // handleMouseDown: applies a track click's outcome and returns the pressed part (0 after a step, 1 otherwise).
+    /** handleMouseDown: applies a track click's outcome and returns the pressed part (0 after a step, 1 otherwise). */
     private applyTrackClickOutcome(outcome: TrackClickOutcome) {
       if (outcome === 'stepUp') {
         this.currentValue = (this.currentValue + this.stepSize) | 0;

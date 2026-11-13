@@ -38,9 +38,13 @@ export const COP_REPORT = {
     ARREST_DONE: 6,
 } as const;
 
-// Helper (not an original function): the nearest-police-station search that CPoliceRaidCommand and
-// CPoliceArrestCommand each have a copy of (findNearestPoliceStation). Returns the station of
-// WORLD_LIST.POLICE_STATIONS with the smallest float32 distance from `from`, strictly below FAR_DISTANCE, or 0.
+/**
+ * Helper (not an original function): the nearest-police-station search that CPoliceRaidCommand and
+ * CPoliceArrestCommand each have a copy of (findNearestPoliceStation).
+ *
+ * Returns the station of
+ * WORLD_LIST.POLICE_STATIONS with the smallest float32 distance from `from`, strictly below FAR_DISTANCE, or 0.
+ */
 export function findNearestPoliceStation(world: CWorld, from: CMapObject): CPoliceStation | 0 {
   let nearest: CPoliceStation | 0 = 0;
   let bestDist = FAR_DISTANCE;
@@ -91,8 +95,12 @@ export class CPoliceStation extends CStaticObject {
     }
 
     // Original: sub_429c60 at 0x429c60
-    // The event code is read as int16. POLICE_STATION_EVENT.SPAWN_COPS spawns the station's two cops and sends them on patrol;
-    // other events go to the base class.
+    /**
+     * Timer event handler of the station.
+     *
+     * The event code is read as int16. POLICE_STATION_EVENT.SPAWN_COPS spawns the station's two cops and sends them on
+     * patrol; other events go to the base class.
+     */
     onTimerEvent(eventCode: number) {
       if (int16(eventCode) !== POLICE_STATION_EVENT.SPAWN_COPS) {
         return super.onTimerEvent(eventCode);
@@ -111,7 +119,7 @@ export class CPoliceStation extends CStaticObject {
     }
 
     // Original: sub_429d13 at 0x429d13
-    // Police stations have no owner; the argument is unused.
+    /** Police stations have no owner; the argument is unused. */
     setOwner(owner: CPlayer | 0) {
       this.owner = 0;
     }
@@ -127,7 +135,7 @@ export class CPoliceStation extends CStaticObject {
     }
 
     // Original: sub_429d53 at 0x429d53
-    // shiftHeld is unused.
+    /** shiftHeld is unused. */
     drawInfoPanel(surface: CTileSet, shiftHeld: number) {
       clearLargeHudButtons();
       const spriteId = this.getSpriteId();
@@ -135,7 +143,7 @@ export class CPoliceStation extends CStaticObject {
     }
 
     // Original: sub_429d94 at 0x429d94
-    // Empty; commandId is unused.
+    /** Empty; commandId is unused. */
     issueHudCommand(commandId: number) {
       return;
     }
@@ -150,7 +158,7 @@ export class CPoliceStation extends CStaticObject {
     }
 
     // Original: sub_429dd2 at 0x429dd2
-    // animate is unused.
+    /** animate is unused. */
     draw(tileDrawer: CTileSet, x: number, y: number, cellPos: PackedPos, animate: number) {
       // The parent block of a live police station is always a CCityBlock.
       const parent = this.parentBlock as CCityBlock;
@@ -234,17 +242,25 @@ export class CPoliceStation extends CStaticObject {
       }
     }
 
-    // Helper (not an original function): the order code that issueCopOrders repeats for each report. Starts a
-    // CCopMoveCommand of the cop to destination at once.
+    /**
+     * Helper (not an original function): the order code that issueCopOrders repeats for each report.
+     *
+     * Starts a
+     * CCopMoveCommand of the cop to destination at once.
+     */
     private sendCop(cop: CCop, destination: CMapObject) {
       const command = new CCopMoveCommand().initCopMoveCommand(this.world, destination, cop);
       const now = this.world.getGameTimeValue() >>> 0;
       this.world.scheduleEvent(command, FACTORY_EVENT.EXECUTE, now);
     }
 
-    // Helper (not an original function): the identical SAW_RACKET and SAW_FIGHT reports of issueCopOrders. Cancels
-    // the cop's current order (isCancellingOrder makes the ORDER_DONE report of that cancel a no-op), then sends the
-    // cop after target.
+    /**
+     * Helper (not an original function): the identical SAW_RACKET and SAW_FIGHT reports of issueCopOrders.
+     *
+     * Cancels
+     * the cop's current order (isCancellingOrder makes the ORDER_DONE report of that cancel a no-op), then sends the
+     * cop after target.
+     */
     private cancelOrderAndSendCop(cop: CCop, target: CMapObject) {
       this.isCancellingOrder = 1;
       if (cop.getCurrentCommand()) {

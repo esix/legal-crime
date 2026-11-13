@@ -10,14 +10,18 @@ import type { CPlayer, CWorld } from "./classes.ts";
 // vtable 0x485af0
 export class CSetAllianceCommand extends CCommand {
     // Original: sub_430560 at 0x430560
-    // The original sets only the low byte of the return value.
+    /** The original sets only the low byte of the return value. */
     getFactoryId() {
       return FACTORY_ID.SET_ALLIANCE;
     }
 
     // Original: sub_432ae0 at 0x432ae0
-    // Execute. eventCode is never read. Original quirk: it never calls finishCommand, so the command
-    // never reaches the delete queue.
+    /**
+     * Execute.
+     *
+     * eventCode is never read. Original quirk: it never calls finishCommand, so the command
+     * never reaches the delete queue.
+     */
     onTimerEvent(eventCode: number) {
       const player = this.getIssuingPlayer();
       const target = this.world.getObjectById(this.targetId(0)) as CPlayer | 0;

@@ -30,14 +30,18 @@ const ZONES = [
   { left: 541, top: 150, right: 686, bottom: 400 },
 ];
 
-// The index of the zone that x falls in.
+/** The index of the zone that x falls in. */
 function zoneIndexOf(x: number): number {
   return x < ZONES[0].right ? 0 : x < ZONES[1].right ? 1 : x < ZONES[2].right ? 2 : 3;
 }
 
-// A dragged icon's top-left (x, y) clamped into the zone that x falls in: y to the zone rows (the same for every zone),
-// x to [zone.left + 22, zone.right - 52], as 16-bit values. (The original has one copy per zone in handleMouseUp and
-// handleMouseMove.)
+/**
+ * A dragged icon's top-left (x, y) clamped into the zone that x falls in: y to the zone rows (the same for every zone),
+ * x to [zone.left + 22, zone.right - 52], as 16-bit values.
+ *
+ * (The original has one copy per zone in handleMouseUp and
+ * handleMouseMove.)
+ */
 function clampIconIntoZone(x: number, y: number): { x: number; y: number } {
   const zone = ZONES[zoneIndexOf(x)];
   if (y < ZONES[0].top) {
@@ -162,7 +166,7 @@ export class CMessageSendWindow {
       this.showPlayerNames();
     }
 
-    // drawWindow: blits the OK (hoveredButton 0) or Cancel (1) button in its hovered state.
+    /** drawWindow: blits the OK (hoveredButton 0) or Cancel (1) button in its hovered state. */
     private drawHoveredButton(backBuffer: Surface, srcRect: Rect) {
       const hovered = this.hoveredButton;
       if (hovered === 0) {
@@ -180,8 +184,10 @@ export class CMessageSendWindow {
       }
     }
 
-    // drawWindow, pass 1: removes and destroys the icons whose player has left (getPlayerNameIfPresent gives 0),
-    // starting over from the first icon after each removal.
+    /**
+     * drawWindow, pass 1: removes and destroys the icons whose player has left (getPlayerNameIfPresent gives 0),
+     * starting over from the first icon after each removal.
+     */
     private dropLeftPlayers() {
       const pruneList = this.playerItems;
       let item = pruneList.moveFirst();
@@ -196,7 +202,7 @@ export class CMessageSendWindow {
       }
     }
 
-    // drawWindow, pass 2: blits each icon at its position, the dragged one from the alternate source rect.
+    /** drawWindow, pass 2: blits each icon at its position, the dragged one from the alternate source rect. */
     private drawIcons(backBuffer: Surface, srcRect: Rect) {
       srcRect.left = 200;
       srcRect.top = 400;
@@ -220,7 +226,7 @@ export class CMessageSendWindow {
       }
     }
 
-    // drawWindow, pass 3: shows each player's name under its icon.
+    /** drawWindow, pass 3: shows each player's name under its icon. */
     private showPlayerNames() {
       // The names go into the HTML layer (ui/iconNames.ts) instead of the frame. The original draws each here with
       // sub_41a648 (showShadowedTextAligned) in ARIAL16 green, centred on the icon's x + 15, at the icon's y +

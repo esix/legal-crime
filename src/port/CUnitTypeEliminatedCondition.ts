@@ -12,7 +12,7 @@ export class CUnitTypeEliminatedCondition extends CVictoryCondition {
     unitType = 0;              // +0x08 UNIT_TYPE
 
     // Original: sub_463b04 at 0x463b04
-    // Walks the world's unit list; returns 0 as soon as a living unit of the wanted type is found, else 1.
+    /** Walks the world's unit list; returns 0 as soon as a living unit of the wanted type is found, else 1. */
     isEpisodeEndMet(world: CWorld): 0 | 1 {
       const objList = world.getCategoryList(WORLD_LIST.CHARACTERS);
       let unit = objList.seek(LIST_OP.FIRST, 0);
@@ -31,7 +31,7 @@ export class CUnitTypeEliminatedCondition extends CVictoryCondition {
     }
 
     // Original: sub_463b74 at 0x463b74
-    // Returns 1 if this condition belongs to the given player.
+    /** Returns 1 if this condition belongs to the given player. */
     isVictoryFor(player: CPlayer | 0): 0 | 1 {
       if (this.player === player) {
         return 1;

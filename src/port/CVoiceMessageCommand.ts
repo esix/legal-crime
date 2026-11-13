@@ -22,8 +22,12 @@ export class CVoiceMessageCommand extends CCommand {
     }
 
     // Original: sub_447962 at 0x447962
-    // Execute. The event code is never read. Original quirk: it never calls finishCommand, so the
-    // command never reaches the delete queue.
+    /**
+     * Execute.
+     *
+     * The event code is never read. Original quirk: it never calls finishCommand, so the
+     * command never reaches the delete queue.
+     */
     onTimerEvent(eventCode: number) {
       const soundIndex = this.param(0);
       if (!((soundIndex >>> 0) > 7)) {

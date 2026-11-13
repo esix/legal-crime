@@ -9,9 +9,13 @@ import { AF_INET, isDottedQuad } from "./sockets.ts";
 import type { HostEnt } from "./sockets.ts";
 // </imports>
 
-// memcpy(&item->sin_addr, bytes, length), with a hostent's h_addr_list[0] and h_length. The length is 4 for an AF_INET
-// address. The original's 16-byte sockaddr goes on with 8 bytes that no field here holds, then isActive; a length that
-// ends inside sinAddr or isActive throws.
+/**
+ * memcpy(&item->sin_addr, bytes, length), with a hostent's h_addr_list[0] and h_length.
+ *
+ * The length is 4 for an AF_INET
+ * address. The original's 16-byte sockaddr goes on with 8 bytes that no field here holds, then isActive; a length that
+ * ends inside sinAddr or isActive throws.
+ */
 function setItemSinAddr(item: CNetAddress, bytes: Uint8Array, length: number): void {
     if (length === 0) return;
     if (length < 4 || (length > 12 && length !== 16)) throw new Error('setItemSinAddr: length ' + length);
@@ -27,7 +31,7 @@ export class CNetAddress extends CRefItem {
     sinAddr = 0;     // +0x0c
     isActive = 0;    // +0x18 set by a LIST_SERVER_STATUS (flag 1, compatible version); cleared before each keep-alive
     // Original: sub_442110 at 0x442110
-    // Deleting destructor.
+    /** Deleting destructor. */
     destroy(flags: number) {
         setClass(this, CNetAddress);
         this.destructRefItem();

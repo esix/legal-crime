@@ -15,7 +15,7 @@ export class CMessageSendIcon extends CRefItem {
     iconX = 0;                 // +0x10
     iconY = 0;                 // +0x14
     // Original: sub_45dca0 at 0x45dca0
-    // Deleting destructor.
+    /** Deleting destructor. */
     destroy(flags: number) {
             setClass(this, CMessageSendIcon);
             this.destructRefItem();

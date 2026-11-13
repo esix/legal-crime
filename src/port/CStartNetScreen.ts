@@ -28,8 +28,10 @@ import type { Surface } from "../host/display.ts";
 import type { CCListCommunication, CGameList, CLobbyChatLine, CLobbyPlayer, CPendingLobbyMessage, CServerList } from "./classes.ts";
 // </imports>
 
-// The setup the constructor gives each of the three list scroll bars (written out three times in the original): empty
-// range, the step, vertical, the bar rectangle and the sprite rectangles of the thumb and the two buttons.
+/**
+ * The setup the constructor gives each of the three list scroll bars (written out three times in the original): empty
+ * range, the step, vertical, the bar rectangle and the sprite rectangles of the thumb and the two buttons.
+ */
 function setUpListScrollBar(bar: CScrollBar, step: number, left: number, top: number, right: number, bottom: number) {
   bar.setMaxValue(0);
   bar.setValue(0);
@@ -659,9 +661,13 @@ export function prepareStartNetScreen(screen: CStartNetScreen): 0 | 1 {
   return loaded === 0 ? 0 : 1;
 }
 
-// Helper (not an original function): a click in the open server list selects that row's server and closes the list. A
-// newly selected server, while in the lobby, starts the lobby leave (leaveState 0) and the SERVER_SELECT_LOCK_MS before
-// the list opens again.
+/**
+ * Helper (not an original function): a click in the open server list selects that row's server and closes the list.
+ *
+ * A
+ * newly selected server, while in the lobby, starts the lobby leave (leaveState 0) and the SERVER_SELECT_LOCK_MS before
+ * the list opens again.
+ */
 function selectServerRow(screen: CStartNetScreen, mouseY: number): number {
   let index = screen.serverScrollBar.getValue();
   const rowOffset = ((mouseY - SERVER_LIST.top) | 0) / 15 | 0;
@@ -696,8 +702,10 @@ function selectServerRow(screen: CStartNetScreen, mouseY: number): number {
   }
 }
 
-// Helper (not an original function): a click in the game list marks that row's game as the chosen session
-// (hasChosenSession) and clears the others.
+/**
+ * Helper (not an original function): a click in the game list marks that row's game as the chosen session
+ * (hasChosenSession) and clears the others.
+ */
 function chooseSessionRow(screen: CStartNetScreen, gameList: CGameList, mouseY: number): number {
   let index = screen.sessionScrollBar.getValue();
   const rowOffset = ((mouseY - SESSION_LIST.top) | 0) / 15 | 0;
@@ -725,9 +733,13 @@ function chooseSessionRow(screen: CStartNetScreen, gameList: CGameList, mouseY: 
   return 0;
 }
 
-// Helper (not an original function): a click on one of the three buttons (START_NET_BUTTON): hosting needs the list
-// server connection. Draws the pressed sprite straight to the screen and starts the lobby leave (leaveState = 0); the
-// screen's caller acts on chosenButton (button + 1) once the leave has ended.
+/**
+ * Helper (not an original function): a click on one of the three buttons (START_NET_BUTTON): hosting needs the list
+ * server connection.
+ *
+ * Draws the pressed sprite straight to the screen and starts the lobby leave (leaveState = 0); the
+ * screen's caller acts on chosenButton (button + 1) once the leave has ended.
+ */
 function pressButtonAndLeaveLobby(screen: CStartNetScreen, i: number, primary: Surface): number {
   let spriteRow: number = BUTTON_SPRITE.BACK_PRESSED;
   if (i === START_NET_BUTTON.JOIN) {
@@ -753,8 +765,10 @@ function pressButtonAndLeaveLobby(screen: CStartNetScreen, i: number, primary: S
   return 0;
 }
 
-// Helper (not an original function): a click on a column header of the game list sets the sort mode; the host column
-// toggles between host name and location.
+/**
+ * Helper (not an original function): a click on a column header of the game list sets the sort mode; the host column
+ * toggles between host name and location.
+ */
 function clickSortHeader(gameList: CGameList, headerX: number, mouseY: number): number {
   // sort mode buttons
   if (headerX >= SORT_HOST_HEADER.left && headerX <= SORT_HOST_HEADER.right && mouseY >= SORT_HOST_HEADER.top && mouseY <= SORT_HOST_HEADER.bottom) {

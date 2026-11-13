@@ -13,7 +13,7 @@ export class CRecruitUnitTypeCondition extends CVictoryCondition {
     unitType = 0;              // +0x08 UNIT_TYPE
 
     // Original: sub_463774 at 0x463774
-    // Walks WORLD_LIST.CHARACTERS; returns 1 as soon as an object's unit type equals this.unitType, else 0.
+    /** Walks WORLD_LIST.CHARACTERS; returns 1 as soon as an object's unit type equals this.unitType, else 0. */
     isEpisodeEndMet(world: CWorld): 0 | 1 {
       const objList = world.getCategoryList(WORLD_LIST.CHARACTERS);
       let unit = objList.seek(LIST_OP.FIRST, 0);
@@ -30,7 +30,7 @@ export class CRecruitUnitTypeCondition extends CVictoryCondition {
     }
 
     // Original: sub_4637e0 at 0x4637e0
-    // Always 1; the player is not looked at.
+    /** Always 1; the player is not looked at. */
     isVictoryFor(player: CPlayer | 0): 0 | 1 {
       return 1;
     }

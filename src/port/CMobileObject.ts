@@ -171,7 +171,7 @@ export abstract class CMobileObject extends CMapObject {
     }
 
     // Original: sub_424080 at 0x424080
-    // Forwards to the host.
+    /** Forwards to the host. */
     getParentBlock() {
       return this.hostObject.getParentBlock();
     }
@@ -216,7 +216,7 @@ export abstract class CMobileObject extends CMapObject {
     }
 
     // Original: sub_424230 at 0x424230
-    // Returns the packed cell position.
+    /** Returns the packed cell position. */
     getPosition(): PackedPos {
       return this.mobileCellPos;
     }
@@ -229,7 +229,9 @@ export abstract class CMobileObject extends CMapObject {
     }
 
     // Original: sub_4395c0 at 0x4395c0
-    // Schedules MOBILE_EVENT.SCAN for this object at a random 16-bit delay below one game hour (getMinutesPerHour()).
+    /**
+     * Schedules MOBILE_EVENT.SCAN for this object at a random 16-bit delay below one game hour (getMinutesPerHour()).
+     */
     onAddedToWorld() {
       super.onAddedToWorld();
       const now = this.world.getGameTimeValue();
@@ -240,7 +242,9 @@ export abstract class CMobileObject extends CMapObject {
     }
 
     // Original: sub_439620 at 0x439620
-    // MOBILE_EVENT.SCAN: while alive, scan the surroundings and reschedule after one game hour (getMinutesPerHour()).
+    /**
+     * MOBILE_EVENT.SCAN: while alive, scan the surroundings and reschedule after one game hour (getMinutesPerHour()).
+     */
     onTimerEvent(eventCode: number) {
       if (eventCode === MOBILE_EVENT.SCAN) {
         if (this.isAlive()) {
@@ -283,7 +287,7 @@ export abstract class CMobileObject extends CMapObject {
     }
 
     // Original: sub_439710 at 0x439710
-    // Draws MAP_SPRITE.SELECTION_MARKER with frame selectionMarkerFrame and advances the frame until the last one.
+    /** Draws MAP_SPRITE.SELECTION_MARKER with frame selectionMarkerFrame and advances the frame until the last one. */
     drawSelectionMarker(tileDrawer: CTileSet, x: number, y: number, unused: number) {
       if (this.selected !== 0) {
         if (this.isVisible()) {

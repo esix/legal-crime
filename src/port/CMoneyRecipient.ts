@@ -12,7 +12,7 @@ export class CMoneyRecipient extends CRefItem {
     player: CPlayer = NULL;   // +0x08 set by the constructor, never cleared
     checked = 0;              // +0x0c
     // Original: sub_463520 at 0x463520
-    // Deleting destructor.
+    /** Deleting destructor. */
     destroy(flags: number) {
         setClass(this, CMoneyRecipient);
         this.destructRefItem();

@@ -39,10 +39,14 @@ export class CTextWidget extends CTextWidgetBase {
     declare nextWidget: CTextWidget;
     declare prevWidget: CTextWidget;
     // Original: sub_406133 at 0x406133
-    // Shows the text and the blinking caret (an HTML text box, ui/textBox.ts), then advances the blink. The original
-    // draws them on the back buffer: the caret as a 0x808080 rectangle, as wide as the character under it (10 at the
-    // end of the text, or for an empty text at the left edge), font.cellH high; then the visible characters with a
-    // 0x101010 shadow 2 pixels right and down, in 0x00ffff (0x0000ff with isAltColor) at x, text vertically centred.
+    /**
+     * Shows the text and the blinking caret (an HTML text box, ui/textBox.ts), then advances the blink.
+     *
+     * The original
+     * draws them on the back buffer: the caret as a 0x808080 rectangle, as wide as the character under it (10 at the
+     * end of the text, or for an empty text at the left edge), font.cellH high; then the visible characters with a
+     * 0x101010 shadow 2 pixels right and down, in 0x00ffff (0x0000ff with isAltColor) at x, text vertically centred.
+     */
     draw() {
         if (this.text === 0) {
             if (this.isFocused === 0) {
@@ -90,8 +94,12 @@ export class CTextWidget extends CTextWidgetBase {
     }
 
     // Original: sub_406470 at 0x406470
-    // Key input. keyFlags bit KEY_EXTENDED_FLAG marks an extended key (left/right arrow). Tab moves the focus to
-    // nextWidget, KEY_PREV_FIELD to prevWidget. Returns 1 after an extended key, else 0.
+    /**
+     * Key input.
+     *
+     * keyFlags bit KEY_EXTENDED_FLAG marks an extended key (left/right arrow). Tab moves the focus to
+     * nextWidget, KEY_PREV_FIELD to prevWidget. Returns 1 after an extended key, else 0.
+     */
     handleKey(keyCode: number, keyFlags: number): 0 | 1 {
         const font = G.app.getFont(this.fontIndex);
         let text = this.text || "";
@@ -146,8 +154,11 @@ export class CTextWidget extends CTextWidgetBase {
         return 0;
     }
 
-    // Scrolls right until the caret and the character under it (or a 10-wide caret at the end) fit the box.
-    // (Inlined three times in the original's handleKey.)
+    /**
+     * Scrolls right until the caret and the character under it (or a 10-wide caret at the end) fit the box.
+     *
+     * (Inlined three times in the original's handleKey.)
+     */
     scrollToCaret(font: Font) {
         const text = this.text || "";
         let pos = textWidth(font, text.slice(this.scrollOffset), (this.caretPos - this.scrollOffset) | 0);

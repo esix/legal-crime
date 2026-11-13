@@ -18,7 +18,11 @@ export class CStartGameControl extends CControl {
     }
 
     // Original: sub_404630 at 0x404630
-    // Execute. The event code is never read.
+    /**
+     * Execute.
+     *
+     * The event code is never read.
+     */
     onTimerEvent(eventCode: number) {
       this.world.showWelcomeMessageAtLocalHq();
       return 1;

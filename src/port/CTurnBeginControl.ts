@@ -22,7 +22,11 @@ export class CTurnBeginControl extends CControl {
     }
 
     // Original: sub_404760 at 0x404760
-    // Execute. The event code is not used.
+    /**
+     * Execute.
+     *
+     * The event code is not used.
+     */
     onTimerEvent(eventCode: number) {
       // Draws a random number and discards the result. Keep it: every peer executes this control, so the draw
       // keeps the peers' random number generators in step with the original's.

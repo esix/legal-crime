@@ -44,7 +44,11 @@ export class CRoad extends CStaticObject {
     }
 
     // Original: sub_432e13 at 0x432e13
-    // Returns 0 if any live occupant is in combat (isInCombat), else 1. The unit is not looked at.
+    /**
+     * Returns 0 if any live occupant is in combat (isInCombat), else 1.
+     *
+     * The unit is not looked at.
+     */
     canBeEnteredBy(mobile: CMobileObject): 0 | 1 {
       const list = this.getOccupantList();
       let occupant = list.seek(LIST_OP.FIRST, 0);

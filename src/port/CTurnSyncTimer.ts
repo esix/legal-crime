@@ -35,7 +35,7 @@ export class CTurnSyncTimer extends CGameObject {
     lastSyncPhase = 0;     // +0x1c int8
 
     // Original: sub_436fa7 at 0x436fa7
-    // Starts the first sync period.
+    /** Starts the first sync period. */
     onAddedToWorld() {
       const timeRef = this.world.getGameTimeValue();
       const periodTime = roundUpToNextPeriod(timeRef);
@@ -47,8 +47,12 @@ export class CTurnSyncTimer extends CGameObject {
     }
 
     // Original: sub_437000 at 0x437000
-    // Event handler. PERIOD: per-period update; RECEIVE_COMMAND: read a received command and return the game-over state.
-    // Other codes return 0.
+    /**
+     * Event handler.
+     *
+     * PERIOD: per-period update; RECEIVE_COMMAND: read a received command and return the game-over state.
+     * Other codes return 0.
+     */
     onTimerEvent(eventCode: number) {
       let result = 0;
       const code = int16(eventCode);

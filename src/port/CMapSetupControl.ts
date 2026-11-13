@@ -113,8 +113,12 @@ export class CMapSetupControl extends CControl {
     }
 
     // Original: sub_403457 at 0x403457
-    // Execute. The event code is never read. The only Execute that returns 0: CWorld.issueCommand deletes an
-    // immediate control only on a non-zero result, so this keeps the control alive as G.currentMapSetupControl.
+    /**
+     * Execute.
+     *
+     * The event code is never read. The only Execute that returns 0: CWorld.issueCommand deletes an
+     * immediate control only on a non-zero result, so this keeps the control alive as G.currentMapSetupControl.
+     */
     onTimerEvent(eventCode: number) {
       srand(this.randomSeed);
       G.currentMapSetupControl = this;           // global current map setup control
@@ -122,8 +126,10 @@ export class CMapSetupControl extends CControl {
     }
 
     // Original: sub_403480 at 0x403480
-    // Splits the block records into CMapBlockChunkControl chunks of <= BLOCK_CHUNK_SIZE and the start points into
-    // CMapStartPointChunkControl chunks of <= START_POINT_CHUNK_SIZE, and issues each chunk to the world.
+    /**
+     * Splits the block records into CMapBlockChunkControl chunks of <= BLOCK_CHUNK_SIZE and the start points into
+     * CMapStartPointChunkControl chunks of <= START_POINT_CHUNK_SIZE, and issues each chunk to the world.
+     */
     onAfterIssue() {
       issueInChunks(() => this.blockRecordCount, BLOCK_CHUNK_SIZE, (first, count) => {
         let cmd = new CMapBlockChunkControl().initMapBlockChunkControl(this.blockRecords, first, count);
