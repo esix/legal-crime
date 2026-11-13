@@ -51,7 +51,7 @@ export function isFightVisible(host: CMapObject, other: CMapObject): boolean {
 export function isTargetInRange(character: CCharacter, target: CMapObject | 0): 0 | 1 {
   const host = character.hostObject;
   if (host.getKind() !== KIND.CHARACTER) {
-    if (character.isCombatInCell(character.hostObject as CStaticObject) !== 0) {   // not KIND.CHARACTER: a static object
+    if (character.isCombatInCell(character.hostObject as CStaticObject)) {   // not KIND.CHARACTER: a static object
       return 0;
     }
   }
@@ -87,7 +87,7 @@ export function isTargetInRange(character: CCharacter, target: CMapObject | 0): 
   if (UNIT_TYPES[character.unitType].range < distance) {
     return 0;
   }
-  if (target.isAlive() === 0) {
+  if (!target.isAlive()) {
     return 0;
   }
   return 1;
@@ -324,7 +324,7 @@ export function getMinDamage(character: CCharacter, target: CMapObject) {
       // fired within the last RECENT_SHOT_HOURS
       const now = character.world.getGameTimeValue();
       const windowEnd = recentShotWindowEnd(character) >>> 0;
-      if (isUnsignedGreater(windowEnd, now) !== 0) {
+      if (isUnsignedGreater(windowEnd, now)) {
         return HITMAN_FIXED_MIN_DAMAGE;
       }
     }
@@ -341,7 +341,7 @@ export function getMaxDamage(character: CCharacter, target: CMapObject) {
       // fired within the last RECENT_SHOT_HOURS
       const now = character.world.getGameTimeValue();
       const windowEnd = recentShotWindowEnd(character) >>> 0;
-      if (isUnsignedGreater(windowEnd, now) !== 0) {
+      if (isUnsignedGreater(windowEnd, now)) {
         return HITMAN_FIXED_MAX_DAMAGE;
       }
     }

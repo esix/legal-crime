@@ -128,7 +128,7 @@ export function findObjectAtScreen(screen: CGameScreen, screenX: number, screenY
             pos = withPosY(pos, posY(pos) + 1);
         }
         stepX = (1 - stepX) | 0;
-        if (screen.world.isCellInMapBounds(pos) !== 0) {
+        if (screen.world.isCellInMapBounds(pos)) {
             obj = screen.world.getStaticObjectAt(pos);
             ({ x: cellScreenX, y: cellScreenY } = cellToScreen(screen, pos));
             if ((obj.getPickHeight() | 0) > ((Math.imul(step, TILE.halfHeight) + yOffset) | 0)) {
@@ -146,7 +146,7 @@ export function findObjectAtScreen(screen: CGameScreen, screenX: number, screenY
                 while (obj !== 0) {
                     if ((obj.getPickHeight() | 0) > ((Math.imul(step, TILE.halfHeight) + yOffset) | 0)
                         && (obj.getLocalRelation() | 0) !== RELATION.UNSEEN
-                        && stepCellObj.isVisible() !== 0) {
+                        && stepCellObj.isVisible()) {
                         if ((obj.getKind() | 0) !== KIND.CHARACTER) {
                             return obj;
                         }
@@ -344,7 +344,7 @@ function objectDrawPoint(screen: CGameScreen, object: CMapObject, mobileDy: numb
   const drawX = viewX(screen, x);
   let dx = 0;
   let dy = staticDy;
-  if (object.isMobileObject() !== 0) {
+  if (object.isMobileObject()) {
     const offset = (object as CMobileObject).getDrawOffset(1);
     dx = offset.dx;
     dy = (offset.dy + mobileDy) | 0;
@@ -382,7 +382,7 @@ function drawMapCells(screen: CGameScreen) {
     let drawY = viewY(screen, cellScreenY);
     let drawX = viewX(screen, cellScreenX);
     while (cellScreenX >= endX) {
-      if (screen.world.isCellInMapBounds(pos) !== 0) {
+      if (screen.world.isCellInMapBounds(pos)) {
         const cellObj = screen.world.getStaticObjectAt(pos);
         cellObj.draw(screen.sprites as CTileSet, drawX, drawY, pos, screen.isAnimFrameDue);
       }

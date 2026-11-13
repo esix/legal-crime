@@ -197,7 +197,7 @@ export class CCUDPGameServerComm implements GameCommunication {
      */
     receiveGamePacket(): CPacket | 0 {
       let result = this.lock();
-      if (result === 0) {
+      if (!result) {
         return 0;
       }
       const inPacket = this.gamePacketInbox.moveFirst();
@@ -206,7 +206,7 @@ export class CCUDPGameServerComm implements GameCommunication {
         return 0;
       }
       result = inPacket.isTurnBegin();
-      if (result !== 0 && this.queuedGamePacketCount !== 0) {
+      if (result && this.queuedGamePacketCount !== 0) {
         this.queuedGamePacketCount = (this.queuedGamePacketCount - 1) | 0;
       }
       const packet = new CPacket().initPacket();
@@ -227,7 +227,7 @@ export class CCUDPGameServerComm implements GameCommunication {
      */
     receiveMessagePacket(): CPacket | 0 {
       const locked = this.lock();
-      if (locked === 0) {
+      if (!locked) {
         return 0;
       }
       const inbox = this.messagePacketInbox;
@@ -259,7 +259,7 @@ export class CCUDPGameServerComm implements GameCommunication {
       this.isThreadRunning = 1;
       // (the original then tests the flag it has just set)
       do {
-        if (this.lock() !== 0) {
+        if (this.lock()) {
           this.runRound();
           this.unlock();
         }
@@ -287,9 +287,9 @@ export class CCUDPGameServerComm implements GameCommunication {
       // dispatch the queued messages
       let packet: CPacketAck | 0 = this.popInOrderPacket();
       while (packet !== 0) {
-        if (packet.isLinkControlMessage() !== 0) {
+        if (packet.isLinkControlMessage()) {
           this.applyControlPacket(packet);
-        } else if (packet.isTextControlMessage() !== 0) {
+        } else if (packet.isTextControlMessage()) {
           this.enqueueMessagePacket(packet);
         } else {
           this.enqueueGamePacket(packet);
@@ -300,7 +300,7 @@ export class CCUDPGameServerComm implements GameCommunication {
       packet = this.peekOutgoingPacket();
       if (packet !== 0) {
         for (;;) {
-          if (this.transmitToServer(packet) === 0) break;
+          if (!this.transmitToServer(packet)) break;
           this.moveSentToAwaitingAck();
           packet = this.peekOutgoingPacket();
           if (packet === 0) break;
@@ -310,7 +310,7 @@ export class CCUDPGameServerComm implements GameCommunication {
       for (;;) {
         packet = this.findPacketToResend();
         if (packet === 0) break;
-        if (this.transmitToServer(packet) === 0) break;
+        if (!this.transmitToServer(packet)) break;
         // empty function
         doNothing();
       }
@@ -346,7 +346,7 @@ export class CCUDPGameServerComm implements GameCommunication {
      */
     sendPacket(packet: CPacket): 0 | 1 {
       const locked = this.lock();
-      if (locked === 0) {
+      if (!locked) {
         return 0;
       }
       let ackPacket = new CPacketAck().initPacketAck();
@@ -582,7 +582,7 @@ export class CCUDPGameServerComm implements GameCommunication {
      * A TURN_BEGIN packet reads "5 ..."; the count is queuedGamePacketCount.
      */
     enqueueGamePacket(packet: CPacketAck): void {
-      if (packet.isTurnBegin() !== 0) {
+      if (packet.isTurnBegin()) {
         this.queuedGamePacketCount = (this.queuedGamePacketCount + 1) | 0;
       }
       this.gamePacketInbox.insertItem(LIST_INSERT.BACK, packet);
@@ -630,7 +630,7 @@ export class CCUDPGameServerComm implements GameCommunication {
      * deleted.
      */
     acceptIncomingPacket(packet: CPacketAck): void {
-      if (packet.isTextControlMessage() !== 0) {
+      if (packet.isTextControlMessage()) {
         if (packet.getControlMessageType() === CONTROL_MSG.PING_REPLY) {
           // Original bug: when the stamp does not parse, the original uses stack garbage; 0 here.
           this.recordPingReply(packet.readPingReplyMessage().echoedTick ?? 0);
@@ -644,11 +644,11 @@ export class CCUDPGameServerComm implements GameCommunication {
         const queue = this.receiveQueue;
         queued = queue.moveFirst();
         if (queued !== 0) {
-          if (isSequenceBefore(queued.getSequence(), sequence) !== 0) {
+          if (isSequenceBefore(queued.getSequence(), sequence)) {
             for (;;) {
               queued = queue.moveNext();
               if (queued === 0) break;
-              if (isSequenceBefore(queued.getSequence(), sequence) === 0) break;
+              if (!isSequenceBefore(queued.getSequence(), sequence)) break;
             }
           }
         }
@@ -664,7 +664,7 @@ export class CCUDPGameServerComm implements GameCommunication {
         }
         if (!isDuplicate) {
           for (queued = queue.moveFirst(); queued !== 0; queued = queue.moveNext()) {
-            if (isSequenceSuccessor(queued.getSequence(), this.receiveSequence) !== 0) {
+            if (isSequenceSuccessor(queued.getSequence(), this.receiveSequence)) {
               this.receiveSequence = (this.receiveSequence + 1) | 0;
               this.receiveSequence = ((this.receiveSequence >>> 0) % 0xffffffff) | 0;
             }

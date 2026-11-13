@@ -159,7 +159,7 @@ export class CCollectorCommand extends CUnitOrderCommand {
       // The next round starts a quarter week after the current one, or one game hour (getMinutesPerHour())
       // from now if that moment has already passed.
       const roundEnd = addGameTime(this.collectionRoundTime.value, quarterWeek >>> 0);
-      if (isUnsignedGreater((roundEnd >>> 0), now) === 0) {
+      if (!isUnsignedGreater((roundEnd >>> 0), now)) {
         const interval = getMinutesPerHour();
         nextRound = addGameTime(this.world.getGameTimeValue(), interval) >>> 0;
       } else {

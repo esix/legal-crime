@@ -62,7 +62,7 @@ export function modularExponentiate(base: number, exponentWords: ArrayLike<numbe
     expBytes[at] = (dw & 0xff000000) >>> 24;
   }
   let nonZero = hasNonZeroByte(expBytes, EXPONENT_BYTES);
-  while (nonZero !== 0) {
+  while (nonZero) {
     // last byte of the buffer = exponent LSB
     if ((expBytes[EXPONENT_LSB_BYTE] & 1) !== 0) {
       G.bigNumberOpBuffer[opCount] = OP_MULTIPLY;

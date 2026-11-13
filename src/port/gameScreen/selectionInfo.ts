@@ -73,14 +73,14 @@ function drawStatusLine(text: string, relation: number, maxRelation: number) {
 function drawStatusLines(screen: CGameScreen, localPlayer: CLocalPlayer | 0, selected: CMapObject) {
   let textBuf: string;
   let sharePercent: number;
-  if (selected.isMobileObject() !== 0) {
+  if (selected.isMobileObject()) {
     const kind = selected.getKind();
     if (kind === KIND.CHARACTER) {
       const character = selected as CCharacter;
       const unitType = character.getUnitType();
       // sprintf with the string as format, no arguments
       textBuf = format(G.stringTable.getString(TEXT_GROUP.GAME_SCREEN, unitType > 0xc ? 0xb : UNIT_NAME_TEXT[unitType]));
-      if (character.isDisguised() !== 0) {
+      if (character.isDisguised()) {
         textBuf += cString(G.stringTable.getString(TEXT_GROUP.GAME_SCREEN, 0xc));   // "(Disguised)"
       }
     } else if (kind === KIND.COP) {
@@ -181,7 +181,7 @@ function drawOwnObjectDetails(localPlayer: CLocalPlayer | 0, selected: CMapObjec
   // selected, typed for the branches below that find it a unit or a business
   const character = selected as CCharacter;
   const business = selected as CBusinessBuilding;
-  if (selected.isMobileObject() !== 0) {
+  if (selected.isMobileObject()) {
     if (character.getSalary() !== 0) {
       const salary = formatNumberWithSpaces(character.getSalary());
       textBuf = format(G.stringTable.getString(TEXT_GROUP.GAME_SCREEN, 0x21), salary);   // "Salary: $%s"

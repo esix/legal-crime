@@ -86,7 +86,7 @@ export function renderMinimapTerrainHalfScale(screen: CGameScreen, pixels: Pixel
   const plotCellPair = (x: number, y: number, cellX: number, cellY: number, oddStep: boolean) => {
     let cellObj: CStaticObject | 0;
     let kind;
-    if (screen.world.isCellInMapBounds(packPos(cellX, cellY)) !== 0) {
+    if (screen.world.isCellInMapBounds(packPos(cellX, cellY))) {
       cellObj = screen.world.getStaticObjectAt(packPos(cellX, cellY));
       kind = cellObj.getKind();
     } else {
@@ -94,7 +94,7 @@ export function renderMinimapTerrainHalfScale(screen: CGameScreen, pixels: Pixel
       kind = KIND.ROAD;
     }
     const nextX = (cellX + 1) & 0xffff;
-    if (screen.world.isCellInMapBounds(packPos(nextX, cellY)) !== 0) {
+    if (screen.world.isCellInMapBounds(packPos(nextX, cellY))) {
       const nextObj = screen.world.getStaticObjectAt(packPos(nextX, cellY));
       if (!cellObj) {
         cellObj = nextObj;
@@ -108,11 +108,11 @@ export function renderMinimapTerrainHalfScale(screen: CGameScreen, pixels: Pixel
       return;
     }
     if (kind === KIND.ROAD) {
-      pixels.set(x, y, cellObj.isVisible() !== 0 || oddStep ? colors[5] : fogColor);
+      pixels.set(x, y, cellObj.isVisible() || oddStep ? colors[5] : fogColor);
     } else if (kind === KIND.POLICE_STATION) {
       pixels.set(x, y, colors[4]);
     } else {
-      pixels.set(x, y, cellObj.isVisible() !== 0 || oddStep ? colors[1] : fogColor);
+      pixels.set(x, y, cellObj.isVisible() || oddStep ? colors[1] : fogColor);
     }
   };
   for (let row = 0; row < mapSpan; row++) {
@@ -167,13 +167,13 @@ export function renderMinimapTerrain(screen: CGameScreen, pixels: PixelRect) {
     const kind = cellObject.getKind();
     if (kind === KIND.ROAD) {
       pixels.set(x, y, colors[5]);
-      pixels.set(x + 1, y, cellObject.isVisible() !== 0 ? colors[5] : fogColor);
+      pixels.set(x + 1, y, cellObject.isVisible() ? colors[5] : fogColor);
     } else if (kind === KIND.POLICE_STATION) {
       pixels.set(x, y, colors[4]);
       pixels.set(x + 1, y, colors[4]);
     } else {
       pixels.set(x, y, colors[1]);
-      pixels.set(x + 1, y, cellObject.isVisible() !== 0 ? colors[1] : fogColor);
+      pixels.set(x + 1, y, cellObject.isVisible() ? colors[1] : fogColor);
     }
   };
   for (let row = 0; row < mapSpan; row++) {
@@ -306,7 +306,7 @@ function minimapBuildingColor(building: CMapObject, colors: number[]) {
 // drawn. Shared by plotMinimapObjectsHalfScale and plotMinimapObjects.
 function minimapUnitColor(unit: CCharacter, world: CWorld, colors: number[]) {
     const flashing = () => G.blinkPhase !== 0 && unit.shouldFlashOnMinimap() !== 0;
-    if (unit.isVisible() !== 0) {
+    if (unit.isVisible()) {
         if (unit.getOwner() === world.getLocalPlayer()) {
             if (flashing()) {
                 return colors[7];

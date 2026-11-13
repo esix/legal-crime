@@ -254,7 +254,7 @@ export class CNewGameScreen {
      */
     loadMapListAndBitmaps(): 0 | 1 {
       const scanned = this.mapList.scanMapFiles();
-      if (scanned === 0) {
+      if (!scanned) {
         // "Game map list loading failed!"
         appendErrorLog("Game map list loading failed!", 1);
         return 0;
@@ -615,7 +615,7 @@ function sendKick(comm: GameCommunication | 0, item: CGameSetupPlayer) {
   const packet = new CPacket().initPacket();
   const playerId = item.getPlayerId();
   packet.writeKickPlayerMessage(playerId);
-  if ((comm as GameCommunication).sendPacket(packet) === 0) {
+  if (!(comm as GameCommunication).sendPacket(packet)) {
     packet.destroy(1);
   }
 }
@@ -623,13 +623,13 @@ function sendKick(comm: GameCommunication | 0, item: CGameSetupPlayer) {
 // Helper (not an original function): the error window when the list server connection is lost (no connection, and not
 // started from the command line), unless a window is open already.
 function showListServerLostWindow() {
-  if (G.app.hasInfoWindow() !== 0) {
+  if (G.app.hasInfoWindow()) {
     return;
   }
   const newWindow = new CInfoWindow();             // new memory is zero-filled
   const msgText = G.stringTable.getString(TEXT_GROUP.NEW_GAME, 7);   // "Error!"
   const infoWin = newWindow.initInfoWindow(msgText, 1);
-  if (infoWin.openWindow() === 0) {
+  if (!infoWin.openWindow()) {
     infoWin.destroyInfoWindow();
     crtOperatorDelete(infoWin);
     return;
@@ -695,7 +695,7 @@ function sendSetupStatusPackets(screen: CNewGameScreen, comm: GameCommunication 
     let sent = false;
     if (screen.isJoinRequestSent === 0) {
       statusPacket.writeJoinRequestMessage();
-      if ((comm as GameCommunication).sendPacket(statusPacket) !== 0) {
+      if ((comm as GameCommunication).sendPacket(statusPacket)) {
         screen.isJoinRequestSent = 1;
         sent = true;
       }
@@ -709,7 +709,7 @@ function sendSetupStatusPackets(screen: CNewGameScreen, comm: GameCommunication 
     const playerName = config.getPlayerName();
     // the callee reads only the low word, so the int16 field is passed.
     statusPacket.writePlayerInfoMessage(screen.localPlayerId, playerName, 0, infoText as string, 1, clientId);
-    if ((comm as GameCommunication).sendPacket(statusPacket) === 0) {
+    if (!(comm as GameCommunication).sendPacket(statusPacket)) {
       statusPacket.destroy(1);
     }
     const settingsPacket = new CPacket().initPacket();  // new memory is zero-filled
@@ -722,7 +722,7 @@ function sendSetupStatusPackets(screen: CNewGameScreen, comm: GameCommunication 
     const maxPlayers = screen.maxPlayersSpinner.getValue();
     const gameType = uint16(G.versionAndUnlicensedFlag) !== 0 ? DEMO_GAME_TYPE : screen.gameTypeSpinner.getValue();
     settingsPacket.writeGameSettingsMessage(gameType, maxPlayers, mapName, description as string, startingMoney, alliedVictory);
-    if ((comm as GameCommunication).sendPacket(settingsPacket) === 0) {
+    if (!(comm as GameCommunication).sendPacket(settingsPacket)) {
       settingsPacket.destroy(1);
     }
     if (screen.pruneCounter > 15) {
@@ -809,7 +809,7 @@ function kickOthersAndCancelGame(screen: CNewGameScreen, comm: GameCommunication
   const noticeText = G.stringTable.getString(TEXT_GROUP.NEW_GAME, 6);   // "I don't create game!"
   const playerName = G.app.getConfig().getPlayerName();
   notice.writeNoticeMessage(playerName, noticeText as string, 0);
-  if ((comm as GameCommunication).sendPacket(notice) === 0) {
+  if (!(comm as GameCommunication).sendPacket(notice)) {
     notice.destroy(1);
   }
 }

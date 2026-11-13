@@ -75,7 +75,7 @@ function formatArmedCommandText(screen: CGameScreen, hovered: CMapObject, texts:
   const lst = screen.selectionList;
   const b = lst.seek(LIST_OP.FIRST, 0);
   if (b === 0) return null;
-  if (b.isMobileObject() === 0) return null;
+  if (!b.isMobileObject()) return null;
   if (screen.armedCommand <= -1) return null;
   // Original bug: armedCommand, a command id, is used as a HUD button index, on every map. Ids 0..2 sit on their own
   // buttons. FORCE_ATTACK (6) reads recruit slot 0 and shows GO_TO's text, FORCE_GO_TO (5) reads large button 5
@@ -264,7 +264,7 @@ function drawMapHoverLabel(screen: CGameScreen, cursor: Point) {
         tail = TEXT_COLOR.MINT + ALIGN_CENTER;
         break L_tail;
       }
-      if (hovered.isMobileObject() === 0) break L_tail;
+      if (!hovered.isMobileObject()) break L_tail;
       ({ x: labelX, y: labelY } = hoverLabelPosition(screen, hovered));
       // Original bug: the unbounded sprintf can overflow the 0x54-byte textBuf here; the port formats into a JS
       // string, so nothing is overwritten.
@@ -283,7 +283,7 @@ function drawMapHoverLabel(screen: CGameScreen, cursor: Point) {
           const armedText = formatArmedCommandText(screen, hovered, ARMED_COMMAND_TEXTS.UNIT_ENEMY);
           if (armedText !== null) textBuf = armedText;
           const owner = (hovered as CMobileObject).getHostObject();
-          if (owner.isVisible() === 0) break L_tail;
+          if (!owner.isVisible()) break L_tail;
           tail = TEXT_COLOR.RED + ALIGN_CENTER;
           break;
         }
@@ -291,7 +291,7 @@ function drawMapHoverLabel(screen: CGameScreen, cursor: Point) {
           const armedText = formatArmedCommandText(screen, hovered, ARMED_COMMAND_TEXTS.UNIT_ALLY);
           if (armedText !== null) textBuf = armedText;
           const owner = (hovered as CMobileObject).getHostObject();
-          if (owner.isVisible() === 0) break L_tail;
+          if (!owner.isVisible()) break L_tail;
           tail = TEXT_COLOR.PALE_YELLOW + ALIGN_CENTER;
           break;
         }

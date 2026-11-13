@@ -121,7 +121,7 @@ export class CScenarioScreen {
      */
     openScreen(): 0 | 1 {
       let res = this.mapList.scanMapFiles();
-      if (res === 0) {
+      if (!res) {
         appendErrorLog("Scenarion map list loading failed!", 480);
         return 0;
       }

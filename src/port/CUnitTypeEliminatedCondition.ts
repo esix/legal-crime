@@ -21,7 +21,7 @@ export class CUnitTypeEliminatedCondition extends CVictoryCondition {
       }
       do {
         if ((unit.getUnitType() | 0) === this.unitType) {
-          if (unit.isAlive() !== 0) {
+          if (unit.isAlive()) {
             return 0;
           }
         }

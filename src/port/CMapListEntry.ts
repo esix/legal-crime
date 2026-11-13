@@ -59,7 +59,7 @@ export class CMapListEntry extends CRefItem {
     loadMapInfo(): 0 | 1 {
       const mapCtl = new CMapSetupControl().initMapSetupControlDefault();
       this.displayText = format("Maps\\%s.map", this.mapName);
-      if (mapCtl.loadMapFile(this.displayText) === 0) {
+      if (!mapCtl.loadMapFile(this.displayText)) {
         crtOperatorDelete(mapCtl);
         return 0;
       }

@@ -234,7 +234,7 @@ function orderRecruitSlot(screen: CGameScreen, localPlayer: CLocalPlayer | 0, sl
   if (!(screen.recruitButtonSlot < 0)) {
     return;
   }
-  if (screen.hudButtons[FIRST_SMALL_BUTTON + slot].hasCommand() === 0) {
+  if (!screen.hudButtons[FIRST_SMALL_BUTTON + slot].hasCommand()) {
     return;
   }
   const button = screen.hudButtons[FIRST_SMALL_BUTTON + slot];
@@ -254,13 +254,13 @@ function armLargeButton(screen: CGameScreen, buttonIndex: number, cursorIndex: n
   if (unit === 0) {
     return;
   }
-  if (unit.isMobileObject() === 0) {
+  if (!unit.isMobileObject()) {
     return;
   }
   if (unit.getOwner() !== screen.world.getLocalPlayer()) {
     return;
   }
-  if (screen.hudButtons[buttonIndex].hasCommand() === 0) {
+  if (!screen.hudButtons[buttonIndex].hasCommand()) {
     return;
   }
   const button = screen.hudButtons[buttonIndex];
@@ -299,13 +299,13 @@ function issueUnitButton4(screen: CGameScreen) {
   if (selected === 0) {
     return;
   }
-  if (selected.isMobileObject() === 0) {
+  if (!selected.isMobileObject()) {
     return;
   }
   if (selected.getOwner() !== screen.world.getLocalPlayer()) {
     return;
   }
-  if (screen.hudButtons[4].hasCommand() === 0) {
+  if (!screen.hudButtons[4].hasCommand()) {
     return;
   }
   const btnD = screen.hudButtons[4];
@@ -334,7 +334,7 @@ function issueBusinessButton5(screen: CGameScreen) {
   if (selected.getCurrentCommand() !== 0) {
     return;
   }
-  if (screen.hudButtons[5].hasCommand() === 0) {
+  if (!screen.hudButtons[5].hasCommand()) {
     return;
   }
   const btnR = screen.hudButtons[5];
@@ -349,7 +349,7 @@ function assignUnitGroup(screen: CGameScreen, groupIdx: number) {
   if (entry === 0) {
     return;
   }
-  if (entry.isMobileObject() !== 0) {
+  if (entry.isMobileObject()) {
     if (entry.getOwner() === screen.world.getLocalPlayer()) {
       if ((entry as CCharacter).getUnitType() !== UNIT_TYPE.COLLECTOR) {   // a mobile of the local player is a CCharacter
         playGameSound(SOUND.CLICK, 0);
@@ -397,7 +397,7 @@ function assignUnitGroup(screen: CGameScreen, groupIdx: number) {
       }
     }
   }
-  if (entry.isStaticObject() === 0) {
+  if (!entry.isStaticObject()) {
     return;
   }
   playGameSound(SOUND.CLICK, 0);
@@ -429,7 +429,7 @@ function recallUnitGroup(screen: CGameScreen, groupIdx: number) {
   if (entry === 0) {
     return;
   }
-  if (entry.isStaticObject() !== 0) {
+  if (entry.isStaticObject()) {
     centerViewOnCell(screen, entry.getPosition());
     screen.selectedGroupNumber = -1;
     return;

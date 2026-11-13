@@ -394,7 +394,7 @@ export class CHotelHQ extends CStaticObject {
       const rivalAction = RIVAL_HQ_ACTIONS.find((action) => action.command === code && action.apply !== undefined);
       if (rivalAction !== undefined) {
         if ((rivalAction.isActive === undefined || rivalAction.isActive(this.owner) === 0) &&
-            player.spendFavoursFor(rivalAction.favour) !== 0) {
+            player.spendFavoursFor(rivalAction.favour)) {
           (rivalAction.apply as (owner: CPlayer) => void)(this.owner);
         }
         return;
@@ -405,7 +405,7 @@ export class CHotelHQ extends CStaticObject {
         return;
       }
       if (code === BUILDING_COMMAND.BRIBING_INVESTIGATION) {
-        if (player.spendFavoursFor(FAVOUR.BRIBING_INVESTIGATION) === 0) {
+        if (!player.spendFavoursFor(FAVOUR.BRIBING_INVESTIGATION)) {
           return;
         }
         const message = G.stringTable.getString(TEXT_GROUP.HQ, 0x30);   // "Mayor declares that FBI will start bribing investigations..."
@@ -426,7 +426,7 @@ export class CHotelHQ extends CStaticObject {
       }
       // FBI_SNITCH: exposes the first unexposed living gangster (not a money collector) of this HQ's owner, but only
       // when the local player bought it.
-      if (player.spendFavoursFor(FAVOUR.FBI_SNITCH) === 0) {
+      if (!player.spendFavoursFor(FAVOUR.FBI_SNITCH)) {
         return;
       }
       if (this.world.getLocalPlayer() !== player) {
@@ -435,8 +435,8 @@ export class CHotelHQ extends CStaticObject {
       const units = this.world.getCategoryList(WORLD_LIST.CHARACTERS);
       let unit: CCharacter | 0 = units.seek(LIST_OP.FIRST, 0);
       while (unit !== 0) {
-        if (unit.isAlive() !== 0 && unit.getUnitType() !== UNIT_TYPE.COLLECTOR && unit.getOwner() === this.owner &&
-            unit.isExposed() === 0) {
+        if (unit.isAlive() && unit.getUnitType() !== UNIT_TYPE.COLLECTOR && unit.getOwner() === this.owner &&
+            !unit.isExposed()) {
           playGameSound(SOUND.FBI_INFORMS, 0);
           unit.setExposedTime(INFORMANT_EXPOSED_TIME);
           const message = G.stringTable.getString(TEXT_GROUP.HQ, 0x31);   // "Snitch at ..."
@@ -454,7 +454,7 @@ export class CHotelHQ extends CStaticObject {
     legalizeNextLevel(player: CPlayer, entry: LegalizeKind) {
       for (let level = 0; level < 3; level++) {
         if (this.world.getLegalizationLevel(entry.kind) === level &&
-            player.spendFavoursFor(LEGALIZE_FAVOURS[level]) !== 0) {
+            player.spendFavoursFor(LEGALIZE_FAVOURS[level])) {
           this.world.setLegalizationLevel(entry.kind, level + 1);
           const message = G.stringTable.getString(TEXT_GROUP.HQ, entry.announcements[level]);
           postGameMessage(MESSAGE_KIND.INFO, NO_MESSAGE_POS, message);

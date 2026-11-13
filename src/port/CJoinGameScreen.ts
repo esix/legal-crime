@@ -300,7 +300,7 @@ export class CJoinGameScreen {
           const kickWindow = new CInfoWindow();
           const str = G.stringTable.getString(TEXT_GROUP.JOIN_GAME, 8);   // "Info"
           infoWin = kickWindow.initInfoWindow(str, 1);
-          if (infoWin.openWindow() === 0) {
+          if (!infoWin.openWindow()) {
             discardPacketInfoWindow(infoWin);
             break;
           }
@@ -318,7 +318,7 @@ export class CJoinGameScreen {
           const fullWindow = new CInfoWindow();
           const str = G.stringTable.getString(TEXT_GROUP.JOIN_GAME, 0xd);   // "Info"
           infoWin = fullWindow.initInfoWindow(str, 1);
-          if (infoWin.openWindow() === 0) {
+          if (!infoWin.openWindow()) {
             discardPacketInfoWindow(infoWin);
             break;
           }
@@ -348,7 +348,7 @@ export class CJoinGameScreen {
       // a comm object: every HANDSHAKE_POLL_MS, the player info once the host gave a slot. Before that, one
       // CONTROL_MSG.JOIN_REQUEST, which nothing reads on peer-to-peer (comm.start already queued the real join), until
       // pollAttempts passes 25
-      if (G.app.hasInfoWindow() !== 0) {
+      if (G.app.hasInfoWindow()) {
         return;
       }
       const now = readTickCount();
@@ -413,7 +413,7 @@ function sendLeavingNotice(screen: CJoinGameScreen, comm: GameCommunication | 0,
       const playerName = G.app.getConfig().getPlayerName();
       packet.writeNoticeMessage(playerName, str as string, 0);
     }
-    if (comm.sendPacket(packet) === 0) {
+    if (!comm.sendPacket(packet)) {
       packet.destroy(1);
     }
   }
@@ -426,11 +426,11 @@ function pollForHostAddressOrGiveUp(screen: CJoinGameScreen, listComm: CCListCom
   // no comm object yet: ask the list server for the chosen game's address every ADDRESS_POLL_MS, and give up
   // once pollAttempts has passed 5
   if (screen.pollAttempts > 5) {
-    if (G.app.hasInfoWindow() !== 0) {
+    if (G.app.hasInfoWindow()) {
       return;
     }
     const errorWindow = new CInfoWindow().initInfoWindow(G.stringTable.getString(TEXT_GROUP.JOIN_GAME, 0x11), 1);   // "Error"
-    if (errorWindow.openWindow() === 0) {
+    if (!errorWindow.openWindow()) {
       discardHandshakeInfoWindow(errorWindow);
       return;
     }
@@ -471,7 +471,7 @@ function sendPlayerInfoAndPrune(screen: CJoinGameScreen, comm: GameCommunication
   const playerName = config.getPlayerName();
   // the callee reads only the low word of playerSlotId
   packet.writePlayerInfoMessage(screen.playerSlotId, playerName, 0, inputText as string, readyFlag, myClientId);
-  if (comm.sendPacket(packet) === 0) {
+  if (!comm.sendPacket(packet)) {
     packet.destroy(1);
   }
   if (screen.pruneCounter > 15) {
@@ -486,12 +486,12 @@ function sendPlayerInfoAndPrune(screen: CJoinGameScreen, comm: GameCommunication
 // the error window once pollAttempts has passed 25.
 function sendJoinRequestOrGiveUp(screen: CJoinGameScreen, comm: GameCommunication, packet: CPacket) {
   if (screen.pollAttempts > 25) {
-    if (G.app.hasInfoWindow() !== 0) {
+    if (G.app.hasInfoWindow()) {
       return;
     }
     // the packet is not deleted on this path
     const errorWindow = new CInfoWindow().initInfoWindow(G.stringTable.getString(TEXT_GROUP.JOIN_GAME, 0x15), 1);   // "Error"
-    if (errorWindow.openWindow() === 0) {
+    if (!errorWindow.openWindow()) {
       discardHandshakeInfoWindow(errorWindow);
       return;
     }
@@ -503,7 +503,7 @@ function sendJoinRequestOrGiveUp(screen: CJoinGameScreen, comm: GameCommunicatio
   screen.pollAttempts = (screen.pollAttempts + 1) | 0;
   if (screen.joinRequestSent === 0) {
     packet.writeJoinRequestMessage();
-    if (comm.sendPacket(packet) !== 0) {
+    if (comm.sendPacket(packet)) {
       screen.joinRequestSent = 1;
       return;
     }

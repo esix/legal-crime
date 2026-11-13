@@ -648,7 +648,7 @@ export class CWorld {
         }
         command.setWorld(this);
         command.onBeforeIssue();
-        if (command.executesImmediately() !== 0) {
+        if (command.executesImmediately()) {
             const eventResult = command.onTimerEvent(FACTORY_EVENT.EXECUTE);
             command.onAfterIssue();
             if (eventResult !== 0) {
@@ -683,7 +683,7 @@ export class CWorld {
         if (cmd === 0) {
             return 0;
         }
-        if (cmd.executesImmediately() !== 0) {
+        if (cmd.executesImmediately()) {
             if (cmd.onTimerEvent(FACTORY_EVENT.EXECUTE) !== 0) {
                 crtOperatorDelete(cmd);
             }
@@ -785,7 +785,7 @@ export class CWorld {
             if ((this.localPlayer as CLocalPlayer).isAlive() !== 0) {
                 const playerNum = (this.localPlayer as CLocalPlayer).getPlayerNumber();
                 let announceVictory = true;
-                if (isNetPlayerDemo(playerNum) !== 0) {
+                if (isNetPlayerDemo(playerNum)) {
                     const gameTime = this.getGameTimeValue();
                     const endTime = Math.imul(getMinutesPerHour(), DEMO_TIME_LIMIT_HOURS);
                     if ((gameTime | 0) === endTime) {
@@ -859,11 +859,11 @@ export class CWorld {
                         let cellY = minY;
                         do {
                             const pos = packPos(cellX, cellY);
-                            if (this.isCellInMapBounds(pos) !== 0) {
+                            if (this.isCellInMapBounds(pos)) {
                                 const road = this.getStaticObjectAt(pos);
                                 // The grid holds only static map objects, and of those only CRoad / CRoad_S return STRUCTURE_KIND.ROAD.
                                 if ((road.getStructureKind() | 0) === STRUCTURE_KIND.ROAD && road.getFirstOccupant() === 0 &&
-                                    (!unrestrictedOnly || (road as CRoad).isRestrictedRoad() === 0)) {
+                                    (!unrestrictedOnly || !(road as CRoad).isRestrictedRoad())) {
                                     return road as CRoad;
                                 }
                             }
@@ -1051,13 +1051,13 @@ export class CWorld {
         for (;;) {
             // The list holds only victory conditions (added by addVictoryCondition).
             const met = cond.isEpisodeEndMet(this);
-            if (met !== 0) break;
+            if (met) break;
             cond = list.seek(LIST_OP.NEXT, 0);
             if (cond === 0) {
                 return;
             }
         }
-        if (cond.isVictoryFor(this.localPlayer) !== 0) {
+        if (cond.isVictoryFor(this.localPlayer)) {
             // Original bug: without a SUCCESSTEXT the original shows its uninitialised buffer (stack garbage); the
             // port shows an empty text.
             const fileName = EPISODE_FILE_NAMES[int16(this.episodeIndex)];

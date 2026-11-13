@@ -373,7 +373,7 @@ export class CGameScreen {
      */
     startScreen(display: Display): 0 | 1 {
       this.minimapSurface = display.createSurface(200, 200);
-      if (this.loadScreenResources() === 0) {
+      if (!this.loadScreenResources()) {
         return 0;
       }
       let list: CObList<CMapObject> = this.world.getCategoryList(WORLD_LIST.LOCAL_BUILDINGS);
@@ -589,7 +589,7 @@ export class CGameScreen {
         this.infoWindow = wnd;
       }
       // (the original tests the new window for NULL here and below; it always exists)
-      if (this.infoWindow.openWindow() !== 0) {
+      if (this.infoWindow.openWindow()) {
         return;
       }
       this.infoWindow.destroyInfoWindow();
@@ -634,10 +634,10 @@ function pruneSelection(screen: CGameScreen) {
   if (selected !== 0) {
     for (;;) {
       let removeIt = false;
-      if (selected.isMobileObject() !== 0) {
+      if (selected.isMobileObject()) {
         // Only mobile objects reach this call; their getHostObject takes no arguments.
         const host = (selected as CMobileObject).getHostObject();
-        if (host.isVisible() === 0 || selected.isAlive() === 0) {
+        if (!host.isVisible() || !selected.isAlive()) {
           removeIt = true;
         }
       }
@@ -660,7 +660,7 @@ function pruneUnitGroups(screen: CGameScreen) {
     const group = groups[gi];
     let member = group.seek(LIST_OP.FIRST, 0);
     while (member !== 0) {
-      if (member.isMobileObject() !== 0 && member.isAlive() === 0) {
+      if (member.isMobileObject() && !member.isAlive()) {
         group.removeCurrent();
         member = group.seek(LIST_OP.FIRST, 0);
       } else {
@@ -771,7 +771,7 @@ function drawBloodMeter(screen: CGameScreen, backBuffer: Surface, blitRect: Rect
 function updateSyncWait(screen: CGameScreen, backBuffer: Surface, blitRect: Rect) {
   L_restartSyncWait: {
     if (screen.isSyncWindowShown !== 0) {
-      if ((screen.world.getSyncPhase() & 0xff) !== screen.syncPhaseSnapshot || G.app.hasInfoWindow() !== 0) {
+      if ((screen.world.getSyncPhase() & 0xff) !== screen.syncPhaseSnapshot || G.app.hasInfoWindow()) {
         if (screen.syncSurface === 0) {
           screen.isSyncWindowShown = 0;
         } else {
@@ -805,7 +805,7 @@ function updateSyncWait(screen: CGameScreen, backBuffer: Surface, blitRect: Rect
       const barHeight = crtFtol(mul(fromDouble(raidProgress), fromDouble(FBI_RAID_METER_SCALE)));   // truncate to int32
       drawBloodMeter(screen, backBuffer, blitRect, barHeight, screen.bannerText);
     }
-    if ((screen.world.getSyncPhase() & 0xff) !== screen.syncPhaseSnapshot || G.app.hasInfoWindow() !== 0) {
+    if ((screen.world.getSyncPhase() & 0xff) !== screen.syncPhaseSnapshot || G.app.hasInfoWindow()) {
       break L_restartSyncWait;
     }
     if ((readTickCount() | 0) <= ((screen.syncWaitStartTick + SYNC_WINDOW_DELAY_MS) | 0)) {

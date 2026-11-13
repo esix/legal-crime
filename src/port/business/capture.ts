@@ -182,7 +182,7 @@ function computeCaptureChance(building: CBusinessBuilding, attacker: CCharacter)
   const lastY = centerY + CAPTURE_SCAN_RADIUS;
   for (let cellX = int16(centerX - CAPTURE_SCAN_RADIUS); lastX >= cellX; cellX = int16(cellX + 1)) {
     for (let cellY = int16(centerY - CAPTURE_SCAN_RADIUS); lastY >= cellY; cellY = int16(cellY + 1)) {
-      if (building.world.isCellInMapBounds(packPos(cellX, cellY)) === 0) {
+      if (!building.world.isCellInMapBounds(packPos(cellX, cellY))) {
         continue;
       }
       const cellObject = building.world.getStaticObjectAt(packPos(cellX, cellY));

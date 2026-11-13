@@ -76,9 +76,9 @@ export class CTurnSyncTimer extends CGameObject {
           if (this.world.getSyncPhase() !== this.lastSyncPhase) {
             break;
           }
-        } while (this.world.receiveNetworkCommand() !== 0);
+        } while (this.world.receiveNetworkCommand());
         if (this.world.getSyncPhase() !== this.lastSyncPhase &&
-            (this.world.isEpisodeLoadedAndJoined() === 0 || this.isLocalTurnDone !== 0)) {
+            (!this.world.isEpisodeLoadedAndJoined() || this.isLocalTurnDone !== 0)) {
           this.isLocalTurnDone = 0;
           this.hasSentTurnAck = 0;
           this.lastSyncPhase = int8(this.world.getSyncPhase());
@@ -95,7 +95,7 @@ export class CTurnSyncTimer extends CGameObject {
           const entry = list.seek(LIST_OP.FIRST, 0);
           if (entry) {
             list.removeCurrent();
-            if (entry.canBeDeleted() !== 0) {
+            if (entry.canBeDeleted()) {
               crtOperatorDelete(entry);
             }
           }

@@ -43,7 +43,7 @@ export function createGameScreen(app: CApp) {
     const screen = new CGameScreen().initGameScreen();
     app.gameScreen = screen;
     // (the display exists from initWindowAndDisplay on)
-    if (screen.startScreen(app.display as Display) !== 0) {
+    if (screen.startScreen(app.display as Display)) {
         if (app.isHost !== 0) {
             (app.world as CWorld).issueCommand(new CStartGameControl().initStartGameControl());
         }

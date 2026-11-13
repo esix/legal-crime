@@ -115,7 +115,7 @@ export abstract class CStaticObject extends CMapObject {
     // Original: sub_438bb1 at 0x438bb1
     // Draws this object's sprite, then its first occupant's.
     drawSprite(tileDrawer: CTileSet, x: number, y: number) {
-      if (this.isVisible() === 0) {
+      if (!this.isVisible()) {
         return;
       }
       const list = this.occupants;
@@ -125,7 +125,7 @@ export abstract class CStaticObject extends CMapObject {
       if (occupant === 0) {
         return;
       }
-      if (occupant.isVisible() === 0) {
+      if (!occupant.isVisible()) {
         return;
       }
       const occupantSpriteId = occupant.getSpriteId();
@@ -145,7 +145,7 @@ export abstract class CStaticObject extends CMapObject {
       const groundSprite = parent.getCellSpriteIndex(cellPos);
       tileDrawer.drawSprite(int16(groundSprite), x, y, -1);
       if (this.getKind() === KIND.ROAD) {
-        if (this.isVisible() === 0) {
+        if (!this.isVisible()) {
           tileDrawer.drawSprite(MAP_SPRITE.HIDDEN_ROAD, x, y, -1);
         } else {
           // the fog edge towards each neighbour cell that is not visible
@@ -153,7 +153,7 @@ export abstract class CStaticObject extends CMapObject {
             const edgePos = packPos(posX(cellPos) + edge.dx, posY(cellPos) + edge.dy);
             if (this.world.isCellInMapBounds(edgePos)) {
               const edgeObject = this.world.getStaticObjectAt(edgePos);
-              if (edgeObject.isVisible() === 0) {
+              if (!edgeObject.isVisible()) {
                 tileDrawer.drawSprite(edge.sprite, x, y, -1);
               }
             }
@@ -264,7 +264,7 @@ export abstract class CStaticObject extends CMapObject {
             // truncated to 16 bits
             const gridX = int16(scanX - posX(this.cellPos) + radius);
             const gridY = int16(scanY - posY(this.cellPos) + radius);
-            if (this.world.isCellInMapBounds(packPos(scanX, scanY)) !== 0) {
+            if (this.world.isCellInMapBounds(packPos(scanX, scanY))) {
               // The original does no bounds check on this index; cbyte throws if it falls outside the 964-byte buffer.
               const idx = ((2 * radius + 1) * gridY) + gridX;
               if (cbyte(G.staticObjectVisionGrid, idx) !== 0) {
@@ -300,7 +300,7 @@ export abstract class CStaticObject extends CMapObject {
         return count;
       }
       do {
-        if (occupant.isAlive() !== 0) {
+        if (occupant.isAlive()) {
           count = count + 1;
         }
         occupant = list.seek(LIST_OP.NEXT, 0);

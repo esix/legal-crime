@@ -491,7 +491,7 @@ export class CStartNetScreen {
         packet.copyPeerAddressTo(peerAddr);
         reply.buildLobbyAck(sequence ?? 0);
         reply.setPeerAddress(peerAddr);
-        if ((listComm as CCListCommunication).queueOutgoingMessage(reply) === 0) {
+        if (!(listComm as CCListCommunication).queueOutgoingMessage(reply)) {
           reply.destroy(1);
         }
       }
@@ -517,7 +517,7 @@ export class CStartNetScreen {
         if (info !== null) {
           const chatList = this.chatLines;
           // the chat line keeps the record's sequence number, so a resent record (its ack was lost) is shown once
-          if (hasChatMessageId(chatList, info.sequence) === 0) {
+          if (!hasChatMessageId(chatList, info.sequence)) {
             addChatLine(chatList, format("%s: %s", info.name, info.text), info.sequence);
           }
         }
@@ -615,7 +615,7 @@ export class CStartNetScreen {
       }
       this.silentTickCount = (this.silentTickCount + 1) | 0;
       if (!((this.silentTickCount | 0) > 5 && this.isListServerConnected === 0 && this.isUnreachableWindowShown === 0)) {
-        if (G.app.hasInfoWindow() !== 0 && this.isListServerConnected !== 0 && this.isUnreachableWindowShown === 1) {
+        if (G.app.hasInfoWindow() && this.isListServerConnected !== 0 && this.isUnreachableWindowShown === 1) {
           G.app.replaceInfoWindow(0, INFO_WINDOW_MODE.NONE);
           this.isUnreachableWindowShown = 0;
         }
@@ -625,7 +625,7 @@ export class CStartNetScreen {
       const newWindow = new CInfoWindow();
       const titleText = G.stringTable.getString(TEXT_GROUP.START_NET, 0xf);   // "Error!"
       const infoWindow = newWindow.initInfoWindow(titleText, 1);
-      if (infoWindow.openWindow() === 0) {
+      if (!infoWindow.openWindow()) {
         infoWindow.destroyInfoWindow();
         crtOperatorDelete(infoWindow);
         return;

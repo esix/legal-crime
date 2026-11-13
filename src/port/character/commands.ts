@@ -70,7 +70,7 @@ export function setUnitButton(character: CCharacter, command: number, slot: numb
  * The slot's button if the unit has shownIf's button (Shift can make the button a different command), else no button.
  */
 function setSlotIfShown(character: CCharacter, slot: number, shownIf: number, command: number, label: CText | 0) {
-    if (character.hasCommandButton(shownIf) !== 0) {
+    if (character.hasCommandButton(shownIf)) {
       setUnitButton(character, command, slot, label);
     } else {
       clearGameHudButton(slot);
@@ -117,7 +117,7 @@ function canStartDisguise(character: CCharacter): 0 | 1 {
 // Command request; commandId is a 16-bit value. (The original switches on a jump table for commands 0..12.)
 export function issueHudCommand(character: CCharacter, commandId: number) {
   const cmd = int16(commandId);
-  if (character.canExecuteCommand(cmd) === 0) {
+  if (!character.canExecuteCommand(cmd)) {
     return;
   }
   // These commands act on the unit itself; the others are given on a cell (issueHudCommandAtCell).
@@ -181,7 +181,7 @@ export function issueHudCommandAtCell(character: CCharacter, commandId: number, 
   } else {
     targetObj = occupant;
   }
-  if (character.canExecuteCommand(commandId) === 0) {
+  if (!character.canExecuteCommand(commandId)) {
     return;
   }
   const cmd = int16(commandId);
@@ -296,7 +296,7 @@ export function onObjectAction(character: CCharacter, commandId: number, sender:
   if (code === UNIT_COMMAND.DISGUISE) {
     const owner = character.owner;
     if (!owner) return;
-    if (owner.spendFavoursFor(FAVOUR.DISGUISE) === 0) return;
+    if (!owner.spendFavoursFor(FAVOUR.DISGUISE)) return;
     const now = character.world.getGameTimeValue();
     character.disguiseStartTime = now | 0;
     return;
@@ -308,12 +308,12 @@ export function onObjectAction(character: CCharacter, commandId: number, sender:
     let favoursSpent = false;
     let typeId = character.unitType;
     if (typeId === UNIT_TYPE.THUG || typeId === UNIT_TYPE.PISTOL_MAN) {
-      if (sender.spendFavoursFor(FAVOUR.ARREST_LOW) !== 0) favoursSpent = true;
+      if (sender.spendFavoursFor(FAVOUR.ARREST_LOW)) favoursSpent = true;
     }
     if (!favoursSpent) {
       typeId = character.unitType;
       if (typeId === UNIT_TYPE.SHOTGUN_MAN || typeId === UNIT_TYPE.TERRORIST || typeId === UNIT_TYPE.THOMPSON_MAN) {
-        if (sender.spendFavoursFor(FAVOUR.ARREST_MID) !== 0) favoursSpent = true;
+        if (sender.spendFavoursFor(FAVOUR.ARREST_MID)) favoursSpent = true;
       }
     }
     if (!favoursSpent) {
@@ -331,7 +331,7 @@ export function onObjectAction(character: CCharacter, commandId: number, sender:
   if (!sender) {
     return;
   }
-  if (sender.canAfford(SNITCH_PRICE) === 0) return;
+  if (!sender.canAfford(SNITCH_PRICE)) return;
   if (character.owner === sender) return;
   let showMessage = false;
   if (character.world.getLocalPlayer() === sender) {
@@ -382,7 +382,7 @@ export function issueOrderOnTarget(character: CCharacter, target: CMapObject, mo
     }
   }
   if (isMoveOrAttack) {
-    if (character.isEnemyAt(target.getPosition()) !== 0) {
+    if (character.isEnemyAt(target.getPosition())) {
       if (modifier !== 0) {
         character.issueHudCommandAtCell(UNIT_COMMAND.FORCE_ATTACK, target.getPosition());
         return;
@@ -404,7 +404,7 @@ export function issueOrderOnTarget(character: CCharacter, target: CMapObject, mo
 // command at all: not a collector, alive, and its host is neither a KIND.CHARACTER (a car) nor a KIND.COP (a police car).
 function isCommandableUnit(character: CCharacter): 0 | 1 {
   if (character.unitType === UNIT_TYPE.COLLECTOR) return 0;
-  if (character.isAlive() === 0) return 0;
+  if (!character.isAlive()) return 0;
   if (character.getHostObject().getKind() === KIND.CHARACTER) return 0;
   if (character.getHostObject().getKind() === KIND.COP) return 0;
   return 1;
@@ -427,7 +427,7 @@ function refusedAsNonFighter(character: CCharacter, cmd: number) {
  */
 export function canExecuteCommand(character: CCharacter, commandId: number): 0 | 1 {
   const cmd = int16(commandId);
-  if (isCommandableUnit(character) === 0) return 0;
+  if (!isCommandableUnit(character)) return 0;
   if (character.isOwnedByLocalPlayer()) {
     if (refusedAsNonFighter(character, cmd)) return 0;
     if (cmd === UNIT_COMMAND.GO_TO || cmd === UNIT_COMMAND.ATTACK || cmd === UNIT_COMMAND.FORCE_GO_TO ||
@@ -442,7 +442,7 @@ export function canExecuteCommand(character: CCharacter, commandId: number): 0 |
     return canAskCopsToArrest(character);
   }
   if (cmd !== UNIT_COMMAND.PAY_SNITCH) return 0;
-  if (character.isInformant() === 0) return 0;
+  if (!character.isInformant()) return 0;
   return 1;
 }
 
@@ -454,7 +454,7 @@ export function canExecuteCommand(character: CCharacter, commandId: number): 0 |
  */
 export function hasCommandButton(character: CCharacter, commandId: number): 0 | 1 {
   const cmd = int16(commandId);
-  if (isCommandableUnit(character) === 0) return 0;
+  if (!isCommandableUnit(character)) return 0;
   if (character.isOwnedByLocalPlayer()) {
     if (refusedAsNonFighter(character, cmd)) return 0;
     if (cmd === UNIT_COMMAND.EXTORT) {
@@ -469,7 +469,7 @@ export function hasCommandButton(character: CCharacter, commandId: number): 0 | 
     return canAskCopsToArrest(character);
   }
   if (cmd !== UNIT_COMMAND.PAY_SNITCH) return 0;
-  if (character.isInformant() === 0) return 0;
+  if (!character.isInformant()) return 0;
   return 1;
 }
 
@@ -479,7 +479,7 @@ export function hasCommandButton(character: CCharacter, commandId: number): 0 | 
 export function playEventSound(character: CCharacter, eventId: number) {
   const evt = int16(eventId);
   if (evt === SOUND_EVENT.SELECTED) {
-    if (character.isOwnedByLocalPlayer() && character.unitType !== UNIT_TYPE.COLLECTOR && character.isAlive() !== 0) {
+    if (character.isOwnedByLocalPlayer() && character.unitType !== UNIT_TYPE.COLLECTOR && character.isAlive()) {
       playGameSound(forType(OWN_SELECT_SOUNDS, character.unitType), 0);
       return;
     }
@@ -510,12 +510,12 @@ export function drawInfoPanel(character: CCharacter, surface: CTileSet, shiftHel
   if (character.isOwnedByLocalPlayer()) {
     setOwnUnitButtons(character, shiftHeld);
   } else {
-    if (character.hasCommandButton(UNIT_COMMAND.ASK_COPS_TO_ARREST) !== 0) {
+    if (character.hasCommandButton(UNIT_COMMAND.ASK_COPS_TO_ARREST)) {
       setGameHudButton(UNIT_COMMAND.ASK_COPS_TO_ARREST, 0, HUD_SPRITE.POLICE, G.commandLabelAskCopsToArrest, COMMAND_HOTKEYS[UNIT_COMMAND.FORCE_GO_TO]);
     } else {
       clearGameHudButton(0);
     }
-    if (character.hasCommandButton(UNIT_COMMAND.PAY_SNITCH) !== 0) {
+    if (character.hasCommandButton(UNIT_COMMAND.PAY_SNITCH)) {
       // DISGUISE's sprite and FORCE_GO_TO's hotkey: the original's choice.
       setGameHudButton(UNIT_COMMAND.PAY_SNITCH, 1, COMMAND_BUTTON_SPRITES[UNIT_COMMAND.DISGUISE][character.unitType], G.commandLabelPaySnitch, COMMAND_HOTKEYS[UNIT_COMMAND.FORCE_GO_TO]);
     } else {
@@ -543,7 +543,7 @@ export function drawGroupPanel(character: CCharacter, surface: CTileSet, shiftHe
   if (character.isOwnedByLocalPlayer()) {
     setOwnUnitButtons(character, shiftHeld);
   } else {
-    if (character.hasCommandButton(UNIT_COMMAND.ASK_COPS_TO_ARREST) !== 0) {
+    if (character.hasCommandButton(UNIT_COMMAND.ASK_COPS_TO_ARREST)) {
       // Original quirk: it passes the FORCE_GO_TO sprite, label and hotkey here (not a port slip), while
       // drawInfoPanel shows HUD_SPRITE.POLICE and the "Ask cops to arrest" label.
       setGameHudButton(UNIT_COMMAND.ASK_COPS_TO_ARREST, 0, COMMAND_BUTTON_SPRITES[UNIT_COMMAND.FORCE_GO_TO][character.unitType], G.commandLabelForceGoTo, COMMAND_HOTKEYS[UNIT_COMMAND.FORCE_GO_TO]);
@@ -562,7 +562,7 @@ export function drawGroupPanel(character: CCharacter, surface: CTileSet, shiftHe
 // Commands 0..8 but STAND_GROUND (3) and UNIT_COMMAND.EMPTY (7) need a target cell, if the unit can execute them
 // (canExecuteCommand); the others (STAND_GROUND, DISGUISE, ASK_COPS_TO_ARREST, PAY_SNITCH) are issued at once.
 export function needsTargetCell(character: CCharacter, commandId: number): 0 | 1 {
-  if (character.canExecuteCommand(commandId) === 0) return 0;
+  if (!character.canExecuteCommand(commandId)) return 0;
   const cmd = int16(commandId);
   // (A jump table for commands 0..8 in the original.)
   if (cmd < UNIT_COMMAND.GO_TO || cmd > UNIT_COMMAND.PATROL) return 0;

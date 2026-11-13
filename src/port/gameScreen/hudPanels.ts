@@ -108,7 +108,7 @@ function drawRecruitButtons(screen: CGameScreen) {
   }
   const tooltipIndex = screen.tooltipButtonIndex;
   if (tooltipIndex > 5 && tooltipIndex < 18) {
-    if (screen.hudButtons[tooltipIndex].hasCommand() !== 0) {
+    if (screen.hudButtons[tooltipIndex].hasCommand()) {
       screen.hudButtons[screen.tooltipButtonIndex].drawTooltipText();
     } else {
       screen.tooltipButtonIndex = -1;
@@ -128,7 +128,7 @@ function drawLargeButtons(screen: CGameScreen) {
   } while (k < 6);
   const tooltipIndex = screen.tooltipButtonIndex;
   if (tooltipIndex > -1 && tooltipIndex < 6) {
-    if (screen.hudButtons[tooltipIndex].hasCommand() !== 0) {
+    if (screen.hudButtons[tooltipIndex].hasCommand()) {
       screen.hudButtons[screen.tooltipButtonIndex].drawTooltipText();
     } else {
       screen.tooltipButtonIndex = -1;

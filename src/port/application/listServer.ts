@@ -195,7 +195,7 @@ function newInfoWindow(strId: number) {
 function showGameDeletedWindow(app: CApp) {
     if (app.isJoinPending !== 0) {
         const win = newInfoWindow(0x27);             // "Error!"
-        if (win.openWindow() !== 0) {
+        if (win.openWindow()) {
             win.setBodyLine(0, G.stringTable.getString(TEXT_GROUP.APP, 0x28));   // "Selected game is deleted!"
             win.setBodyLine(2, G.stringTable.getString(TEXT_GROUP.APP, 0x29));   // "Try another game!"
             app.replaceInfoWindow(win, INFO_WINDOW_MODE.JOIN_FAILED);
@@ -209,7 +209,7 @@ function showGameDeletedWindow(app: CApp) {
 function showVersionTooOldWindow(app: CApp) {
     if (app.infoWindow === 0) {
         const win = newInfoWindow(0x2a);             // "Error!"
-        if (win.openWindow() !== 0) {
+        if (win.openWindow()) {
             win.setBodyLine(0, G.stringTable.getString(TEXT_GROUP.APP, 0x2b));   // "Your game version is too old!"
             const fmt = G.stringTable.getString(TEXT_GROUP.APP, 0x2c);   // "This version (%s) is not supported anymore!"
             const textBuf = format(fmt, VERSION_STRING);
@@ -229,7 +229,7 @@ function showVersionTooOldWindow(app: CApp) {
 function showLicenceWindow(app: CApp, licenceWindow: ReturnType<typeof licenceWindows>[number]) {
     deleteInfoWindow(app);
     const win = newInfoWindow(licenceWindow.title);
-    if (win.openWindow() !== 0) {
+    if (win.openWindow()) {
         for (const [line, stringId] of licenceWindow.lines) {
             win.setBodyLine(line, G.stringTable.getString(TEXT_GROUP.APP, stringId));
         }

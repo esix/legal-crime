@@ -55,7 +55,7 @@ function markTargetCell(screen: CGameScreen, clickPos: PackedPos) {
 // acts as mode (an INFO_WINDOW_MODE); returns the click's result. (The original's two copies.)
 function openExitConfirmWindow(mode: number): number {
   const confirmWindow = new CInfoWindow().initInfoWindow(G.stringTable.getString(TEXT_GROUP.GAME_SCREEN, 0x52), 2);   // "Exit game"
-  if (confirmWindow.openWindow() === 0) {
+  if (!confirmWindow.openWindow()) {
     return discardInfoWindow(confirmWindow);
   }
   confirmWindow.setBodyLine(0, G.stringTable.getString(TEXT_GROUP.GAME_SCREEN, 0x53));   // "Exit game!"
@@ -233,7 +233,7 @@ function clickLowerHud(screen: CGameScreen, x: number, y: number, localPlayer: C
 function clickRecruitPanel(screen: CGameScreen, x: number, y: number, localPlayer: CLocalPlayer | 0): number {
   const recruitSlot = screen.recruitButtonSlot;
   if (!(recruitSlot < 0)) {
-    if (screen.hudButtons[FIRST_SMALL_BUTTON + recruitSlot].containsPoint((screen.sprites as CTileSet), x, y, 1) !== 0) {
+    if (screen.hudButtons[FIRST_SMALL_BUTTON + recruitSlot].containsPoint((screen.sprites as CTileSet), x, y, 1)) {
       if (!localPlayer) {
         return 0;
       }
@@ -254,7 +254,7 @@ function clickRecruitPanel(screen: CGameScreen, x: number, y: number, localPlaye
   let k = 0;
   do {
     const slotBtn = screen.hudButtons[FIRST_SMALL_BUTTON + k];
-    if (slotBtn.containsPoint((screen.sprites as CTileSet), x, y, 0) !== 0) {
+    if (slotBtn.containsPoint((screen.sprites as CTileSet), x, y, 0)) {
       if (hasPlayer) {
         screen.recruitButtonSlot = slot;
         screen.recruitIconSprite = (screen.hudButtons[FIRST_SMALL_BUTTON + k].getSpriteIndex() + 1) | 0;
@@ -305,7 +305,7 @@ function clickCommandButtons(screen: CGameScreen, x: number, y: number): number 
   let k = 0;
   do {
     const cmdBtn = screen.hudButtons[k];
-    if (cmdBtn.containsPoint((screen.sprites as CTileSet), x, y, 0) !== 0) {
+    if (cmdBtn.containsPoint((screen.sprites as CTileSet), x, y, 0)) {
       let unit = screen.selectionList.seek(LIST_OP.FIRST, 0);
       if (!unit) {
         return 0;
@@ -314,7 +314,7 @@ function clickCommandButtons(screen: CGameScreen, x: number, y: number): number 
       const commandCode = btn.getCommandCode();
       // getCommandCode returns only 16 bits (the original's upper half is stale); every possible callee reads only
       // the low 16 bits.
-      if (unit.needsTargetCell(commandCode) !== 0) {
+      if (unit.needsTargetCell(commandCode)) {
         playGameSound(SOUND.CLICK, 0);
         btn.setPressed(1);
         const armedCode = btn.getCommandCode();
@@ -626,13 +626,13 @@ function finishClickSelection(screen: CGameScreen, mx: number, mouseY: number, k
     const firstSel = screen.selectionList.seek(LIST_OP.FIRST, 0);
     if (firstSel === 0) {
       canAddToSelection = true;
-    } else if (firstSel.isMobileObject() !== 0) {
+    } else if (firstSel.isMobileObject()) {
       const t = firstSel.getOwner();
       if (t === screen.world.getLocalPlayer()) {
         canAddToSelection = true;
       }
     }
-    if (canAddToSelection && clicked.isMobileObject() !== 0) {
+    if (canAddToSelection && clicked.isMobileObject()) {
       const t = clicked.getOwner();
       if (t === screen.world.getLocalPlayer()) {
         canAddToSelection = true;
@@ -736,7 +736,7 @@ export function onMouseMove(screen: CGameScreen, mouseX: number, mouseY: number)
   const cursorY = uint16(mouseY);
   let buttonIndex = 0;
   do {
-    if (screen.hudButtons[buttonIndex].containsPoint((screen.sprites as CTileSet), mx, cursorY, 0) !== 0) {
+    if (screen.hudButtons[buttonIndex].containsPoint((screen.sprites as CTileSet), mx, cursorY, 0)) {
       screen.tooltipButtonIndex = buttonIndex;
     }
     buttonIndex = (buttonIndex + 1) | 0;
@@ -815,7 +815,7 @@ export function onRightButtonDown(screen: CGameScreen, mouseX: number, mouseY: n
     if (int16(screen.world.getMapHeight()) <= cellY) return;
     let unit = screen.selectionList.seek(LIST_OP.FIRST, 0);
     if (unit !== 0) {
-      if (unit.isMobileObject() !== 0) {
+      if (unit.isMobileObject()) {
         screen.markedObject = screen.world.getStaticObjectAt(packPos(cellX, cellY));
         screen.markerAnimFrame = 0;
       }
@@ -843,7 +843,7 @@ export function onRightButtonDown(screen: CGameScreen, mouseX: number, mouseY: n
   }
   let unit = screen.selectionList.seek(LIST_OP.FIRST, 0);
   if (unit !== 0) {
-    if (unit.isMobileObject() !== 0) {
+    if (unit.isMobileObject()) {
       screen.markedObject = clickedObj;
       screen.markerAnimFrame = 0;
     }

@@ -217,7 +217,7 @@ export class CCUDPGameCommunication extends CGameCommunication implements GameCo
     // the item. Returns the packet, or 0. (The original stores the packet through a pointer and returns 1.)
     receiveGamePacket(): CPacket | 0 {
       const locked = this.lock();
-      if (locked === 0) {
+      if (!locked) {
         return 0;
       }
       const queue = this.gamePacketQueue;
@@ -240,7 +240,7 @@ export class CCUDPGameCommunication extends CGameCommunication implements GameCo
     // Same as receiveGamePacket for messagePacketQueue.
     receiveMessagePacket(): CPacket | 0 {
       const locked = this.lock();
-      if (locked === 0) {
+      if (!locked) {
         return 0;
       }
       const queue = this.messagePacketQueue;
@@ -341,7 +341,7 @@ export class CCUDPGameCommunication extends CGameCommunication implements GameCo
       const srcAddr = new SockAddrIn();
       const addrOut = new SockAddrIn();
       do {
-        if (this.lock() !== 0) {
+        if (this.lock()) {
           this.runRound(srcAddr, addrOut);
           this.unlock();
         }
@@ -394,7 +394,7 @@ export class CCUDPGameCommunication extends CGameCommunication implements GameCo
         copySockAddr(srcAddr, fromAddr);
         const slot = this.findSlotByAddress(srcAddr);
         if (slot === 0) {
-          if (packet.isLinkControlMessage() !== 0 && packet.parseControlType() === LINK_CONTROL_MSG.JOIN_REQUEST) {
+          if (packet.isLinkControlMessage() && packet.parseControlType() === LINK_CONTROL_MSG.JOIN_REQUEST) {
             this.dispatchControlPacket(packet);
           } else {
             packet.destroy(1);
@@ -423,9 +423,9 @@ export class CCUDPGameCommunication extends CGameCommunication implements GameCo
           const packet = slot.popReceivedPacket();
           if (packet !== 0) {
             anyReceived = true;
-            if (packet.isLinkControlMessage() !== 0) {
+            if (packet.isLinkControlMessage()) {
               this.dispatchControlPacket(packet);
-            } else if (packet.isTextControlMessage() !== 0) {
+            } else if (packet.isTextControlMessage()) {
               this.routeMessagePacket(packet);
             } else {
               this.routeGamePacket(slot, packet);
@@ -447,7 +447,7 @@ export class CCUDPGameCommunication extends CGameCommunication implements GameCo
           const packet = slot.peekOutgoingPacket();
           if (packet !== 0) {
             anySent = true;
-            if (this.transmitPacketToSlot(packet, slot) === 0) {
+            if (!this.transmitPacketToSlot(packet, slot)) {
               anySent = false;
               break;
             }
@@ -474,7 +474,7 @@ export class CCUDPGameCommunication extends CGameCommunication implements GameCo
           if (slot.getPlayerId() !== uint8(this.localPlayerId)) {
             this.resendCount = (this.resendCount + 1) | 0;
           }
-          if (this.transmitPacketToSlot(packet, slot) !== 0) {
+          if (this.transmitPacketToSlot(packet, slot)) {
             slot.touchSendTime();
           }
           packet = slot.findPacketToResend(this);
@@ -489,7 +489,7 @@ export class CCUDPGameCommunication extends CGameCommunication implements GameCo
           if (slot.getPlayerId() !== uint8(this.localPlayerId)) {
             this.keepAlivesSent = (this.keepAlivesSent + 1) | 0;
           }
-          if (this.transmitPacketToSlot(keepAlive, slot) !== 0) {
+          if (this.transmitPacketToSlot(keepAlive, slot)) {
             slot.touchSendTime();
           }
           keepAlive.destroy(1);
@@ -581,7 +581,7 @@ export class CCUDPGameCommunication extends CGameCommunication implements GameCo
     // Original: sub_459e06 at 0x459e06
     // Under the mutex, wraps the packet in a new CPacketAck and broadcasts it. Returns 1, or 0 if the lock failed.
     sendPacket(packet: CPacket): 0 | 1 {
-      if (this.lock() === 0) {
+      if (!this.lock()) {
         return 0;
       }
       let copy = new CPacketAck().initPacketAck();
@@ -653,7 +653,7 @@ export class CCUDPGameCommunication extends CGameCommunication implements GameCo
     // Original: sub_459fa0 at 0x459fa0
     // Stored under the mutex; not stored if the lock failed.
     setMaxPlayers(count: number) {
-      if (this.lock() !== 0) {
+      if (this.lock()) {
         this.maxPlayers = int16(count);
         this.unlock();
       }
@@ -995,7 +995,7 @@ export class CCUDPGameCommunication extends CGameCommunication implements GameCo
           if (item.isInGame() !== 0) {
             // A ready slot holds a TURN_ACK packet; the original pops without NULL tests.
             let turnPacket = item.popTurnPacket() as CPacketAck;
-            while (turnPacket.isTurnAck() === 0) {
+            while (!turnPacket.isTurnAck()) {
               item.archiveTurnPacket(turnPacket);
               queue.insertItem(LIST_INSERT.BACK, turnPacket);
               turnPacket = item.popTurnPacket() as CPacketAck;

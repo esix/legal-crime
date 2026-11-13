@@ -192,13 +192,13 @@ export class CPlayer extends CGameObject {
      */
     spendMoney(amount: number) {
       let doSub;
-      if (this.canAfford(amount) !== 0) {
+      if (this.canAfford(amount)) {
         doSub = true;
       } else if (this.isAlive() === 0) {
         doSub = false;
       } else if (this.netIncome >= 0) {
         doSub = true;
-      } else if (this.hasGangsters() !== 0) {
+      } else if (this.hasGangsters()) {
         doSub = true;
       } else {
         if (this.isLocalPlayer()) {
@@ -283,7 +283,7 @@ export class CPlayer extends CGameObject {
       if (code === PLAYER_EVENT.ECONOMY) {
         recomputeEconomy(this);
         if (this.isLocalPlayer()) {
-          if (this.isFbiRaidActive() !== 0) {
+          if (this.isFbiRaidActive()) {
             showBannerText(G.stringTable.getString(TEXT_GROUP.PLAYER, 2));   // "FBI \"visits\" you ..."
           } else {
             hideBannerText();
@@ -464,7 +464,7 @@ export class CPlayer extends CGameObject {
       const world = this.world;
       // recruitBaseId names a building of this list (or a removed object, whose table slot is 0)
       const cached = world.getObjectById(this.recruitBaseId) as CHotelHQ | CBusinessBuilding | 0;
-      if (cached !== 0 && cached.isAlive() !== 0 && cached.getOwner() === this) {
+      if (cached !== 0 && cached.isAlive() && cached.getOwner() === this) {
         if (isIdleOrRecruiting(cached)) {
           return cached;
         }
@@ -698,7 +698,7 @@ export class CPlayer extends CGameObject {
       postGameMessage(MESSAGE_KIND.INFO, NO_MESSAGE_POS_U32, message);
       const list = this.world.getCategoryList(WORLD_LIST.CHARACTERS);
       for (let entry = list.seek(LIST_OP.FIRST, 0); entry !== 0; entry = list.seek(LIST_OP.NEXT, 0)) {
-        if (entry.isAlive() !== 0 && entry.getUnitType() !== UNIT_TYPE.COLLECTOR && entry.getOwner() === this) {
+        if (entry.isAlive() && entry.getUnitType() !== UNIT_TYPE.COLLECTOR && entry.getOwner() === this) {
           if (int16(randomBelow(100)) < 30) {
             if (this.isLocalPlayer()) {
               playGameSound(0x2c, 0);                // slot 0x2c has no wave file, so this is silent
@@ -724,7 +724,7 @@ export class CPlayer extends CGameObject {
       const characters = this.world.getCategoryList(WORLD_LIST.CHARACTERS);
       for (let character = characters.seek(LIST_OP.FIRST, 0); character !== 0;
           character = characters.seek(LIST_OP.NEXT, 0)) {
-        if (character.isAlive() !== 0 && character.getUnitType() !== UNIT_TYPE.COLLECTOR && character.getOwner() === this) {
+        if (character.isAlive() && character.getUnitType() !== UNIT_TYPE.COLLECTOR && character.getOwner() === this) {
           if (int16(randomBelow(100)) < 50) {
             if (this.isLocalPlayer()) {
               playGameSound(0x2d, 0);                // slot 0x2d has no wave file, so this is silent

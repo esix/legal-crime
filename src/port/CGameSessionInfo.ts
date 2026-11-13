@@ -59,7 +59,7 @@ export class CGameSessionInfo extends CRefItem {
       if (record !== null) {
         Object.assign(this, record);                      // the record's fields are named after this class's
       }
-      if (resolveHostInto(this.address, this.hostName) === 0) {
+      if (!resolveHostInto(this.address, this.hostName)) {
         this.isValid = 0;
         return this;
       }
@@ -129,7 +129,7 @@ export class CGameSessionInfo extends CRefItem {
      */
     refreshSessionFromPacket(packet: CDatagram): 0 | 1 {
       const matched = packet.matchesGameHostKey(this.sessionId, this.hostName, this.port);
-      if (matched === 0) {
+      if (!matched) {
         return 0;
       }
       // the record's fields are named after CGameSessionInfo's (see initGameSessionInfo)

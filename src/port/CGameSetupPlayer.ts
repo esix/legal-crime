@@ -89,7 +89,7 @@ export class CGameSetupPlayer extends CRefItem {
     updateFromPacket(packet: CPacket): 0 | 1 {
       // isForPlayer reads only the low word of the id
       const matches = packet.isForPlayer(this.playerId);
-      if (matches === 0) {
+      if (!matches) {
         return 0;
       }
       this.presentFlag = 1;

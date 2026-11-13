@@ -99,7 +99,7 @@ export class CPendingServerPacket extends CRefItem {
         const peerAddr = new Int8Array(0x10);
         (this.packet as CDatagram).copyPeerAddressTo(peerAddr);
         outMsg.setPeerAddress(peerAddr);
-        if (commList.queueOutgoingMessage(outMsg) === 0) {
+        if (!commList.queueOutgoingMessage(outMsg)) {
             outMsg.destroy(1);
             return;
         }

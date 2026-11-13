@@ -347,7 +347,7 @@ export class CCListCommunication {
       let locked;
       do {
         locked = this.lockQueues();
-      } while (locked === 0);
+      } while (!locked);
       this.incomingQueue.insertItem(LIST_INSERT.BACK, msg);
       this.unlockQueues();
     }
@@ -361,7 +361,7 @@ export class CCListCommunication {
 
     // Queues msg on the incoming queue when the mutex can be taken; else deletes it.
     postIfLocked(msg: CDatagram) {
-      if (this.lockQueues() !== 0) {
+      if (this.lockQueues()) {
         this.incomingQueue.insertItem(LIST_INSERT.BACK, msg);
         this.unlockQueues();
       } else {
@@ -443,18 +443,18 @@ export class CCListCommunication {
       if (!isBound) {
         return closeAndFail(6);
       }
-      if (resolveHostInto(this.discoveryServerAddress, this.discoveryServerHostName) === 0) {
+      if (!resolveHostInto(this.discoveryServerAddress, this.discoveryServerHostName)) {
         return closeAndFail(4);
       }
       this.discoveryServerAddress.sinPort = htons(this.discoveryServerPort) & 0xffff;
       const localHost = G.app.getConfig().getLocalAddress();   // the config's local address string
       if (cbyte(localHost, 0) !== 0) {
-        if (resolveHostInto(this.localListServerAddress, localHost) === 0) {
+        if (!resolveHostInto(this.localListServerAddress, localHost)) {
           return closeAndFail(4);
         }
         this.localListServerAddress.sinPort = htons(NET_PORT.LOCAL_LIST_SERVER) & 0xffff;
         const listServerAddr = new CNetAddress().initNetAddress();
-        if (listServerAddr.resolveAddress(localHost, NET_PORT.LOCAL_LIST_SERVER) !== 0) {
+        if (listServerAddr.resolveAddress(localHost, NET_PORT.LOCAL_LIST_SERVER)) {
           this.listServerList.insertItem(LIST_INSERT.FRONT, listServerAddr);
         } else {
           listServerAddr.destroy(1);
@@ -480,7 +480,7 @@ export class CCListCommunication {
      * (The original stores the message through a pointer, only when it got the mutex, and returns 1.)
      */
     popIncomingMessage(): CDatagram | 0 {
-      if (this.lockQueues() === 0) {
+      if (!this.lockQueues()) {
         return 0;
       }
       const queue = this.incomingQueue;
@@ -531,7 +531,7 @@ export class CCListCommunication {
       this.runDiscoveryPhase();
       // ---------------------------------------------------------------- phase 2: no licence servers
       if (int16(this.licenceServerList.getCount()) < 1) {
-        if (this.lockQueues() === 0) {
+        if (!this.lockQueues()) {
           return;
         }
         const msg = new CDatagram().initDatagram();
@@ -546,7 +546,7 @@ export class CCListCommunication {
       let locked;
       do {
         locked = this.lockQueues();
-      } while (locked === 0);
+      } while (!locked);
       msg.buildConnectStatus(CONNECT_STATUS.REGISTERING);
       this.incomingQueue.insertItem(LIST_INSERT.BACK, msg);
       this.unlockQueues();
@@ -569,7 +569,7 @@ export class CCListCommunication {
       this.isRunning = 1;
       // ---------------------------------------------------------------- phase 1: discovery
       for (;;) {
-        if (this.lockQueues() !== 0) {
+        if (this.lockQueues()) {
           if (resendCounter > 40) {
             // re-send the discovery request; while no counts have arrived, every fourth time to the next discovery server
             hostRetry = (hostRetry + 1) | 0;
@@ -665,7 +665,7 @@ export class CCListCommunication {
         return;
       }
       for (;;) {
-        if (this.lockQueues() !== 0) {
+        if (this.lockQueues()) {
           this.sendOutgoingQueue();
           this.handleReceivedMessages();
           this.unlockQueues();
@@ -809,7 +809,7 @@ export class CCListCommunication {
       }
       let listServer = this.listServerList.moveFirst();
       while (listServer !== 0) {
-        if (this.sendWhole(message, listServer.getSockAddr()) === 0) {
+        if (!this.sendWhole(message, listServer.getSockAddr())) {
           return 0;
         }
         if (firstOnly !== 0) {
@@ -926,7 +926,7 @@ export class CCListCommunication {
               sent = this.sendToListServers(msg, 0);
             }
           }
-          if (sent !== 0) {
+          if (sent) {
             outQueue.removeCurrent();
             msg.destroy(1);
           }
@@ -975,7 +975,7 @@ export class CCListCommunication {
      * Returns 0 without inserting if the lock could not be taken.
      */
     queueOutgoingMessage(message: CDatagram): 0 | 1 {
-      if (this.lockQueues() === 0) {
+      if (!this.lockQueues()) {
         return 0;
       }
       this.outgoingQueue.insertItem(LIST_INSERT.BACK, message);
@@ -1078,7 +1078,7 @@ function licenceChecksum(licenceWords: Int32Array): number {
 function addAddressIfNew(list: CList<CNetAddress>, message: CDatagram, address: { host: string; port: number } | null): void {
   if (address !== null) {
     const addrItem = new CNetAddress().initNetAddress();
-    if (addrItem.resolveAddress(address.host, address.port) !== 0) {
+    if (addrItem.resolveAddress(address.host, address.port)) {
       let found = false;
       let item: CNetAddress | 0 = list.moveFirst();
       while (item !== 0) {

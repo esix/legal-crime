@@ -93,7 +93,7 @@ export class CPendingLobbyMessage extends CRefItem {
         outMsg.loadRawPayload(payloadBytes, payloadLength);
         (this.packet as CDatagram).copyPeerAddressTo(peerAddr);
         outMsg.setPeerAddress(peerAddr);
-        if ((commList as CCListCommunication).queueOutgoingMessage(outMsg) === 0) {
+        if (!(commList as CCListCommunication).queueOutgoingMessage(outMsg)) {
             outMsg.destroy(1);
             return;
         }

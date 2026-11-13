@@ -62,7 +62,7 @@ function fillBusinessTypeMenu(building: CBusinessBuilding) {
       continue;
     }
     const own = building.owner as CPlayer;
-    if (own.canOpenBusiness(bizType) === 0) {
+    if (!own.canOpenBusiness(bizType)) {
       continue;
     }
     if (row < 5) {
@@ -184,7 +184,7 @@ function fillRivalBuildingButtons(building: CBusinessBuilding) {
     return;
   }
   const block = building.parentBlock as CCityBlock;
-  if (block.isBrownoutOver() === 0) {
+  if (!block.isBrownoutOver()) {
     return;
   }
   const brownoutLabel = favourButtonText(FAVOUR.BROWNOUT_HALF_WEEK, TEXT_GROUP.BUSINESS, 0x11, 0x12);   // "Ask Mayor to arrange brownout"

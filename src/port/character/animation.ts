@@ -146,7 +146,7 @@ function advanceTileFrame(character: CCharacter, tileSet: CTileSet, spriteId: nu
  * one of its five idle voices.
  */
 function startIdleFidget(character: CCharacter) {
-  if (tickRandomCountdown() === 0) {
+  if (!tickRandomCountdown()) {
     return;
   }
   character.idleFidgetCount = int16(character.idleFidgetCount + 1);
@@ -176,7 +176,7 @@ export function drawMobile(character: CCharacter, tileSet: CTileSet, drawX: numb
   }
   const offset = character.getDrawOffset(0);
   const visible = character.isVisible();
-  if (visible === 0) {
+  if (!visible) {
     return;
   }
   let frame: number;

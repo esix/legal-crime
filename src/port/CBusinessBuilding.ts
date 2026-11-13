@@ -335,7 +335,7 @@ export class CBusinessBuilding extends CStaticObject {
           if (sender === 0) {
             return;
           }
-          if (this.isAlive() === 0) {
+          if (!this.isAlive()) {
             return;
           }
           const payer = sender;
@@ -446,7 +446,7 @@ export class CBusinessBuilding extends CStaticObject {
 
     // Original: sub_422244 at 0x422244
     drawSprite(tileDrawer: CTileSet, x: number, y: number) {
-      if (this.isVisible() !== 0) {
+      if (this.isVisible()) {
         const spriteId = this.getSpriteId();
         tileDrawer.drawSprite(int16(spriteId), x, y, -1);
       }
@@ -668,13 +668,13 @@ export class CBusinessBuilding extends CStaticObject {
         return;
       }
       this.attack(target);
-      if (this.isVisible() === 0) {
-        if (target.isVisible() === 0) {
+      if (!this.isVisible()) {
+        if (!target.isVisible()) {
           if (target.getKind() !== KIND.CHARACTER) {
             return;
           }
           const host = target.getHostObject();
-          if (host.isVisible() === 0) {
+          if (!host.isVisible()) {
             return;
           }
         }
@@ -693,7 +693,7 @@ export class CBusinessBuilding extends CStaticObject {
       const centerY = posY(this.cellPos);
       for (let x = int16(centerX - radius); (centerX + radius) >= x; x = int16(x + 1)) {
         for (let y = int16(centerY - radius); (centerY + radius) >= y; y = int16(y + 1)) {
-          if (this.world.isCellInMapBounds(packPos(x, y)) === 0) {
+          if (!this.world.isCellInMapBounds(packPos(x, y))) {
             continue;
           }
           const gridX = int16(x - centerX + radius);
@@ -723,7 +723,7 @@ export class CBusinessBuilding extends CStaticObject {
 
     // Part of scanSurroundings (sub_423500): a living, revealed character that is this owner's ENEMY or has no owner.
     private isFortificationTarget(occupant: CMobileObject) {
-      if (occupant.getKind() !== KIND.CHARACTER || occupant.isAlive() === 0 || (occupant as CCharacter).isRevealed() === 0) {
+      if (occupant.getKind() !== KIND.CHARACTER || !occupant.isAlive() || !(occupant as CCharacter).isRevealed()) {
         return false;
       }
       if (this.owner !== 0 && this.owner.getRelation(occupant.getOwner()) === RELATION.ENEMY) {
@@ -942,7 +942,7 @@ export class CBusinessBuilding extends CStaticObject {
       const slot = (minuteOfWeek / incomeSlotLength()) | 0;
       if (BUSINESS_TYPES[this.businessType].income > 0) {
         const blk = this.parentBlock as CCityBlock;
-        if (blk.isBrownoutOver() !== 0) {
+        if (blk.isBrownoutOver()) {
           if (this.getCurrentCommand() === 0) {
             if (this.collectorActive !== 0) {
               const income = this.computeIncome();

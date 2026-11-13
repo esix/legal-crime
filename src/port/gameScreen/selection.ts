@@ -131,11 +131,11 @@ export function selectNextObject(screen: CGameScreen) {
   let current = screen.selectionList.seek(LIST_OP.FIRST, 0);
   if (current !== 0) {
     let keep = false;
-    if (current.isMobileObject() !== 0) {
+    if (current.isMobileObject()) {
       const owner = current.getOwner();
       const localPlayer = screen.world.getLocalPlayer();
       if (owner === localPlayer) {
-        if (current.isAlive() !== 0) {
+        if (current.isAlive()) {
           keep = true;
         }
       }
@@ -174,7 +174,7 @@ export function selectNextObject(screen: CGameScreen) {
           candidate = list.seek(LIST_OP.FIRST, 0);
         }
       } else {
-        if (candidate.isAlive() !== 0 && candidate.getOwner() !== 0) {
+        if (candidate.isAlive() && candidate.getOwner() !== 0) {
           found = true;
         } else {
           candidate = list.seek(LIST_OP.NEXT, 0);

@@ -170,7 +170,7 @@ export class CGameEndScreen {
       }
       // (loadSurfaces' success value is a stale stack value in the original, nonzero on every path here; see the
       // note there.)
-      if (this.loadSurfaces() === 0) {
+      if (!this.loadSurfaces()) {
         return 0;
       }
       if (G.app.isGameWon() !== 0) {
@@ -695,7 +695,7 @@ export class CGameEndScreen {
             const chatText = input.getText();
             const playerName = G.app.getConfig().getPlayerName();
             packet.writeChatMessage(playerName, chatText as string);
-            if (commObj.sendPacket(packet) === 0) {
+            if (!commObj.sendPacket(packet)) {
               packet.destroy(1);
             }
           }

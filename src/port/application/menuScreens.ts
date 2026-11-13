@@ -73,7 +73,7 @@ const INFO_WINDOW_FAILED = 1;
 export function openMainMenuOrClose(app: CApp, hwnd: Hwnd): boolean {
     const menu = new CMainMenuScreen().initMainMenu();
     app.mainMenu = menu;
-    if (menu.openScreen() !== 0) {
+    if (menu.openScreen()) {
         return true;
     }
     postCloseToHwnd(hwnd);
@@ -109,7 +109,7 @@ function openStartNetWithListServer(app: CApp, hwnd: Hwnd, closeOldScreen: () =>
     app.startNetScreen = new CStartNetScreen().initStartNetScreen();
     app.clearScreen(1, 0, 0);
     closeOldScreen();
-    if (prepareStartNetScreen(app.startNetScreen as CStartNetScreen) !== 0) {
+    if (prepareStartNetScreen(app.startNetScreen as CStartNetScreen)) {
         return;
     }
     postCloseToHwnd(hwnd);
@@ -133,7 +133,7 @@ export function startSinglePlayerEpisode(app: CApp, hwnd: Hwnd, logLine: number)
     } else {
         loaded = (app.world as CWorld).loadEpisode(G.selectedScenario, 0);
     }
-    if (loaded === 0) {
+    if (!loaded) {
         appendErrorLog("Episode initialization failed!", logLine);
         postCloseToHwnd(hwnd);
         return;
@@ -215,7 +215,7 @@ export function handleMainMenuClick(app: CApp, hwnd: Hwnd, x: number, y: number)
                 appendErrorLog("Out of memory while allocation memory to licence input!", 1398);
                 return;
             }
-            if (screen.openScreen() !== 0) {
+            if (screen.openScreen()) {
                 return;
             }
             appendErrorLog("Licence input initialization failed!", 1403);
@@ -230,7 +230,7 @@ export function handleMainMenuClick(app: CApp, hwnd: Hwnd, x: number, y: number)
         app.clearScreen(1, 0, 0);
         const screen = new CScenarioScreen().initScenarioScreen();
         app.scenarioScreen = screen;
-        if (screen.openScreen() !== 0) {
+        if (screen.openScreen()) {
             return;
         }
         break;
@@ -240,7 +240,7 @@ export function handleMainMenuClick(app: CApp, hwnd: Hwnd, x: number, y: number)
         closeMainMenu(app);
         const screen = new CPreferencesScreen().initPreferencesScreen();
         app.preferencesScreen = screen;
-        if (screen.openScreen() !== 0) {
+        if (screen.openScreen()) {
             return;
         }
         break;
@@ -250,7 +250,7 @@ export function handleMainMenuClick(app: CApp, hwnd: Hwnd, x: number, y: number)
         closeMainMenu(app);
         const screen = new CCreditsScreen().initCreditsScreen();
         app.creditsScreen = screen;
-        if (screen.openScreen() !== 0) {
+        if (screen.openScreen()) {
             return;
         }
         break;
@@ -331,7 +331,7 @@ export function handleNewGameScreenClick(app: CApp, hwnd: Hwnd, x: number, y: nu
     teardownGameSession(app, 0);
     const screen = new CStartNetScreen().initStartNetScreen();
     app.startNetScreen = screen;
-    if (prepareStartNetScreen(screen) !== 0) {
+    if (prepareStartNetScreen(screen)) {
         return;
     }
     postCloseToMainWindow();
@@ -350,7 +350,7 @@ export function handleJoinScreenClick(app: CApp, hwnd: Hwnd, x: number, y: numbe
     teardownGameSession(app, 0);
     const screen = new CStartNetScreen().initStartNetScreen();
     app.startNetScreen = screen;
-    if (prepareStartNetScreen(screen) !== 0) {
+    if (prepareStartNetScreen(screen)) {
         return;
     }
     postCloseToHwnd(hwnd);
@@ -375,7 +375,7 @@ export function handleGameEndScreenClick(app: CApp, hwnd: Hwnd, x: number, y: nu
         const playerName = app.config.getPlayerName();
         packet.writeNoticeMessage(playerName, app.gameEndMessage, 0);
         const noticeComm = app.gameComm;
-        if (noticeComm.sendPacket(packet) === 0) {
+        if (!noticeComm.sendPacket(packet)) {
             packet.destroy(1);
         }
         Sleep(LEAVE_NOTICE_FLUSH_MS);
@@ -397,7 +397,7 @@ export function handleGameEndScreenClick(app: CApp, hwnd: Hwnd, x: number, y: nu
         app.scenarioScreen = new CScenarioScreen().initScenarioScreen();
         app.clearScreen(1, 0, 0);
         const scenarioScreen = app.scenarioScreen;
-        if (scenarioScreen && scenarioScreen.openScreen() !== 0) {
+        if (scenarioScreen && scenarioScreen.openScreen()) {
             return;
         }
         postCloseToHwnd(hwnd);

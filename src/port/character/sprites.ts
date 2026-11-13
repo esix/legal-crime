@@ -121,7 +121,7 @@ export function getSpriteId(character: CCharacter) {
 
 /** How the local player sees this unit (getSpriteId): a disguised enemy looks like one of its own. */
 function getSpriteView(character: CCharacter): SpriteView {
-  if (character.isOwnedByLocalPlayer() || character.isDisguised() !== 0) {
+  if (character.isOwnedByLocalPlayer() || character.isDisguised()) {
     return "own";
   }
   return (character.world.getLocalPlayer() as CLocalPlayer).getRelation(character.owner) === RELATION.ALLY ? "ally" : "enemy";

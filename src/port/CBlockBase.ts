@@ -56,7 +56,7 @@ export class CBlockBase extends CStaticObject {
       const ownerId = int16(ownerObjectId);
       const records = this.collectorRecords;
       const existing = records.containsObjectId(ownerObjectId);
-      if (existing !== 0) {
+      if (existing) {
         return;
       }
       const record = new CCollectorRecord().initCollectorRecord();
@@ -81,7 +81,7 @@ export class CBlockBase extends CStaticObject {
     removeCollectorEntry(player: CPlayer | 0) {
       const playerId = (player as CPlayer).getObjectId();
       const records = this.collectorRecords;
-      if (records.containsObjectId(playerId) !== 0) {
+      if (records.containsObjectId(playerId)) {
         records.removeCurrent();                // remove cursor item
       }
     }

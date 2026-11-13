@@ -57,7 +57,7 @@ export function toggleChatEntry(screen: CGameScreen, cancel: number): void {
         if (!(int16(screen.textEntryMode) > 0)) {
             packet = new CPacket().initPacket();
             packet.writeChatMessage(G.app.getConfig().getPlayerName(), text as string);   // cbyte above already read it
-            if (comm.sendPacket(packet) === 0) {
+            if (!comm.sendPacket(packet)) {
                 packet.destroy(1);
             }
         } else {
@@ -78,12 +78,12 @@ export function toggleChatEntry(screen: CGameScreen, cancel: number): void {
                 if (screen.world.getLocalPlayer() === player) {
                     isRecipient = true;
                 }
-                if (isRecipient && (packet as CPacket).appendChatRecipientId(player.getPlayerNumber()) === 0) {
+                if (isRecipient && !(packet as CPacket).appendChatRecipientId(player.getPlayerNumber())) {
                     let continueWithNext = false;
-                    if (comm.sendPacket(packet as CPacket) !== 0) {
+                    if (comm.sendPacket(packet as CPacket)) {
                         packet = new CPacket().initPacket();
                         packet.writeTargetedChatMessage(G.app.getConfig().getPlayerName(), message);
-                        if (packet.appendChatRecipientId(player.getPlayerNumber()) !== 0) {
+                        if (packet.appendChatRecipientId(player.getPlayerNumber())) {
                             continueWithNext = true;
                         }
                     }
@@ -94,7 +94,7 @@ export function toggleChatEntry(screen: CGameScreen, cancel: number): void {
                     }
                 }
             }
-            if (comm.sendPacket(packet) === 0) {
+            if (!comm.sendPacket(packet)) {
                 packet.destroy(1);
             }
         }

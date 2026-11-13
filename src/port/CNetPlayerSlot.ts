@@ -133,7 +133,7 @@ export class CNetPlayerSlot extends CRefItem {
         return;
       }
       let value = this.isSeqAtOrBefore(packet.getSequence(), ackSeq);
-      if (value === 0) {
+      if (!value) {
         return;
       }
       for (;;) {
@@ -148,7 +148,7 @@ export class CNetPlayerSlot extends CRefItem {
           return;
         }
         value = this.isSeqAtOrBefore(packet.getSequence(), ackSeq);
-        if (value === 0) {
+        if (!value) {
           return;
         }
       }
@@ -172,7 +172,7 @@ export class CNetPlayerSlot extends CRefItem {
         // insert it before the first queued packet that does not come before it
         const scanList = this.receivedList;
         let item = scanList.moveFirst();
-        while (item !== 0 && this.isSeqBefore(item.getSequence(), sequence) !== 0) {
+        while (item !== 0 && this.isSeqBefore(item.getSequence(), sequence)) {
           item = scanList.moveNext();
         }
         if (item === 0) {
@@ -189,7 +189,7 @@ export class CNetPlayerSlot extends CRefItem {
         const runList = this.receivedList;
         for (let item = runList.moveFirst(); item !== 0; item = runList.moveNext()) {
           const seqCmp = this.isNextSeq(item.getSequence(), this.lastInOrderSeq);
-          if (seqCmp !== 0) {
+          if (seqCmp) {
             const t = (this.lastInOrderSeq + 1) >>> 0;
             this.lastInOrderSeq = (t % 0xffffffff) | 0;
           }
@@ -225,7 +225,7 @@ export class CNetPlayerSlot extends CRefItem {
         return 0;
       }
       const inSeq = this.isSeqAtOrBefore(packet.getSequence(), this.lastInOrderSeq);
-      if (inSeq === 0) {
+      if (!inSeq) {
         return 0;
       }
       list.removeCurrent();
@@ -237,7 +237,7 @@ export class CNetPlayerSlot extends CRefItem {
     queueTurnPacket(packet: CPacketAck) {
       this.turnPacketList.insertItem(LIST_INSERT.BACK, packet);
       const turnAck = packet.isTurnAck();
-      if (turnAck === 0) {
+      if (!turnAck) {
         return;
       }
       this.turnAckCount = int16(this.turnAckCount + 1);
@@ -263,7 +263,7 @@ export class CNetPlayerSlot extends CRefItem {
         return 0;
       }
       const turnAck = packet.isTurnAck();
-      if (turnAck !== 0) {
+      if (turnAck) {
         this.turnAckCount = int16(this.turnAckCount - 1);
       }
       this.turnPacketList.removeCurrent();

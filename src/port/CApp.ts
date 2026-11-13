@@ -479,7 +479,7 @@ export class CApp {
         }
         this.musicVolume = this.config.getMusicVolume();
         this.soundVolume = this.config.getSoundVolume();
-        if (G.cdAudio.openDevice() === 0) {
+        if (!G.cdAudio.openDevice()) {
             appendErrorLog("Couldn't initialize CD Audio.", 0);
         }
         if (configError !== 0) {
@@ -523,14 +523,14 @@ export class CApp {
         const loadingMsg = G.stringTable.getString(TEXT_GROUP.APP, 0);   // "Initializing screen. Please, wait!"
         this.clearScreen(1, loadingMsg, 0);
         if (launchNetwork !== 0) {
-            if (startNetworkFromCommandLine(this, hostAddress) === 0) {
+            if (!startNetworkFromCommandLine(this, hostAddress)) {
                 appendErrorLog("KALI starting failed!", 1133);
                 return shutdownAppWindow(hwnd);
             }
         } else {
             const videoWin = new CVideoPlayer().initVideoPlayer("Welcome.avi");
             this.videoPlayer = videoWin;
-            if (videoWin.openVideoWindow(hwnd, hInstance) === 0) {
+            if (!videoWin.openVideoWindow(hwnd, hInstance)) {
                 appendErrorLog("Out of memory while allocation memory to video display!", 1187);
                 return shutdownAppWindow(hwnd);
             }
@@ -685,7 +685,7 @@ export class CApp {
             const str = G.stringTable.getString(TEXT_GROUP.APP, 0x25);   // "Game Over!"
             const infoWin = newWindow.initInfoWindow(str, 1);
             this.infoWindow = infoWin;
-            if (infoWin.openWindow() === 0) {
+            if (!infoWin.openWindow()) {
                 const failedWindow = this.infoWindow;
                 if (failedWindow) {
                     failedWindow.destroyInfoWindow();

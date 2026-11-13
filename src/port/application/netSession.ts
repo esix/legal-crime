@@ -106,7 +106,7 @@ function hostNetSession(app: CApp): number {
     app.startNetScreen = 0;
     const newGameScreen = new CNewGameScreen().initNewGameScreen();
     app.newGameScreen = newGameScreen;
-    if (newGameScreen.loadMapListAndBitmaps() === 0) {
+    if (!newGameScreen.loadMapListAndBitmaps()) {
         // "New game display creation failed!"
         appendErrorLog("New game display creation failed!", 1);
         return 6;
@@ -125,7 +125,7 @@ function joinNetSession(app: CApp): number {
     if (!session) {
         return 1;
     }
-    if (app.kickedGames.isKickedFrom(session) !== 0) {
+    if (app.kickedGames.isKickedFrom(session)) {
         return showKickedFromGameWindow(app);
     }
     if (session.getVersionCode() !== highUint16(G.versionAndUnlicensedFlag)) {
@@ -160,7 +160,7 @@ function joinNetSession(app: CApp): number {
     app.startNetScreen = 0;
     const joinScreen = new CJoinGameScreen().initJoinGameScreen();
     app.joinGameScreen = joinScreen;
-    if (joinScreen.prepareSurfaces() === 0) {
+    if (!joinScreen.prepareSurfaces()) {
         PostMessageA(G.mainWindow, WM_CLOSE, 0, 0);
         return 7;
     }
@@ -185,7 +185,7 @@ function showKickedFromGameWindow(app: CApp): number {
     const newWindow = new CInfoWindow();
     const str = G.stringTable.getString(TEXT_GROUP.APP, 9);   // "Error!"
     const infoWin = newWindow.initInfoWindow(str, 1);
-    if (infoWin.openWindow() === 0) {
+    if (!infoWin.openWindow()) {
         return discardFailedInfoWindow(infoWin);
     }
     infoWin.setBodyLine(0, G.stringTable.getString(TEXT_GROUP.APP, 0xa));   // "You have been kicked from this game!"
@@ -202,7 +202,7 @@ function showVersionMismatchWindow(app: CApp) {
     const newWindow = new CInfoWindow();
     const str = G.stringTable.getString(TEXT_GROUP.APP, 0xe);   // "Error!"
     const infoWin = newWindow.initInfoWindow(str, 1);
-    if (infoWin.openWindow() === 0) {
+    if (!infoWin.openWindow()) {
         return discardFailedInfoWindow(infoWin);
     }
     infoWin.setBodyLine(0, G.stringTable.getString(TEXT_GROUP.APP, 0xf));   // "Your game client and game starter's client are n..."
@@ -260,7 +260,7 @@ export function tryJoinByAddress(app: CApp): void {
             app.isJoinPending = 0;
             app.joinViaServer = 0;
             const infoWin = new CInfoWindow().initInfoWindow(G.stringTable.getString(TEXT_GROUP.APP, 0x15), 1);   // "Error!"
-            if (infoWin.openWindow() !== 0) {
+            if (infoWin.openWindow()) {
                 textBuf = format(G.stringTable.getString(TEXT_GROUP.APP, 0x16), app.hostAddress);   // "Target game in address %s do not answer!"
                 infoWin.setBodyLine(0, textBuf);
                 infoWin.setBodyLine(2, G.stringTable.getString(TEXT_GROUP.APP, 0x17));   // "Try another game!"
@@ -280,7 +280,7 @@ export function tryJoinByAddress(app: CApp): void {
     app.isJoinPending = 0;
     app.joinViaServer = 0;
     const infoWin = new CInfoWindow().initInfoWindow(G.stringTable.getString(TEXT_GROUP.APP, 0x18), 1);   // "Error!"
-    if (infoWin.openWindow() !== 0) {
+    if (infoWin.openWindow()) {
         infoWin.setBodyLine(0, G.stringTable.getString(TEXT_GROUP.APP, 0x19));   // "Can't get game address!"
         infoWin.setBodyLine(2, G.stringTable.getString(TEXT_GROUP.APP, 0x1a));   // "Game list server might be busy!"
         infoWin.setBodyLine(3, G.stringTable.getString(TEXT_GROUP.APP, 0x1b));   // "Try another game!"
@@ -333,7 +333,7 @@ export function startNetworkFromCommandLine(app: CApp, hostAddress: string | 0):
         }
         const newGameScreen = new CNewGameScreen().initNewGameScreen();
         app.newGameScreen = newGameScreen;
-        if (newGameScreen.loadMapListAndBitmaps() === 0) {
+        if (!newGameScreen.loadMapListAndBitmaps()) {
             const str = G.stringTable.getString(TEXT_GROUP.APP, 0x21);   // "New game display creation failed!"
             appendErrorLog(str, 1);
             return 0;
@@ -346,7 +346,7 @@ export function startNetworkFromCommandLine(app: CApp, hostAddress: string | 0):
     app.clearScreen(1, 0, 0);
     const joinScreen = new CJoinGameScreen().initJoinGameScreen();
     app.joinGameScreen = joinScreen;
-    if (joinScreen.prepareSurfaces() === 0) {
+    if (!joinScreen.prepareSurfaces()) {
         return 0;
     }
     app.hostAddress = cString(hostAddress);
@@ -371,7 +371,7 @@ export function startNetworkFromCommandLine(app: CApp, hostAddress: string | 0):
     const newWindow = new CInfoWindow();
     const str = G.stringTable.getString(TEXT_GROUP.APP, 0x22);   // "Error!"
     const infoWin = newWindow.initInfoWindow(str, 1);
-    if (infoWin.openWindow() !== 0) {
+    if (infoWin.openWindow()) {
         msgBuf = format(G.stringTable.getString(TEXT_GROUP.APP, 0x23), app.hostAddress);   // "Target game in address %s do not answer!"
         infoWin.setBodyLine(0, msgBuf);
         infoWin.setBodyLine(2, G.stringTable.getString(TEXT_GROUP.APP, 0x24));   // "Try another game!"
@@ -505,7 +505,7 @@ function createHostWorld(app: CApp): number {
     app.clearScreen(1, str, 1);
     const startPacket = new CPacket().initPacket();
     startPacket.writeStartGameMessage();
-    if ((app.gameComm as GameCommunication).sendPacket(startPacket) === 0) {   // hosting: there is one
+    if (!(app.gameComm as GameCommunication).sendPacket(startPacket)) {   // hosting: there is one
         startPacket.destroy(1);
         return 6;
     }
@@ -517,7 +517,7 @@ function createHostWorld(app: CApp): number {
     const control = new CMapSetupControl();
     const startingMoney = (app.newGameScreen as CNewGameScreen).getStartingMoney();
     const setupControl = control.initMapSetupControl((app.world as CWorld), startingMoney, alliedVictory);
-    if (setupControl.loadMapFile(mapPath) === 0) {
+    if (!setupControl.loadMapFile(mapPath)) {
         appendErrorLog("World creation failed!", 1);
         return 3;
     }

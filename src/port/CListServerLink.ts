@@ -97,7 +97,7 @@ export class CListServerLink {
       if (type === DATAGRAM_TYPE.SERVER_ACK) {
         let entry = this.pendingPackets.moveFirst();
         while (entry !== 0) {
-          if (entry.matchesPendingPacketSequence(packet) !== 0) {
+          if (entry.matchesPendingPacketSequence(packet)) {
             packet.destroy(1);
             this.pendingPackets.removeCurrent();
             entry.destroy(1);

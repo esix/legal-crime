@@ -99,7 +99,7 @@ export function drawBusiness(building: CBusinessBuilding, tileDrawer: CTileSet, 
     }
   }
   const blk = building.parentBlock as CCityBlock;
-  if (blk.isBrownoutOver() === 0) {
+  if (!blk.isBrownoutOver()) {
     const brownoutSprite = isLegal ? LEGAL_BROWNOUT_SPRITE : pickIllegalBuildingSprite(building, BROWNOUT_SPRITES);
     tileDrawer.drawSprite(brownoutSprite, x, (y + BUILDING_Y_OFFSET) | 0, -1);
     return;

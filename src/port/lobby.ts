@@ -54,7 +54,7 @@ export function addPendingPacket(pendingList: CList<CPendingLobbyMessage>, packe
 export function removeAckedPacket(pendingList: CList<CPendingLobbyMessage>, ackPacket: CDatagram): void {
     let item: CPendingLobbyMessage | 0 = pendingList.moveFirst();
     while (item !== 0) {
-        if (item.matchesAckPacket(ackPacket) !== 0) {
+        if (item.matchesAckPacket(ackPacket)) {
             ackPacket.destroy(1);
             pendingList.removeCurrent();
             item.destroy(1);
@@ -224,7 +224,7 @@ export function addOrUpdatePlayer(playerList: CList<CLobbyPlayer>, packet: CData
     let msg: CDatagram | 0 = packet;
     let item: CLobbyPlayer | 0 = playerList.moveFirst();
     while (item !== 0) {
-        if (item.updateFromPacket(msg as CDatagram) !== 0) {
+        if (item.updateFromPacket(msg as CDatagram)) {
             msg = 0;
             item = 0;
         } else {

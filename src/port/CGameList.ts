@@ -189,7 +189,7 @@ export class CGameList {
       if (msgType === DATAGRAM_TYPE.LIST_RECORD) {
         record = this.gameRecords.moveFirst();
         while (record !== 0) {
-          if (record.refreshSessionFromPacket(pkt as CDatagram) !== 0) {   // pkt becomes 0 only as the loop ends
+          if (record.refreshSessionFromPacket(pkt as CDatagram)) {   // pkt becomes 0 only as the loop ends
             pkt = 0;
             record = 0;
           } else {
@@ -222,7 +222,7 @@ export class CGameList {
       } else if (msgType === DATAGRAM_TYPE.LIST_REMOVE) {
         record = this.gameRecords.moveFirst();
         while (record !== 0) {
-          if (record.matchesSessionPacket(pkt) !== 0) {
+          if (record.matchesSessionPacket(pkt)) {
             this.removeCurrentItem();
             record = 0;
           } else {

@@ -31,7 +31,7 @@ const TERRORIST_CRASH_DAMAGE = 1000;
 /** The command buttons of a car: GO_TO and UNLOAD for the local player's car (drawInfoPanel and drawGroupPanel). */
 function setCarButtons(car: CCadillac) {
     if (car.isOwnedByLocalPlayer()) {
-      if (car.hasCommandButton(UNIT_COMMAND.GO_TO) !== 0) {
+      if (car.hasCommandButton(UNIT_COMMAND.GO_TO)) {
         setUnitButton(car, UNIT_COMMAND.GO_TO, 0, G.commandLabelGoTo);
       } else {
         clearGameHudButton(0);
@@ -79,7 +79,7 @@ export class CCadillac extends CCharacter {
      * Returns 1 if the passenger was taken in.
      */
     boardPassenger(passenger: CCharacter): 0 | 1 {
-      if (this.canBoard(passenger) === 0) {
+      if (!this.canBoard(passenger)) {
         return 0;
       }
       for (let slot = 0; slot < CADILLAC_SEATS; slot++) {
@@ -113,7 +113,7 @@ export class CCadillac extends CCharacter {
     // Command request; commandId is a 16-bit value. UNIT_COMMAND.UNLOAD queues a CObjectActionCommand.
     issueHudCommand(commandId: number) {
       const cmd = int16(commandId);
-      if (this.canExecuteCommand(cmd) === 0) {
+      if (!this.canExecuteCommand(cmd)) {
         return;
       }
       // (A jump table for commands 0..9 in the original, where only UNLOAD has a case of its own.)
@@ -127,7 +127,7 @@ export class CCadillac extends CCharacter {
     // Command at a cell (cellPos packed x | y << 16).
     issueHudCommandAtCell(commandId: number, cellPos: PackedPos) {
       const target = this.world.getStaticObjectAt(cellPos);
-      if (this.canExecuteCommand(commandId) === 0) {
+      if (!this.canExecuteCommand(commandId)) {
         return;
       }
       if (int16(commandId) !== UNIT_COMMAND.GO_TO) {
@@ -156,7 +156,7 @@ export class CCadillac extends CCharacter {
       if (!this.isOwnedByLocalPlayer()) {
         return 0;
       }
-      if (this.isAlive() === 0) {
+      if (!this.isAlive()) {
         return 0;
       }
       if (int16(commandId) !== UNIT_COMMAND.GO_TO) {
@@ -176,7 +176,7 @@ export class CCadillac extends CCharacter {
       if (!this.isOwnedByLocalPlayer()) {
         return 0;
       }
-      if (this.isAlive() === 0) {
+      if (!this.isAlive()) {
         return 0;
       }
       if (int16(commandId) !== UNIT_COMMAND.GO_TO) {
@@ -247,7 +247,7 @@ export class CCadillac extends CCharacter {
       for (let slot = 0; slot < CADILLAC_SEATS; slot++) {
         const passenger = this.passengers[slot];
         if (!passenger) continue;
-        if (passenger.isAlive() === 0) continue;
+        if (!passenger.isAlive()) continue;
         // (The original re-reads the seat and the host for every step.)
         const host = this.getHostObject();
         (this.passengers[slot] as CCharacter).setHostObject(host);
@@ -293,8 +293,8 @@ export class CCadillac extends CCharacter {
       for (let slot = 0; slot < CADILLAC_SEATS; slot++) {
         const passenger = this.passengers[slot];
         if (!passenger) continue;
-        if (passenger.isAlive() === 0) continue;
-        if ((this.passengers[slot] as CCharacter).isInCombat() !== 0) {
+        if (!passenger.isAlive()) continue;
+        if ((this.passengers[slot] as CCharacter).isInCombat()) {
           return 1;
         }
       }

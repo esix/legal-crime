@@ -195,7 +195,7 @@ function countBusinesses(world: CWorld, player: CPlayer | 0) {
   const buildings = world.getCategoryList(WORLD_LIST.BUILDINGS);
   for (let building = buildings.seek(LIST_OP.FIRST, 0); building !== 0; building = buildings.seek(LIST_OP.NEXT, 0)) {
     if (building.getOwner() === player && building.getKind() === KIND.BUSINESS) {
-      if ((building as CBusinessBuilding).isIllegal() !== 0) {
+      if ((building as CBusinessBuilding).isIllegal()) {
         illegalCount = (illegalCount + 1) | 0;
       } else {
         legalCount = (legalCount + 1) | 0;

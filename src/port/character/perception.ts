@@ -508,7 +508,7 @@ function findNeighbourRoad(character: CCharacter, startDir: number, requireFree:
     const cellY = posY(character.mobileCellPos);
     const newY = int16(cellY + DIRECTION_DY[dir]);
     const newPos = packPos(newX, newY);
-    if (character.world.isCellInMapBounds(newPos) !== 0) {
+    if (character.world.isCellInMapBounds(newPos)) {
       const neighbor = character.world.getStaticObjectAt(newPos);
       if (neighbor.getStructureKind() === STRUCTURE_KIND.ROAD) {
         if (!requireFree || isCellFreeOfIdleUnits(character, neighbor) !== 0) {
@@ -532,7 +532,7 @@ function isCellFreeOfIdleUnits(character: CCharacter, cellObject: CStaticObject)
   do {
     if (unit !== character) {
       if (unit.getCurrentCommand() === 0) {
-        if (unit.isAlive() !== 0) {
+        if (unit.isAlive()) {
           isFree = 0;
         }
       }

@@ -56,7 +56,7 @@ export class CGameServerEntry extends CRefItem {
         this.isValid = 1;
         packet.destroy(1);
         const host = hostPort.hostName;
-        if (resolveHostInto(this.address, host) === 0) {
+        if (!resolveHostInto(this.address, host)) {
             this.isValid = 0;
             return this;
         }
@@ -131,7 +131,7 @@ export class CGameServerEntry extends CRefItem {
      * host into addr (with htons(port)) and compares the address and the port with this entry's address.
      */
     private resolvesToOwnAddress(addr: SockAddrIn, host: string, port: number): 0 | 1 {
-        if (resolveHostInto(addr, host) === 0) {
+        if (!resolveHostInto(addr, host)) {
             return 0;
         }
         // htons
@@ -159,7 +159,7 @@ export class CGameServerEntry extends CRefItem {
       // "" here.
       const addr = new SockAddrIn();
       const hostPort = packet.readServerEntryHost() ?? { port: 0, hostName: "" };
-      if (this.resolvesToOwnAddress(addr, hostPort.hostName, hostPort.port) === 0) {
+      if (!this.resolvesToOwnAddress(addr, hostPort.hostName, hostPort.port)) {
         return 0;
       }
       // the fields are CGameServerEntry's

@@ -43,7 +43,7 @@ export function runTimedFavourEffects(player: CPlayer) {
     if (player.hasFavoursFor(TIMED_EFFECT_ACTIONS[slotIdx]) !== 0) {
       let fire;
       const lastTime = player.timedEffectTimes[slotIdx];
-      if (isGameTimeEqual(lastTime.value, NEVER_FIRED) !== 0) {
+      if (isGameTimeEqual(lastTime.value, NEVER_FIRED)) {
         fire = true;
       } else {
         const now = player.world.getGameTimeValue();
@@ -207,7 +207,7 @@ function reportRivalGangSizes(player: CPlayer) {
       let gangSize = 0;
       const units = player.world.getCategoryList(WORLD_LIST.CHARACTERS);
       for (let item = units.seek(LIST_OP.FIRST, 0); item !== 0; item = units.seek(LIST_OP.NEXT, 0)) {
-        if (item.isAlive() !== 0 && item.getUnitType() !== UNIT_TYPE.COLLECTOR &&
+        if (item.isAlive() && item.getUnitType() !== UNIT_TYPE.COLLECTOR &&
             item.getOwner() === rival) {
           gangSize = int16(gangSize + 1);
         }
@@ -276,7 +276,7 @@ function revealRivalGangster(player: CPlayer) {
     return;
   }
   for (;;) {
-    if (item.getKind() === KIND.CHARACTER && item.getUnitType() !== UNIT_TYPE.COLLECTOR && item.isAlive() !== 0 &&
+    if (item.getKind() === KIND.CHARACTER && item.getUnitType() !== UNIT_TYPE.COLLECTOR && item.isAlive() &&
         item.getOwner() === rival) {
       const o = item.getOwner() as CPlayer;     // the rival, never 0 here
       if (o.isAlive() !== 0 && item.getLocalRelation() !== RELATION.ENEMY) {

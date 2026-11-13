@@ -164,7 +164,7 @@ export class CAIPlayer extends CPlayer {
      * CENTER: posts a CExtortCommand and returns 1. Extorting unowned businesses is how an AI gets its legal buildings.
      */
     tryTargetBusinessAt(pos: PackedPos, unit: CCharacter): 0 | 1 {
-      if (this.world.isCellInMapBounds(pos) === 0) {
+      if (!this.world.isCellInMapBounds(pos)) {
         return 0;
       }
       const building = this.world.getStaticObjectAt(pos);
@@ -216,11 +216,11 @@ export class CAIPlayer extends CPlayer {
           const yBottom = int16(ringMax + unitY);
           do {
             lastResult = this.tryTargetBusinessAt(packPos(coord, yTop), unit);
-            if (lastResult !== 0) {
+            if (lastResult) {
               return;
             }
             lastResult = this.tryTargetBusinessAt(packPos(coord, yBottom), unit);
-            if (lastResult !== 0) {
+            if (lastResult) {
               return;
             }
             coord = int16(coord + 1);
@@ -234,11 +234,11 @@ export class CAIPlayer extends CPlayer {
           const xRight = int16(ringMax + unitX);
           do {
             lastResult = this.tryTargetBusinessAt(packPos(xLeft, coord), unit);
-            if (lastResult !== 0) {
+            if (lastResult) {
               return;
             }
             lastResult = this.tryTargetBusinessAt(packPos(xRight, coord), unit);
-            if (lastResult !== 0) {
+            if (lastResult) {
               return;
             }
             coord = int16(coord + 1);
@@ -384,9 +384,9 @@ export class CAIPlayer extends CPlayer {
     orderIdleUnits() {
       const objList = this.world.getCategoryList(WORLD_LIST.CHARACTERS);
       for (let unit = objList.seek(LIST_OP.FIRST, 0); unit !== 0; unit = objList.seek(LIST_OP.NEXT, 0)) {
-        if (unit.isAlive() !== 0 && unit.getUnitType() !== UNIT_TYPE.COLLECTOR &&
+        if (unit.isAlive() && unit.getUnitType() !== UNIT_TYPE.COLLECTOR &&
             unit.getUnitType() !== this.aiParams[AI_PARAM.UNORDERED_UNIT_TYPE] && unit.getOwner() === this &&
-            unit.getCurrentCommand() === 0 && unit.isInCombat() === 0) {
+            unit.getCurrentCommand() === 0 && !unit.isInCombat()) {
           this.assignUnitOrder(unit);
         }
       }
@@ -430,7 +430,7 @@ export class CAIPlayer extends CPlayer {
         if (match) {
           if (bizEntry.tier === BUSINESS_TYPES[curType].tier &&
               bizEntry.illegalKind === this.businessPreference &&
-              this.canOpenBusiness(bizType) !== 0) {
+              this.canOpenBusiness(bizType)) {
             const budget = (this.getCash() + BUSINESS_BUDGET_SLACK) | 0;
             const cost = bizEntry.price;
             if (ugt(budget, cost) && cost > bestCost) {
@@ -518,7 +518,7 @@ export class CAIPlayer extends CPlayer {
       const objList = this.world.getCategoryList(WORLD_LIST.CHARACTERS);
       let unit = objList.seek(LIST_OP.FIRST, 0);
       while (unit !== 0) {
-        if (unit.isAlive() !== 0 && unit.getOwner() === player) {
+        if (unit.isAlive() && unit.getOwner() === player) {
           const unitType = unit.getUnitType();
           strength = (strength + UNIT_STRENGTH[unitType]) | 0;
           const salary = unit.getSalary();
@@ -548,7 +548,7 @@ export class CAIPlayer extends CPlayer {
       }
       let foreignUnit: CCharacter | 0 = 0;
       while (unit !== 0) {
-        if (unit.isAlive() !== 0 && unit.getOwner() !== this && unit.getUnitType() !== UNIT_TYPE.COLLECTOR) {
+        if (unit.isAlive() && unit.getOwner() !== this && unit.getUnitType() !== UNIT_TYPE.COLLECTOR) {
           const distance = base.getDistanceTo(unit);
           if (distance < FOREIGN_UNIT_DISTANCE) {
             foreignUnit = unit;

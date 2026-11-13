@@ -130,7 +130,7 @@ export class CGameSetupPlayerList {
             return;
           }
           if ((msg as CPacket).getControlMessageType() !== CONTROL_MSG.NOTICE) {
-            if (item.updateFromPacket(msg as CPacket) !== 0) {
+            if (item.updateFromPacket(msg as CPacket)) {
               msg = 0;
               item = 0;
               continue;

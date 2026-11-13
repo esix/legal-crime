@@ -48,7 +48,7 @@ export class CAddPlayerControl extends CControl {
       const player = this.createPlayerObject(isLocal);
       const newPlayer = player as CPlayer;   // 0 only in the original-bug case above
       const isDemo = isNetPlayerDemo(this.createdPlayerId);
-      if (isDemo !== 0) {
+      if (isDemo) {
         this.world.scheduleDemoTimeout(newPlayer);
       }
       if (this.createdPlayerKind === PLAYER_KIND.LOCAL_HUMAN) {

@@ -104,7 +104,7 @@ export class CGameInput_Packet extends CGameInput {
      * validation. (The original stores the command through a pointer and returns this.)
      */
     readCommand(): CFactoryObject | 0 {
-        if (this.beginRead() === 0) {
+        if (!this.beginRead()) {
             return 0;
         }
         // The original does not test the factory result for NULL.
@@ -112,7 +112,7 @@ export class CGameInput_Packet extends CGameInput {
         command.setWorld(this.getWorld());
         command.readFromStream(this);
         this.endRead();
-        if (command.validateCommand() === 0) {
+        if (!command.validateCommand()) {
             crtOperatorDelete(command);
             return 0;
         }

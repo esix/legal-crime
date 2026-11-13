@@ -238,7 +238,7 @@ export class CMapSetupControl extends CControl {
         if (x + int16(getBlockTypeWidth(blockType)) > this.mapWidth || y + int16(getBlockTypeHeight(blockType)) > this.mapHeight) {
           return 0;
         }
-        if (stampBlockTypeGrid(blockType, cells, this.mapWidth, this.mapHeight, x, y) === 0) {
+        if (!stampBlockTypeGrid(blockType, cells, this.mapWidth, this.mapHeight, x, y)) {
           return 0;
         }
         const record = this.blockRecords[this.blockRecordCount];

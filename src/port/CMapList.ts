@@ -73,7 +73,7 @@ export class CMapList {
           return 0;
         }
         const item = new CMapListEntry().initMapListEntry(mapName);
-        if (item.loadMapInfo() === 0) {
+        if (!item.loadMapInfo()) {
           item.destroy(1);
           continue;
         }

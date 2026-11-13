@@ -69,7 +69,7 @@ export class CTickerTextList {
     addItemIfAbsent(item: CDatagram) {
       let messageItem = this.messages.moveFirst();
       while (messageItem !== 0) {
-        if (messageItem.matchesRecord(item) !== 0) {
+        if (messageItem.matchesRecord(item)) {
           return;
         }
         messageItem = this.messages.moveNext();

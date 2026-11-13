@@ -130,7 +130,7 @@ function addBusinessIncome(player: CPlayer, net: number) {
       const business = building as CBusinessBuilding;
       if (business.getCollectorStatus() !== 0) {
         const block = business.getParentBlock() as CCityBlock;
-        if (block.isBrownoutOver() !== 0) {
+        if (block.isBrownoutOver()) {
           if (business.getCurrentCommand() === 0) {
             net = (net + business.computeIncome()) | 0;
             player.grossIncome = (player.grossIncome + business.computeIncome()) | 0;
@@ -193,10 +193,10 @@ function applyIncomeFactors(player: CPlayer) {
   player.kindIncomeMultiplier[ILLEGAL_KIND.LEGAL] = 1;
   player.kindIncomeMultiplier[ILLEGAL_KIND.TROUBLESHOOTING] = 1;
   for (let kind = 1; kind < MARKET_KIND_COUNT; kind++) {
-    if (player.isRumourActive() !== 0) {
+    if (player.isRumourActive()) {
       player.kindIncomeMultiplier[kind] = toFloat32(mul(fromDouble(RUMOUR_INCOME_FACTOR), fromDouble(player.kindIncomeMultiplier[kind])));
     }
-    if (player.isInvestigationActive() !== 0) {
+    if (player.isInvestigationActive()) {
       player.kindIncomeMultiplier[kind] = toFloat32(mul(fromDouble(INVESTIGATION_INCOME_FACTOR), fromDouble(player.kindIncomeMultiplier[kind])));
     }
     const level = int16(player.world.getLegalizationLevel(kind));

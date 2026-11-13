@@ -31,7 +31,7 @@ export class CReachLocationCondition extends CVictoryCondition {
       }
       do {
         if (unit.getOwner() === this.player) {
-          if (unit.isAlive() !== 0) {
+          if (unit.isAlive()) {
             const distance = unit.getDistanceTo(target);
             if (this.maxDistance >= distance) {
               const foundType = unit.getUnitType() | 0;

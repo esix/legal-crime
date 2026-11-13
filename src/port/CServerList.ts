@@ -89,7 +89,7 @@ export class CServerList {
       if (msgType !== DATAGRAM_TYPE.LIST_RECORD) {
         record = this.records.moveFirst();
         while (record !== 0) {
-          if (record.isPacketFromHostAddress(pkt as CDatagram) !== 0) {
+          if (record.isPacketFromHostAddress(pkt as CDatagram)) {
             this.records.removeCurrent();
             pkt = 0;
             record.destroy(1);

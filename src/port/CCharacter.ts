@@ -292,7 +292,7 @@ export class CCharacter extends CMobileObject {
         return;
       }
       const canPay = this.owner.canAfford((this.salary / 7) | 0);
-      if (canPay === 0) {
+      if (!canPay) {
         if (this.unitType !== UNIT_TYPE.COLLECTOR) {
           const localPlayer = this.world.getLocalPlayer();
           if (localPlayer === this.owner) {
@@ -316,7 +316,7 @@ export class CCharacter extends CMobileObject {
       const dayLen = getMinutesPerDay();
       const healReady = addGameTime(this.lastHitTime.value, dayLen);
       const canHeal = isUnsignedLess(healReady >>> 0, healNow);
-      if (canHeal === 0) {
+      if (!canHeal) {
         return;
       }
       const maxHpInt = this.getMaxHitPoints() | 0;
@@ -399,7 +399,7 @@ export class CCharacter extends CMobileObject {
         // fired within the last RECENT_SHOT_HOURS
         const now = this.world.getGameTimeValue();
         const windowEnd = recentShotWindowEnd(this) >>> 0;
-        if (isUnsignedGreater(windowEnd, now) === 0) {
+        if (!isUnsignedGreater(windowEnd, now)) {
           return 0;
         }
         return 1;
@@ -427,7 +427,7 @@ export class CCharacter extends CMobileObject {
       }
       do {
         if (unit !== this) {
-          if (unit.isInCombat() !== 0) {
+          if (unit.isInCombat()) {
             return 1;
           }
         }

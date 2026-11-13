@@ -35,7 +35,7 @@ export function closeSubWindow(screen: CGameScreen, field: SubWindowField) {
 /** Puts a new window in the field and loads it; one that fails to load is closed again. */
 export function openSubWindow<F extends SubWindowField>(screen: CGameScreen, field: F, win: CGameScreen[F] & SubWindow) {
   screen[field] = win;
-  if (win.openWindow() === 0) {
+  if (!win.openWindow()) {
     closeSubWindow(screen, field);
   }
 }

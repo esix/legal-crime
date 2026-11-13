@@ -67,7 +67,7 @@ export class CGameOutput_Text extends CGameOutput {
         // zero-extended length byte + 1
         const payloadLen = (buf[0] & 0xff) + 1;
         packet.setPayloadBytes(buf, payloadLen);
-        if (gameComm.sendPacket(packet) === 0) {
+        if (!gameComm.sendPacket(packet)) {
             packet.destroy(1);
         }
     }

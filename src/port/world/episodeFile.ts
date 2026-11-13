@@ -156,7 +156,7 @@ function parseEpisodeHeader(world: CWorld, reader: EpisodeReader): boolean {
         return false;
     }
     const mapControl = new CMapSetupControl().initMapSetupControl(world, funds, 0);
-    if (mapControl.loadMapFile(format("Maps\\%s", mapName)) === 0) {
+    if (!mapControl.loadMapFile(format("Maps\\%s", mapName))) {
         failParse(reader, "World creation failed! Episode map!", 73);
         return false;
     }
