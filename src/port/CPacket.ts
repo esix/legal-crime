@@ -738,7 +738,7 @@ export class CPacket extends CRefItem {
      * Compares the low 16 bits of the first number (the factory id). These controls set up the game (the map, the
      * players, the start) or do nothing; the comm queues them at once instead of with the turn they arrive in.
      */
-    isSetupControl() {
+    isSetupControl(): 0 | 1 {
       // Original bug: the type is an uninitialised local (garbage if sscanf does not assign it); 0 here.
       const type = (scanText(this.payload.subarray(1), "%d").values[0] ?? 0) & 0xffff;
       let result: 0 | 1;

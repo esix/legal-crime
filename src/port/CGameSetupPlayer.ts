@@ -100,7 +100,7 @@ export class CGameSetupPlayer extends CRefItem {
 
     // Original: sub_444d50 at 0x444d50
     /** Returns the presence flag at +0x58 (set when refreshed by a packet). */
-    isPresent() {
+    isPresent(): 0 | 1 {
       return this.presentFlag;
     }
 

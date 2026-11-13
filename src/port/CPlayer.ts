@@ -316,7 +316,7 @@ export class CPlayer extends CGameObject {
 
     // Original: sub_4310a0 at 0x4310a0
     /** True if bribe total and favour points for the action's body meet FAVOUR_ACTIONS[actionId]. */
-    hasFavoursFor(actionId: number) {
+    hasFavoursFor(actionId: number): 0 | 1 {
       const minTotal = FAVOUR_ACTIONS[actionId].minTotal;
       const body = FAVOUR_ACTIONS[actionId].body;     // the bribed body, 1..4
       // Original bug: no range check. Rows 0..0x35 of FAVOUR_ACTIONS all hold body 1..4, inside the 5-element arrays;
@@ -795,7 +795,7 @@ export class CPlayer extends CGameObject {
     }
 
     // Original: sub_432b60 at 0x432b60
-    isAlive() {
+    isAlive(): 0 | 1 {
       return this.alive;
     }
 

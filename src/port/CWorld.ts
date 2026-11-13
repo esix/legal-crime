@@ -236,7 +236,7 @@ export class CWorld {
 
     // Original: sub_414da0 at 0x414da0
     /** Returns whether this is a network game, where issued commands go to the output channel */
-    isInNetworkGame() {
+    isInNetworkGame(): 0 | 1 {
         return this.isNetworkGame;
     }
 
@@ -665,7 +665,7 @@ export class CWorld {
 
     // Original: sub_43b340 at 0x43b340
     /** Returns 1 while a game is running: set when the welcome message is shown, cleared when the game ends. */
-    isGameRunning() {
+    isGameRunning(): 0 | 1 {
         return this.gameRunning;
     }
 

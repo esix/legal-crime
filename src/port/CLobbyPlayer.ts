@@ -63,7 +63,7 @@ export class CLobbyPlayer extends CRefItem {
 
     // Original: sub_45fd10 at 0x45fd10
     /** Returns the presence flag used by the mark-and-sweep list refresh. */
-    isMarkedPresent() {
+    isMarkedPresent(): 0 | 1 {
         return this.presentMark;
     }
 

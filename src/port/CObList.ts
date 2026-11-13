@@ -75,7 +75,7 @@ export class CObList<T extends CGameObject | CVictoryCondition> {
      *
      * A free function in the original, called on one of the world's category lists. owner may be 0.
      */
-    containsNamedObjectOfOwner(this: CObList<CMapObject>, name: string | 0, owner: CPlayer | 0) {
+    containsNamedObjectOfOwner(this: CObList<CMapObject>, name: string | 0, owner: CPlayer | 0): 0 | 1 {
         let found: 0 | 1 = 0;
         let entry = this.seek(LIST_OP.FIRST, 0);
         while (entry) {
@@ -105,7 +105,7 @@ export class CObList<T extends CGameObject | CVictoryCondition> {
      *
      * A free function in the original, called on one of the world's category lists.
      */
-    containsTypeName(this: CObList<CGameObject>, typeName: string | 0) {
+    containsTypeName(this: CObList<CGameObject>, typeName: string | 0): 0 | 1 {
         let found: 0 | 1 = 0;
         let entry = this.seek(LIST_OP.FIRST, 0);
         while (entry) {

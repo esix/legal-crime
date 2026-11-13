@@ -58,7 +58,7 @@ export function formatTurnMessage(buffer: Uint8Array | Int8Array, turn: number):
  *
  * Unsigned on purpose: sequence numbers are int32 counters that run to 0xfffffffe (negative past 0x7fffffff).
  */
-export function isSequenceAtOrBefore(sequence: number, reference: number): number {
+export function isSequenceAtOrBefore(sequence: number, reference: number): 0 | 1 {
   let result: 0 | 1 = 1;
   if (!ule(sequence, reference)) {
     result = 0;

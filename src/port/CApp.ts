@@ -796,7 +796,7 @@ export class CApp {
 
     // Original: sub_43dd70 at 0x43dd70
     /** Returns the game-won flag. */
-    isGameWon() {
+    isGameWon(): 0 | 1 {
         return this.hasWon;
     }
 
@@ -834,7 +834,7 @@ export class CApp {
      * next, even version: joinNetSession); the hosting branches behind this test (hostNetSession, CNewGameScreen's
      * buildGameAnnounceWithHost) cannot run.
      */
-    shouldUseServerComm() {
+    shouldUseServerComm(): 0 | 1 {
         if (uint16(G.versionAndUnlicensedFlag) !== 0) {
             return 0;
         }
@@ -850,7 +850,7 @@ export class CApp {
 
     // Original: sub_41ef30 at 0x41ef30
     /** Returns 1 once the list server has answered (the link's connected flag, set by a 0x79 reply), else 0. */
-    isListServerConnected() {
+    isListServerConnected(): 0 | 1 {
         return this.listServerLink.isConnected();
     }
 
@@ -868,7 +868,7 @@ export class CApp {
 
     // Original: sub_43e540 at 0x43e540
     /** Returns the flag that is set while the in-game screen is running. */
-    isGameScreenActive() {
+    isGameScreenActive(): 0 | 1 {
         return this.isInGame;
     }
 

@@ -52,7 +52,7 @@ export class CListServerLink {
 
     // Original: sub_41ee70 at 0x41ee70
     /** Returns the connected flag. */
-    isConnected() {
+    isConnected(): 0 | 1 {
       return this.connected;
     }
 
