@@ -9,29 +9,6 @@ import type { CPlayer, CWorld } from "./classes.ts";
 
 // vtable 0x485af0
 export class CSetAllianceCommand extends CCommand {
-    // Original: sub_430560 at 0x430560
-    /** The original sets only the low byte of the return value. */
-    getFactoryId() {
-      return FACTORY_ID.SET_ALLIANCE;
-    }
-
-    // Original: sub_432ae0 at 0x432ae0
-    /**
-     * Execute.
-     *
-     * eventCode is never read. Original quirk: it never calls finishCommand, so the command never reaches the delete
-     * queue.
-     */
-    onTimerEvent(eventCode: number) {
-      const player = this.getIssuingPlayer();
-      const target = this.world.getObjectById(this.targetId(0)) as CPlayer | 0;
-      if (!player || !target || !player.isAlive() || !target.isAlive()) {
-        return 1;
-      }
-      player.setRelation(target, this.param(0));
-      return 1;
-    }
-
     // Original: sub_430410 at 0x430410
     /**
      * Default constructor (CSetAllianceCommand).
@@ -54,6 +31,29 @@ export class CSetAllianceCommand extends CCommand {
       this.setTargetId(0, id);
       this.setParam(0, relation);
       return this;
+    }
+
+    // Original: sub_430560 at 0x430560
+    /** The original sets only the low byte of the return value. */
+    getFactoryId() {
+      return FACTORY_ID.SET_ALLIANCE;
+    }
+
+    // Original: sub_432ae0 at 0x432ae0
+    /**
+     * Execute.
+     *
+     * eventCode is never read. Original quirk: it never calls finishCommand, so the command never reaches the delete
+     * queue.
+     */
+    onTimerEvent(eventCode: number) {
+      const player = this.getIssuingPlayer();
+      const target = this.world.getObjectById(this.targetId(0)) as CPlayer | 0;
+      if (!player || !target || !player.isAlive() || !target.isAlive()) {
+        return 1;
+      }
+      player.setRelation(target, this.param(0));
+      return 1;
     }
 }
 

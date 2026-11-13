@@ -10,6 +10,30 @@ import type { CGameObject, CMapObject, CWorld } from "./classes.ts";
 
 // vtable 0x483af4
 export class CObjectActionCommand extends CCommand {
+    // Original: sub_428752 at 0x428752
+    /** Constructor (CObjectActionCommand). */
+    initObjectActionCommand(world: CWorld, target: CGameObject, actionCode: number): this {
+      this.initCommand(world);
+      setClass(this, CObjectActionCommand);
+      this.allocArgLists(0, 1, 1);              // no actors, one target id, one param
+      const id = target.getObjectId();      // 16-bit id
+      this.setTargetId(0, id);
+      this.setParam(0, int16(actionCode));
+      return this;
+    }
+
+    // Original: sub_430340 at 0x430340
+    /**
+     * Default constructor (CObjectActionCommand).
+     *
+     * Used by the command factory.
+     */
+    initObjectActionCommandDefault(): this {
+      this.initCommand(0);
+      setClass(this, CObjectActionCommand);
+      return this;
+    }
+
     // Original: sub_428793 at 0x428793
     /**
      * Execute.
@@ -35,30 +59,6 @@ export class CObjectActionCommand extends CCommand {
     // Original: sub_429950 at 0x429950
     getFactoryId() {
       return FACTORY_ID.OBJECT_ACTION;
-    }
-
-    // Original: sub_428752 at 0x428752
-    /** Constructor (CObjectActionCommand). */
-    initObjectActionCommand(world: CWorld, target: CGameObject, actionCode: number): this {
-      this.initCommand(world);
-      setClass(this, CObjectActionCommand);
-      this.allocArgLists(0, 1, 1);              // no actors, one target id, one param
-      const id = target.getObjectId();      // 16-bit id
-      this.setTargetId(0, id);
-      this.setParam(0, int16(actionCode));
-      return this;
-    }
-
-    // Original: sub_430340 at 0x430340
-    /**
-     * Default constructor (CObjectActionCommand).
-     *
-     * Used by the command factory.
-     */
-    initObjectActionCommandDefault(): this {
-      this.initCommand(0);
-      setClass(this, CObjectActionCommand);
-      return this;
     }
 }
 

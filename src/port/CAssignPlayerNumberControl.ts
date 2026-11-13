@@ -15,6 +15,32 @@ export class CAssignPlayerNumberControl extends CControl {
     sessionId = 0;      // +0x10
     playerNumber = 0;   // +0x14 int16
 
+    // Original: sub_4049b0 at 0x4049b0
+    /**
+     * Default constructor (CAssignPlayerNumberControl).
+     *
+     * Used by the control factory.
+     */
+    initAssignPlayerNumberControlDefault(): this {
+      this.initFactoryObject();
+      setClass(this, CControl);                // the CControl constructor, inlined
+      setClass(this, CAssignPlayerNumberControl);
+      this.sessionId = 0;
+      this.playerNumber = 0;
+      return this;
+    }
+
+    // Original: sub_4049e0 at 0x4049e0
+    /** Constructor (CAssignPlayerNumberControl). */
+    initAssignPlayerNumberControl(newSessionId: number, newPlayerNumber: number): this {
+      this.initFactoryObject();
+      setClass(this, CControl);                // the CControl constructor, inlined
+      setClass(this, CAssignPlayerNumberControl);
+      this.sessionId = newSessionId | 0;
+      this.playerNumber = int16(newPlayerNumber);
+      return this;
+    }
+
     // Original: sub_404927 at 0x404927
     getFactoryId(): number {
       return FACTORY_ID.ASSIGN_PLAYER_NUMBER;
@@ -43,32 +69,6 @@ export class CAssignPlayerNumberControl extends CControl {
     readFromStream(stream: CGameInput) {
       this.sessionId = stream.readInt32();
       this.playerNumber = stream.readInt16();
-    }
-
-    // Original: sub_4049b0 at 0x4049b0
-    /**
-     * Default constructor (CAssignPlayerNumberControl).
-     *
-     * Used by the control factory.
-     */
-    initAssignPlayerNumberControlDefault(): this {
-      this.initFactoryObject();
-      setClass(this, CControl);                // the CControl constructor, inlined
-      setClass(this, CAssignPlayerNumberControl);
-      this.sessionId = 0;
-      this.playerNumber = 0;
-      return this;
-    }
-
-    // Original: sub_4049e0 at 0x4049e0
-    /** Constructor (CAssignPlayerNumberControl). */
-    initAssignPlayerNumberControl(newSessionId: number, newPlayerNumber: number): this {
-      this.initFactoryObject();
-      setClass(this, CControl);                // the CControl constructor, inlined
-      setClass(this, CAssignPlayerNumberControl);
-      this.sessionId = newSessionId | 0;
-      this.playerNumber = int16(newPlayerNumber);
-      return this;
     }
 }
 

@@ -34,6 +34,32 @@ export const ORDER_ACTION = {
 export class CUnitOrderCommand extends CMovementCommand {
     declare actor: CCharacter | 0;   // unit orders are given to characters
     actionMode = 0;   // +0x5c ORDER_ACTION, copied from params[0] at the start
+    // Original: sub_4284b0 at 0x4284b0
+    /** Constructor (CUnitOrderCommand). */
+    initUnitOrderCommand(world: CWorld, target: CMapObject, actor: CCharacter, mode: number): this {
+      this.initMovementCommand(world);
+      setClass(this, CUnitOrderCommand);
+      this.allocArgLists(1, 1, 1);               // 1 actor, 1 target, 1 param
+      const actorId = actor.getObjectId();
+      this.setActorId(0, actorId);
+      const targetId = target.getObjectId();
+      this.setTargetId(0, targetId);
+      this.setParam(0, mode);
+      return this;
+    }
+
+    // Original: sub_429ae0 at 0x429ae0
+    /**
+     * Default constructor (CUnitOrderCommand).
+     *
+     * Used by the command factory.
+     */
+    initUnitOrderCommandDefault(): this {
+      this.initMovementCommandDefault();
+      setClass(this, CUnitOrderCommand);
+      return this;
+    }
+
     // Original: sub_428500 at 0x428500
     /**
      * Execute.
@@ -145,32 +171,6 @@ export class CUnitOrderCommand extends CMovementCommand {
      */
     getTimestamp(): number {
         return this.moveStartTime.value >>> 0;
-    }
-
-    // Original: sub_4284b0 at 0x4284b0
-    /** Constructor (CUnitOrderCommand). */
-    initUnitOrderCommand(world: CWorld, target: CMapObject, actor: CCharacter, mode: number): this {
-      this.initMovementCommand(world);
-      setClass(this, CUnitOrderCommand);
-      this.allocArgLists(1, 1, 1);               // 1 actor, 1 target, 1 param
-      const actorId = actor.getObjectId();
-      this.setActorId(0, actorId);
-      const targetId = target.getObjectId();
-      this.setTargetId(0, targetId);
-      this.setParam(0, mode);
-      return this;
-    }
-
-    // Original: sub_429ae0 at 0x429ae0
-    /**
-     * Default constructor (CUnitOrderCommand).
-     *
-     * Used by the command factory.
-     */
-    initUnitOrderCommandDefault(): this {
-      this.initMovementCommandDefault();
-      setClass(this, CUnitOrderCommand);
-      return this;
     }
 }
 

@@ -14,6 +14,21 @@ export class CBusinessCountCondition extends CVictoryCondition {
     requiredCount = 0;         // +0x08 int16
     illegalKind = 0;           // +0x0c ILLEGAL_KIND
 
+    // Original: sub_463a13 at 0x463a13
+    /**
+     * Constructor (CBusinessCountCondition).
+     *
+     * Stores the player, the required count (low 16 bits) and the illegal kind.
+     */
+    initBusinessCountCondition(ownerPlayer: CPlayer | 0, required: number, kind: number): this {
+      this.initVictoryCondition();
+      setClass(this, CBusinessCountCondition);
+      this.player = ownerPlayer;
+      this.requiredCount = int16(required);
+      this.illegalKind = kind | 0;
+      return this;
+    }
+
     // Original: sub_463a40 at 0x463a40
     /**
      * Counts (16-bit) the businesses (KIND.BUSINESS) of WORLD_LIST.BUILDINGS owned by this player with this
@@ -41,20 +56,5 @@ export class CBusinessCountCondition extends CVictoryCondition {
         return 1;
       }
       return 0;
-    }
-
-    // Original: sub_463a13 at 0x463a13
-    /**
-     * Constructor (CBusinessCountCondition).
-     *
-     * Stores the player, the required count (low 16 bits) and the illegal kind.
-     */
-    initBusinessCountCondition(ownerPlayer: CPlayer | 0, required: number, kind: number): this {
-      this.initVictoryCondition();
-      setClass(this, CBusinessCountCondition);
-      this.player = ownerPlayer;
-      this.requiredCount = int16(required);
-      this.illegalKind = kind | 0;
-      return this;
     }
 }

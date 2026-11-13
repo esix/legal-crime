@@ -12,6 +12,16 @@ export class CNetIncomeCondition extends CVictoryCondition {
     player: CPlayer | 0 = 0;   // +0x04 0 when the episode file names no such player
     netIncomeThreshold = 0;    // +0x08
 
+    // Original: sub_4635e7 at 0x4635e7
+    /** Constructor (CNetIncomeCondition). */
+    initNetIncomeCondition(ownerPlayer: CPlayer | 0, threshold: number): this {
+      this.initVictoryCondition();
+      setClass(this, CNetIncomeCondition);
+      this.player = ownerPlayer;
+      this.netIncomeThreshold = threshold | 0;
+      return this;
+    }
+
     // Original: sub_463610 at 0x463610
     /**
      * Returns 1 if the first player in WORLD_LIST.PLAYERS has net income above the threshold (signed), else 0.
@@ -34,15 +44,5 @@ export class CNetIncomeCondition extends CVictoryCondition {
     /** Always returns 1; neither this nor the player is read. */
     isVictoryFor(player: CPlayer | 0): 0 | 1 {
       return 1;
-    }
-
-    // Original: sub_4635e7 at 0x4635e7
-    /** Constructor (CNetIncomeCondition). */
-    initNetIncomeCondition(ownerPlayer: CPlayer | 0, threshold: number): this {
-      this.initVictoryCondition();
-      setClass(this, CNetIncomeCondition);
-      this.player = ownerPlayer;
-      this.netIncomeThreshold = threshold | 0;
-      return this;
     }
 }

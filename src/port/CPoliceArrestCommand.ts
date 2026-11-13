@@ -47,6 +47,21 @@ export class CPoliceArrestCommand extends CMovementCommand {
     hasSuspectAboard = 0;                    // +0x6c
     arrestPhase = 0;                         // +0x70 int16, ARREST_PHASE
     phaseStartTime = 0;                      // +0x74
+    // Original: sub_4460c5 at 0x4460c5
+    /** Constructor (CPoliceArrestCommand). */
+    initPoliceArrestCommand(world: CWorld, suspect: CCharacter, bypassFavours: number): this {
+      this.initMovementCommand(world);
+      setClass(this, CPoliceArrestCommand);
+      const position = suspect.getPosition();
+      const cellObject = world.getStaticObjectAt(position);
+      this.destination = this.world.findFreeUnrestrictedRoadCellNearObject(cellObject);
+      this.arrestPhase = ARREST_PHASE.DRIVE_TO_SUSPECT;
+      this.suspect = suspect;
+      this.bypassFavours = bypassFavours | 0;
+      this.hasSuspectAboard = 0;
+      return this;
+    }
+
     // Original: sub_446123 at 0x446123
     /** Returns the police station (WORLD_LIST.POLICE_STATIONS) nearest the target, within 10000. */
     findNearestPoliceStation() {
@@ -184,20 +199,5 @@ export class CPoliceArrestCommand extends CMovementCommand {
     // Original: sub_4466d0 at 0x4466d0
     getFactoryId() {
       return FACTORY_ID.POLICE_RAID;              // shared with CPoliceRaidCommand
-    }
-
-    // Original: sub_4460c5 at 0x4460c5
-    /** Constructor (CPoliceArrestCommand). */
-    initPoliceArrestCommand(world: CWorld, suspect: CCharacter, bypassFavours: number): this {
-      this.initMovementCommand(world);
-      setClass(this, CPoliceArrestCommand);
-      const position = suspect.getPosition();
-      const cellObject = world.getStaticObjectAt(position);
-      this.destination = this.world.findFreeUnrestrictedRoadCellNearObject(cellObject);
-      this.arrestPhase = ARREST_PHASE.DRIVE_TO_SUSPECT;
-      this.suspect = suspect;
-      this.bypassFavours = bypassFavours | 0;
-      this.hasSuspectAboard = 0;
-      return this;
     }
 }

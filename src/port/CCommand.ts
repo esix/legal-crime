@@ -76,6 +76,27 @@ export class CCommand extends CFactoryObject {
     targetCount = 0;                 // +0x22 int16
     paramCount = 0;                  // +0x24 int16
 
+    // Original: sub_426a90 at 0x426a90
+    /** Constructor (CCommand). */
+    initCommand(world: CWorld | 0): this {
+      this.initFactoryObject();
+      setClass(this, CCommand);
+      this.world = world as CWorld;                   // 0 only until setWorld (see above)
+      if (world && world.getLocalPlayer() !== 0) {
+        const localPlayer = this.world.getLocalPlayer() as CLocalPlayer;
+        this.issuingPlayerId = localPlayer.getObjectId() & 0xffff;
+      } else {
+        this.issuingPlayerId = 0;
+      }
+      this.actorIds = 0;
+      this.targetIds = 0;
+      this.params = 0;
+      this.actorCount = 0;
+      this.targetCount = 0;
+      this.paramCount = 0;
+      return this;
+    }
+
     // Original: sub_424280 at 0x424280
     executesImmediately(): 0 | 1 {
       return 0;
@@ -274,27 +295,6 @@ export class CCommand extends CFactoryObject {
      */
     finishCommand(): void {
       this.world.addToCategoryList(this, WORLD_LIST.DELETE_QUEUE);
-    }
-
-    // Original: sub_426a90 at 0x426a90
-    /** Constructor (CCommand). */
-    initCommand(world: CWorld | 0): this {
-      this.initFactoryObject();
-      setClass(this, CCommand);
-      this.world = world as CWorld;                   // 0 only until setWorld (see above)
-      if (world && world.getLocalPlayer() !== 0) {
-        const localPlayer = this.world.getLocalPlayer() as CLocalPlayer;
-        this.issuingPlayerId = localPlayer.getObjectId() & 0xffff;
-      } else {
-        this.issuingPlayerId = 0;
-      }
-      this.actorIds = 0;
-      this.targetIds = 0;
-      this.params = 0;
-      this.actorCount = 0;
-      this.targetCount = 0;
-      this.paramCount = 0;
-      return this;
     }
 
 }

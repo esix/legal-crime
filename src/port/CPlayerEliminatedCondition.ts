@@ -11,6 +11,16 @@ import type { CPlayer, CWorld } from "./classes.ts";
 export class CPlayerEliminatedCondition extends CVictoryCondition {
     player: CPlayer = NULL;   // +0x04 set by the constructor, never cleared
 
+    // Original: sub_463ee0 at 0x463ee0
+    /** Constructor (CPlayerEliminatedCondition). */
+    initPlayerEliminatedCondition(ownerPlayer: CPlayer): this {
+      this.initVictoryCondition();
+      setClass(this, CPlayerEliminatedCondition);
+      this.player = ownerPlayer;
+      // (ownerPlayer is a player object, compared with each unit's owner in isEpisodeEndMet)
+      return this;
+    }
+
     // Original: sub_463f00 at 0x463f00
     /** Returns 0 if some object of WORLD_LIST.CHARACTERS is owned by player, else 1. */
     isEpisodeEndMet(world: CWorld): 0 | 1 {
@@ -35,15 +45,5 @@ export class CPlayerEliminatedCondition extends CVictoryCondition {
         return 1;
       }
       return 0;
-    }
-
-    // Original: sub_463ee0 at 0x463ee0
-    /** Constructor (CPlayerEliminatedCondition). */
-    initPlayerEliminatedCondition(ownerPlayer: CPlayer): this {
-      this.initVictoryCondition();
-      setClass(this, CPlayerEliminatedCondition);
-      this.player = ownerPlayer;
-      // (ownerPlayer is a player object, compared with each unit's owner in isEpisodeEndMet)
-      return this;
     }
 }

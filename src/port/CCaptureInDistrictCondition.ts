@@ -11,6 +11,16 @@ export class CCaptureInDistrictCondition extends CVictoryCondition {
     player: CPlayer | 0 = 0;   // +0x04 0 when the episode file names no such player
     districtClass = 0;         // +0x08 DISTRICT_CLASS
 
+    // Original: sub_4638a6 at 0x4638a6
+    /** Constructor (CCaptureInDistrictCondition). */
+    initCaptureInDistrictCondition(ownerPlayer: CPlayer | 0, district: number): this {
+      this.initVictoryCondition();
+      setClass(this, CCaptureInDistrictCondition);
+      this.player = ownerPlayer;
+      this.districtClass = district | 0;
+      return this;
+    }
+
     // Original: sub_4638d0 at 0x4638d0
     /**
      * Walks the world's building list; returns 1 for the first business (KIND.BUSINESS) owned by this player whose
@@ -42,15 +52,5 @@ export class CCaptureInDistrictCondition extends CVictoryCondition {
         return 1;
       }
       return 0;
-    }
-
-    // Original: sub_4638a6 at 0x4638a6
-    /** Constructor (CCaptureInDistrictCondition). */
-    initCaptureInDistrictCondition(ownerPlayer: CPlayer | 0, district: number): this {
-      this.initVictoryCondition();
-      setClass(this, CCaptureInDistrictCondition);
-      this.player = ownerPlayer;
-      this.districtClass = district | 0;
-      return this;
     }
 }

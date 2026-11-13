@@ -23,6 +23,23 @@ export class CCollectorCommand extends CUnitOrderCommand {
     blockScanIndex = 0;                   // +0x64 int16, next cell of the block to look at
     collectionRoundTime = new CGameTimeValue(); // +0x68 CGameTimeValue
     isCollectorStarted = 0;               // +0x6c int16
+    // Original: sub_428cf0 at 0x428cf0
+    /** Constructor (CCollectorCommand). */
+    initCollectorCommand(world: CWorld, area: CBlockBase, actor: CCharacter): this {
+      // The order's initial target is the map object hosting the actor.
+      const host = actor.getHostObject();
+      this.initUnitOrderCommand(world, host, actor, ORDER_ACTION.MOVE);
+      this.collectionRoundTime.clearValue();
+      setClass(this, CCollectorCommand);
+      this.blockScanIndex = 0;
+      this.collectionBlock = area;
+      this.world = world;
+      this.actor = actor;
+      this.collectionRoundTime.setValue(this.world.getGameTimeValue());
+      this.isCollectorStarted = 0;
+      return this;
+    }
+
     // Original: sub_428d62 at 0x428d62
     /**
      * The arrival hook (see CMovementCommand); the inherited cancelCommand runs it too.
@@ -258,23 +275,6 @@ export class CCollectorCommand extends CUnitOrderCommand {
         obj = list.seek(LIST_OP.NEXT, 0);
       }
       return best;
-    }
-
-    // Original: sub_428cf0 at 0x428cf0
-    /** Constructor (CCollectorCommand). */
-    initCollectorCommand(world: CWorld, area: CBlockBase, actor: CCharacter): this {
-      // The order's initial target is the map object hosting the actor.
-      const host = actor.getHostObject();
-      this.initUnitOrderCommand(world, host, actor, ORDER_ACTION.MOVE);
-      this.collectionRoundTime.clearValue();
-      setClass(this, CCollectorCommand);
-      this.blockScanIndex = 0;
-      this.collectionBlock = area;
-      this.world = world;
-      this.actor = actor;
-      this.collectionRoundTime.setValue(this.world.getGameTimeValue());
-      this.isCollectorStarted = 0;
-      return this;
     }
 }
 

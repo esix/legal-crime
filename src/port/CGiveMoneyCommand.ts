@@ -15,6 +15,30 @@ import type { CPlayer, CWorld } from "./classes.ts";
 
 // vtable 0x483ee8
 export class CGiveMoneyCommand extends CCommand {
+    // Original: sub_429470 at 0x429470
+    /** Constructor (CGiveMoneyCommand). */
+    initGiveMoneyCommand(world: CWorld, targetObj: CPlayer, amount: number): this {
+      this.initCommand(world);
+      setClass(this, CGiveMoneyCommand);
+      this.allocArgLists(0, 1, 1);              // no actors, 1 target, 1 param
+      const targetId = targetObj.getObjectId();
+      this.setTargetId(0, targetId);
+      this.setParam(0, amount);
+      return this;
+    }
+
+    // Original: sub_430490 at 0x430490
+    /**
+     * Default constructor (CGiveMoneyCommand).
+     *
+     * Used by the command factory.
+     */
+    initGiveMoneyCommandDefault(): this {
+      this.initCommand(0);
+      setClass(this, CGiveMoneyCommand);
+      return this;
+    }
+
     // Original: sub_4294b0 at 0x4294b0
     /**
      * Execute.
@@ -71,30 +95,6 @@ export class CGiveMoneyCommand extends CCommand {
     // Original: sub_429bc0 at 0x429bc0
     getFactoryId() {
       return FACTORY_ID.GIVE_MONEY;
-    }
-
-    // Original: sub_429470 at 0x429470
-    /** Constructor (CGiveMoneyCommand). */
-    initGiveMoneyCommand(world: CWorld, targetObj: CPlayer, amount: number): this {
-      this.initCommand(world);
-      setClass(this, CGiveMoneyCommand);
-      this.allocArgLists(0, 1, 1);              // no actors, 1 target, 1 param
-      const targetId = targetObj.getObjectId();
-      this.setTargetId(0, targetId);
-      this.setParam(0, amount);
-      return this;
-    }
-
-    // Original: sub_430490 at 0x430490
-    /**
-     * Default constructor (CGiveMoneyCommand).
-     *
-     * Used by the command factory.
-     */
-    initGiveMoneyCommandDefault(): this {
-      this.initCommand(0);
-      setClass(this, CGiveMoneyCommand);
-      return this;
     }
 }
 

@@ -28,6 +28,30 @@ export class CAddPlayerControl extends CControl {
     createdPlayerKind = 0;    // +0x12 int8, PLAYER_KIND
     createdPlayerName = "";   // +0x13 int8[101]
 
+    // Original: sub_404326 at 0x404326
+    /** Default constructor (CAddPlayerControl). */
+    initAddPlayerControlDefault(): this {
+      this.initFactoryObject();
+      setClass(this, CControl);                // the CControl constructor, inlined
+      setClass(this, CAddPlayerControl);
+      this.createdPlayerId = 0;
+      this.createdPlayerKind = 0;
+      this.createdPlayerName = "";
+      return this;
+    }
+
+    // Original: sub_404352 at 0x404352
+    /** Constructor (CAddPlayerControl). */
+    initAddPlayerControl(id: number, kind: number, name: string): this {
+      this.initFactoryObject();
+      setClass(this, CControl);                // the CControl constructor, inlined
+      setClass(this, CAddPlayerControl);
+      this.createdPlayerId = int16(id);
+      this.createdPlayerKind = int8(kind);
+      this.createdPlayerName = cString(name);
+      return this;
+    }
+
     // Original: sub_404091 at 0x404091
     getFactoryId() {
       return FACTORY_ID.ADD_PLAYER;
@@ -142,30 +166,6 @@ export class CAddPlayerControl extends CControl {
       this.createdPlayerId = stream.readInt16();
       this.createdPlayerKind = stream.readInt8();
       this.createdPlayerName = stream.readString();
-    }
-
-    // Original: sub_404326 at 0x404326
-    /** Default constructor (CAddPlayerControl). */
-    initAddPlayerControlDefault(): this {
-      this.initFactoryObject();
-      setClass(this, CControl);                // the CControl constructor, inlined
-      setClass(this, CAddPlayerControl);
-      this.createdPlayerId = 0;
-      this.createdPlayerKind = 0;
-      this.createdPlayerName = "";
-      return this;
-    }
-
-    // Original: sub_404352 at 0x404352
-    /** Constructor (CAddPlayerControl). */
-    initAddPlayerControl(id: number, kind: number, name: string): this {
-      this.initFactoryObject();
-      setClass(this, CControl);                // the CControl constructor, inlined
-      setClass(this, CAddPlayerControl);
-      this.createdPlayerId = int16(id);
-      this.createdPlayerKind = int8(kind);
-      this.createdPlayerName = cString(name);
-      return this;
     }
 }
 

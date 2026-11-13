@@ -10,6 +10,18 @@ import type { CBusinessBuilding, CPlayer } from "./classes.ts";
 
 // vtable 0x4838bc
 export class CBuyBusinessCommand extends CCommand {
+    // Original: sub_4302c0 at 0x4302c0
+    /**
+     * Default constructor (CBuyBusinessCommand).
+     *
+     * Used by the command factory.
+     */
+    initBuyBusinessCommandDefault(): this {
+      this.initCommand(0);
+      setClass(this, CBuyBusinessCommand);
+      return this;
+    }
+
     // Original: sub_426f98 at 0x426f98
     /**
      * Execute.
@@ -32,18 +44,6 @@ export class CBuyBusinessCommand extends CCommand {
     // Original: sub_4297b0 at 0x4297b0
     getFactoryId() {
       return FACTORY_ID.BUY_BUSINESS;
-    }
-
-    // Original: sub_4302c0 at 0x4302c0
-    /**
-     * Default constructor (CBuyBusinessCommand).
-     *
-     * Used by the command factory.
-     */
-    initBuyBusinessCommandDefault(): this {
-      this.initCommand(0);
-      setClass(this, CBuyBusinessCommand);
-      return this;
     }
 }
 

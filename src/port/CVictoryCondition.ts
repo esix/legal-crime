@@ -20,6 +20,17 @@ import type { CPlayer, CWorld } from "./classes.ts";
 
 // vtable 0x491370
 export class CVictoryCondition {
+    // Original: sub_4635b0 at 0x4635b0
+    /**
+     * Constructor (CVictoryCondition).
+     *
+     * Sets the class only.
+     */
+    initVictoryCondition(): this {
+      setClass(this, CVictoryCondition);
+      return this;
+    }
+
     // Original: sub_4635c4 at 0x4635c4
     /** Returns 1 when this goal/condition is satisfied in the world: the episode end condition. */
     isEpisodeEndMet(world: CWorld): 0 | 1 {
@@ -33,17 +44,6 @@ export class CVictoryCondition {
      */
     isVictoryFor(player: CPlayer | 0): 0 | 1 {
       return 0;
-    }
-
-    // Original: sub_4635b0 at 0x4635b0
-    /**
-     * Constructor (CVictoryCondition).
-     *
-     * Sets the class only.
-     */
-    initVictoryCondition(): this {
-      setClass(this, CVictoryCondition);
-      return this;
     }
 
 }

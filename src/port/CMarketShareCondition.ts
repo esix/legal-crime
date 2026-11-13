@@ -13,6 +13,18 @@ export class CMarketShareCondition extends CVictoryCondition {
     marketShareThreshold = 0;   // +0x08 float
     marketIndex = 0;            // +0x0c
 
+    // Original: sub_463980 at 0x463980
+    /** Constructor (CMarketShareCondition). */
+    initMarketShareCondition(ownerPlayer: CPlayer | 0, threshold: number, market: number): this {
+      this.initVictoryCondition();
+      setClass(this, CMarketShareCondition);
+      this.player = ownerPlayer;
+      // The threshold is stored as float32
+      this.marketShareThreshold = Math.fround(threshold);
+      this.marketIndex = market | 0;
+      return this;
+    }
+
     // Original: sub_4639b0 at 0x4639b0
     /**
      * Takes the FIRST object of WORLD_LIST.PLAYERS (no NULL check), reads its share of marketIndex and returns 1 if
@@ -36,17 +48,5 @@ export class CMarketShareCondition extends CVictoryCondition {
     /** Always returns 1; the player is not read. */
     isVictoryFor(player: CPlayer | 0): 0 | 1 {
       return 1;
-    }
-
-    // Original: sub_463980 at 0x463980
-    /** Constructor (CMarketShareCondition). */
-    initMarketShareCondition(ownerPlayer: CPlayer | 0, threshold: number, market: number): this {
-      this.initVictoryCondition();
-      setClass(this, CMarketShareCondition);
-      this.player = ownerPlayer;
-      // The threshold is stored as float32
-      this.marketShareThreshold = Math.fround(threshold);
-      this.marketIndex = market | 0;
-      return this;
     }
 }

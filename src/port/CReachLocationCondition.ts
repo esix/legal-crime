@@ -18,6 +18,22 @@ export class CReachLocationCondition extends CVictoryCondition {
     maxDistance = 0;           // +0x0c float
     unitType = 0;              // +0x10 UNIT_TYPE, or ANY_UNIT_TYPE (any type)
 
+    // Original: sub_463b93 at 0x463b93
+    /**
+     * Constructor (CReachLocationCondition).
+     *
+     * maxDist is a float32.
+     */
+    initReachLocationCondition(ownerPlayer: CPlayer | 0, targetPos: PackedPos, maxDist: number, unitTypeId: number): this {
+      this.initVictoryCondition();
+      setClass(this, CReachLocationCondition);
+      this.player = ownerPlayer;
+      this.targetPosition = targetPos | 0;
+      this.maxDistance = Math.fround(maxDist);
+      this.unitType = unitTypeId | 0;
+      return this;
+    }
+
     // Original: sub_463bc3 at 0x463bc3
     /**
      * Looks up the world object at the target position, then walks the world's unit list: returns 1 for the
@@ -54,21 +70,5 @@ export class CReachLocationCondition extends CVictoryCondition {
         return 1;
       }
       return 0;
-    }
-
-    // Original: sub_463b93 at 0x463b93
-    /**
-     * Constructor (CReachLocationCondition).
-     *
-     * maxDist is a float32.
-     */
-    initReachLocationCondition(ownerPlayer: CPlayer | 0, targetPos: PackedPos, maxDist: number, unitTypeId: number): this {
-      this.initVictoryCondition();
-      setClass(this, CReachLocationCondition);
-      this.player = ownerPlayer;
-      this.targetPosition = targetPos | 0;
-      this.maxDistance = Math.fround(maxDist);
-      this.unitType = unitTypeId | 0;
-      return this;
     }
 }

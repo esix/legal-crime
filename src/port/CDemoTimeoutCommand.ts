@@ -13,6 +13,29 @@ import type { CPlayer, CWorld } from "./classes.ts";
 
 // vtable 0x483f74
 export class CDemoTimeoutCommand extends CCommand {
+    // Original: sub_429620 at 0x429620
+    /** Constructor (CDemoTimeoutCommand). */
+    initDemoTimeoutCommand(world: CWorld, targetObj: CPlayer): this {
+      this.initCommand(world);
+      setClass(this, CDemoTimeoutCommand);
+      this.allocArgLists(0, 1, 0);              // one target id
+      const targetId = targetObj.getObjectId();
+      this.setTargetId(0, targetId);
+      return this;
+    }
+
+    // Original: sub_4304b0 at 0x4304b0
+    /**
+     * Default constructor (CDemoTimeoutCommand).
+     *
+     * Used by the command factory.
+     */
+    initDemoTimeoutCommandDefault(): this {
+      this.initCommand(0);
+      setClass(this, CDemoTimeoutCommand);
+      return this;
+    }
+
     // Original: sub_429658 at 0x429658
     /**
      * Execute.
@@ -50,29 +73,6 @@ export class CDemoTimeoutCommand extends CCommand {
     // Original: sub_429c00 at 0x429c00
     getFactoryId() {
       return FACTORY_ID.DEMO_TIMEOUT;
-    }
-
-    // Original: sub_429620 at 0x429620
-    /** Constructor (CDemoTimeoutCommand). */
-    initDemoTimeoutCommand(world: CWorld, targetObj: CPlayer): this {
-      this.initCommand(world);
-      setClass(this, CDemoTimeoutCommand);
-      this.allocArgLists(0, 1, 0);              // one target id
-      const targetId = targetObj.getObjectId();
-      this.setTargetId(0, targetId);
-      return this;
-    }
-
-    // Original: sub_4304b0 at 0x4304b0
-    /**
-     * Default constructor (CDemoTimeoutCommand).
-     *
-     * Used by the command factory.
-     */
-    initDemoTimeoutCommandDefault(): this {
-      this.initCommand(0);
-      setClass(this, CDemoTimeoutCommand);
-      return this;
     }
 }
 

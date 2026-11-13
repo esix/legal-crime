@@ -8,6 +8,14 @@ import type { CPlayer, CWorld } from "./classes.ts";
 
 // vtable 0x491424
 export class CLocalPlayerDeadCondition extends CVictoryCondition {
+    // Original: sub_4640f0 at 0x4640f0
+    /** Constructor (CLocalPlayerDeadCondition). */
+    initLocalPlayerDeadCondition(): this {
+      this.initVictoryCondition();
+      setClass(this, CLocalPlayerDeadCondition);
+      return this;
+    }
+
     // Original: sub_464106 at 0x464106
     /** Returns 1 unless the world has a local player who is still alive. */
     isEpisodeEndMet(world: CWorld): 0 | 1 {
@@ -24,13 +32,5 @@ export class CLocalPlayerDeadCondition extends CVictoryCondition {
     isVictoryFor(player: CPlayer | 0): 0 | 1 {
       const alive = (player as CPlayer).isAlive();
       return alive !== 0 ? 1 : 0;           // CPlayer.alive is 0 or 1
-    }
-
-    // Original: sub_4640f0 at 0x4640f0
-    /** Constructor (CLocalPlayerDeadCondition). */
-    initLocalPlayerDeadCondition(): this {
-      this.initVictoryCondition();
-      setClass(this, CLocalPlayerDeadCondition);
-      return this;
     }
 }

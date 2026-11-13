@@ -16,6 +16,28 @@ const VOICE_MESSAGE_SOUNDS = [
 
 // vtable 0x485a64
 export class CVoiceMessageCommand extends CCommand {
+    // Original: sub_4303f0 at 0x4303f0
+    /**
+     * Default constructor (CVoiceMessageCommand).
+     *
+     * Used by the factory.
+     */
+    initVoiceMessageCommandDefault(): this {
+      this.initCommand(0);
+      setClass(this, CVoiceMessageCommand);
+      return this;
+    }
+
+    // Original: sub_447930 at 0x447930
+    /** Constructor (CVoiceMessageCommand). */
+    initVoiceMessageCommand(world: CWorld, soundIndex: number): this {
+      this.initCommand(world);
+      setClass(this, CVoiceMessageCommand);
+      this.allocArgLists(0, 0, 1);               // no actors or targets, one param
+      this.setParam(0, soundIndex);
+      return this;
+    }
+
     // Original: sub_430520 at 0x430520
     getFactoryId() {
       return FACTORY_ID.VOICE_MESSAGE;
@@ -40,28 +62,6 @@ export class CVoiceMessageCommand extends CCommand {
         playGameSound(sound, 0);
       }
       return 1;
-    }
-
-    // Original: sub_4303f0 at 0x4303f0
-    /**
-     * Default constructor (CVoiceMessageCommand).
-     *
-     * Used by the factory.
-     */
-    initVoiceMessageCommandDefault(): this {
-      this.initCommand(0);
-      setClass(this, CVoiceMessageCommand);
-      return this;
-    }
-
-    // Original: sub_447930 at 0x447930
-    /** Constructor (CVoiceMessageCommand). */
-    initVoiceMessageCommand(world: CWorld, soundIndex: number): this {
-      this.initCommand(world);
-      setClass(this, CVoiceMessageCommand);
-      this.allocArgLists(0, 0, 1);               // no actors or targets, one param
-      this.setParam(0, soundIndex);
-      return this;
     }
 }
 

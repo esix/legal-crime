@@ -46,6 +46,32 @@ export class CPoliceRaidCommand extends CMovementCommand {
     policeStation: CPoliceStation | 0 = 0;   // +0x60 found at the start (0 when there is none)
     raidTarget: CBusinessBuilding | 0 = 0;   // +0x64 the target business, from the start
     raidPhase = 0;                           // +0x68 int16, RAID_PHASE
+    // Original: sub_4303d0 at 0x4303d0
+    /**
+     * Default constructor (CPoliceRaidCommand).
+     *
+     * Used by the object factory.
+     */
+    initPoliceRaidCommandDefault(): this {
+      this.initMovementCommandDefault();
+      setClass(this, CPoliceRaidCommand);
+      return this;
+    }
+
+    // Original: sub_445ca4 at 0x445ca4
+    /** Constructor (CPoliceRaidCommand). */
+    initPoliceRaidCommand(world: CWorld, target: CBusinessBuilding, payWithFavours: number): this {
+      this.initMovementCommand(world);
+      setClass(this, CPoliceRaidCommand);
+      this.allocArgLists(0, 1, 1);               // one target id, one param
+      this.destination = target;
+      this.raidPhase = RAID_PHASE.DRIVE_TO_TARGET;
+      const id = target.getObjectId();
+      this.setTargetId(0, id);
+      this.setParam(0, payWithFavours);
+      return this;
+    }
+
     // Original: sub_4304d0 at 0x4304d0
     getFactoryId() {
       return FACTORY_ID.POLICE_RAID;
@@ -175,32 +201,6 @@ export class CPoliceRaidCommand extends CMovementCommand {
       super.finishCommand();
       this.world.unregisterObject(this.policeCar as CPoliceCar);
       this.world.addToCategoryList(this.policeCar as CPoliceCar, WORLD_LIST.DELETE_QUEUE);
-    }
-
-    // Original: sub_4303d0 at 0x4303d0
-    /**
-     * Default constructor (CPoliceRaidCommand).
-     *
-     * Used by the object factory.
-     */
-    initPoliceRaidCommandDefault(): this {
-      this.initMovementCommandDefault();
-      setClass(this, CPoliceRaidCommand);
-      return this;
-    }
-
-    // Original: sub_445ca4 at 0x445ca4
-    /** Constructor (CPoliceRaidCommand). */
-    initPoliceRaidCommand(world: CWorld, target: CBusinessBuilding, payWithFavours: number): this {
-      this.initMovementCommand(world);
-      setClass(this, CPoliceRaidCommand);
-      this.allocArgLists(0, 1, 1);               // one target id, one param
-      this.destination = target;
-      this.raidPhase = RAID_PHASE.DRIVE_TO_TARGET;
-      const id = target.getObjectId();
-      this.setTargetId(0, id);
-      this.setParam(0, payWithFavours);
-      return this;
     }
 }
 

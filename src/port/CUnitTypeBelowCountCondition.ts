@@ -15,6 +15,21 @@ export class CUnitTypeBelowCountCondition extends CVictoryCondition {
     unitType = 0;              // +0x08 UNIT_TYPE
     countLimit = 0;            // +0x0c int16
 
+    // Original: sub_464025 at 0x464025
+    /**
+     * Constructor (CUnitTypeBelowCountCondition).
+     *
+     * The limit is stored as a 16-bit value.
+     */
+    initUnitTypeBelowCountCondition(ownerPlayer: CPlayer | 0, unitTypeId: number, limit: number): this {
+      this.initVictoryCondition();
+      setClass(this, CUnitTypeBelowCountCondition);
+      this.player = ownerPlayer;
+      this.unitType = unitTypeId | 0;
+      this.countLimit = int16(limit);
+      return this;
+    }
+
     // Original: sub_464051 at 0x464051
     /**
      * Counts (as int16) the living objects of WORLD_LIST.CHARACTERS whose unit type matches; returns 1 if the limit is
@@ -41,20 +56,5 @@ export class CUnitTypeBelowCountCondition extends CVictoryCondition {
         return 1;
       }
       return 0;
-    }
-
-    // Original: sub_464025 at 0x464025
-    /**
-     * Constructor (CUnitTypeBelowCountCondition).
-     *
-     * The limit is stored as a 16-bit value.
-     */
-    initUnitTypeBelowCountCondition(ownerPlayer: CPlayer | 0, unitTypeId: number, limit: number): this {
-      this.initVictoryCondition();
-      setClass(this, CUnitTypeBelowCountCondition);
-      this.player = ownerPlayer;
-      this.unitType = unitTypeId | 0;
-      this.countLimit = int16(limit);
-      return this;
     }
 }

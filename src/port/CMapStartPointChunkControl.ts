@@ -14,6 +14,39 @@ export class CMapStartPointChunkControl extends CControl {
     startPoints = Array.from({ length: 30 }, () => new MapStartPoint());   // +0x10 MapStartPoint[30], 30 entries
     startPointCount = 0;                                                   // +0x88 int16
 
+    // Original: sub_403f30 at 0x403f30
+    /**
+     * Constructor (CMapStartPointChunkControl).
+     *
+     * Copies `count` start points, from srcPoints[first].
+     */
+    initMapStartPointChunkControl(srcPoints: MapStartPoint[], first: number, count: number): this {
+        this.initFactoryObject();
+        setClass(this, CControl);                // the CControl constructor, inlined
+        setClass(this, CMapStartPointChunkControl);
+        // srcPoints is the map setup control's start-point array.
+        // Original bug: the original can overflow startPoints here (no clamp: count > 30 overwrites startPointCount
+        // and memory past the object); the port has no memory past the object, so the overwrite is not reproduced:
+        // the copy throws there.
+        copyStartPoints(this.startPoints, 0, srcPoints, first, int16(count));
+        this.startPointCount = int16(count);
+        return this;
+    }
+
+    // Original: sub_403f72 at 0x403f72
+    /**
+     * Default constructor (CMapStartPointChunkControl).
+     *
+     * startPoints is not initialised.
+     */
+    initMapStartPointChunkControlDefault(): this {
+        this.initFactoryObject();
+        setClass(this, CControl);                // the CControl constructor, inlined
+        setClass(this, CMapStartPointChunkControl);
+        this.startPointCount = 0;
+        return this;
+    }
+
     // Original: sub_403fa0 at 0x403fa0
     /** Reads the control from a stream. */
     readFromStream(stream: CGameInput) {
@@ -56,38 +89,5 @@ export class CMapStartPointChunkControl extends CControl {
     // Original: sub_404bf0 at 0x404bf0
     getFactoryId() {
         return FACTORY_ID.MAP_START_POINT_CHUNK;
-    }
-
-    // Original: sub_403f30 at 0x403f30
-    /**
-     * Constructor (CMapStartPointChunkControl).
-     *
-     * Copies `count` start points, from srcPoints[first].
-     */
-    initMapStartPointChunkControl(srcPoints: MapStartPoint[], first: number, count: number): this {
-        this.initFactoryObject();
-        setClass(this, CControl);                // the CControl constructor, inlined
-        setClass(this, CMapStartPointChunkControl);
-        // srcPoints is the map setup control's start-point array.
-        // Original bug: the original can overflow startPoints here (no clamp: count > 30 overwrites startPointCount
-        // and memory past the object); the port has no memory past the object, so the overwrite is not reproduced:
-        // the copy throws there.
-        copyStartPoints(this.startPoints, 0, srcPoints, first, int16(count));
-        this.startPointCount = int16(count);
-        return this;
-    }
-
-    // Original: sub_403f72 at 0x403f72
-    /**
-     * Default constructor (CMapStartPointChunkControl).
-     *
-     * startPoints is not initialised.
-     */
-    initMapStartPointChunkControlDefault(): this {
-        this.initFactoryObject();
-        setClass(this, CControl);                // the CControl constructor, inlined
-        setClass(this, CMapStartPointChunkControl);
-        this.startPointCount = 0;
-        return this;
     }
 }

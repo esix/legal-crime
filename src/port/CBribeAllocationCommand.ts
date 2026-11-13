@@ -14,31 +14,6 @@ import type { CWorld } from "./classes.ts";
 const PARAM_SCALE = 1000;
 
 export class CBribeAllocationCommand extends CCommand {
-    // Original: sub_428851 at 0x428851
-    /**
-     * Execute: applies the five shares to the issuing player.
-     *
-     * eventCode is never read.
-     */
-    onTimerEvent(eventCode: number) {
-      const player = this.getIssuingPlayer();
-      if (!player) {
-        return 1;
-      }
-      for (let body = 0; body < BRIBE_BODY_COUNT; body++) {
-        const q = div(fromInt32(this.param(body)), fromDouble(PARAM_SCALE));
-        const share = toFloat32(q);            // passed as float32
-        player.setBribeShare(body, share);
-      }
-      this.finishCommand();
-      return 1;
-    }
-
-    // Original: sub_429990 at 0x429990
-    getFactoryId() {
-      return FACTORY_ID.BRIBE_ALLOCATION;
-    }
-
     // Original: sub_4287f0 at 0x4287f0
     /**
      * Constructor (CBribeAllocationCommand).
@@ -63,6 +38,31 @@ export class CBribeAllocationCommand extends CCommand {
       this.initCommand(0);
       setClass(this, CBribeAllocationCommand);
       return this;
+    }
+
+    // Original: sub_428851 at 0x428851
+    /**
+     * Execute: applies the five shares to the issuing player.
+     *
+     * eventCode is never read.
+     */
+    onTimerEvent(eventCode: number) {
+      const player = this.getIssuingPlayer();
+      if (!player) {
+        return 1;
+      }
+      for (let body = 0; body < BRIBE_BODY_COUNT; body++) {
+        const q = div(fromInt32(this.param(body)), fromDouble(PARAM_SCALE));
+        const share = toFloat32(q);            // passed as float32
+        player.setBribeShare(body, share);
+      }
+      this.finishCommand();
+      return 1;
+    }
+
+    // Original: sub_429990 at 0x429990
+    getFactoryId() {
+      return FACTORY_ID.BRIBE_ALLOCATION;
     }
 }
 

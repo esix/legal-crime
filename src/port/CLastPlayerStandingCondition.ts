@@ -9,6 +9,14 @@ import { LIST_OP, WORLD_LIST } from "./ids.ts";
 import type { CPlayer, CWorld } from "./classes.ts";
 
 export class CLastPlayerStandingCondition extends CVictoryCondition {
+    // Original: sub_463f81 at 0x463f81
+    /** Constructor (CLastPlayerStandingCondition). */
+    initLastPlayerStandingCondition(): this {
+      this.initVictoryCondition();
+      setClass(this, CLastPlayerStandingCondition);
+      return this;
+    }
+
     // Original: sub_463f97 at 0x463f97
     /**
      * Counts the alive players (WORLD_LIST.PLAYERS) as a 16-bit value.
@@ -43,13 +51,5 @@ export class CLastPlayerStandingCondition extends CVictoryCondition {
     isVictoryFor(player: CPlayer | 0): 0 | 1 {
       const alive = (player as CPlayer).isAlive();
       return alive !== 0 ? 1 : 0;           // CPlayer.alive is 0 or 1
-    }
-
-    // Original: sub_463f81 at 0x463f81
-    /** Constructor (CLastPlayerStandingCondition). */
-    initLastPlayerStandingCondition(): this {
-      this.initVictoryCondition();
-      setClass(this, CLastPlayerStandingCondition);
-      return this;
     }
 }

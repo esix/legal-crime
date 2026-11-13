@@ -16,6 +16,30 @@ export class CTurnBeginControl extends CControl {
     declare world: CWorld;
     syncPhase = 0;   // +0x10 int8, the sync phase to begin (int8)
 
+    // Original: sub_4047c0 at 0x4047c0
+    /**
+     * Default constructor (CTurnBeginControl).
+     *
+     * Used by the control factory.
+     */
+    initTurnBeginControlDefault(): this {
+      this.initFactoryObject();
+      setClass(this, CControl);                // the CControl constructor, inlined
+      setClass(this, CTurnBeginControl);
+      this.syncPhase = 0;
+      return this;
+    }
+
+    // Original: sub_4047e2 at 0x4047e2
+    /** Constructor (CTurnBeginControl). */
+    initTurnBeginControl(turn: number): this {
+      this.initFactoryObject();
+      setClass(this, CControl);                // the CControl constructor, inlined
+      setClass(this, CTurnBeginControl);
+      this.syncPhase = int8(turn);
+      return this;
+    }
+
     // Original: sub_404756 at 0x404756
     getFactoryId() {
       return FACTORY_ID.TURN_BEGIN;
@@ -45,30 +69,6 @@ export class CTurnBeginControl extends CControl {
     /** Deserializes the control (see writeToStream). */
     readFromStream(stream: CGameInput) {
       this.syncPhase = stream.readInt8();
-    }
-
-    // Original: sub_4047c0 at 0x4047c0
-    /**
-     * Default constructor (CTurnBeginControl).
-     *
-     * Used by the control factory.
-     */
-    initTurnBeginControlDefault(): this {
-      this.initFactoryObject();
-      setClass(this, CControl);                // the CControl constructor, inlined
-      setClass(this, CTurnBeginControl);
-      this.syncPhase = 0;
-      return this;
-    }
-
-    // Original: sub_4047e2 at 0x4047e2
-    /** Constructor (CTurnBeginControl). */
-    initTurnBeginControl(turn: number): this {
-      this.initFactoryObject();
-      setClass(this, CControl);                // the CControl constructor, inlined
-      setClass(this, CTurnBeginControl);
-      this.syncPhase = int8(turn);
-      return this;
     }
 }
 

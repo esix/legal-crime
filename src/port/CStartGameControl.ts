@@ -12,6 +12,15 @@ export class CStartGameControl extends CControl {
     // The world is set before any method that reads it runs: by CWorld.issueCommand, or by the packet reader
     // (CGameInput_Packet.readCommand) right after the factory's default constructor.
     declare world: CWorld;
+    // Original: sub_404660 at 0x404660
+    /** Constructor (CStartGameControl). */
+    initStartGameControl(): this {
+      this.initFactoryObject();
+      setClass(this, CControl);                // the CControl constructor, inlined
+      setClass(this, CStartGameControl);
+      return this;
+    }
+
     // Original: sub_404622 at 0x404622
     getFactoryId() {
       return FACTORY_ID.START_GAME;
@@ -38,15 +47,6 @@ export class CStartGameControl extends CControl {
     /** Reads nothing. */
     readFromStream(stream: CGameInput) {
       return;
-    }
-
-    // Original: sub_404660 at 0x404660
-    /** Constructor (CStartGameControl). */
-    initStartGameControl(): this {
-      this.initFactoryObject();
-      setClass(this, CControl);                // the CControl constructor, inlined
-      setClass(this, CStartGameControl);
-      return this;
     }
 }
 

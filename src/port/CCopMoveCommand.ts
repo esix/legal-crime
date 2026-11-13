@@ -14,6 +14,16 @@ import type { CCop, CMapObject, CWorld } from "./classes.ts";
 export class CCopMoveCommand extends CMovementCommand {
     declare actor: CCop;               // set by the constructor, never cleared
     declare destination: CMapObject;   // set by the constructor, never changed
+    // Original: sub_423eb0 at 0x423eb0
+    /** Constructor (CCopMoveCommand). */
+    initCopMoveCommand(world: CWorld, dest: CMapObject, actor: CCop): this {
+      this.initMovementCommand(world);
+      setClass(this, CCopMoveCommand);
+      this.actor = actor;
+      this.destination = dest;
+      return this;
+    }
+
     // Original: sub_423ee0 at 0x423ee0
     /** Execute. */
     onTimerEvent(eventCode: number) {
@@ -43,15 +53,5 @@ export class CCopMoveCommand extends CMovementCommand {
     // Original: sub_424270 at 0x424270
     getFactoryId() {
       return FACTORY_ID.COP_MOVE;
-    }
-
-    // Original: sub_423eb0 at 0x423eb0
-    /** Constructor (CCopMoveCommand). */
-    initCopMoveCommand(world: CWorld, dest: CMapObject, actor: CCop): this {
-      this.initMovementCommand(world);
-      setClass(this, CCopMoveCommand);
-      this.actor = actor;
-      this.destination = dest;
-      return this;
     }
 }

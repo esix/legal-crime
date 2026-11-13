@@ -16,6 +16,30 @@ import type { CBusinessBuilding, CCharacter, CMapObject, CPlayer, CWorld } from 
 
 // vtable 0x4855a8
 export class CStealCommand extends CUnitOrderCommand {
+    // Original: sub_42fc60 at 0x42fc60
+    /**
+     * Constructor (CStealCommand).
+     *
+     * The fourth argument is never read.
+     */
+    initStealCommand(world: CWorld, target: CMapObject, actor: CCharacter, unused: number): this {
+      this.initUnitOrderCommand(world, target, actor, ORDER_ACTION.MOVE);
+      setClass(this, CStealCommand);
+      return this;
+    }
+
+    // Original: sub_430470 at 0x430470
+    /**
+     * Default constructor (CStealCommand).
+     *
+     * Used by the command factory.
+     */
+    initStealCommandDefault(): this {
+      this.initUnitOrderCommandDefault();
+      setClass(this, CStealCommand);
+      return this;
+    }
+
     // Original: sub_42f6e0 at 0x42f6e0
     /**
      * Acts only when the actor is alive and within one cell of the destination; always finishes the command.
@@ -128,30 +152,6 @@ export class CStealCommand extends CUnitOrderCommand {
     // Original: sub_42fce0 at 0x42fce0
     getFactoryId() {
       return FACTORY_ID.STEAL;
-    }
-
-    // Original: sub_42fc60 at 0x42fc60
-    /**
-     * Constructor (CStealCommand).
-     *
-     * The fourth argument is never read.
-     */
-    initStealCommand(world: CWorld, target: CMapObject, actor: CCharacter, unused: number): this {
-      this.initUnitOrderCommand(world, target, actor, ORDER_ACTION.MOVE);
-      setClass(this, CStealCommand);
-      return this;
-    }
-
-    // Original: sub_430470 at 0x430470
-    /**
-     * Default constructor (CStealCommand).
-     *
-     * Used by the command factory.
-     */
-    initStealCommandDefault(): this {
-      this.initUnitOrderCommandDefault();
-      setClass(this, CStealCommand);
-      return this;
     }
 }
 

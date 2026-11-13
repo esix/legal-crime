@@ -15,6 +15,32 @@ export class CTurnAckControl extends CControl {
     senderPlayerNumber = 0;   // +0x10 int16
     syncPhase = 0;            // +0x12 int8
 
+    // Original: sub_404700 at 0x404700
+    /**
+     * Default constructor (CTurnAckControl).
+     *
+     * Used by the control factory (id 4).
+     */
+    initTurnAckControlDefault(): this {
+      this.initFactoryObject();
+      setClass(this, CControl);                // the CControl constructor, inlined
+      setClass(this, CTurnAckControl);
+      this.senderPlayerNumber = 0;
+      this.syncPhase = 0;
+      return this;
+    }
+
+    // Original: sub_404728 at 0x404728
+    /** Constructor (CTurnAckControl). */
+    initTurnAckControl(playerNum: number, phase: number): this {
+      this.initFactoryObject();
+      setClass(this, CControl);                // the CControl constructor, inlined
+      setClass(this, CTurnAckControl);
+      this.senderPlayerNumber = int16(playerNum);
+      this.syncPhase = int8(phase);
+      return this;
+    }
+
     // Original: sub_404680 at 0x404680
     /** The original returns only a byte. */
     getFactoryId() {
@@ -47,32 +73,6 @@ export class CTurnAckControl extends CControl {
     readFromStream(stream: CGameInput) {
       this.senderPlayerNumber = stream.readInt16();
       this.syncPhase = stream.readInt8();
-    }
-
-    // Original: sub_404700 at 0x404700
-    /**
-     * Default constructor (CTurnAckControl).
-     *
-     * Used by the control factory (id 4).
-     */
-    initTurnAckControlDefault(): this {
-      this.initFactoryObject();
-      setClass(this, CControl);                // the CControl constructor, inlined
-      setClass(this, CTurnAckControl);
-      this.senderPlayerNumber = 0;
-      this.syncPhase = 0;
-      return this;
-    }
-
-    // Original: sub_404728 at 0x404728
-    /** Constructor (CTurnAckControl). */
-    initTurnAckControl(playerNum: number, phase: number): this {
-      this.initFactoryObject();
-      setClass(this, CControl);                // the CControl constructor, inlined
-      setClass(this, CTurnAckControl);
-      this.senderPlayerNumber = int16(playerNum);
-      this.syncPhase = int8(phase);
-      return this;
     }
 }
 

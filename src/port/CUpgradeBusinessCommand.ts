@@ -25,6 +25,34 @@ export class CUpgradeBusinessCommand extends CCommand {
     newBusinessType = 0;                         // +0x2c index into BUSINESS_TYPES
     startTime = new CGameTimeValue();            // +0x30 CGameTimeValue
     endTime = new CGameTimeValue();              // +0x34 CGameTimeValue
+    // Original: sub_427000 at 0x427000
+    /** Constructor (CUpgradeBusinessCommand). */
+    initUpgradeBusinessCommand(world: CWorld, building: CBusinessBuilding, newType: number): this {
+      this.initCommand(world);
+      this.startTime.clearValue();
+      this.endTime.clearValue();
+      setClass(this, CUpgradeBusinessCommand);
+      this.allocArgLists(1, 0, 1);              // 1 actor, no targets, 1 param
+      const id = building.getObjectId();
+      this.setActorId(0, id);
+      this.setParam(0, newType);
+      return this;
+    }
+
+    // Original: sub_4302e0 at 0x4302e0
+    /**
+     * Default constructor (CUpgradeBusinessCommand).
+     *
+     * Used by the command factory.
+     */
+    initUpgradeBusinessCommandDefault(): this {
+      this.initCommand(0);
+      this.startTime.clearValue();
+      this.endTime.clearValue();
+      setClass(this, CUpgradeBusinessCommand);
+      return this;
+    }
+
     // Original: sub_427050 at 0x427050
     /**
      * Execute.
@@ -113,34 +141,6 @@ export class CUpgradeBusinessCommand extends CCommand {
     // Original: sub_4297f0 at 0x4297f0
     getFactoryId() {
       return FACTORY_ID.UPGRADE_BUSINESS;
-    }
-
-    // Original: sub_427000 at 0x427000
-    /** Constructor (CUpgradeBusinessCommand). */
-    initUpgradeBusinessCommand(world: CWorld, building: CBusinessBuilding, newType: number): this {
-      this.initCommand(world);
-      this.startTime.clearValue();
-      this.endTime.clearValue();
-      setClass(this, CUpgradeBusinessCommand);
-      this.allocArgLists(1, 0, 1);              // 1 actor, no targets, 1 param
-      const id = building.getObjectId();
-      this.setActorId(0, id);
-      this.setParam(0, newType);
-      return this;
-    }
-
-    // Original: sub_4302e0 at 0x4302e0
-    /**
-     * Default constructor (CUpgradeBusinessCommand).
-     *
-     * Used by the command factory.
-     */
-    initUpgradeBusinessCommandDefault(): this {
-      this.initCommand(0);
-      this.startTime.clearValue();
-      this.endTime.clearValue();
-      setClass(this, CUpgradeBusinessCommand);
-      return this;
     }
 }
 

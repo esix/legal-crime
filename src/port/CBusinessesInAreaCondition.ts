@@ -21,6 +21,24 @@ export class CBusinessesInAreaCondition extends CVictoryCondition {
     illegalKind = 0;           // +0x10 ILLEGAL_KIND, or ANY_ILLEGAL_KIND
     requiredCount = 0;         // +0x14 int16
 
+    // Original: sub_463ca0 at 0x463ca0
+    /**
+     * Constructor (CBusinessesInAreaCondition).
+     *
+     * Only the low word of required is kept.
+     */
+    initBusinessesInAreaCondition(ownerPlayer: CPlayer | 0, minCorner: PackedPos, maxCorner: PackedPos, kind: number, required: number): this {
+      this.initVictoryCondition();
+      setClass(this, CBusinessesInAreaCondition);
+      this.player = ownerPlayer;
+      // (ownerPlayer is a player object, compared with each object's owner in isEpisodeEndMet)
+      this.boxMin = minCorner | 0;
+      this.boxMax = maxCorner | 0;
+      this.illegalKind = kind | 0;
+      this.requiredCount = int16(required);
+      return this;
+    }
+
     // Original: sub_463cd8 at 0x463cd8
     /**
      * Walks WORLD_LIST.BUILDINGS; counts businesses owned by player whose illegal kind equals
@@ -68,23 +86,5 @@ export class CBusinessesInAreaCondition extends CVictoryCondition {
         return 1;
       }
       return 0;
-    }
-
-    // Original: sub_463ca0 at 0x463ca0
-    /**
-     * Constructor (CBusinessesInAreaCondition).
-     *
-     * Only the low word of required is kept.
-     */
-    initBusinessesInAreaCondition(ownerPlayer: CPlayer | 0, minCorner: PackedPos, maxCorner: PackedPos, kind: number, required: number): this {
-      this.initVictoryCondition();
-      setClass(this, CBusinessesInAreaCondition);
-      this.player = ownerPlayer;
-      // (ownerPlayer is a player object, compared with each object's owner in isEpisodeEndMet)
-      this.boxMin = minCorner | 0;
-      this.boxMax = maxCorner | 0;
-      this.illegalKind = kind | 0;
-      this.requiredCount = int16(required);
-      return this;
     }
 }

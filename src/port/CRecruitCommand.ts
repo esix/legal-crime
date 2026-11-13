@@ -54,6 +54,34 @@ export class CRecruitCommand extends CCommand {
     recruitUnitType = 0;                                 // +0x2c index into UNIT_TYPES
     startTime = new CGameTimeValue();                    // +0x30 CGameTimeValue
     endTime = new CGameTimeValue();                      // +0x34 CGameTimeValue
+    // Original: sub_4274b5 at 0x4274b5
+    /** Constructor (CRecruitCommand). */
+    initRecruitCommand(world: CWorld, site: CHotelHQ | CBusinessBuilding, unitType: number): this {
+      this.initCommand(world);
+      this.startTime.clearValue();
+      this.endTime.clearValue();
+      setClass(this, CRecruitCommand);
+      this.allocArgLists(1, 0, 1);              // 1 actor id, 0 target ids, 1 param
+      const id = site.getObjectId();      // 16-bit id
+      this.setActorId(0, id);
+      this.setParam(0, unitType);
+      return this;
+    }
+
+    // Original: sub_430310 at 0x430310
+    /**
+     * Default constructor (CRecruitCommand).
+     *
+     * Used by the object factory.
+     */
+    initRecruitCommandDefault(): this {
+      this.initCommand(0);
+      this.startTime.clearValue();
+      this.endTime.clearValue();
+      setClass(this, CRecruitCommand);
+      return this;
+    }
+
     // Original: sub_427505 at 0x427505
     /**
      * Execute.
@@ -149,34 +177,6 @@ export class CRecruitCommand extends CCommand {
     // Original: sub_429830 at 0x429830
     getFactoryId() {
       return FACTORY_ID.RECRUIT;
-    }
-
-    // Original: sub_4274b5 at 0x4274b5
-    /** Constructor (CRecruitCommand). */
-    initRecruitCommand(world: CWorld, site: CHotelHQ | CBusinessBuilding, unitType: number): this {
-      this.initCommand(world);
-      this.startTime.clearValue();
-      this.endTime.clearValue();
-      setClass(this, CRecruitCommand);
-      this.allocArgLists(1, 0, 1);              // 1 actor id, 0 target ids, 1 param
-      const id = site.getObjectId();      // 16-bit id
-      this.setActorId(0, id);
-      this.setParam(0, unitType);
-      return this;
-    }
-
-    // Original: sub_430310 at 0x430310
-    /**
-     * Default constructor (CRecruitCommand).
-     *
-     * Used by the object factory.
-     */
-    initRecruitCommandDefault(): this {
-      this.initCommand(0);
-      this.startTime.clearValue();
-      this.endTime.clearValue();
-      setClass(this, CRecruitCommand);
-      return this;
     }
 }
 

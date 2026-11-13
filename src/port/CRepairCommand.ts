@@ -20,6 +20,29 @@ const REPAIR_EVENT = {
 export class CRepairCommand extends CCommand {
     repairStartTime = new CGameTimeValue(); // +0x28 CGameTimeValue
     repairEndTime = new CGameTimeValue();   // +0x2c CGameTimeValue
+    // Original: sub_4289a0 at 0x4289a0
+    /** Constructor (CRepairCommand). */
+    initRepairCommand(world: CWorld, building: CStaticObject): this {
+      this.initCommand(world);
+      this.repairStartTime.clearValue();
+      this.repairEndTime.clearValue();
+      setClass(this, CRepairCommand);
+      this.allocArgLists(1, 0, 0);               // one actor, no targets or params
+      const id = building.getObjectId();
+      this.setActorId(0, id);
+      return this;
+    }
+
+    // Original: sub_4303a0 at 0x4303a0
+    /** Default constructor (CRepairCommand). */
+    initRepairCommandDefault(): this {
+      this.initCommand(0);
+      this.repairStartTime.clearValue();
+      this.repairEndTime.clearValue();
+      setClass(this, CRepairCommand);
+      return this;
+    }
+
     // Original: sub_4289e8 at 0x4289e8
     /**
      * Execute: each step restores 5 hit points, charges the repair cost and reschedules itself
@@ -67,29 +90,6 @@ export class CRepairCommand extends CCommand {
     // Original: sub_429a10 at 0x429a10
     getFactoryId() {
       return FACTORY_ID.REPAIR;
-    }
-
-    // Original: sub_4289a0 at 0x4289a0
-    /** Constructor (CRepairCommand). */
-    initRepairCommand(world: CWorld, building: CStaticObject): this {
-      this.initCommand(world);
-      this.repairStartTime.clearValue();
-      this.repairEndTime.clearValue();
-      setClass(this, CRepairCommand);
-      this.allocArgLists(1, 0, 0);               // one actor, no targets or params
-      const id = building.getObjectId();
-      this.setActorId(0, id);
-      return this;
-    }
-
-    // Original: sub_4303a0 at 0x4303a0
-    /** Default constructor (CRepairCommand). */
-    initRepairCommandDefault(): this {
-      this.initCommand(0);
-      this.repairStartTime.clearValue();
-      this.repairEndTime.clearValue();
-      setClass(this, CRepairCommand);
-      return this;
     }
 }
 

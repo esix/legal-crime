@@ -15,6 +15,38 @@ import type { CCharacter, CMapObject, CWorld } from "./classes.ts";
 export class CPatrolCommand extends CUnitOrderCommand {
     waypointA: CMapObject | 0 = 0;   // +0x60 resolved from targetIds[1] at the start
     waypointB: CMapObject | 0 = 0;   // +0x64 resolved from targetIds[2] at the start
+    // Original: sub_4292e0 at 0x4292e0
+    /** Constructor (CPatrolCommand). */
+    initPatrolCommand(world: CWorld, unit: CCharacter, firstPoint: CMapObject, secondPoint: CMapObject): this {
+      const host = unit.getHostObject();
+      this.initUnitOrderCommand(world, host, unit, ORDER_ACTION.ATTACK);
+      setClass(this, CPatrolCommand);
+      this.freeArgLists();                       // free the base class's argument lists
+      this.allocArgLists(1, 3, 1);              // 1 actor, 3 targets, 1 param
+      const unitId = unit.getObjectId();
+      this.setActorId(0, unitId);
+      const secondId = secondPoint.getObjectId();
+      this.setTargetId(0, secondId);
+      const firstId = firstPoint.getObjectId();
+      this.setTargetId(1, firstId);
+      const thirdTargetId = secondPoint.getObjectId();
+      this.setTargetId(2, thirdTargetId);
+      this.setParam(0, ORDER_ACTION.ATTACK);
+      return this;
+    }
+
+    // Original: sub_430450 at 0x430450
+    /**
+     * Default constructor (CPatrolCommand).
+     *
+     * Used by the command factory.
+     */
+    initPatrolCommandDefault(): this {
+      this.initUnitOrderCommandDefault();
+      setClass(this, CPatrolCommand);
+      return this;
+    }
+
     // Original: sub_429375 at 0x429375
     /** Execute. */
     onTimerEvent(eventCode: number) {
@@ -63,38 +95,6 @@ export class CPatrolCommand extends CUnitOrderCommand {
     // Original: sub_429b70 at 0x429b70
     getFactoryId() {
       return FACTORY_ID.PATROL;
-    }
-
-    // Original: sub_4292e0 at 0x4292e0
-    /** Constructor (CPatrolCommand). */
-    initPatrolCommand(world: CWorld, unit: CCharacter, firstPoint: CMapObject, secondPoint: CMapObject): this {
-      const host = unit.getHostObject();
-      this.initUnitOrderCommand(world, host, unit, ORDER_ACTION.ATTACK);
-      setClass(this, CPatrolCommand);
-      this.freeArgLists();                       // free the base class's argument lists
-      this.allocArgLists(1, 3, 1);              // 1 actor, 3 targets, 1 param
-      const unitId = unit.getObjectId();
-      this.setActorId(0, unitId);
-      const secondId = secondPoint.getObjectId();
-      this.setTargetId(0, secondId);
-      const firstId = firstPoint.getObjectId();
-      this.setTargetId(1, firstId);
-      const thirdTargetId = secondPoint.getObjectId();
-      this.setTargetId(2, thirdTargetId);
-      this.setParam(0, ORDER_ACTION.ATTACK);
-      return this;
-    }
-
-    // Original: sub_430450 at 0x430450
-    /**
-     * Default constructor (CPatrolCommand).
-     *
-     * Used by the command factory.
-     */
-    initPatrolCommandDefault(): this {
-      this.initUnitOrderCommandDefault();
-      setClass(this, CPatrolCommand);
-      return this;
     }
 }
 

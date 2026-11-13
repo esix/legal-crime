@@ -14,6 +14,18 @@ const HQ_PRICE = 1000000;
 
 // vtable 0x483c0c
 export class CBuildHQCommand extends CCommand {
+    // Original: sub_430380 at 0x430380
+    /**
+     * Default constructor (CBuildHQCommand).
+     *
+     * Used by the command factory.
+     */
+    initBuildHQCommandDefault(): this {
+      this.initCommand(0);
+      setClass(this, CBuildHQCommand);
+      return this;
+    }
+
     // Original: sub_428901 at 0x428901
     /**
      * Execute.
@@ -39,18 +51,6 @@ export class CBuildHQCommand extends CCommand {
     // Original: sub_4299d0 at 0x4299d0
     getFactoryId() {
       return FACTORY_ID.BUILD_HQ;
-    }
-
-    // Original: sub_430380 at 0x430380
-    /**
-     * Default constructor (CBuildHQCommand).
-     *
-     * Used by the command factory.
-     */
-    initBuildHQCommandDefault(): this {
-      this.initCommand(0);
-      setClass(this, CBuildHQCommand);
-      return this;
     }
 }
 

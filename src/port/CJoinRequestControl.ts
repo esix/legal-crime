@@ -15,6 +15,21 @@ export class CJoinRequestControl extends CControl {
     unused10 = 0;    // +0x10 int16, part of the wire format (written and read); nothing else sets or reads it
     sessionId = 0;   // +0x14
 
+    // Original: sub_404890 at 0x404890
+    /**
+     * Default constructor (CJoinRequestControl).
+     *
+     * Used by the object factory (id 6).
+     */
+    initJoinRequestControlDefault(): this {
+      this.initFactoryObject();
+      setClass(this, CControl);                // the CControl constructor, inlined
+      setClass(this, CJoinRequestControl);
+      this.unused10 = 0;
+      this.sessionId = 0;
+      return this;
+    }
+
     // Original: sub_404808 at 0x404808
     getFactoryId() {
       return FACTORY_ID.JOIN_REQUEST;
@@ -43,21 +58,6 @@ export class CJoinRequestControl extends CControl {
     readFromStream(stream: CGameInput) {
       this.unused10 = stream.readInt16();
       this.sessionId = stream.readInt32();
-    }
-
-    // Original: sub_404890 at 0x404890
-    /**
-     * Default constructor (CJoinRequestControl).
-     *
-     * Used by the object factory (id 6).
-     */
-    initJoinRequestControlDefault(): this {
-      this.initFactoryObject();
-      setClass(this, CControl);                // the CControl constructor, inlined
-      setClass(this, CJoinRequestControl);
-      this.unused10 = 0;
-      this.sessionId = 0;
-      return this;
     }
 
 }

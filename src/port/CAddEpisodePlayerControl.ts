@@ -13,6 +13,17 @@ export class CAddEpisodePlayerControl extends CAddPlayerControl {
     aiDifficulty = 0;       // +0x7c int16
     episodeFileId = 0;      // +0x7e int16
 
+    // Original: sub_404390 at 0x404390
+    /** Constructor (CAddEpisodePlayerControl). */
+    initAddEpisodePlayerControl(id: number, kind: number, name: string, startsWithHq: number, aiLevel: number, episodeId: number): this {
+      this.initAddPlayerControl(id, kind, name);
+      setClass(this, CAddEpisodePlayerControl);
+      this.spawnsStartingHq = startsWithHq | 0;
+      this.aiDifficulty = int16(aiLevel);
+      this.episodeFileId = int16(episodeId);
+      return this;
+    }
+
     // Original: sub_4043d0 at 0x4043d0
     /**
      * Execute.
@@ -58,16 +69,5 @@ export class CAddEpisodePlayerControl extends CAddPlayerControl {
         this.world.addVictoryCondition(condition);
       }
       return 1;
-    }
-
-    // Original: sub_404390 at 0x404390
-    /** Constructor (CAddEpisodePlayerControl). */
-    initAddEpisodePlayerControl(id: number, kind: number, name: string, startsWithHq: number, aiLevel: number, episodeId: number): this {
-      this.initAddPlayerControl(id, kind, name);
-      setClass(this, CAddEpisodePlayerControl);
-      this.spawnsStartingHq = startsWithHq | 0;
-      this.aiDifficulty = int16(aiLevel);
-      this.episodeFileId = int16(episodeId);
-      return this;
     }
 }

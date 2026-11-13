@@ -14,6 +14,39 @@ export class CMapBlockChunkControl extends CControl {
     blockRecords = Array.from({ length: 20 }, () => new MapBlockRecord());   // +0x10 MapBlockRecord[20], 20 entries
     blockRecordCount = 0;                                                    // +0x88 int16
 
+    // Original: sub_403da1 at 0x403da1
+    /**
+     * Constructor (CMapBlockChunkControl).
+     *
+     * Copies count records, from records[first].
+     */
+    initMapBlockChunkControl(records: MapBlockRecord[], first: number, count: number): this {
+        this.initFactoryObject();
+        setClass(this, CControl);                // the CControl constructor, inlined
+        setClass(this, CMapBlockChunkControl);
+        // records is the CMapSetupControl's record array.
+        // Original bug: the original can overflow blockRecords here (no clamp: a count over 20 overwrites
+        // blockRecordCount and memory past the object); the port has no memory past the object, so the overwrite is
+        // not reproduced: the copy throws there.
+        copyBlockRecords(this.blockRecords, 0, records, first, int16(count));
+        this.blockRecordCount = int16(count);
+        return this;
+    }
+
+    // Original: sub_403de5 at 0x403de5
+    /**
+     * Default constructor (CMapBlockChunkControl).
+     *
+     * blockRecords is not initialised.
+     */
+    initMapBlockChunkControlDefault(): this {
+        this.initFactoryObject();
+        setClass(this, CControl);                // the CControl constructor, inlined
+        setClass(this, CMapBlockChunkControl);
+        this.blockRecordCount = 0;
+        return this;
+    }
+
     // Original: sub_403e10 at 0x403e10
     /** Deserializes the chunk: the record count, then x, y and block type (int16 each) per record. */
     readFromStream(stream: CGameInput) {
@@ -59,38 +92,5 @@ export class CMapBlockChunkControl extends CControl {
     getFactoryId() {
         // The original sets only the low byte; the upper 24 bits are stale.
         return FACTORY_ID.MAP_BLOCK_CHUNK;
-    }
-
-    // Original: sub_403da1 at 0x403da1
-    /**
-     * Constructor (CMapBlockChunkControl).
-     *
-     * Copies count records, from records[first].
-     */
-    initMapBlockChunkControl(records: MapBlockRecord[], first: number, count: number): this {
-        this.initFactoryObject();
-        setClass(this, CControl);                // the CControl constructor, inlined
-        setClass(this, CMapBlockChunkControl);
-        // records is the CMapSetupControl's record array.
-        // Original bug: the original can overflow blockRecords here (no clamp: a count over 20 overwrites
-        // blockRecordCount and memory past the object); the port has no memory past the object, so the overwrite is
-        // not reproduced: the copy throws there.
-        copyBlockRecords(this.blockRecords, 0, records, first, int16(count));
-        this.blockRecordCount = int16(count);
-        return this;
-    }
-
-    // Original: sub_403de5 at 0x403de5
-    /**
-     * Default constructor (CMapBlockChunkControl).
-     *
-     * blockRecords is not initialised.
-     */
-    initMapBlockChunkControlDefault(): this {
-        this.initFactoryObject();
-        setClass(this, CControl);                // the CControl constructor, inlined
-        setClass(this, CMapBlockChunkControl);
-        this.blockRecordCount = 0;
-        return this;
     }
 }

@@ -55,6 +55,30 @@ export class CMovementCommand extends CCommand {
     positionHistory = Array.from({ length: 6 }, () => new PositionHistoryEntry());   // +0x3c PositionHistoryEntry[6], the last 6 positions, newest first
     moveStartTime = new CGameTimeValue();                                            // +0x54 CGameTimeValue
     resumeStepPending = 0;                                                           // +0x58
+    // Original: sub_4278b5 at 0x4278b5
+    /**
+     * Constructor (CMovementCommand).
+     *
+     * It takes no world.
+     */
+    initMovementCommandDefault(): this {
+      this.initCommand(0);
+      this.moveStartTime.clearValue();
+      setClass(this, CMovementCommand);
+      this.resetPositionHistory();
+      return this;
+    }
+
+    // Original: sub_4278e0 at 0x4278e0
+    /** Constructor (CMovementCommand). */
+    initMovementCommand(world: CWorld): this {
+      this.initCommand(world);
+      this.moveStartTime.clearValue();
+      setClass(this, CMovementCommand);
+      this.resetPositionHistory();
+      return this;
+    }
+
     // Original: sub_424310 at 0x424310
     /** Returns the destination/target object. */
     getTargetObject() {
@@ -204,30 +228,6 @@ export class CMovementCommand extends CCommand {
         }
       }
       return count;
-    }
-
-    // Original: sub_4278b5 at 0x4278b5
-    /**
-     * Constructor (CMovementCommand).
-     *
-     * It takes no world.
-     */
-    initMovementCommandDefault(): this {
-      this.initCommand(0);
-      this.moveStartTime.clearValue();
-      setClass(this, CMovementCommand);
-      this.resetPositionHistory();
-      return this;
-    }
-
-    // Original: sub_4278e0 at 0x4278e0
-    /** Constructor (CMovementCommand). */
-    initMovementCommand(world: CWorld): this {
-      this.initCommand(world);
-      this.moveStartTime.clearValue();
-      setClass(this, CMovementCommand);
-      this.resetPositionHistory();
-      return this;
     }
 }
 

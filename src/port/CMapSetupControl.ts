@@ -117,6 +117,44 @@ export class CMapSetupControl extends CControl {
     alliedVictoryMode = 0;                                                     // +0x7870
     startingMoney = 0;                                                         // +0x7874
 
+    // Original: sub_403cf0 at 0x403cf0
+    /**
+     * Default constructor (CMapSetupControl).
+     *
+     * Used by the object factory.
+     */
+    initMapSetupControlDefault(): this {
+      this.initFactoryObject();
+      setClass(this, CControl);                // the CControl constructor, inlined
+      setClass(this, CMapSetupControl);
+      (this as CGameObject).world = 0;
+      this.blockRecordCount = 0;
+      this.blockRecordCursor = 0;
+      this.startPointCount = 0;
+      this.startPointCursor = 0;
+      this.randomSeed = int16((clock() | 0) % 0x8000);
+      this.alliedVictoryMode = 0;
+      this.startingMoney = 0;
+      return this;
+    }
+
+    // Original: sub_403d46 at 0x403d46
+    /** Constructor (CMapSetupControl). */
+    initMapSetupControl(world: CWorld, startingMoney: number, alliedVictoryMode: number): this {
+      this.initFactoryObject();
+      setClass(this, CControl);                // the CControl constructor, inlined
+      setClass(this, CMapSetupControl);
+      this.world = world;
+      this.blockRecordCount = 0;
+      this.blockRecordCursor = 0;
+      this.startPointCount = 0;
+      this.startPointCursor = 0;
+      this.randomSeed = int16((clock() | 0) % 0x8000);
+      this.alliedVictoryMode = alliedVictoryMode | 0;
+      this.startingMoney = startingMoney | 0;
+      return this;
+    }
+
     // Original: sub_403450 at 0x403450
     getFactoryId() {
       return FACTORY_ID.MAP_SETUP;
@@ -345,44 +383,6 @@ export class CMapSetupControl extends CControl {
     /** Returns the number of start points. */
     getStartPointCount() {
       return this.startPointCount;
-    }
-
-    // Original: sub_403cf0 at 0x403cf0
-    /**
-     * Default constructor (CMapSetupControl).
-     *
-     * Used by the object factory.
-     */
-    initMapSetupControlDefault(): this {
-      this.initFactoryObject();
-      setClass(this, CControl);                // the CControl constructor, inlined
-      setClass(this, CMapSetupControl);
-      (this as CGameObject).world = 0;
-      this.blockRecordCount = 0;
-      this.blockRecordCursor = 0;
-      this.startPointCount = 0;
-      this.startPointCursor = 0;
-      this.randomSeed = int16((clock() | 0) % 0x8000);
-      this.alliedVictoryMode = 0;
-      this.startingMoney = 0;
-      return this;
-    }
-
-    // Original: sub_403d46 at 0x403d46
-    /** Constructor (CMapSetupControl). */
-    initMapSetupControl(world: CWorld, startingMoney: number, alliedVictoryMode: number): this {
-      this.initFactoryObject();
-      setClass(this, CControl);                // the CControl constructor, inlined
-      setClass(this, CMapSetupControl);
-      this.world = world;
-      this.blockRecordCount = 0;
-      this.blockRecordCursor = 0;
-      this.startPointCount = 0;
-      this.startPointCursor = 0;
-      this.randomSeed = int16((clock() | 0) % 0x8000);
-      this.alliedVictoryMode = alliedVictoryMode | 0;
-      this.startingMoney = startingMoney | 0;
-      return this;
     }
 
 }

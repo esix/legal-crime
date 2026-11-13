@@ -9,6 +9,26 @@ import type { CCadillac, CCharacter, CMapObject, CWorld } from "./classes.ts";
 
 // vtable 0x485514
 export class CBoardCarCommand extends CUnitOrderCommand {
+    // Original: sub_42fc30 at 0x42fc30
+    /** Constructor (CBoardCarCommand). */
+    initBoardCarCommand(world: CWorld, target: CMapObject, actor: CCharacter, mode: number): this {
+      this.initUnitOrderCommand(world, target, actor, mode);
+      setClass(this, CBoardCarCommand);
+      return this;
+    }
+
+    // Original: sub_430430 at 0x430430
+    /**
+     * Default constructor (CBoardCarCommand).
+     *
+     * Used by the command factory.
+     */
+    initBoardCarCommandDefault(): this {
+      this.initUnitOrderCommandDefault();
+      setClass(this, CBoardCarCommand);
+      return this;
+    }
+
     // Original: sub_42ed10 at 0x42ed10
     /**
      * Boards the actor into the first car among its host's occupants that accepts it, then finishes the command.
@@ -47,26 +67,6 @@ export class CBoardCarCommand extends CUnitOrderCommand {
     // Original: sub_42fc90 at 0x42fc90
     getFactoryId() {
       return FACTORY_ID.BOARD_CAR;
-    }
-
-    // Original: sub_42fc30 at 0x42fc30
-    /** Constructor (CBoardCarCommand). */
-    initBoardCarCommand(world: CWorld, target: CMapObject, actor: CCharacter, mode: number): this {
-      this.initUnitOrderCommand(world, target, actor, mode);
-      setClass(this, CBoardCarCommand);
-      return this;
-    }
-
-    // Original: sub_430430 at 0x430430
-    /**
-     * Default constructor (CBoardCarCommand).
-     *
-     * Used by the command factory.
-     */
-    initBoardCarCommandDefault(): this {
-      this.initUnitOrderCommandDefault();
-      setClass(this, CBoardCarCommand);
-      return this;
     }
 }
 
