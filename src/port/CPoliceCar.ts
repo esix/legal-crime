@@ -105,6 +105,7 @@ export class CPoliceCar extends CMobileObject {
     }
 
     // Original: sub_446690 at 0x446690
+    /** Flashes on the minimap while isMinimapFlashing is set. */
     shouldFlashOnMinimap() {
       return this.isMinimapFlashing;
     }

@@ -182,6 +182,7 @@ export abstract class CMobileObject extends CMapObject {
     }
 
     // Original: sub_424100 at 0x424100
+    /** Flashes on the minimap while in combat (isInCombat). */
     shouldFlashOnMinimap(): number {
       return this.isInCombat();
     }

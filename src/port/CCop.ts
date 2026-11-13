@@ -62,6 +62,7 @@ export class CCop extends CMobileObject {
     }
 
     // Original: sub_423b40 at 0x423b40
+    /** Sets the assigned command; clearing it first raids, arrests or reports the finished order to the station. */
     setCurrentCommand(command: CCopMoveCommand | 0) {
       if (command === 0) {
         // Clearing the command: when it was a cop move command and the cop is within one cell of its target, raid,
@@ -176,6 +177,7 @@ export class CCop extends CMobileObject {
     }
 
     // Original: sub_423e20 at 0x423e20
+    /** Clears HUD buttons 0..8 and draws the cop's sprite at HUD_PORTRAIT. */
     drawInfoPanel(surface: CTileSet, shiftHeld: number) {
       let i = 0;
       do {

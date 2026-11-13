@@ -334,6 +334,7 @@ export class CCharacter extends CMobileObject {
     }
 
     // Original: sub_42a890 at 0x42a890
+    /** Sets the current command and clears unusedB4; a non-zero command also clears orderTarget. */
     setCurrentCommand(command: CUnitOrderCommand | 0) {
       this.currentCommand = command;
       this.unusedB4 = 0;
