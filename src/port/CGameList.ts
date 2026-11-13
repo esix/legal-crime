@@ -36,11 +36,7 @@ export class CGameList {
     sortMode = 0;                                         // +0x10
 
     // Original: sub_43e0b0 at 0x43e0b0
-    /**
-     * Constructor: initializes the record list and sets sort mode to 0.
-     *
-     * Returns this.
-     */
+    /** Constructor (CGameList): initializes the record list and sets sort mode to 0. */
     initSortedList(): this {
       this.gameRecords.initList();
       this.sortMode = 0;
@@ -48,7 +44,7 @@ export class CGameList {
     }
 
     // Original: sub_43e0d0 at 0x43e0d0
-    /** Destructor: deletes every record, then destroys the list. */
+    /** Destructor (CGameList): deletes every record, then destroys the list. */
     destroySortedList() {
       // (the original drains the list with an inline loop: the calls of CList.deleteAllItems)
       this.gameRecords.deleteAllItems();

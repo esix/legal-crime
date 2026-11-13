@@ -148,7 +148,7 @@ export class CGameCommunication {
     }
 
     // Original: sub_444810 at 0x444810
-    /** Deleting destructor; frees memory when flags bit 0 set. */
+    /** Deleting destructor (CGameCommunication): frees memory when flags bit 0 set. */
     destroy(flags: number) {
         this.destructGameCommunication();
         if ((flags & 1) !== 0) {

@@ -14,7 +14,7 @@ export class CCollectorRecord extends CRefItem {
     timeStamp = new CGameTimeValue(); // +0x10 CGameTimeValue
     unused14 = 0;             // +0x14 int16, written (0) when a collector is assigned, never read
     // Original: sub_420ae0 at 0x420ae0
-    /** Deleting destructor (vtable slot +0). */
+    /** Deleting destructor (CCollectorRecord), vtable slot +0. */
     destroy(flags: number) {
         setClass(this, CCollectorRecord);
         this.destructRefItem();

@@ -16,7 +16,7 @@ export class CTile {
     frameY: Int32Array | 0 = 0;   // +0x14 per-frame source Y
 
     // Original: sub_4372c0 at 0x4372c0
-    /** Constructor: zeroes size, frame count, image index and frame arrays; returns this. */
+    /** Constructor (CTile): zeroes size, frame count, image index and frame arrays. */
     initTile(): this {
       this.width = 0;
       this.height = 0;
@@ -29,7 +29,7 @@ export class CTile {
 
     // Original: sub_4372e0 at 0x4372e0
     /**
-     * Frees the per-frame X and Y offset arrays.
+     * Destructor (CTile): frees the per-frame X and Y offset arrays.
      *
      * operator delete is a no-op shim here; the pointers stay dangling, as in the original.
      */

@@ -65,7 +65,7 @@ export class CMapBlockChunkControl extends CControl {
     /**
      * Constructor (CMapBlockChunkControl).
      *
-     * Copies count records, from records[first]. Returns this.
+     * Copies count records, from records[first].
      */
     initMapBlockChunkControl(records: MapBlockRecord[], first: number, count: number): this {
         this.initFactoryObject();
@@ -84,7 +84,7 @@ export class CMapBlockChunkControl extends CControl {
     /**
      * Default constructor (CMapBlockChunkControl).
      *
-     * Returns this. blockRecords is not initialised.
+     * blockRecords is not initialised.
      */
     initMapBlockChunkControlDefault(): this {
         this.initFactoryObject();

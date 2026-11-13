@@ -52,9 +52,8 @@ export class CPreferencesScreen {
 
     // Original: sub_432ee0 at 0x432ee0
     /**
-     * Constructs the two name text boxes and three volume/speed sliders from the app config.
-     *
-     * Returns this.
+     * Constructor (CPreferencesScreen): constructs the two name text boxes and three volume/speed sliders from the app
+     * config.
      */
     initPreferencesScreen(): this {
       this.playerNameInput.initTextWidget();
@@ -114,7 +113,7 @@ export class CPreferencesScreen {
     }
 
     // Original: sub_433250 at 0x433250
-    /** Clears app focus and the surface fields, and destroys the embedded widgets. */
+    /** Destructor (CPreferencesScreen): clears app focus and the surface fields, and destroys the embedded widgets. */
     destroyPreferencesScreen() {
       G.app.setFocusedWidget(0);
       this.backgroundSurface = 0;

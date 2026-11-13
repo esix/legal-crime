@@ -22,7 +22,7 @@ export class CRefItem {
     }
 
     // Original: sub_417730 at 0x417730
-    /** Scalar deleting destructor; frees memory when flags bit 0 set. */
+    /** Scalar deleting destructor (CRefItem): frees memory when flags bit 0 set. */
     destroy(flags: number) {
         this.destructRefItem();
         if ((flags & 1) !== 0) {

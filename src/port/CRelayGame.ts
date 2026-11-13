@@ -28,7 +28,7 @@ export class CRelayGame {
 
     // Original: sub_442432 at 0x442432
     /**
-     * Element constructor: clears the in-use flag at +0x88; returns this.
+     * Element constructor (CRelayGame): clears the in-use flag at +0x88.
      *
      * Array element constructor, run for all 1000 sessions.
      */

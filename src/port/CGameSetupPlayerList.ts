@@ -19,14 +19,14 @@ export class CGameSetupPlayerList {
     items: CList<CGameSetupPlayer> = new CList();   // +0x00 CList
 
     // Original: sub_444920 at 0x444920
-    /** Constructor: initializes the embedded CList; returns this. */
+    /** Constructor (CGameSetupPlayerList): initializes the embedded CList. */
     initSetupPlayerList(): this {
       this.items.initList();          // CList init
       return this;
     }
 
     // Original: sub_444936 at 0x444936
-    /** Destructor: pops and deletes every item, then destroys the CList. */
+    /** Destructor (CGameSetupPlayerList): pops and deletes every item, then destroys the CList. */
     destroySetupPlayerList() {
       // (the original drains the list with an inline loop: the calls of CList.deleteAllItems)
       this.items.deleteAllItems();

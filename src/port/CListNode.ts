@@ -13,7 +13,7 @@ export class CListNode extends CRefItem {
     item: CRefItem = NULL;     // +0x10 set by the constructor and never cleared
     sortKey = 0;               // +0x14
     // Original: sub_41f7c0 at 0x41f7c0
-    /** Deleting destructor. */
+    /** Deleting destructor (CListNode). */
     destroy(flags: number) {
         this.destructNode();
         if ((flags & 1) !== 0) {

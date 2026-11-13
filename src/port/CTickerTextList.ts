@@ -14,7 +14,9 @@ export class CTickerTextList {
     selectedIndex = 0;                            // +0x10
 
     // Original: sub_45c350 at 0x45c350
-    /** Constructs the list and loads the 8 default ticker messages into the global table. */
+    /**
+     * Constructor (CTickerTextList): constructs the list and loads the 8 default ticker messages into the global table.
+     */
     initTickerTextList(): this {
       this.messages.initList();
       this.selectedIndex = 0;
@@ -31,7 +33,7 @@ export class CTickerTextList {
     }
 
     // Original: sub_45c400 at 0x45c400
-    /** Destructor: deletes every item in the list, then destroys the list. */
+    /** Destructor (CTickerTextList): deletes every item in the list, then destroys the list. */
     destroyTickerTextList() {
       this.messages.deleteAllItems();                // (inlined in the original)
       this.messages.destroyList();

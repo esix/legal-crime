@@ -30,7 +30,7 @@ export class CNetAddress extends CRefItem {
     sinAddr = 0;     // +0x0c
     isActive = 0;    // +0x18 set by a LIST_SERVER_STATUS (flag 1, compatible version); cleared before each keep-alive
     // Original: sub_442110 at 0x442110
-    /** Deleting destructor. */
+    /** Deleting destructor (CNetAddress). */
     destroy(flags: number) {
         setClass(this, CNetAddress);
         this.destructRefItem();

@@ -882,11 +882,7 @@ export class CCharacter extends CMobileObject {
     }
 
     // Original: sub_42a150 at 0x42a150
-    /**
-     * Constructor (CCharacter).
-     *
-     * Returns this.
-     */
+    /** Constructor (CCharacter). */
     initCharacter(world: CWorld, host: CRoad, type: number, player: CPlayer): this {
       this.initMobileObject(world, host);
       this.lastHitTime.clearValue();

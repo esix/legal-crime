@@ -459,7 +459,7 @@ export class CNetPlayerSlot extends CRefItem {
 
     // Original: sub_45b440 at 0x45b440
     /**
-     * Deleting destructor.
+     * Deleting destructor (CNetPlayerSlot).
      *
      * Destroys the five embedded CLists, then the CRefItem base; frees the object if (flags & 1). Returns this.
      */

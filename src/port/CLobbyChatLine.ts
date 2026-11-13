@@ -21,7 +21,7 @@ export class CLobbyChatLine extends CRefItem {
     messageId = 0;                      // +0x134
     lines: string[] = [];               // not in the original: the wrapped lines as strings
     // Original: sub_45f980 at 0x45f980
-    /** Deleting destructor. */
+    /** Deleting destructor (CLobbyChatLine). */
     destroy(flags: number) {
             setClass(this, CLobbyChatLine);
             this.destructRefItem();
@@ -37,7 +37,7 @@ export class CLobbyChatLine extends CRefItem {
      *
      * Copies the text and word-wraps it, measured in the application's font 1: first line max width 521, following
      * lines 501, at most 10 lines. A line that is too wide is cut back to a space (but not below 16 characters);
-     * the character at the cut is dropped. Returns this.
+     * the character at the cut is dropped.
      * Original bug: a text over 0xff characters overflows the original's buffer.
      */
     initLobbyChatLine(srcText: string, msgId: number): this {

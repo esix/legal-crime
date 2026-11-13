@@ -42,7 +42,7 @@ export class CInfoWindow {
     tipIndex = 0;                                   // +0x6c0
 
     // Original: sub_447a41 at 0x447a41
-    /** Constructor: sets title and button layout, clears body lines, no tip; returns this. */
+    /** Constructor (CInfoWindow): sets title and button layout, clears body lines, no tip. */
     initInfoWindow(title: CText | 0, buttonMode: number): this {
       this.surface = 0;
       this.buttonMode = buttonMode | 0;
@@ -55,7 +55,7 @@ export class CInfoWindow {
 
     // Original: sub_447a97 at 0x447a97
     /**
-     * Constructor with tip index; builds the shared TIPTEXT table on first use; returns this.
+     * Constructor (CInfoWindow) with a tip index: builds the shared TIPTEXT table on first use.
      *
      * Unlike initInfoWindow, the original does not clear the body lines here. On first use (guard G.tipTableLoaded)
      * it builds the TIPTEXT table G.infoTipLines: 21 rows (keys from the read-only char* table 0x48dcf4..0x48dd48),
@@ -81,7 +81,7 @@ export class CInfoWindow {
     }
 
     // Original: sub_447bf4 at 0x447bf4
-    /** Destructor: clears the window's bitmap surface field (callers then free the window). */
+    /** Destructor (CInfoWindow): clears the window's bitmap surface field (callers then free the window). */
     destroyInfoWindow() {
       this.surface = 0;
     }

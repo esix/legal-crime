@@ -13,7 +13,7 @@ export class CObjectRef extends CRefItem {
     // objects.
     target: CGameObject | CVictoryCondition = NULL;   // +0x08
     // Original: sub_4176e0 at 0x4176e0
-    /** Deleting destructor. */
+    /** Deleting destructor (CObjectRef). */
     destroy(flags: number) {
         setClass(this, CObjectRef);
         this.destructRefItem();

@@ -20,7 +20,7 @@ export class CSoundSlot {
 
     // Original: sub_408550 at 0x408550
     /**
-     * Constructor: clears the wave path, the format and the sound; returns this.
+     * Constructor (CSoundSlot): clears the wave path, the format and the sound.
      *
      * Used as the vector-constructor callback for the application's slot array.
      */
@@ -110,7 +110,7 @@ export class CSoundSlot {
 
     // Original: sub_41ee40 at 0x41ee40
     /**
-     * Scalar-deleting destructor: releases the sound and frees memory when flag bit 0 is set.
+     * Scalar deleting destructor (CSoundSlot): releases the sound and frees memory when flag bit 0 is set.
      *
      * Used as the vector-destructor callback for the application's slot array.
      */

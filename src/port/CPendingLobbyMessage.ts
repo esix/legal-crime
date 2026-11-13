@@ -18,7 +18,7 @@ export class CPendingLobbyMessage extends CRefItem {
     packet: CDatagram | 0 = 0;   // +0x0c
     ackId = 0;                   // +0x10
     // Original: sub_45f570 at 0x45f570
-    /** Deleting destructor. */
+    /** Deleting destructor (CPendingLobbyMessage). */
     destroy(flags: number) {
             this.destructPendingLobbyMessage();
             if ((flags & 1) !== 0) {
@@ -31,7 +31,7 @@ export class CPendingLobbyMessage extends CRefItem {
     /**
      * Constructor (CPendingLobbyMessage).
      *
-     * lastSendTick starts at -5000 so the first resend is due at once. Returns this.
+     * lastSendTick starts at -5000 so the first resend is due at once.
      */
     initPendingLobbyMessage(pkt: CDatagram, id: number): this {
         this.initRefItem(1);                               // CRefItem tag 1

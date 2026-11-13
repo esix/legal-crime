@@ -45,11 +45,7 @@ export class CCaptureInDistrictCondition extends CVictoryCondition {
     }
 
     // Original: sub_4638a6 at 0x4638a6
-    /**
-     * Constructor (CCaptureInDistrictCondition).
-     *
-     * Returns this.
-     */
+    /** Constructor (CCaptureInDistrictCondition). */
     initCaptureInDistrictCondition(ownerPlayer: CPlayer | 0, district: number): this {
       this.initVictoryCondition();
       setClass(this, CCaptureInDistrictCondition);

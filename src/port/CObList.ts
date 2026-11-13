@@ -59,7 +59,7 @@ export class CObList<T extends CGameObject | CVictoryCondition> {
     }
 
     // Original: sub_414c40 at 0x414c40
-    /** Deleting destructor: frees the embedded list and deletes this if flags bit 0 set. */
+    /** Deleting destructor (CObList): frees the embedded list and deletes this if flags bit 0 set. */
     destroyList(flags: number) {
         setClass(this, CObList);
         this.items.destroyList();     // CList destroy

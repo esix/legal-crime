@@ -17,14 +17,14 @@ export class CKickedGameList {
     entries: CList<CKickedGameEntry> = new CList();   // +0x00 CList
 
     // Original: sub_4641b4 at 0x4641b4
-    /** Constructor: initializes the kicked-games list; returns this. */
+    /** Constructor (CKickedGameList): initializes the kicked-games list. */
     initKickedGameList(): this {
       this.entries.initList();
       return this;
     }
 
     // Original: sub_4641d0 at 0x4641d0
-    /** Destructor: deletes every entry, then destroys the list. */
+    /** Destructor (CKickedGameList): deletes every entry, then destroys the list. */
     destroyKickedGameList() {
       // (the original drains the list with an inline loop: the calls of CList.deleteAllItems)
       this.entries.deleteAllItems();

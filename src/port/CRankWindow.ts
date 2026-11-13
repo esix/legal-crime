@@ -46,9 +46,9 @@ export class CRankWindow {
 
     // Original: sub_45fd50 at 0x45fd50
     /**
-     * Computes the local player's rank bar lengths relative to all players' min/max stats.
+     * Constructor (CRankWindow): computes the local player's rank bar lengths relative to all players' min/max stats.
      *
-     * Constructor. The world is only used here (not stored). Returns this.
+     * The world is only used here (not stored).
      * Phase 1 scans every live player (WORLD_LIST.PLAYERS) and records the min and max over players of: cash, net
      * income, the count of their units (CHARACTERS) that are not collectors, and the counts of their legal and
      * illegal businesses (BUILDINGS of KIND.BUSINESS). Phase 2 places the local player on each range as a bar length.
@@ -69,7 +69,7 @@ export class CRankWindow {
     }
 
     // Original: sub_4601c5 at 0x4601c5
-    /** Destructor (called before operator delete): clears the GameRank.bmp surface field. */
+    /** Destructor (CRankWindow), called before operator delete: clears the GameRank.bmp surface field. */
     destroyWindow() {
       this.surface = 0;
     }

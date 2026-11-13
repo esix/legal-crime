@@ -50,7 +50,7 @@ export class CAppConfig {
     usageFlags = new Int16Array(4);                       // +0x41a int16[4]
 
     // Original: sub_405610 at 0x405610
-    /** Ctor: sets config defaults (name, server IPs, location, volumes, net params). */
+    /** Constructor (CAppConfig): sets config defaults (name, server IPs, location, volumes, net params). */
     initAppConfig(): this {
       this.playerName = "Mobster";
       this.gameType = 1;

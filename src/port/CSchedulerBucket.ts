@@ -76,7 +76,7 @@ export class CSchedulerBucket {
 
     // Original: sub_417790 at 0x417790
     /**
-     * Deleting destructor: frees the embedded list and deletes this if flags bit 0 set.
+     * Deleting destructor (CSchedulerBucket): frees the embedded list and deletes this if flags bit 0 set.
      *
      * Used as the vector-destructor callback for the day array.
      */

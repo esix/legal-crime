@@ -88,7 +88,7 @@ export class CCDAudio {
 
     // Original: sub_460868 at 0x460868
     /**
-     * Destructor: closes the MCI CD device if it was opened.
+     * Destructor (CCDAudio): closes the MCI CD device if it was opened.
      *
      * Called by the atexit callback destroyCdAudioAtExit.
      */

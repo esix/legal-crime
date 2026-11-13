@@ -75,7 +75,7 @@ export class CCListCommunication {
 
     // Original: sub_440001 at 0x440001
     /**
-     * Constructor: inits queues, picks a random discovery server, stores port, creates the mutex.
+     * Constructor (CCListCommunication): inits queues, picks a random discovery server, stores port, creates the mutex.
      *
      * The port is NET_PORT.DISCOVERY_SERVER at every allocation.
      */
@@ -106,7 +106,7 @@ export class CCListCommunication {
     }
 
     // Original: sub_4400f6 at 0x4400f6
-    /** Destructor: drains queues, closes socket and mutex, destroys the four lists. */
+    /** Destructor (CCListCommunication): drains queues, closes socket and mutex, destroys the four lists. */
     destroyListCommunication() {
       // (the original drains the list with an inline loop: the calls of CList.deleteAllItems)
       this.outgoingQueue.deleteAllItems();

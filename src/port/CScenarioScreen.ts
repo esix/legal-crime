@@ -59,9 +59,8 @@ export class CScenarioScreen {
 
     // Original: sub_4644a1 at 0x4644a1
     /**
-     * Constructor: builds map list and scroll bar, and loads scenario texts from episode files once.
+     * Constructor (CScenarioScreen): builds map list and scroll bar, and loads scenario texts from episode files once.
      *
-     * Returns this.
      * On the first construction (G.scenarioTextsLoaded == 0) it fills the 21 episode text records from the episode
      * files (sections SCENARIONAME / STORYTEXT / OBJECTIVETEXT, and the map name).
      */
@@ -101,7 +100,7 @@ export class CScenarioScreen {
 
     // Original: sub_464848 at 0x464848
     /**
-     * Clears the surface fields, then destroys the scroll bar and map list.
+     * Destructor (CScenarioScreen): clears the surface fields, then destroys the scroll bar and map list.
      *
      * Before that it clears the app's focused widget. The scroll bar and the map list are embedded objects.
      */

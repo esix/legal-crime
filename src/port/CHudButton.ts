@@ -36,7 +36,7 @@ export class CHudButton {
     height = 0;         // +0x74
 
     // Original: sub_402010 at 0x402010
-    /** Ctor: zeroes id/command, sets 30x30 rect, sprite -1, empty text and hotkeys; returns this. */
+    /** Constructor (CHudButton): zeroes id/command, sets 30x30 rect, sprite -1, empty text and hotkeys. */
     initHudButton(): this {
       this.buttonId = 0;
       this.commandCode = 0;
@@ -161,7 +161,7 @@ export class CHudButton {
 
     // Original: sub_414c70 at 0x414c70
     /**
-     * Element dtor: runs cleanup and frees the button when flag bit 0 is set; returns this.
+     * Element destructor (CHudButton): runs cleanup and frees the button when flag bit 0 is set; returns this.
      *
      * Used by the array destructor of the game screen's button array.
      */

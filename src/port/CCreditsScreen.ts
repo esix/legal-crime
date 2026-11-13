@@ -27,9 +27,10 @@ export class CCreditsScreen {
 
     // Original: sub_407300 at 0x407300
     /**
-     * Clears fields and fills six credits string pointers (never read) from TEXT_GROUP.CREDITS.
+     * Constructor (CCreditsScreen): clears fields and fills six credits string pointers (never read) from
+     * TEXT_GROUP.CREDITS.
      *
-     * Returns this. Also fills six entries of the string-pointer list G.creditLines with the credits role titles, which
+     * Also fills six entries of the string-pointer list G.creditLines with the credits role titles, which
      * nothing reads: drawScreen draws no text (dead in the original).
      */
     initCreditsScreen(): this {
@@ -49,7 +50,7 @@ export class CCreditsScreen {
     }
 
     // Original: sub_407397 at 0x407397
-    /** Destructor (called before operator delete): clears the credits and button surface fields. */
+    /** Destructor (CCreditsScreen), called before operator delete: clears the credits and button surface fields. */
     destroyCreditsScreen() {
       if (this.backgroundSurface !== 0) {
         this.backgroundSurface = 0;

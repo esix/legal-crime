@@ -60,7 +60,9 @@
 //   the class itself, so during a base constructor the object is of the base class, as in C++; and some classes have
 //   several constructors (CWorld.initHostWorld / initJoiningWorld / initSinglePlayerWorld). crtOperatorDelete stays
 //   where the original deletes; it frees nothing. `new` cannot fail here, so the original's NULL tests of a new object
-//   are not ported.
+//   are not ported. Every constructor method returns this, so its JSDoc does not say so; the summary reads
+//   `Constructor (X).` or `Constructor (X): what it sets up.` (`Default constructor (X)` for the argument-less one the
+//   factories use), and a destructor's `Destructor (X): ...` or `Deleting destructor (X): ...`.
 // Fields: a class lists its own fields with their zero values (`foo = 0;`, `items = new CList();`). A field's comment
 //   starts with its byte offset in the original's object, then its C type unless that is a 32-bit int or a pointer:
 //   `palette = 0;   // +0x08 int16, only zeroed by the constructor`. Field order is state: it is the objects' property

@@ -19,7 +19,7 @@ export class CRelayPlayer {
 
     // Original: sub_442930 at 0x442930
     /**
-     * Element constructor: clears the in-use flag; returns this.
+     * Element constructor (CRelayPlayer): clears the in-use flag.
      *
      * Called for every pool entry at startup.
      */

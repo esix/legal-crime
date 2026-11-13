@@ -306,7 +306,7 @@ export class CTextWidget extends CTextWidgetBase {
 
     // Original: sub_45d080 at 0x45d080
     /**
-     * Runs the CTextWidget dtor and frees the object when bit 0 of the flags is set.
+     * Element destructor (CTextWidget): runs the CTextWidget dtor and frees the object when bit 0 of the flags is set.
      *
      * Element destructor of a CTextWidget array (called by the vector destructor with flags 2). Returns this.
      */

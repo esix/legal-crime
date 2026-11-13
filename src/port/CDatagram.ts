@@ -457,7 +457,7 @@ export class CDatagram extends CRefItem {
     payloadLength = 0;                 // +0x108
     peerAddress = new Int8Array(16);   // +0x10c int8[16], the 16 bytes of a SOCKADDR_IN
     // Original: sub_442140 at 0x442140
-    /** Deleting destructor. */
+    /** Deleting destructor (CDatagram). */
     destroy(flags: number) {
         this.destructDatagram();
         if ((flags & 1) !== 0) {

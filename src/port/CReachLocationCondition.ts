@@ -60,7 +60,7 @@ export class CReachLocationCondition extends CVictoryCondition {
     /**
      * Constructor (CReachLocationCondition).
      *
-     * maxDist is a float32. Returns this.
+     * maxDist is a float32.
      */
     initReachLocationCondition(ownerPlayer: CPlayer | 0, targetPos: PackedPos, maxDist: number, unitTypeId: number): this {
       this.initVictoryCondition();

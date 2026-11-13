@@ -12,7 +12,7 @@ import type { CDatagram } from "./classes.ts";
 export class CTickerText extends CRefItem {
     messageText = "";   // +0x08 int8[256]
     // Original: sub_45c590 at 0x45c590
-    /** Deleting destructor. */
+    /** Deleting destructor (CTickerText). */
     destroy(flags: number) {
             setClass(this, CTickerText);
             this.destructRefItem();

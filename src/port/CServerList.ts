@@ -22,7 +22,7 @@ export class CServerList {
     sortMode = 0;                                     // +0x10
 
     // Original: sub_45ef50 at 0x45ef50
-    /** Constructor: initializes the record list and sets sort mode to 0. */
+    /** Constructor (CServerList): initializes the record list and sets sort mode to 0. */
     initSortedList(): this {
       this.records.initList();
       this.sortMode = 0;
@@ -30,7 +30,7 @@ export class CServerList {
     }
 
     // Original: sub_45ef70 at 0x45ef70
-    /** Destructor: deletes every record, then destroys the list. */
+    /** Destructor (CServerList): deletes every record, then destroys the list. */
     destroySortedList() {
       // (the original drains the list with an inline loop: the calls of CList.deleteAllItems)
       this.records.deleteAllItems();

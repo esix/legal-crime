@@ -261,7 +261,7 @@ export class CApp {
     }
 
     // Original: sub_419337 at 0x419337
-    /** CApp constructor: builds embedded sub-objects and zeroes the fields; returns this. */
+    /** Constructor (CApp): builds embedded sub-objects and zeroes the fields. */
     initApp(): this {
         this.gameList.initSortedList();
         // SOUND_SLOT_COUNT CSoundSlot, stride 0x108, ctor CSoundSlot.initSoundSlot, no dtor.
@@ -331,7 +331,7 @@ export class CApp {
 
     // Original: sub_4194f5 at 0x4194f5
     /**
-     * CApp destructor: deletes screens, world, comm, fonts and sub-objects; clears the surface fields.
+     * Destructor (CApp): deletes screens, world, comm, fonts and sub-objects; clears the surface fields.
      *
      * Called before operator delete.
      */

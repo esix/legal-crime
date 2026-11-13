@@ -100,9 +100,8 @@ export class CGameEndScreen {
 
     // Original: sub_43c7f0 at 0x43c7f0
     /**
-     * Constructs the chat text box and message log; stores starting money as money-graph maximum.
-     *
-     * Returns this.
+     * Constructor (CGameEndScreen): constructs the chat text box and message log; stores starting money as money-graph
+     * maximum.
      */
     initGameEndScreen(startingMoney: number): this {
       this.chatInput.initTextWidget();
@@ -130,7 +129,8 @@ export class CGameEndScreen {
 
     // Original: sub_43c891 at 0x43c891
     /**
-     * Clears surface fields, switches music, clears the message log and destroys the text box.
+     * Destructor (CGameEndScreen): clears surface fields, switches music, clears the message log and destroys the text
+     * box.
      *
      * Before that it clears the app's focused widget. There are three surface fields; the music becomes the menu music;
      * the text box is chatInput (destructTextBox).

@@ -14,7 +14,7 @@ export class CKickedGameEntry extends CRefItem {
     port = 0;        // +0x1c int16
     timestamp = 0;   // +0x20
     // Original: sub_464370 at 0x464370
-    /** Deleting destructor. */
+    /** Deleting destructor (CKickedGameEntry). */
     destroy(flags: number) {
             setClass(this, CKickedGameEntry);
             this.destructRefItem();
@@ -28,7 +28,7 @@ export class CKickedGameEntry extends CRefItem {
     /**
      * Constructor (CKickedGameEntry).
      *
-     * Copies host into hostName and keeps the low 16 bits of portNum. Returns this.
+     * Copies host into hostName and keeps the low 16 bits of portNum.
      */
     initKickedGameEntry(id: number, host: string, portNum: number): this {
         this.initRefItem(0);               // CRefItem tag 0

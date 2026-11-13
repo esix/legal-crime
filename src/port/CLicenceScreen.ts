@@ -46,10 +46,10 @@ export class CLicenceScreen {
 
     // Original: sub_45c600 at 0x45c600
     /**
-     * Constructor: builds the 7 licence input fields in a focus ring and clears state.
+     * Constructor (CLicenceScreen): builds the 7 licence input fields in a focus ring and clears state.
      *
      * The fields are a CTextWidget array (vector ctor) at x 404 and y 182 + 44*i, linked 0→1→…→6→0, with element 0
-     * focused; the state cleared is the surfaces, the hover, the valid flag and the 7 licence numbers. Returns this.
+     * focused; the state cleared is the surfaces, the hover, the valid flag and the 7 licence numbers.
      */
     initLicenceScreen(): this {
       // CTextWidget ctor on each of the 7 fields
@@ -201,9 +201,7 @@ export class CLicenceScreen {
     }
 
     // Original: sub_45c8b1 at 0x45c8b1
-    /**
-     * Clears both surface fields, then destroys the seven embedded input widgets.
-     */
+    /** Destructor (CLicenceScreen): clears both surface fields, then destroys the seven embedded input widgets. */
     destroyLicenceScreen() {
       this.backgroundSurface = 0;
       this.buttonSurface = 0;

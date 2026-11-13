@@ -345,11 +345,7 @@ export class CCadillac extends CCharacter {
     }
 
     // Original: sub_42edf0 at 0x42edf0
-    /**
-     * Constructor (CCadillac).
-     *
-     * Returns this.
-     */
+    /** Constructor (CCadillac). */
     initCadillac(world: CWorld, host: CRoad, player: CPlayer): this {
       this.initCharacter(world, host, UNIT_TYPE.CADILLAC, player);
       setClass(this, CCadillac);

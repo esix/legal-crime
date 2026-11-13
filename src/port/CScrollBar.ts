@@ -510,11 +510,7 @@ export class CScrollBar extends CTextWidgetBase {
     }
 
     // Original: sub_406996 at 0x406996
-    /**
-     * Constructor (CScrollBar).
-     *
-     * Returns this.
-     */
+    /** Constructor (CScrollBar). */
     initScrollBar(): this {
       this.initTextWidgetBase(1);
       setClass(this, CScrollBar);

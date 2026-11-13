@@ -51,7 +51,9 @@ export class CJoinGameScreen {
     joinRequestSent = 0;                       // +0x298
 
     // Original: sub_417860 at 0x417860
-    /** Ctor: builds scroll bar, player info input and player list; resets game info and timers. */
+    /**
+     * Constructor (CJoinGameScreen): builds scroll bar, player info input and player list; resets game info and timers.
+     */
     initJoinGameScreen(): this {
       this.playerListScrollBar.initScrollBar();
       this.playerInfoTextInput.initTextWidget();
@@ -97,7 +99,7 @@ export class CJoinGameScreen {
     }
 
     // Original: sub_417a32 at 0x417a32
-    /** Dtor: clears the surface fields, destroys the player list and both widgets. */
+    /** Destructor (CJoinGameScreen): clears the surface fields, destroys the player list and both widgets. */
     destroyJoinGameScreen() {
       G.app.setFocusedWidget(0);
       this.backgroundSurface = 0;

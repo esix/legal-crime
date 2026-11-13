@@ -15,7 +15,7 @@ export class CMapListEntry extends CRefItem {
     selected = 0;       // +0x208
     playerCount = 0;    // +0x20c
     // Original: sub_448610 at 0x448610
-    /** Deleting destructor. */
+    /** Deleting destructor (CMapListEntry). */
     destroy(flags: number) {
         setClass(this, CMapListEntry);
         this.destructRefItem();

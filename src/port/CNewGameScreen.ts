@@ -99,10 +99,10 @@ export class CNewGameScreen {
 
     // Original: sub_424360 at 0x424360
     /**
-     * Constructor: builds the widgets and lists and initializes all screen fields.
+     * Constructor (CNewGameScreen): builds the widgets and lists and initializes all screen fields.
      *
      * Constructs the members, then sets up the spinners and scroll bars, the player info input, the title and the
-     * state fields, the game description input, and two last state fields. Returns this.
+     * state fields, the game description input, and two last state fields.
      */
     initNewGameScreen(): this {
       this.maxPlayersSpinner.initScrollBar();
@@ -242,7 +242,7 @@ export class CNewGameScreen {
     }
 
     // Original: sub_424880 at 0x424880
-    /** Destructor: clears focus and the surface fields, destroys widgets and lists. */
+    /** Destructor (CNewGameScreen): clears focus and the surface fields, destroys widgets and lists. */
     destroyNewGameScreen() {
       G.app.setFocusedWidget(0);
       this.backgroundSurface = 0;

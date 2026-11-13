@@ -488,7 +488,7 @@ export class CCUDPGameServerComm implements GameCommunication {
     }
 
     // Original: sub_466400 at 0x466400
-    /** Deleting destructor; frees memory when flags bit 0 set. */
+    /** Deleting destructor (CCUDPGameServerComm): frees memory when flags bit 0 set. */
     destroy(flags: number) {
         this.destructCUDPGameServerComm();
         if ((flags & 1) !== 0) {

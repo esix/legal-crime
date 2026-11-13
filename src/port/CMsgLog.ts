@@ -15,7 +15,7 @@ export class CMsgLog {
     messages: CList<CMessageLogEntry> = new CList();   // +0x00 CList
 
     // Original: sub_43c505 at 0x43c505
-    /** Constructs the embedded empty message list; returns this. */
+    /** Constructor (CMsgLog): constructs the embedded empty message list. */
     initMsgLog(): this {
       this.messages.initList();
       return this;

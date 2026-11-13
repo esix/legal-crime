@@ -16,7 +16,7 @@ export class CAllyWindowIcon extends CRefItem {
     iconX = 0;                 // +0x10
     iconY = 0;                 // +0x14
     // Original: sub_45c210 at 0x45c210
-    /** Deleting destructor. */
+    /** Deleting destructor (CAllyWindowIcon). */
     destroy(flags: number) {
         setClass(this, CAllyWindowIcon);
         this.destructRefItem();

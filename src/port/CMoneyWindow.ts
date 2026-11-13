@@ -54,7 +54,7 @@ export class CMoneyWindow {
     recipientItems: CList<CMoneyRecipient> = new CList();   // +0xac CList
 
     // Original: sub_4629a6 at 0x4629a6
-    /** Constructor: sets up the amount slider and the recipient list from other players; returns this. */
+    /** Constructor (CMoneyWindow): sets up the amount slider and the recipient list from other players. */
     initMoneyWin(world: CWorld): this {
       this.amountSlider.initScrollBar();
       this.recipientItems.initList();
@@ -89,7 +89,7 @@ export class CMoneyWindow {
 
     // Original: sub_462b30 at 0x462b30
     /**
-     * Clears the surface field, destroys the recipient list and the amount slider.
+     * Destructor (CMoneyWindow): clears the surface field, destroys the recipient list and the amount slider.
      *
      * Non-virtual destructor.
      */

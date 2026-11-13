@@ -49,7 +49,7 @@ export class CPacketAck extends CPacket {
     lastSendTick = 0;                 // +0x12c
     firstSendTick = 0;                // +0x130
     // Original: sub_45b410 at 0x45b410
-    /** Deleting destructor. */
+    /** Deleting destructor (CPacketAck). */
     destroy(flags: number) {
             this.destructPacketAck();
             if ((flags & 1) !== 0) {

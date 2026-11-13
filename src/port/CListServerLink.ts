@@ -28,7 +28,7 @@ export class CListServerLink {
 
     // Original: sub_461180 at 0x461180
     /**
-     * Constructor: inits the pending-packet list, sequence counter, timers and data block.
+     * Constructor (CListServerLink): inits the pending-packet list, sequence counter, timers and data block.
      *
      * replyTick is not written.
      */
@@ -42,7 +42,7 @@ export class CListServerLink {
     }
 
     // Original: sub_4611b0 at 0x4611b0
-    /** Destructor: deletes every pending packet, then destroys the list. */
+    /** Destructor (CListServerLink): deletes every pending packet, then destroys the list. */
     destroyListServerLink() {
       // (the original drains the list with an inline loop: the calls of CList.deleteAllItems)
       this.pendingPackets.deleteAllItems();

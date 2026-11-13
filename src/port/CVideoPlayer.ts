@@ -18,14 +18,14 @@ export class CVideoPlayer {
     fileName: string = NULL;   // +0x04
 
     // Original: sub_4681e0 at 0x4681e0
-    /** Constructor: stores the video file name pointer; returns this. */
+    /** Constructor (CVideoPlayer): stores the video file name pointer. */
     initVideoPlayer(fileName: string): this {
       this.fileName = fileName;
       return this;
     }
 
     // Original: sub_4681f8 at 0x4681f8
-    /** Destroys the MCI video window. */
+    /** Destructor (CVideoPlayer): destroys the MCI video window. */
     destroyVideoWindow() {
       DestroyWindow(this.hwnd);
     }

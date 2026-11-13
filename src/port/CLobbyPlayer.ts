@@ -18,7 +18,7 @@ export class CLobbyPlayer extends CRefItem {
     presentMark: 0 | 1 = 0;   // +0x70
     isValid = 0;       // +0x74
     // Original: sub_45fce0 at 0x45fce0
-    /** Deleting destructor. */
+    /** Deleting destructor (CLobbyPlayer). */
     destroy(flags: number) {
             setClass(this, CLobbyPlayer);
             this.destructRefItem();
@@ -33,7 +33,7 @@ export class CLobbyPlayer extends CRefItem {
      * Constructor (CLobbyPlayer).
      *
      * Takes ownership of the packet (deleted here). Sets the default name from the string table, then decodes the
-     * player-info record (LOBBY_PLAYER) into the fields. Returns this.
+     * player-info record (LOBBY_PLAYER) into the fields.
      */
     initLobbyPlayer(packet: CDatagram): this {
         this.initRefItem(0);                                 // CRefItem tag 0

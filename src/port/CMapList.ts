@@ -22,14 +22,14 @@ export class CMapList {
     }
 
     // Original: sub_448336 at 0x448336
-    /** Constructs the embedded empty list; returns this. */
+    /** Constructor (CMapList): constructs the embedded empty list. */
     initMapList(): this {
       this.maps.initList();
       return this;
     }
 
     // Original: sub_448350 at 0x448350
-    /** Destructor: removes and deletes every map item, then destroys the list. */
+    /** Destructor (CMapList): removes and deletes every map item, then destroys the list. */
     destroyMapList() {
       let mapItem = this.maps.moveFirst();
       while (mapItem !== 0) {

@@ -17,7 +17,7 @@ export class CPendingServerPacket extends CRefItem {
     packet: CDatagram | 0 = 0;   // +0x0c
     sendCount = 0;               // +0x10
     // Original: sub_4614c0 at 0x4614c0
-    /** Deleting destructor. */
+    /** Deleting destructor (CPendingServerPacket). */
     destroy(flags: number) {
             this.destructPendingServerPacket();
             if ((flags & 1) !== 0) {
@@ -27,11 +27,7 @@ export class CPendingServerPacket extends CRefItem {
     }
 
     // Original: sub_461030 at 0x461030
-    /**
-     * Constructor (CPendingServerPacket).
-     *
-     * Returns this.
-     */
+    /** Constructor (CPendingServerPacket). */
     initPendingServerPacket(pkt: CDatagram): this {
         this.initRefItem(1);                               // CRefItem tag 1
         setClass(this, CPendingServerPacket);

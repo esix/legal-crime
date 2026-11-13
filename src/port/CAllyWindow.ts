@@ -70,11 +70,11 @@ export class CAllyWindow {
 
     // Original: sub_45b796 at 0x45b796
     /**
-     * Constructor: builds a draggable icon per other living player, placed by mutual alliance zone.
+     * Constructor (CAllyWindow): builds a draggable icon per other living player, placed by mutual alliance zone.
      *
      * Builds one list item per WORLD_LIST.PLAYERS entry that is not the local player and is alive; each item gets a
      * start position from one of four 13-entry tables chosen by the two mutual ENEMY tests (one counter per
-     * table, each advanced mod 13). Returns this.
+     * table, each advanced mod 13).
      */
     initAllyWin(world: CWorld): this {
       this.playerItems.initList();
@@ -110,7 +110,7 @@ export class CAllyWindow {
     }
 
     // Original: sub_45b970 at 0x45b970
-    /** Deletes all player icon items, clears the surface field and destroys the item list. */
+    /** Destructor (CAllyWindow): deletes all player icon items, clears the surface field and destroys the item list. */
     destroyWindow() {
       this.playerItems.deleteAllItems();             // (inlined in the original)
       this.surface = 0;

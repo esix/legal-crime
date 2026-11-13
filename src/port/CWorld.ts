@@ -282,7 +282,7 @@ export class CWorld {
 
     // Original: sub_43a7c0 at 0x43a7c0
     /**
-     * Destructor: frees all objects, object table, map grid, scheduler and category lists.
+     * Destructor (CWorld): frees all objects, object table, map grid, scheduler and category lists.
      *
      * Non-deleting destructor.
      */

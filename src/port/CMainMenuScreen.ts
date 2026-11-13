@@ -41,11 +41,7 @@ export class CMainMenuScreen {
     unused3c = 0;                         // +0x3c only zeroed by the constructor
 
     // Original: sub_408ea0 at 0x408ea0
-    /**
-     * Clears surfaces, hover and animation slots and records the current tick.
-     *
-     * Returns this.
-     */
+    /** Constructor (CMainMenuScreen): clears surfaces, hover and animation slots and records the current tick. */
     initMainMenu(): this {
       this.backgroundSurface = 0;
       this.buttonSurface = 0;
@@ -61,7 +57,7 @@ export class CMainMenuScreen {
     }
 
     // Original: sub_408ef5 at 0x408ef5
-    /** Destructor (called before operator delete): clears the main menu and button surface fields. */
+    /** Destructor (CMainMenuScreen), called before operator delete: clears the main menu and button surface fields. */
     destroyMainMenuScreen() {
       if (this.backgroundSurface !== 0) {
         this.backgroundSurface = 0;

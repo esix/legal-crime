@@ -70,7 +70,7 @@ export class CCoarseSchedulerBucket {
 
     // Original: sub_417810 at 0x417810
     /**
-     * Deleting destructor: frees the embedded list and deletes this if flags bit 0 set.
+     * Deleting destructor (CCoarseSchedulerBucket): frees the embedded list and deletes this if flags bit 0 set.
      *
      * Callback of the bucket array's vector destructor.
      */

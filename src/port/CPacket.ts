@@ -138,7 +138,7 @@ export class CPacket extends CRefItem {
     payload = new Uint8Array(256);   // +0x08 uint8[256]
     payloadLength = 0;               // +0x108
     // Original: sub_444740 at 0x444740
-    /** Deleting destructor. */
+    /** Deleting destructor (CPacket). */
     destroy(flags: number) {
             this.destructPacket();
             if ((flags & 1) !== 0) {

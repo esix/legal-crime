@@ -51,7 +51,7 @@ export class CTileSet {
     }
 
     // Original: sub_437693 at 0x437693
-    /** Constructor: zeroes the tile set, frame max 1, colour key 0xf2; returns this. */
+    /** Constructor (CTileSet): zeroes the tile set, frame max 1, colour key 0xf2. */
     initTileSet(): this {
       this.imageSurfaces = 0;
       this.imageCount = 0;
@@ -69,7 +69,7 @@ export class CTileSet {
 
     // Original: sub_4376c3 at 0x4376c3
     /**
-     * Destroys all tiles and frees the tile and image-surface pointer arrays.
+     * Destructor (CTileSet): destroys all tiles and frees the tile and image-surface pointer arrays.
      *
      * operator delete is a no-op shim and the freed pointers stay in the object.
      */

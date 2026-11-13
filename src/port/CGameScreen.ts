@@ -145,7 +145,7 @@ export class CGameScreen {
 
     // Original: sub_4094b0 at 0x4094b0
     /**
-     * Constructor: builds HUD buttons, lists, colour table, view rect and default state; returns this.
+     * Constructor (CGameScreen): builds HUD buttons, lists, colour table, view rect and default state.
      *
      * Constructs the members, then sets the fields, mostly in field order; the HUD button layout comes after the
      * tooltip index, the colour table and the map view rectangle at their fields' places.
@@ -293,8 +293,8 @@ export class CGameScreen {
 
     // Original: sub_409855 at 0x409855
     /**
-     * Cleanup before delete: clears selection/groups, deletes dialogs, clears the surface fields, releases the sprite
-     * set.
+     * Destructor (CGameScreen), the cleanup before delete: clears selection/groups, deletes dialogs, clears the surface
+     * fields, releases the sprite set.
      */
     destroyGameScreen() {
       selectionOps.selectOnly(this, 0);

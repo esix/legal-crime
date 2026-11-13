@@ -43,7 +43,7 @@ export class CList<T extends CRefItem = CRefItem> {
     }
 
     // Original: sub_41f2b0 at 0x41f2b0
-    /** Ctor: clears head, tail, cursor and count; returns this. */
+    /** Constructor (CList): clears head, tail, cursor and count. */
     initList(): this {
         this.head = 0;
         this.tail = 0;
@@ -53,7 +53,7 @@ export class CList<T extends CRefItem = CRefItem> {
     }
 
     // Original: sub_41f2c7 at 0x41f2c7
-    /** Unlinks and deletes every node starting from the head. */
+    /** Destructor (CList): unlinks and deletes every node starting from the head. */
     destroyList() {
         let node: CListNode | 0 = this.head;
         while (node !== 0) {

@@ -14,7 +14,7 @@ export class CScheduledEvent extends CObjectRef {
     eventCode = 0;                // +0x10 int16
     // Original: sub_417680 at 0x417680
     /**
-     * Deleting destructor.
+     * Deleting destructor (CScheduledEvent).
      *
      * The CObjectRef destructor is inlined, hence the two consecutive setClass calls.
      */

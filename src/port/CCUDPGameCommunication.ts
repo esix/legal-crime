@@ -724,7 +724,7 @@ export class CCUDPGameCommunication extends CGameCommunication implements GameCo
 
     // Original: sub_45b3a0 at 0x45b3a0
     /**
-     * Deleting destructor.
+     * Deleting destructor (CCUDPGameCommunication).
      *
      * Returns this.
      */

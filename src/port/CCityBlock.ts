@@ -88,9 +88,9 @@ export class CCityBlock extends CBlockBase {
 
     // Original: sub_420312 at 0x420312
     /**
-     * Constructs a city block and creates a static object for every cell of its grid.
+     * Constructor (CCityBlock): constructs a city block and creates a static object for every cell of its grid.
      *
-     * Constructor. packedPos = {int16 x (lo), int16 y (hi)}. Builds the CBlockBase part, sets the bounds, then
+     * packedPos = {int16 x (lo), int16 y (hi)}. Builds the CBlockBase part, sets the bounds, then
      * creates one static object per cell from the block's character grid (BLOCK_TYPES[type].rows)
      * and registers it with the world.
      * The only caller (CMapSetupControl) passes the map setup's world, which is always set by then.

@@ -33,7 +33,7 @@ export class CGameSessionInfo extends CRefItem {
     hostName = "";                // +0x108 int8[16]
     port = 0;                     // +0x118 int16
     // Original: sub_43e510 at 0x43e510
-    /** Deleting destructor. */
+    /** Deleting destructor (CGameSessionInfo). */
     destroy(flags: number) {
         setClass(this, CGameSessionInfo);
         this.destructRefItem();

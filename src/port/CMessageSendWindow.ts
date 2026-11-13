@@ -68,7 +68,7 @@ export class CMessageSendWindow {
 
     // Original: sub_45d146 at 0x45d146
     /**
-     * Constructor: builds a draggable icon per other living player, placed by its message zone.
+     * Constructor (CMessageSendWindow): builds a draggable icon per other living player, placed by its message zone.
      *
      * Each icon is a CMessageSendIcon appended to playerItems and placed from the zone-origin table of the player's
      * message group and a per-group running counter.
@@ -108,7 +108,10 @@ export class CMessageSendWindow {
     }
 
     // Original: sub_45d2c8 at 0x45d2c8
-    /** Deletes all player icon items, clears the surface field and destroys the item list. */
+    /**
+     * Destructor (CMessageSendWindow): deletes all player icon items, clears the surface field and destroys the item
+     * list.
+     */
     destroyWindow() {
       this.playerItems.deleteAllItems();             // (inlined in the original)
       this.surface = 0;

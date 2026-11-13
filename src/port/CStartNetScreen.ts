@@ -87,9 +87,10 @@ export class CStartNetScreen {
 
     // Original: sub_433db0 at 0x433db0
     /**
-     * Ctor: builds widgets/lists, loads the TEXT_GROUP.START_NET game type names, sets scroll bars and the chat port.
+     * Constructor (CStartNetScreen): builds widgets/lists, loads the TEXT_GROUP.START_NET game type names, sets scroll
+     * bars and the chat port.
      *
-     * Returns this. Also fills G.gameTypeNames[0..5] with strings 0..5 of TEXT_GROUP.START_NET.
+     * Also fills G.gameTypeNames[0..5] with strings 0..5 of TEXT_GROUP.START_NET.
      */
     initStartNetScreen(): this {
       this.sessionScrollBar.initScrollBar();
@@ -170,7 +171,7 @@ export class CStartNetScreen {
     }
 
     // Original: sub_434260 at 0x434260
-    /** Dtor: clears the surface fields, destroys embedded lists, widgets and the name list. */
+    /** Destructor (CStartNetScreen): clears the surface fields, destroys embedded lists, widgets and the name list. */
     destroyStartNetScreen() {
       G.app.setFocusedWidget(0);
       this.backgroundSurface = 0;

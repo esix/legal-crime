@@ -76,7 +76,7 @@ export class CAppStats {
     }
 
     // Original: sub_460b20 at 0x460b20
-    /** Constructor: resets all history tables; returns this. */
+    /** Constructor (CAppStats): resets all history tables. */
     initStats(): this {
       this.resetStats();
       return this;
