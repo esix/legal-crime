@@ -235,9 +235,9 @@ export interface BusinessType {
     /** Game time an upgrade to this type takes. */
     upgradeTime: number;
     /**
-     * 2 = when another player converts to this type, the local player gets "%s founds a %s" and sees the new type at
-     * once; otherwise the old type stays displayed until the building is next seen (setBusinessType,
-     * displayedBusinessType).
+     * CONVERSION_NOTICE (ids.ts). ANNOUNCED: when another player converts to this type, the local player gets "%s
+     * founds a %s" and sees the new type at once; otherwise the old type stays displayed until the building is next
+     * seen (setBusinessType, displayedBusinessType).
      */
     announcedOnConversion: number;
     /**

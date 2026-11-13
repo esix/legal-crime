@@ -166,6 +166,17 @@ export const BUSINESS_TIER = {
 } as const;
 
 /**
+ * BUSINESS_TYPES announcedOnConversion values: what the local player learns when another player converts a building
+ * to the type (CBusinessBuilding.setBusinessType).
+ */
+export const CONVERSION_NOTICE = {
+    /** Nothing: the old type stays displayed until the building is next seen (displayedBusinessType). */
+    SILENT: 1,
+    /** A "%s founds a %s." message, and the new type is displayed at once (rows 151 and 156..159). */
+    ANNOUNCED: 2,
+} as const;
+
+/**
  * Number of market share kinds: the length of CPlayer's per-kind arrays (kindIncome, ...).
  *
  * The market share arrays cover the illegal kinds LEGAL..TROUBLESHOOTING; SUPPORT has no market share.

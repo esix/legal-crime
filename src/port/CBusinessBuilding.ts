@@ -19,7 +19,7 @@ import { DEMOLISH_FAVOURS, findFavourLadderStep } from "./favours.ts";
 import { BUSINESS_TYPES, UNIT_TYPES } from "./gameData.ts";
 import { addGameTime, getMinutesPerHour, getMinutesPerWeek } from "./gameTime.ts";
 import { BLOCK_COMMAND, BUILDING_COMMAND, BUILDING_PORTRAIT, BUSINESS_PORTRAIT } from "./hudIds.ts";
-import { BUSINESS_CATEGORY, BUSINESS_TIER, DISTRICT_CLASS, ILLEGAL_KIND, KIND, MESSAGE_KIND, NOTIFY, RELATION, STRUCTURE_KIND, UNIT_TYPE, WORLD_LIST } from "./ids.ts";
+import { BUSINESS_CATEGORY, BUSINESS_TIER, CONVERSION_NOTICE, DISTRICT_CLASS, ILLEGAL_KIND, KIND, MESSAGE_KIND, NOTIFY, RELATION, STRUCTURE_KIND, UNIT_TYPE, WORLD_LIST } from "./ids.ts";
 import { randomBelow } from "./random.ts";
 import { scheduleAfter } from "./schedule.ts";
 import { SOUND } from "./soundIds.ts";
@@ -262,7 +262,7 @@ export class CBusinessBuilding extends CStaticObject {
       if (localPlayer === owner) {
         this.updateRelation();
       } else {
-        if (BUSINESS_TYPES[this.businessType].announcedOnConversion === 2 && owner !== 0) {
+        if (BUSINESS_TYPES[this.businessType].announcedOnConversion === CONVERSION_NOTICE.ANNOUNCED && owner !== 0) {
           this.updateRelation();
           const name = this.getTypeName();
           const ownerPlayer = this.owner as CPlayer;
