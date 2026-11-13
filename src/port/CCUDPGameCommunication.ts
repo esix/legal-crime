@@ -297,7 +297,7 @@ export class CCUDPGameCommunication extends CGameCommunication implements GameCo
     }
 
     // Original: sub_458bf2 at 0x458bf2
-    /** Return player slot whose SOCKADDR_IN address/port match, else 0. */
+    /** Returns player slot whose SOCKADDR_IN address/port match, else 0. */
     findSlotByAddress(address: SockAddrIn) {
       const slots = this.playerSlots;
       let slot = slots.moveFirst();
@@ -316,7 +316,7 @@ export class CCUDPGameCommunication extends CGameCommunication implements GameCo
 
     // Original: sub_458c70 at 0x458c70
     /**
-     * Return player slot with the given id byte, else 0.
+     * Returns player slot with the given id byte, else 0.
      *
      * Only the low byte of the id is compared.
      */
@@ -337,7 +337,7 @@ export class CCUDPGameCommunication extends CGameCommunication implements GameCo
     }
 
     // Original: sub_458cc8 at 0x458cc8
-    /** Return the embedded player-slot CList. */
+    /** Returns the embedded player-slot CList. */
     getSlotList() {
       return this.playerSlots;
     }
@@ -656,7 +656,7 @@ export class CCUDPGameCommunication extends CGameCommunication implements GameCo
 
     // Original: sub_459e87 at 0x459e87
     /**
-     * Return resend timeout for retry index, clamped to entry 2.
+     * Returns resend timeout for retry index, clamped to entry 2.
      *
      * The index is compared as int16.
      */
@@ -670,7 +670,7 @@ export class CCUDPGameCommunication extends CGameCommunication implements GameCo
     }
 
     // Original: sub_459ec0 at 0x459ec0
-    /** Reset traffic statistics and start time; state 1 becomes 2. */
+    /** Resets traffic statistics and start time; state 1 becomes 2. */
     resetStats() {
       this.statsStartTick = readTickCount() | 0;
       this.bytesReceived = 0;
@@ -698,7 +698,7 @@ export class CCUDPGameCommunication extends CGameCommunication implements GameCo
     }
 
     // Original: sub_459f60 at 0x459f60
-    /** Return max unacknowledged packets in flight. */
+    /** Returns max unacknowledged packets in flight. */
     getSendWindow() {
       return this.sendWindow;
     }

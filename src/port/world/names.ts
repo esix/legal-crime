@@ -72,7 +72,7 @@ const OWNED_NAME_KINDS = [
 
 // Original: sub_43b000 at 0x43b000
 /**
- * Picks a random name of kind 1..6 not already used by owner's objects (max 5 tries)
+ * Picks a random name of kind 1..6 not already used by owner's objects (max 5 tries).
  *
  * The names come from NAME_TABLES; the original switches on the kind through a jump table. Each try draws
  * rand() % (table size); the 5th pick is returned untested. Returns 0 for a kind outside 1..6.

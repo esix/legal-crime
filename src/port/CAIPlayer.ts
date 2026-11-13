@@ -193,7 +193,7 @@ export class CAIPlayer extends CPlayer {
 
     // Original: sub_461781 at 0x461781
     /**
-     * Scan growing square rings around the unit for an unowned or non-allied business to target.
+     * Scans growing square rings around the unit for an unowned or non-allied business to target.
      *
      * Calls tryTargetBusinessAt on each cell of a ring's border until one returns nonzero, for at most
      * BUSINESS_SEARCH_RINGS rings.
@@ -330,7 +330,7 @@ export class CAIPlayer extends CPlayer {
     }
 
     // Original: sub_461b80 at 0x461b80
-    /** Post a recruit command for a thug at the recruit base. */
+    /** Posts a recruit command for a thug at the recruit base. */
     recruitThug() {
       const base = this.findRecruitBase();
       if (base === 0) {
@@ -361,7 +361,7 @@ export class CAIPlayer extends CPlayer {
     }
 
     // Original: sub_461c40 at 0x461c40
-    /** Post a recruit command at the recruit base for the type chosen by chooseRecruitType. */
+    /** Posts a recruit command at the recruit base for the type chosen by chooseRecruitType. */
     recruitBestUnit() {
       const base = this.findRecruitBase();
       if (base === 0) {
@@ -374,7 +374,7 @@ export class CAIPlayer extends CPlayer {
 
     // Original: sub_461ca8 at 0x461ca8
     /**
-     * Give orders to every idle owned unit via assignUnitOrder.
+     * Gives orders to every idle owned unit via assignUnitOrder.
      *
      * Skips money collectors, units of type AI_PARAM.UNORDERED_UNIT_TYPE, busy units and units under attack.
      */
@@ -391,7 +391,7 @@ export class CAIPlayer extends CPlayer {
 
     // Original: sub_461d40 at 0x461d40
     /**
-     * Pick the most expensive affordable business type fitting building and AI personality.
+     * Picks the most expensive affordable business type fitting building and AI personality.
      *
      * Scans the 161 BUSINESS_TYPES and returns the index of the most expensive type (price) that matches the
      * building (districtClass == ANY or == the building's district class; tier equal to the building's current
@@ -437,7 +437,7 @@ export class CAIPlayer extends CPlayer {
 
     // Original: sub_461e10 at 0x461e10
     /**
-     * Open the best affordable business in the idle owned legal business nearest the recruit base.
+     * Opens the best affordable business in the idle owned legal business nearest the recruit base.
      *
      * The candidates are this player's idle legal businesses (WORLD_LIST.BUILDINGS, KIND.BUSINESS) for which
      * chooseBusinessType returns nonzero; the nearest to the recruit base (start distance 10000000.0f) gets a
@@ -526,7 +526,7 @@ export class CAIPlayer extends CPlayer {
 
     // Original: sub_462028 at 0x462028
     /**
-     * Return a unit not owned by this AI, not a money collector, within 30 cells of the recruit base, or 0.
+     * Returns a unit not owned by this AI, not a money collector, within 30 cells of the recruit base, or 0.
      *
      * Returns the last matching unit in the list. "Foreign" is any owner but this AI: the test has no relation check,
      * so allied units and ownerless units (owner 0) count too.
@@ -553,7 +553,7 @@ export class CAIPlayer extends CPlayer {
 
     // Original: sub_4620d7 at 0x4620d7
     /**
-     * Recompute AI plan flags and target unit/player from strength, cash and income.
+     * Recomputes AI plan flags and target unit/player from strength, cash and income.
      *
      * The flags are wantsRecruitBest .. isInLocalPlayerAttackPhase. The strength and income comparisons skip every
      * player but the local (human) one, so weakerLocalPlayer is never another AI. Other AIs can still be hit:
@@ -644,7 +644,7 @@ export class CAIPlayer extends CPlayer {
 
     // Original: sub_4623e4 at 0x4623e4
     /**
-     * Post a command setting the budget shares from AI_PARAM.SAVINGS_SHARE..POLICE_SHARE.
+     * Posts a command setting the budget shares from AI_PARAM.SAVINGS_SHARE..POLICE_SHARE.
      *
      * The command is a CBribeAllocationCommand with the shares as float[5].
      */
@@ -660,7 +660,7 @@ export class CAIPlayer extends CPlayer {
     }
 
     // Original: sub_462460 at 0x462460
-    /** Set an AI tuning parameter (aiParams[index], index an AI_PARAM). */
+    /** Sets an AI tuning parameter (aiParams[index], index an AI_PARAM). */
     setAiParam(index: number, value: number) {
       // Original bug: no bounds check; an index outside 0..12 writes past aiParams. All callers use 0..11.
       this.aiParams[index] = value | 0;

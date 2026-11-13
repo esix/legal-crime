@@ -44,7 +44,7 @@ const VCOND_TYPE = {
 
 // Original: sub_43c2b1 at 0x43c2b1
 /**
- * Store episode index and load its episode\epN.epi file
+ * Stores episode index and loads its episode\epN.epi file.
  *
  * The second argument is never read. The episode file names are EPISODE_FILE_NAMES.
  */

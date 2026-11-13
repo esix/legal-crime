@@ -154,7 +154,7 @@ export class CWorld {
 
     // Original: sub_43ab22 at 0x43ab22
     /**
-     * Return world object for id from the object table, or 0 if out of range. The table holds objects of every
+     * Returns world object for id from the object table, or 0 if out of range. The table holds objects of every
      * class; callers cast to the class they know the id refers to (the original casts too). A cell grid id other
      * than EMPTY_CELL_ID names a CStaticObject (a removed object's cells are overwritten before they are read).
      *
@@ -167,24 +167,24 @@ export class CWorld {
         return 0;
     }
 
-    /** Store episode index and load its episode\epN.epi file (world/episodeFile.ts) */
+    /** Stores episode index and loads its episode\epN.epi file (world/episodeFile.ts). */
     loadEpisode(episode: number, unused: string | 0): 0 | 1 { return episodeFile.loadEpisode(this, episode, unused); }
 
     // Original: sub_404b50 at 0x404b50
-    /** Stores the allied-victory flag checked by the end-of-game test */
+    /** Stores the allied-victory flag checked by the end-of-game test. */
     setAlliedVictoryMode(enabled: number) {
         this.isAlliedVictory = enabled | 0;
     }
 
     // Original: sub_404b70 at 0x404b70
-    /** Stores the starting money amount given to newly created players */
+    /** Stores the starting money amount given to newly created players. */
     setStartingMoney(amount: number) {
         this.startingMoney = amount | 0;
     }
 
     // Original: sub_404c00 at 0x404c00
     /**
-     * Returns the local player's number
+     * Returns the local player's number.
      *
      * Divergence: the original returns only the low 16 bits; the upper half of its return register is stale.
      */
@@ -193,20 +193,20 @@ export class CWorld {
     }
 
     // Original: sub_404c20 at 0x404c20
-    /** Returns the starting money amount */
+    /** Returns the starting money amount. */
     getStartingMoney() {
         return this.startingMoney;
     }
 
     // Original: sub_404c40 at 0x404c40
-    /** Stores the local player object */
+    /** Stores the local player object. */
     setLocalPlayer(player: CLocalPlayer) {
         this.localPlayer = player;
     }
 
     // Original: sub_414ba0 at 0x414ba0
     /**
-     * Returns the current lockstep sync phase byte
+     * Returns the current lockstep sync phase byte.
      *
      * Divergence: the original returns only the low byte; the upper bytes of its return register are stale.
      */
@@ -216,7 +216,7 @@ export class CWorld {
 
     // Original: sub_414cd0 at 0x414cd0
     /**
-     * Returns the map width in cells
+     * Returns the map width in cells.
      *
      * Divergence: the original returns only the low 16 bits; the upper half of its return register is stale.
      */
@@ -226,7 +226,7 @@ export class CWorld {
 
     // Original: sub_414cf0 at 0x414cf0
     /**
-     * Returns the map height in cells
+     * Returns the map height in cells.
      *
      * Divergence: the original returns only the low 16 bits; the upper half of its return register is stale.
      */
@@ -269,7 +269,7 @@ export class CWorld {
     findDetourWaypoint(actor: CMobileObject, startPos: PackedPos, goalPos: PackedPos, historyOwner: CMovementCommand | 0): PackedPos | null { return pathfinding.findDetourWaypoint(this, actor, startPos, goalPos, historyOwner); }
 
     // Original: sub_437260 at 0x437260
-    /** Returns the sync phase interval in ms (initially 1000) */
+    /** Returns the sync phase interval in ms (initially 1000). */
     getSyncIntervalMs() {
         return this.syncIntervalMs;
     }
@@ -282,7 +282,7 @@ export class CWorld {
 
     // Original: sub_43a7c0 at 0x43a7c0
     /**
-     * Destructor: frees all objects, object table, map grid, scheduler and category lists
+     * Destructor: frees all objects, object table, map grid, scheduler and category lists.
      *
      * Non-deleting destructor.
      */
@@ -311,7 +311,7 @@ export class CWorld {
     }
 
     // Original: sub_43a873 at 0x43a873
-    /** Allocates the width x height map grid and fills every cell with the empty id */
+    /** Allocates the width x height map grid and fills every cell with the empty id. */
     initMapGrid(width: number, height: number) {
         const h = int16(height);
         const w = int16(width);
@@ -336,14 +336,14 @@ export class CWorld {
     }
 
     // Original: sub_43a946 at 0x43a946
-    /** Activates the timer object and seeks the scheduler to its first event */
+    /** Activates the timer object and seeks the scheduler to its first event. */
     startWorldTimers() {
         this.timerObject.onAddedToWorld();
         this.scheduler.seekFirstEvent();
     }
 
     // Original: sub_43a965 at 0x43a965
-    /** Writes an object id into the map cell at packed (x,y) */
+    /** Writes an object id into the map cell at packed (x,y). */
     setCellObjectId(packedPos: PackedPos, objectId: number) {
         const id = uint16(objectId);
         const x = posX(packedPos);
@@ -353,7 +353,7 @@ export class CWorld {
 
     // Original: sub_43a990 at 0x43a990
     /**
-     * Assigns the next object id, stores it in the table, stamps static footprints
+     * Assigns the next object id, stores it in the table, stamps static footprints.
      *
      * Objects of PLACEMENT_KIND.STATIC have their id stamped over their map footprint.
      */
@@ -418,7 +418,7 @@ export class CWorld {
     }
 
     // Original: sub_43ab00 at 0x43ab00
-    /** Returns the object id stored in the map cell at packed (x,y) */
+    /** Returns the object id stored in the map cell at packed (x,y). */
     getCellObjectId(packedPos: PackedPos) {
         const cellX = posX(packedPos);
         const cellY = posY(packedPos);
@@ -435,7 +435,7 @@ export class CWorld {
     }
 
     // Original: sub_43ab50 at 0x43ab50
-    /** Clears the object's table slot, detaches it from its host and removes its events */
+    /** Clears the object's table slot, detaches it from its host and removes its events. */
     unregisterObject(object: CGameObject) {
         // Original bug: id 0 counts as "not registered", so the first registered object keeps its table slot after it
         // is removed (getObjectById(0) still returns it).
@@ -466,7 +466,7 @@ export class CWorld {
 
     // Original: sub_43abd0 at 0x43abd0
     /**
-     * Dispatches due scheduler events until the tick time or per-tick event budget runs out
+     * Dispatches due scheduler events until the tick time or per-tick event budget runs out.
      *
      * The time budget is in GetTickCount ticks.
      */
@@ -535,7 +535,7 @@ export class CWorld {
     }
 
     // Original: sub_43ae61 at 0x43ae61
-    /** Appends the object to per-category object list listIndex */
+    /** Appends the object to per-category object list listIndex. */
     addToCategoryList(object: CGameObject | CVictoryCondition, listIndex: number) {
         const list = this.categoryLists[listIndex];
         // CObList insert, mode 8 = append
@@ -543,7 +543,7 @@ export class CWorld {
     }
 
     // Original: sub_43ae84 at 0x43ae84
-    /** Finds and removes the object from per-category object list listIndex */
+    /** Finds and removes the object from per-category object list listIndex. */
     removeFromCategoryList(object: CGameObject, listIndex: number) {
         const list = this.categoryLists[listIndex];
         let cur = list.seek(LIST_OP.FIRST, 0);
@@ -568,13 +568,13 @@ export class CWorld {
     }
 
     // Original: sub_43af10 at 0x43af10
-    /** Schedules a timer event with code for target at the given game time */
+    /** Schedules a timer event with code for target at the given game time. */
     scheduleEvent(target: CGameObject, eventCode: number, time: number) {
         this.scheduler.scheduleEvent(target, eventCode, time);
     }
 
     // Original: sub_43af34 at 0x43af34
-    /** Stores the notification callback fn(context, value, code) and its context */
+    /** Stores the notification callback fn(context, value, code) and its context. */
     setNotifyCallback(callback: WorldNotifyCallback, context: CApp) {
         this.notifyCallback = callback;
         this.notifyContext = context;
@@ -582,7 +582,7 @@ export class CWorld {
 
     /**
      * Picks a random name of kind 1..6 not already used by owner's objects, or for NAME_KIND.BOSS by any player
-     * (max 5 tries) (world/names.ts)
+     * (max 5 tries) (world/names.ts).
      */
     pickUniqueRandomName(nameKind: number, owner: CPlayer | 0) { return names.pickUniqueRandomName(this, nameKind, owner); }
 
@@ -612,7 +612,7 @@ export class CWorld {
     }
 
     // Original: sub_43b248 at 0x43b248
-    /** Returns 1 if isEpisodeLoaded and isLocalPlayerJoined are both set, else 0 */
+    /** Returns 1 if isEpisodeLoaded and isLocalPlayerJoined are both set, else 0. */
     isEpisodeLoadedAndJoined(): 0 | 1 {
         if (this.isLocalPlayerJoined !== 0 && this.isEpisodeLoaded !== 0) {
             return 1;
@@ -621,7 +621,7 @@ export class CWorld {
     }
 
     // Original: sub_43b271 at 0x43b271
-    /** Calls the notification callback fn(context, param, code) if one is set */
+    /** Calls the notification callback fn(context, param, code) if one is set. */
     invokeNotifyCallback(param: CGameObject | 0, code: number) {
         const callback = this.notifyCallback;
         if (callback === 0) {
@@ -632,7 +632,7 @@ export class CWorld {
 
     // Original: sub_43b297 at 0x43b297
     /**
-     * Sends the command to the output channel (network game) or executes it now / schedules it next hour
+     * Sends the command to the output channel (network game) or executes it now / schedules it next hour.
      *
      * A scheduled command gets FACTORY_EVENT.EXECUTE.
      */
@@ -669,7 +669,7 @@ export class CWorld {
 
     // Original: sub_43b354 at 0x43b354
     /**
-     * Reads one command from the input channel and executes or schedules it; 1 if read
+     * Reads one command from the input channel and executes or schedules it; 1 if read.
      *
      * Does nothing outside a network game.
      */

@@ -12,7 +12,7 @@ export class CCollectorList {
 
     // Original: sub_41f8b0 at 0x41f8b0
     /**
-     * Move cursor by a LIST_OP (3 current, 4 first, 5 next, ...); return item or 0
+     * Moves cursor by a LIST_OP (3 current, 4 first, 5 next, ...); returns item or 0.
      *
      * The second argument is never read.
      */
@@ -21,13 +21,13 @@ export class CCollectorList {
     }
 
     // Original: sub_41f8d0 at 0x41f8d0
-    /** Insert item into the embedded list with the given LIST_INSERT mode */
+    /** Inserts item into the embedded list with the given LIST_INSERT mode. */
     insert(mode: number, item: CCollectorRecord) {
         this.items.insertItem(mode, item);
     }
 
     // Original: sub_41f8f0 at 0x41f8f0
-    /** Unlink and delete the list node at the cursor */
+    /** Unlinks and deletes the list node at the cursor. */
     removeCurrent() {
         this.items.removeCurrent();
     }

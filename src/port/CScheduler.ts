@@ -47,7 +47,7 @@ export class CScheduler {
     cursorMinute = 0;                             // +0x24
 
     // Original: sub_416b30 at 0x416b30
-    /** Return the first event record of the current bucket */
+    /** Returns the first event record of the current bucket. */
     getCurrentEvent() {
         const idx = (Math.imul(this.currentHour, SCHED_MINUTES_PER_HOUR) + this.currentMinute) | 0;
         const bucket = (this.pages[0][this.currentDay] as CSchedulerBucket[])[idx];
@@ -55,7 +55,7 @@ export class CScheduler {
     }
 
     // Original: sub_416b60 at 0x416b60
-    /** Count queued events from the cursor to the end of the cursor hour */
+    /** Counts queued events from the cursor to the end of the cursor hour. */
     countPendingEventsInHour() {
         let result = 0;
         const minute = this.currentMinute;
@@ -73,7 +73,7 @@ export class CScheduler {
     }
 
     // Original: sub_416be4 at 0x416be4
-    /** Step the counting cursor one hour forward, wrapping day/page; reset minute */
+    /** Steps the counting cursor one hour forward, wrapping day/page; resets minute. */
     advanceCursorHour() {
         this.cursorHour = (this.cursorHour + 1) >>> 0;
         if (this.cursorHour > SCHED_LAST_HOUR) {
@@ -89,7 +89,7 @@ export class CScheduler {
     }
 
     // Original: sub_416c16 at 0x416c16
-    /** Advance day/hour/minute to the next non-empty bucket, freeing finished days */
+    /** Advances day/hour/minute to the next non-empty bucket, freeing finished days. */
     advanceToNextEvent() {
         const dayBuckets = this.pages[0][this.currentDay];
         if (dayBuckets) {
@@ -129,7 +129,7 @@ export class CScheduler {
     }
 
     // Original: sub_416d62 at 0x416d62
-    /** Delete the current bucket's first event, then advance to the next event */
+    /** Deletes the current bucket's first event, then advances to the next event. */
     removeCurrentEvent() {
         const idx = (Math.imul(this.currentHour, SCHED_MINUTES_PER_HOUR) + this.currentMinute) | 0;
         const bucket = (this.pages[0][this.currentDay] as CSchedulerBucket[])[idx];
@@ -140,7 +140,7 @@ export class CScheduler {
     }
 
     // Original: sub_416da0 at 0x416da0
-    /** Remove all events of target from every bucket, then advance to next event */
+    /** Removes all events of target from every bucket, then advances to next event. */
     removeEventsFor(target: CGameObject) {
         for (let i = 0; i < SCHED_PAGE_COUNT; i++) {
             for (let j = 0; j < SCHED_DAYS_PER_PAGE; j++) {
@@ -157,7 +157,7 @@ export class CScheduler {
 
     // Original: sub_416e35 at 0x416e35
     /**
-     * Queue an event (target, code) at the given minute time, creating day storage
+     * Queues an event (target, code) at the given minute time, creating day storage.
      *
      * `code` is int16; `time` is an unsigned game time in minutes.
      */
@@ -183,7 +183,7 @@ export class CScheduler {
     }
 
     // Original: sub_416ef8 at 0x416ef8
-    /** Wrapper calling advanceToNextEvent; used at world init and reset */
+    /** Wrapper calling advanceToNextEvent; used at world init and reset. */
     seekFirstEvent() {
         this.advanceToNextEvent();
     }

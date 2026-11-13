@@ -178,7 +178,7 @@ function requestPump(): void {
 }
 
 /**
- * Wait for the earliest timer when nothing is due (yields to the browser until the next input event or the
+ * Waits for the earliest timer when nothing is due (yields to the browser until the next input event or the
  * earliest timer due time).
  *
  * Input/posts call H.wake → requestPump.

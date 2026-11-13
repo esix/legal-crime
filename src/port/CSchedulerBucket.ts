@@ -15,7 +15,7 @@ export class CSchedulerBucket {
 
     // Original: sub_416825 at 0x416825
     /**
-     * Move cursor by CList op; return the event's target object or 0
+     * Moves cursor by CList op; returns the event's target object or 0.
      *
      * The second argument is never read.
      */
@@ -29,7 +29,7 @@ export class CSchedulerBucket {
 
     // Original: sub_4168d4 at 0x4168d4
     /**
-     * Move cursor by CList op; return the raw event record
+     * Moves cursor by CList op; returns the raw event record.
      *
      * The second argument is never read.
      */
@@ -39,7 +39,7 @@ export class CSchedulerBucket {
 
     // Original: sub_4168f0 at 0x4168f0
     /**
-     * Append a new scheduled event record (target, code, time) to this bucket
+     * Appends a new scheduled event record (target, code, time) to this bucket.
      *
      * Only the low 16 bits of code are used. Appends the record (LIST_INSERT.BACK).
      */
@@ -50,7 +50,7 @@ export class CSchedulerBucket {
 
     // Original: sub_416940 at 0x416940
     /**
-     * Remove every event whose target is item
+     * Removes every event whose target is item.
      *
      * Walks the list with seek() and removes with removeCurrent().
      */
@@ -65,7 +65,7 @@ export class CSchedulerBucket {
     }
 
     // Original: sub_416984 at 0x416984
-    /** Unlink the cursor event and delete its record */
+    /** Unlinks the cursor event and deletes its record. */
     removeCurrent() {
         const record = this.seekRecord(LIST_OP.CURRENT, 0);
         this.items.removeCurrent();

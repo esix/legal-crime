@@ -130,7 +130,7 @@ export class CCUDPGameServerComm implements GameCommunication {
 
     // Original: sub_465670 at 0x465670
     /**
-     * Resolve server address, queue hello packet, start the network thread.
+     * Resolves server address, queues hello packet, starts the network thread.
      *
      * hostName 0 = local host. Copies the host name to serverHostName, builds serverAddress (inet_addr of the
      * name, or the local host's first address), queues a join-request CPacketAck through sendPacket, makes the
@@ -320,7 +320,7 @@ export class CCUDPGameServerComm implements GameCommunication {
 
     // Original: sub_465e00 at 0x465e00
     /**
-     * Clear run flag and wait up to 5 s for the network thread.
+     * Clears run flag and waits up to 5 s for the network thread.
      *
      * Only while isThreadRunning is set. On WAIT_FAILED it logs "CCUDPGameServerComm::Stop wait failed" with
      * GetLastError().
@@ -340,7 +340,7 @@ export class CCUDPGameServerComm implements GameCommunication {
 
     // Original: sub_465e43 at 0x465e43
     /**
-     * Wrap packet in a sequenced CPacketAck and queue it for sending.
+     * Wraps packet in a sequenced CPacketAck and queues it for sending.
      *
      * Under the mutex, builds a CPacketAck copy of packet stamped with nextSendSequence (then incremented modulo
      * 0xffffffff), id 0 and ack receiveSequence, and appends it to sendQueue. Returns 1, or 0 if the mutex was not
@@ -363,7 +363,7 @@ export class CCUDPGameServerComm implements GameCommunication {
 
     // Original: sub_465ed7 at 0x465ed7
     /**
-     * Store resend timeout for retry index (0..2).
+     * Stores resend timeout for retry index (0..2).
      *
      * index is read as int16. Stores ms into retryTimeouts[index] when index < 3 (signed 16-bit compare).
      */
@@ -378,19 +378,19 @@ export class CCUDPGameServerComm implements GameCommunication {
     }
 
     // Original: sub_465f33 at 0x465f33
-    /** Set keep-alive interval field (default 1500 ms). */
+    /** Sets keep-alive interval field (default 1500 ms). */
     setKeepAliveInterval(ms: number) {
       this.keepAliveInterval = ms | 0;
     }
 
     // Original: sub_465f50 at 0x465f50
-    /** Set in-flight packet window (default 2). */
+    /** Sets in-flight packet window (default 2). */
     setSendWindow(count: number) {
       this.sendWindow = count | 0;
     }
 
     // Original: sub_465f70 at 0x465f70
-    /** Return in-flight packet window. */
+    /** Returns in-flight packet window. */
     getSendWindow() {
       return this.sendWindow;
     }
@@ -452,7 +452,7 @@ export class CCUDPGameServerComm implements GameCommunication {
 
     // Original: sub_466368 at 0x466368
     /**
-     * Store ping timestamp into the 10-entry ring and advance index.
+     * Stores ping timestamp into the 10-entry ring and advances index.
      *
      * Stores timestamp into pingSentTicks[pingRingIndex] and advances pingRingIndex = (pingRingIndex + 1) %
      * PING_RING_SIZE.

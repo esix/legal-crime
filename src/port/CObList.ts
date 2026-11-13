@@ -16,7 +16,7 @@ export class CObList<T extends CGameObject | CVictoryCondition> {
 
     // Original: sub_4169b0 at 0x4169b0
     /**
-     * Move cursor by a LIST_OP (3 current, 4 first, 5 next, ...); return wrapped pointer or 0
+     * Moves cursor by a LIST_OP (3 current, 4 first, 5 next, ...); returns wrapped pointer or 0.
      *
      * unused is never read.
      */
@@ -29,14 +29,14 @@ export class CObList<T extends CGameObject | CVictoryCondition> {
     }
 
     // Original: sub_4169e4 at 0x4169e4
-    /** Wrap pointer in a new list element and insert it with the given LIST_INSERT mode */
+    /** Wraps pointer in a new list element and inserts it with the given LIST_INSERT mode. */
     insert(mode: number, item: T) {
         const refItem = new CObjectRef().initObjectRef(item);
         this.items.insertItem(mode, refItem);
     }
 
     // Original: sub_416a20 at 0x416a20
-    /** Remove every element equal to item */
+    /** Removes every element equal to item. */
     removeAll(item: T) {
         let entry = this.seek(LIST_OP.FIRST, 0);
         while (entry) {
@@ -48,7 +48,7 @@ export class CObList<T extends CGameObject | CVictoryCondition> {
     }
 
     // Original: sub_416a62 at 0x416a62
-    /** Unlink the cursor element and delete its wrapper */
+    /** Unlinks the cursor element and deletes its wrapper. */
     removeCurrent() {
         const list = this.items;
         const current = list.getCurrentItem();

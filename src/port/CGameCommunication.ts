@@ -94,13 +94,13 @@ import type { CPacket } from "./classes.ts";
 export interface GameCommunication {
     /** WSAStartup, create and bind the socket: 0, or an error code 1..3. */
     openSocket(): number;
-    /** Start the network thread (host 0 = local host): 0, or an error code 1, 2, 3, 5 or 6. */
+    /** Starts the network thread (host 0 = local host): 0, or an error code 1, 2, 3, 5 or 6. */
     start(host: string | 0, port: number): number;
-    /** Stop the network thread. */
+    /** Stops the network thread. */
     stop(): void;
     /** Deleting destructor (frees the object when flags bit 0 is set); returns the object. */
     destroy(flags: number): this;
-    /** Queue a copy of the packet: 1, or 0 when the mutex was not taken. */
+    /** Queues a copy of the packet: 1, or 0 when the mutex was not taken. */
     sendPacket(packet: CPacket): 0 | 1;
     /** The next queued game packet as a new CPacket, or 0. */
     receiveGamePacket(): CPacket | 0;
@@ -124,13 +124,13 @@ export interface GameCommunication {
 // vtable 0x48d86c
 export class CGameCommunication {
     // Original: sub_4447d0 at 0x4447d0
-    /** Return average round-trip time of the given player's slot, or 0. */
+    /** Returns average round-trip time of the given player's slot, or 0. */
     getPlayerPing(playerId: number) {
       return 0;
     }
 
     // Original: sub_4447e0 at 0x4447e0
-    /** Store the max-player count under the mutex (base: no-op). */
+    /** Stores the max-player count under the mutex (base: no-op). */
     setMaxPlayers(count: number) {
       return;
     }

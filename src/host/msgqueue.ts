@@ -129,7 +129,7 @@ export function lastRetrievedMessage(): QueuedMessage | null {
 }
 
 /**
- * Fill a MSG struct (+0 hwnd, +4 message, +8 wParam, +0xc lParam, +0x10 time,
+ * Fills a MSG struct (+0 hwnd, +4 message, +8 wParam, +0xc lParam, +0x10 time,
  * +0x14 POINT pt).
  */
 function fillMsg(msg: WinMsg, hwnd: Hwnd, message: number, wParam: WParam, lParam: LParam, time: number, x: number, y: number): void {

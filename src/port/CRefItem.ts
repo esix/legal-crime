@@ -13,7 +13,7 @@ export class CRefItem {
 
     // Original: sub_417590 at 0x417590
     /**
-     * Return the key used for ordered list insertion (always 0)
+     * Returns the key used for ordered list insertion (always 0).
      *
      * Shared by 26 vtables.
      */
@@ -22,7 +22,7 @@ export class CRefItem {
     }
 
     // Original: sub_417730 at 0x417730
-    /** Scalar deleting destructor; frees memory when flags bit 0 set */
+    /** Scalar deleting destructor; frees memory when flags bit 0 set. */
     destroy(flags: number) {
         this.destructRefItem();
         if ((flags & 1) !== 0) {

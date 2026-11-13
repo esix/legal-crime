@@ -13,7 +13,7 @@ export class CCoarseSchedulerBucket {
 
     // Original: sub_4173b8 at 0x4173b8
     /**
-     * Move cursor by CList op; return the event's target object or 0
+     * Moves cursor by CList op; returns the event's target object or 0.
      *
      * unused is never read.
      */
@@ -27,7 +27,7 @@ export class CCoarseSchedulerBucket {
 
     // Original: sub_417464 at 0x417464
     /**
-     * Move cursor by CList op; return the raw event record
+     * Moves cursor by CList op; returns the raw event record.
      *
      * unused is never read.
      */
@@ -37,7 +37,7 @@ export class CCoarseSchedulerBucket {
 
     // Original: sub_417480 at 0x417480
     /**
-     * Append a new scheduled event record (target, code, time) to this bucket
+     * Appends a new scheduled event record (target, code, time) to this bucket.
      *
      * Appends a new event record (LIST_INSERT.BACK); only the low 16 bits of code are used.
      */
@@ -47,7 +47,7 @@ export class CCoarseSchedulerBucket {
     }
 
     // Original: sub_4174c0 at 0x4174c0
-    /** Remove every event whose target is item */
+    /** Removes every event whose target is item. */
     removeAll(item: CGameObject) {
         let entry = this.seek(LIST_OP.FIRST, 0);
         while (entry) {
@@ -59,7 +59,7 @@ export class CCoarseSchedulerBucket {
     }
 
     // Original: sub_417504 at 0x417504
-    /** Unlink the cursor event and delete its record */
+    /** Unlinks the cursor event and deletes its record. */
     removeCurrent() {
         const current = this.seekRecord(LIST_OP.CURRENT, 0);
         this.items.removeCurrent();

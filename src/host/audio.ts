@@ -38,7 +38,7 @@ function hasWebAudio(): boolean {
 }
 
 /**
- * Create H.audioCtx (once).
+ * Creates H.audioCtx (once).
  *
  * Called only from a user gesture or when the page already has user activation, so the context starts running.
  */
@@ -151,7 +151,7 @@ export class Sound {
     }
 
     /**
-     * Advance the state machine to `now`: a non-looping sound stops at startTick + (len - pos) / byteRate; at that
+     * Advances the state machine to `now`: a non-looping sound stops at startTick + (len - pos) / byteRate; at that
      * moment pos resets to 0.
      */
     currentPos(now: number): number {
@@ -238,7 +238,7 @@ export class Sound {
         }
     }
 
-    /** Render the state machine: start a source at pos when the context runs; otherwise drop. */
+    /** Renders the state machine: starts a source at pos when the context runs; otherwise drops. */
     render(): void {
         this.stopSource();
         if (this.released || this.len === 0) return;

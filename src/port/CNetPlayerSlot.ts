@@ -52,7 +52,7 @@ export class CNetPlayerSlot extends CRefItem {
     pingSentTicks = new Int32Array(10);                  // +0xb4 int32[10]
     pingRingIndex = 0;                                   // +0xdc
     // Original: sub_45ac41 at 0x45ac41
-    /** Set last in-order received sequence. */
+    /** Sets last in-order received sequence. */
     setAckSequence(seq: number) {
       this.lastInOrderSeq = seq | 0;
     }
@@ -81,14 +81,14 @@ export class CNetPlayerSlot extends CRefItem {
     }
 
     // Original: sub_45acc6 at 0x45acc6
-    /** Return first packet of the outgoing queue. */
+    /** Returns first packet of the outgoing queue. */
     peekOutgoingPacket() {
       return this.outgoingQueue.moveFirst();
     }
 
     // Original: sub_45ace0 at 0x45ace0
     /**
-     * Return an awaiting-ack packet whose retry timeout expired within the send window.
+     * Returns an awaiting-ack packet whose retry timeout expired within the send window.
      *
      * Walks the unacknowledged list while now <= item.lastSendTick + comm.getRetryTimeout(item.resendCount); returns
      * the last item reached if comm.getSendWindow() is larger than the number of items walked, else 0.
@@ -121,7 +121,7 @@ export class CNetPlayerSlot extends CRefItem {
 
     // Original: sub_45ada7 at 0x45ada7
     /**
-     * Delete awaiting-ack packets with sequence <= ackSeq.
+     * Deletes awaiting-ack packets with sequence <= ackSeq.
      *
      * Pops and deletes every item at the head of the unacknowledged list whose sequence is <= ackSeq (unsigned),
      * formatting the debug text "Msg %ld (player %d) acknowledged." into a local buffer for each (never shown).
@@ -214,7 +214,7 @@ export class CNetPlayerSlot extends CRefItem {
 
     // Original: sub_45b030 at 0x45b030
     /**
-     * Pop head of received list if in sequence, else 0.
+     * Pops head of received list if in sequence, else 0.
      *
      * In sequence means head seq <= last in-order seq (unsigned).
      */
@@ -233,7 +233,7 @@ export class CNetPlayerSlot extends CRefItem {
     }
 
     // Original: sub_45b080 at 0x45b080
-    /** Append to turn packet list, counting TURN_ACK packets. */
+    /** Appends to turn packet list, counting TURN_ACK packets. */
     queueTurnPacket(packet: CPacketAck) {
       this.turnPacketList.insertItem(LIST_INSERT.BACK, packet);
       const turnAck = packet.isTurnAck();
@@ -244,7 +244,7 @@ export class CNetPlayerSlot extends CRefItem {
     }
 
     // Original: sub_45b0b0 at 0x45b0b0
-    /** Store a copy of the packet in the archived turn list. */
+    /** Stores a copy of the packet in the archived turn list. */
     archiveTurnPacket(packet: CPacketAck) {
       const copy = new CPacketAck().initPacketAck();
       copy.assignFromPacketAck(packet);
@@ -253,7 +253,7 @@ export class CNetPlayerSlot extends CRefItem {
 
     // Original: sub_45b0f3 at 0x45b0f3
     /**
-     * Pop head of turn packet list, uncounting TURN_ACK packets.
+     * Pops head of turn packet list, uncounting TURN_ACK packets.
      *
      * Returns 0 if the list is empty.
      */
@@ -332,7 +332,7 @@ export class CNetPlayerSlot extends CRefItem {
     }
 
     // Original: sub_45b1c7 at 0x45b1c7
-    /** Store current tick as last send time. */
+    /** Stores current tick as last send time. */
     touchSendTime() {
       const tick = readTickCount();
       this.lastSendTick = tick | 0;
@@ -340,7 +340,7 @@ export class CNetPlayerSlot extends CRefItem {
 
     // Original: sub_45b1e0 at 0x45b1e0
     /**
-     * Move head of outgoing queue to awaiting-ack list and stamp send time.
+     * Moves head of outgoing queue to awaiting-ack list and stamps send time.
      *
      * No NULL check on the popped item, as in the original.
      */
@@ -355,7 +355,7 @@ export class CNetPlayerSlot extends CRefItem {
 
     // Original: sub_45b218 at 0x45b218
     /**
-     * Return pointer to the slot's SOCKADDR_IN.
+     * Returns pointer to the slot's SOCKADDR_IN.
      *
      * The embedded object itself.
      */
@@ -364,7 +364,7 @@ export class CNetPlayerSlot extends CRefItem {
     }
 
     // Original: sub_45b230 at 0x45b230
-    /** Set own player id byte stamped into packets sent to this slot. */
+    /** Sets own player id byte stamped into packets sent to this slot. */
     setSenderId(id: number) {
       const idByte = id & 0xff;
       this.senderId = int8(idByte);
@@ -372,7 +372,7 @@ export class CNetPlayerSlot extends CRefItem {
 
     // Original: sub_45b250 at 0x45b250
     /**
-     * Return the remote player's id byte.
+     * Returns the remote player's id byte.
      *
      * A narrow getter (8 bits; see the header's Divergence note).
      */
@@ -381,7 +381,7 @@ export class CNetPlayerSlot extends CRefItem {
     }
 
     // Original: sub_45b264 at 0x45b264
-    /** Return tick of the last received packet. */
+    /** Returns tick of the last received packet. */
     getLastReceiveTime() {
       return this.lastReceiveTick;
     }
@@ -406,7 +406,7 @@ export class CNetPlayerSlot extends CRefItem {
 
     // Original: sub_45b2b0 at 0x45b2b0
     /**
-     * Store ping timestamp into the 10-entry ring and advance index.
+     * Stores ping timestamp into the 10-entry ring and advances index.
      *
      * Stores timestamp into pingSentTicks at pingRingIndex, then pingRingIndex = (pingRingIndex + 1) % PING_RING_SIZE.
      */
@@ -449,7 +449,7 @@ export class CNetPlayerSlot extends CRefItem {
 
     // Original: sub_45b350 at 0x45b350
     /**
-     * Delete every packet in the archived turn list.
+     * Deletes every packet in the archived turn list.
      *
      * Returns 0 (the final list-call result).
      */
@@ -478,13 +478,13 @@ export class CNetPlayerSlot extends CRefItem {
     }
 
     // Original: sub_45b4a0 at 0x45b4a0
-    /** Return number of packets awaiting acknowledgement. */
+    /** Returns number of packets awaiting acknowledgement. */
     getUnackedCount() {
       return this.unackedList.getCount();
     }
 
     // Original: sub_45b4c0 at 0x45b4c0
-    /** Return last in-order received sequence, sent as ack. */
+    /** Returns last in-order received sequence, sent as ack. */
     getAckSequence() {
       return this.lastInOrderSeq;
     }
@@ -500,7 +500,7 @@ export class CNetPlayerSlot extends CRefItem {
     }
 
     // Original: sub_45b500 at 0x45b500
-    /** Set the in-game flag word. */
+    /** Sets the in-game flag word. */
     setInGame(value: number) {
       const flag = int16(value);
       this.inGameFlag = flag;
@@ -508,7 +508,7 @@ export class CNetPlayerSlot extends CRefItem {
 
     // Original: sub_45b520 at 0x45b520
     /**
-     * Return the in-game flag word.
+     * Returns the in-game flag word.
      *
      * A narrow getter (16 bits; see the header's Divergence note).
      */
@@ -517,7 +517,7 @@ export class CNetPlayerSlot extends CRefItem {
     }
 
     // Original: sub_45b540 at 0x45b540
-    /** Set the connected flag word; cleared on drop. */
+    /** Sets the connected flag word; cleared on drop. */
     setConnected(value: number) {
       const flag = int16(value);
       this.connectedFlag = flag;
@@ -525,7 +525,7 @@ export class CNetPlayerSlot extends CRefItem {
 
     // Original: sub_45b560 at 0x45b560
     /**
-     * Return the connected flag word.
+     * Returns the connected flag word.
      *
      * A narrow getter (16 bits; see the header's Divergence note).
      */
@@ -535,7 +535,7 @@ export class CNetPlayerSlot extends CRefItem {
 
     // Original: sub_45b580 at 0x45b580
     /**
-     * Return turn sequence byte recorded when the player dropped.
+     * Returns turn sequence byte recorded when the player dropped.
      *
      * Zero-extended.
      */
@@ -551,21 +551,21 @@ export class CNetPlayerSlot extends CRefItem {
     }
 
     // Original: sub_45b5c0 at 0x45b5c0
-    /** Return number of drop notices received for this player. */
+    /** Returns number of drop notices received for this player. */
     getDropNoticeCount() {
       // a narrow (16-bit) getter; see the header's Divergence note
       return this.dropNoticeCount;
     }
 
     // Original: sub_45b5e0 at 0x45b5e0
-    /** Increment drop notice counter word. */
+    /** Increments drop notice counter word. */
     incrementDropNoticeCount() {
       this.dropNoticeCount = int16(this.dropNoticeCount + 1);
     }
 
     // Original: sub_45b600 at 0x45b600
     /**
-     * Set id of peer chosen to resupply this dropped player's turns.
+     * Sets id of peer chosen to resupply this dropped player's turns.
      *
      * Stores the low byte of id.
      */
@@ -575,14 +575,14 @@ export class CNetPlayerSlot extends CRefItem {
     }
 
     // Original: sub_45b620 at 0x45b620
-    /** Return id of peer resupplying this dropped player's turns. */
+    /** Returns id of peer resupplying this dropped player's turns. */
     getRecoveryPeerId() {
       // a narrow (8-bit) getter; see the header's Divergence note
       return this.recoveryPeerId;
     }
 
     // Original: sub_45b640 at 0x45b640
-    /** Return drop reason word. */
+    /** Returns drop reason word. */
     getDropReason() {
       // a narrow (16-bit) getter; see the header's Divergence note
       return this.dropReason;
@@ -598,13 +598,13 @@ export class CNetPlayerSlot extends CRefItem {
     }
 
     // Original: sub_45b680 at 0x45b680
-    /** Return tick of the last send. */
+    /** Returns tick of the last send. */
     getLastSendTime() {
       return this.lastSendTick | 0;
     }
 
     // Original: sub_45b6a0 at 0x45b6a0
-    /** Return mark word set while rebuilding from the player table. */
+    /** Returns mark word set while rebuilding from the player table. */
     isListed() {
       // a narrow (16-bit) getter; see the header's Divergence note
       return this.listedMark;
@@ -612,7 +612,7 @@ export class CNetPlayerSlot extends CRefItem {
 
     // Original: sub_45b6c0 at 0x45b6c0
     /**
-     * Set player-table mark word; unmarked slots get deleted.
+     * Sets player-table mark word; unmarked slots get deleted.
      *
      * Stores the low word of value.
      */

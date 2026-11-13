@@ -42,7 +42,7 @@ export class CCDAudio {
 
     // Original: sub_460990 at 0x460990
     /**
-     * MCI-play the current CD track; close device on failure
+     * MCI-plays the current CD track; closes device on failure.
      *
      * vtable slot +0x0. Plays currentTrack; the argument is never read.
      * Returns 1 if MCI_PLAY succeeded, else 0 (and closes the device on failure).
@@ -69,7 +69,7 @@ export class CCDAudio {
 
     // Original: sub_460a91 at 0x460a91
     /**
-     * MCI-stop CD playback; close device on failure
+     * MCI-stops CD playback; closes device on failure.
      *
      * vtable slot +0x4. Returns 1 if MCI_STOP succeeded; on failure it
      * closes the device and returns 0. Returns 0 if the device was never opened.

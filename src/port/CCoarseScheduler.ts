@@ -165,7 +165,7 @@ export class CCoarseScheduler extends CScheduler {
     }
 
     // Original: sub_4173a6 at 0x4173a6
-    /** Wrapper calling advanceToNextEvent; used at world init and reset */
+    /** Wrapper calling advanceToNextEvent; used at world init and reset. */
     seekFirstEvent() {
         this.advanceToNextEvent();
     }

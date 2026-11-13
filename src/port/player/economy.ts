@@ -79,7 +79,7 @@ const MIN_MARKET_TOTAL = 5000000;
 
 // Original: sub_430c30 at 0x430c30
 /**
- * Recompute net and gross income, salary expenses, per-kind income, market share and multipliers.
+ * Recomputes net and gross income, salary expenses, per-kind income, market share and multipliers.
  *
  * Only counted businesses count for net and gross income and the shares. What a counted business is, the income
  * formula these totals sum and the multiplier rules set here: the header of this file.

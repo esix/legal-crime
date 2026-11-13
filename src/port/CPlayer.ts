@@ -145,7 +145,7 @@ export class CPlayer extends CGameObject {
 
     // Original: sub_430790 at 0x430790
     /**
-     * Add income to cash after diverting the bribe shares into the per-body bribe totals and favour points.
+     * Adds income to cash after diverting the bribe shares into the per-body bribe totals and favour points.
      *
      * If netIncome > 0, the bribe pool is amount * netIncome / grossIncome. Each body ARMY..POLICE adds its share,
      * bribeShares[body] percent of the pool, to bribeTotals[body] and share / FAVOUR_POINT_PRICE[body] to
@@ -307,7 +307,7 @@ export class CPlayer extends CGameObject {
     }
 
     // Original: sub_430bd7 at 0x430bd7
-    /** Return net income computed by the last economy recompute. */
+    /** Returns net income computed by the last economy recompute. */
     getNetIncome() {
       return this.netIncome;
     }
@@ -347,7 +347,7 @@ export class CPlayer extends CGameObject {
 
     // Original: sub_431142 at 0x431142
     /**
-     * Store the relation value toward another player in the relation table.
+     * Stores the relation value toward another player in the relation table.
      *
      * relationTable: RELATION_TABLE_SIZE entries {int16 id, int32 value}, keyed by the other player's object id.
      */
@@ -368,7 +368,7 @@ export class CPlayer extends CGameObject {
 
     // Original: sub_4311c3 at 0x4311c3
     /**
-     * Return relation toward another player: 3 for none, 0 for self, stored or 1.
+     * Returns relation toward another player: 3 for none, 0 for self, stored or 1.
      *
      * Returns 3 for NULL, 0 for self, the stored value if present, 1 if absent.
      */
@@ -428,7 +428,7 @@ export class CPlayer extends CGameObject {
 
     // Original: sub_4313c6 at 0x4313c6
     /**
-     * Return the favour points that the permit for a business type costs (its district and value tier).
+     * Returns the favour points that the permit for a business type costs (its district and value tier).
      *
      * 0 for a type without a PERMIT_FAVOURS rung: slum value tier 0 and every DISTRICT_CLASS.ANY type (the support rows
      * among them). The favours are the PERMIT_* actions: police favours, except PERMIT_CENTER_TIER2, a politician
@@ -444,7 +444,7 @@ export class CPlayer extends CGameObject {
 
     // Original: sub_431df3 at 0x431df3
     /**
-     * Return the number of recruit slots: 1 plus the number of owned training centres.
+     * Returns the number of recruit slots: 1 plus the number of owned training centres.
      *
      * The count is incremented as a 16-bit value. CRecruitCommand divides the recruit time by it.
      */
@@ -463,7 +463,7 @@ export class CPlayer extends CGameObject {
 
     // Original: sub_431e63 at 0x431e63
     /**
-     * Return the player's recruit base (an HQ or a training centre), or 0.
+     * Returns the player's recruit base (an HQ or a training centre), or 0.
      *
      * The recruit base is where the player recruits: the building of recruitBaseId (set by setRecruitBase, "Set as
      * primary training center") while it is alive, owned and idle or recruiting; else the first such HQ, else the
@@ -510,7 +510,7 @@ export class CPlayer extends CGameObject {
     }
 
     // Original: sub_431fb4 at 0x431fb4
-    /** Make the given building (an HQ or a training centre) the player's recruit base. */
+    /** Makes the given building (an HQ or a training centre) the player's recruit base. */
     setRecruitBase(building: CHotelHQ | CBusinessBuilding) {
       const baseId = building.getObjectId();
       this.recruitBaseId = baseId & 0xffff;
@@ -571,7 +571,7 @@ export class CPlayer extends CGameObject {
 
     // Original: sub_4323f0 at 0x4323f0
     /**
-     * Post a recruit command at the recruit base for the unit type of a RECRUIT_SLOT (0..8).
+     * Posts a recruit command at the recruit base for the unit type of a RECRUIT_SLOT (0..8).
      *
      * slot is read as int16.
      */
@@ -660,7 +660,7 @@ export class CPlayer extends CGameObject {
 
     // Original: sub_432723 at 0x432723
     /**
-     * Announce blackmail rumour about this player and timestamp its start.
+     * Announces blackmail rumour about this player and timestamps its start.
      *
      * Shows a message, then rumourStartTime = now.
      */
@@ -678,7 +678,7 @@ export class CPlayer extends CGameObject {
 
     // Original: sub_432793 at 0x432793
     /**
-     * Announce mayor's investigation of this player and timestamp its start.
+     * Announces mayor's investigation of this player and timestamps its start.
      *
      * Posts message TEXT_GROUP.PLAYER 0x1b, then investigationStartTime = now.
      */
@@ -693,7 +693,7 @@ export class CPlayer extends CGameObject {
 
     // Original: sub_432800 at 0x432800
     /**
-     * Announce player was a snitch; each owned gangster defects with 30% chance.
+     * Announces player was a snitch; each owned gangster defects with 30% chance.
      *
      * Posts message TEXT_GROUP.PLAYER 0x1c, then every living unit except money collectors of this player loses its
      * owner with a 30% roll (silent sound 0x2c first if this is the local player).
@@ -717,7 +717,7 @@ export class CPlayer extends CGameObject {
 
     // Original: sub_4328e7 at 0x4328e7
     /**
-     * Announce player's death; gangsters defect 50%, businesses lost 25% each.
+     * Announces player's death; gangsters defect 50%, businesses lost 25% each.
      *
      * Posts message TEXT_GROUP.PLAYER 0x1d. Units: like exposeAsSnitch with a 50% roll and silent sound 0x2d.
      * Buildings: every business (KIND.BUSINESS) of this player loses its owner with a 25% roll.
@@ -790,7 +790,7 @@ export class CPlayer extends CGameObject {
     }
 
     // Original: sub_432b80 at 0x432b80
-    /** Return the player's cash. */
+    /** Returns the player's cash. */
     getCash() {
       return this.cash;
     }
@@ -814,7 +814,7 @@ export class CPlayer extends CGameObject {
     }
 
     // Original: sub_432c00 at 0x432c00
-    /** Return the player's setup index (AI returns index + 1). */
+    /** Returns the player's setup index (AI returns index + 1). */
     getPlayerNumber() {
       // Divergence: the original returns only 16 defined bits (the upper half is garbage); the port returns the
       // 16-bit value. The original's callers extend it themselves, so nothing differs.
@@ -822,14 +822,14 @@ export class CPlayer extends CGameObject {
     }
 
     // Original: sub_432c20 at 0x432c20
-    /** Store the episode-file player id used to look players up. */
+    /** Stores the episode-file player id used to look players up. */
     setEpisodeId(id: number) {
       const id16 = int16(id);
       this.episodePlayerId = id16;
     }
 
     // Original: sub_432c40 at 0x432c40
-    /** Return the episode-file player id. */
+    /** Returns the episode-file player id. */
     getEpisodeId() {
       // Divergence: the original returns only 16 defined bits (the upper half is garbage); the port returns the
       // 16-bit value. The original's callers extend it themselves, so nothing differs.
@@ -866,7 +866,7 @@ export class CPlayer extends CGameObject {
     }
 
     // Original: sub_432cc0 at 0x432cc0
-    /** Return the player's income for an illegal kind. */
+    /** Returns the player's income for an illegal kind. */
     getKindIncome(kind: number) {
       return this.kindIncome[kind];
     }
@@ -883,7 +883,7 @@ export class CPlayer extends CGameObject {
     }
 
     // Original: sub_432d00 at 0x432d00
-    /** Set the percentage of income allocated to a body (0 kept, then army/FBI/politician/police). */
+    /** Sets the percentage of income allocated to a body (0 kept, then army/FBI/politician/police). */
     setBribeShare(body: number, percent: number) {
       const bodyIdx = int16(body);
       this.bribeShares[bodyIdx] = percent;
@@ -896,19 +896,19 @@ export class CPlayer extends CGameObject {
     }
 
     // Original: sub_432d40 at 0x432d40
-    /** Set the favour points accumulated with a body. */
+    /** Sets the favour points accumulated with a body. */
     setFavourPoints(body: number, points: number) {
       this.favourPoints[body] = points;
     }
 
     // Original: sub_432d60 at 0x432d60
-    /** Set the cumulative money bribed to a body. */
+    /** Sets the cumulative money bribed to a body. */
     setBribeTotal(body: number, amount: number) {
       this.bribeTotals[body] = amount | 0;
     }
 
     // Original: sub_432d80 at 0x432d80
-    /** Return the MessSend dialog drop-zone index (0..3) assigned to this player. */
+    /** Returns the MessSend dialog drop-zone index (0..3) assigned to this player. */
     getMessageGroup() {
       // Divergence: the original returns only 16 defined bits (the upper half is garbage); the port returns the
       // 16-bit value. The original's callers extend it themselves, so nothing differs.
@@ -916,7 +916,7 @@ export class CPlayer extends CGameObject {
     }
 
     // Original: sub_432da0 at 0x432da0
-    /** Set the MessSend dialog drop-zone index (0..3) for this player. */
+    /** Sets the MessSend dialog drop-zone index (0..3) for this player. */
     setMessageGroup(group: number) {
       const group16 = int16(group);
       this.messageGroup = group16;
