@@ -1,9 +1,9 @@
 // Headless browser stand-in for the replay harness: a virtual clock and event loop plus the few DOM pieces the
 // game touches (canvas, window/document listeners, fetch of assets/, ImageData). Install before importing src/.
-import { readFileSync } from 'node:fs';
-import { createHash } from 'node:crypto';
-import { resolve } from 'node:path';
-import { createCanvas, ImageData, loadImage } from '@napi-rs/canvas';
+import { readFileSync } from "node:fs";
+import { createHash } from "node:crypto";
+import { resolve } from "node:path";
+import { createCanvas, ImageData, loadImage } from "@napi-rs/canvas";
 
 export const SCREEN_W = 800;
 export const SCREEN_H = 600;
@@ -76,8 +76,8 @@ let lastFrame = null;           // RGBA bytes of the latest screen frame
 // modules use. Its visible content is hashed with each frame, so a change of the HTML text shows up like a change
 // of the picture.
 class Element {
-    constructor(tag) { this.tagName = tag.toUpperCase(); this.className = ''; this.hidden = false; this.children = []; this.text = ''; this.style = {}; this.parent = null; }
-    get textContent() { return this.text + this.children.map((c) => c.textContent).join(''); }
+    constructor(tag) { this.tagName = tag.toUpperCase(); this.className = ""; this.hidden = false; this.children = []; this.text = ""; this.style = {}; this.parent = null; }
+    get textContent() { return this.text + this.children.map((c) => c.textContent).join(""); }
     set textContent(v) { this.text = String(v); for (const c of this.children) c.parent = null; this.children = []; }
     appendChild(c) {   // like the DOM, moves c from its current parent
         if (c.parent) c.parent.children.splice(c.parent.children.indexOf(c), 1);
@@ -91,30 +91,30 @@ class Element {
         return c;
     }
 }
-const uiEl = new Element('div');
+const uiEl = new Element("div");
 // The visible part of the layer as text: tag.class, the inline style if any (position, clip), then [text] and the
 // children, hidden elements left out.
 function describe(el) {
-    if (el.hidden) return '';
-    const style = Object.entries(el.style).filter(([, v]) => v !== '').sort().map(([k, v]) => `${k}:${v}`).join(';');
-    return `${el.tagName}.${el.className}${style ? `{${style}}` : ''}[${el.text}](${el.children.map(describe).join('')})`;
+    if (el.hidden) return "";
+    const style = Object.entries(el.style).filter(([, v]) => v !== "").sort().map(([k, v]) => `${k}:${v}`).join(";");
+    return `${el.tagName}.${el.className}${style ? `{${style}}` : ""}[${el.text}](${el.children.map(describe).join("")})`;
 }
 // The visible parts of the layer ('' when it shows nothing, so such frames hash as the picture alone).
-const describeLayer = () => uiEl.children.map(describe).join('');
+const describeLayer = () => uiEl.children.map(describe).join("");
 
 // The page canvas: a real canvas whose drawImage (the game's Flip) records a frame.
 const screenCanvas = createCanvas(SCREEN_W, SCREEN_H);
-const screenRealCtx = screenCanvas.getContext('2d');
+const screenRealCtx = screenCanvas.getContext("2d");
 function recordFrame() {
     const data = screenRealCtx.getImageData(0, 0, SCREEN_W, SCREEN_H).data;
     lastFrame = data;
-    frames.push({ t: vnow, hash: createHash('sha1').update(data).update(describeLayer()).digest('hex').slice(0, 16) });
+    frames.push({ t: vnow, hash: createHash("sha1").update(data).update(describeLayer()).digest("hex").slice(0, 16) });
 }
 const screenCtx = new Proxy(screenRealCtx, {
     get(t, k) {
-        if (k === 'drawImage' || k === 'putImageData') return (...a) => { t[k](...a); recordFrame(); };
+        if (k === "drawImage" || k === "putImageData") return (...a) => { t[k](...a); recordFrame(); };
         const v = t[k];
-        return typeof v === 'function' ? v.bind(t) : v;
+        return typeof v === "function" ? v.bind(t) : v;
     },
     set(t, k, v) { t[k] = v; return true; },
 });
@@ -124,21 +124,21 @@ export const screen = Object.assign(new Target(), {
     getContext: () => screenCtx,
     getBoundingClientRect: () => ({ left: 0, top: 0, width: SCREEN_W, height: SCREEN_H }),
 });
-const errEl = { textContent: '', hidden: true };
+const errEl = { textContent: "", hidden: true };
 
 export const win = new Target();
-Object.assign(win, { innerWidth: SCREEN_W, innerHeight: SCREEN_H, alert: (s) => { throw new Error('alert: ' + s); } });
+Object.assign(win, { innerWidth: SCREEN_W, innerHeight: SCREEN_H, alert: (s) => { throw new Error("alert: " + s); } });
 globalThis.window = win;
 globalThis.document = {
     fullscreenElement: null,      // never fullscreen: Alt+Enter's request is refused (host/input.ts)
-    documentElement: { requestFullscreen: () => Promise.reject(new Error('env: no fullscreen')) },
+    documentElement: { requestFullscreen: () => Promise.reject(new Error("env: no fullscreen")) },
     exitFullscreen: () => Promise.resolve(),
     addEventListener() {},        // fullscreenchange
-    getElementById: (id) => (id === 'screen' ? screen : id === 'err' ? errEl : id === 'ui' ? uiEl : null),
+    getElementById: (id) => (id === "screen" ? screen : id === "err" ? errEl : id === "ui" ? uiEl : null),
     createElement: (tag) => {
-        if (tag === 'link') return { relList: { supports: () => true } };   // dist: Vite's modulepreload check
-        if (tag === 'div' || tag === 'span') return new Element(tag);
-        if (tag !== 'canvas') throw new Error('env: createElement ' + tag);
+        if (tag === "link") return { relList: { supports: () => true } };   // dist: Vite's modulepreload check
+        if (tag === "div" || tag === "span") return new Element(tag);
+        if (tag !== "canvas") throw new Error("env: createElement " + tag);
         return createCanvas(1, 1);
     },
 };
@@ -159,9 +159,9 @@ function hashBuffer(ab) {
     if (ab && ab.label) return ab.label;                  // sounds from the audio sprite carry their name
     let h = bufHash.get(ab);
     if (!h) {
-        const sha = createHash('sha1').update(`${ab.numberOfChannels}/${ab.length}/${ab.sampleRate}`);
+        const sha = createHash("sha1").update(`${ab.numberOfChannels}/${ab.length}/${ab.sampleRate}`);
         for (const c of ab.channels) sha.update(new Uint8Array(c.buffer));
-        h = sha.digest('hex').slice(0, 12);
+        h = sha.digest("hex").slice(0, 12);
         bufHash.set(ab, h);
     }
     return h;
@@ -172,7 +172,7 @@ function node(extra) {
 function gainChain(n) {
     const g = [];
     for (let x = n.out; x && x.gain; x = x.out) g.push(round(x.gain.value));
-    return g.join('*');
+    return g.join("*");
 }
 // Decoding an audio file is not emulated: the decoded buffer is silent. Sounds are told apart by their label.
 class FakeAudioBuffer {
@@ -190,9 +190,9 @@ globalThis.OfflineAudioContext = win.OfflineAudioContext = class {
     decodeAudioData(data) { return track(Promise.resolve(new FakeAudioBuffer({ length: 0, sampleRate: this.sampleRate }))); }
 };
 win.AudioContext = class {
-    constructor() { this.state = 'suspended'; this.destination = node({}); }
+    constructor() { this.state = "suspended"; this.destination = node({}); }
     get currentTime() { return vnow / 1000; }
-    resume() { this.state = 'running'; return Promise.resolve(); }
+    resume() { this.state = "running"; return Promise.resolve(); }
     createGain() { return node({ gain: { value: 1 } }); }
     createBuffer(ch, length, sampleRate) {
         const channels = Array.from({ length: ch }, () => new Float32Array(length));
@@ -201,15 +201,15 @@ win.AudioContext = class {
     createBufferSource() {
         return node({
             buffer: null, loop: false,
-            start(when = 0, offset = 0) { audio.push(['start', vnow, hashBuffer(this.buffer), round(offset), this.loop ? 1 : 0, gainChain(this)]); },
-            stop() { audio.push(['stop', vnow, hashBuffer(this.buffer)]); },
+            start(when = 0, offset = 0) { audio.push(["start", vnow, hashBuffer(this.buffer), round(offset), this.loop ? 1 : 0, gainChain(this)]); },
+            stop() { audio.push(["stop", vnow, hashBuffer(this.buffer)]); },
         });
     }
     createOscillator() {
         return node({
-            frequency: { value: 440 }, type: 'sine',
-            start(t) { audio.push(['osc', vnow, this.frequency.value, round(t)]); },
-            stop(t) { audio.push(['oscstop', vnow, round(t)]); },
+            frequency: { value: 440 }, type: "sine",
+            start(t) { audio.push(["osc", vnow, this.frequency.value, round(t)]); },
+            stop(t) { audio.push(["oscstop", vnow, round(t)]); },
         });
     }
 };
@@ -228,7 +228,7 @@ function makeFetch(root) {
 
 // ---- event loop driver ----
 let asyncError = null;
-process.on('unhandledRejection', (e) => { asyncError = e; });
+process.on("unhandledRejection", (e) => { asyncError = e; });
 // Real asynchronous work (image decoding) in flight: virtual time must not advance until it settles.
 let pending = 0;
 function track(promise) {
@@ -273,6 +273,6 @@ export async function runUntil(until, inputs, afterTask = () => {}) {
 export function snapshotPng() {
     if (!lastFrame) return null;
     const c = createCanvas(SCREEN_W, SCREEN_H);
-    c.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(lastFrame), SCREEN_W, SCREEN_H), 0, 0);
-    return c.toBuffer('image/png');
+    c.getContext("2d").putImageData(new ImageData(new Uint8ClampedArray(lastFrame), SCREEN_W, SCREEN_H), 0, 0);
+    return c.toBuffer("image/png");
 }
