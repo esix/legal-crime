@@ -34,9 +34,13 @@ export const AREAS = [
   { left: 38, top: 121, right: 211, bottom: 301 },    // 22: lobby player list
   { left: 243, top: 121, right: 764, bottom: 271 },   // 23: chat text
 ];
-// The three bottom buttons (rows of AREAS); chosenButton is button + 1, which menuScreens reads as START_NET_RESULT.
+/**
+ * The three bottom buttons (rows of AREAS); chosenButton is button + 1, which menuScreens reads as START_NET_RESULT.
+ */
 export const START_NET_BUTTON = { JOIN: 0, HOST: 1, BACK: 2 } as const;
-// The rows of AREAS that are source rectangles in buttonsSurface.
+/**
+ * The rows of AREAS that are source rectangles in buttonsSurface.
+ */
 export const BUTTON_SPRITE = {
   JOIN_HOVER: 4, JOIN_PRESSED: 5, JOIN_ENABLED: 10,
   HOST_HOVER: 6, HOST_PRESSED: 7, HOST_ENABLED: 17,

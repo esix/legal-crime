@@ -18,7 +18,9 @@ import { openSubWindow } from "./subWindows.ts";
 // </imports>
 import type { CCharacter, CGameScreen, CLocalPlayer, CMapObject } from "../classes.ts";
 
-// The action of each hotkey (the original's jump table holds the address of each action's code block).
+/**
+ * The action of each hotkey (the original's jump table holds the address of each action's code block).
+ */
 const KEY_ACTION = {
     /** No action. */
     NONE: 0,

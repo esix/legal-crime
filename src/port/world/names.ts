@@ -17,9 +17,12 @@ export const NAME_KIND = {
     BOSS: 6,
 } as const;
 
-// Random name tables of pickUniqueRandomName (char* tables at 0x48c590, 0x48c95c,
-// 0x48c9f0, 0x48cb68, 0x48cc84, 0x48c8ec), by name kind 1..6. Only kinds 1, 2 and 6 are ever requested (NAME_KIND);
-// the tables of kinds 3..5 are unused.
+/**
+ * Random name tables of pickUniqueRandomName (char* tables at 0x48c590, 0x48c95c, 0x48c9f0, 0x48cb68, 0x48cc84,
+ * 0x48c8ec), by name kind 1..6.
+ *
+ * Only kinds 1, 2 and 6 are ever requested (NAME_KIND); the tables of kinds 3..5 are unused.
+ */
 const NAME_TABLES = {
     // kind 1: gangsters ("Джон Гамбино", "Боб Джиновечи", ...)
     gangsters: [

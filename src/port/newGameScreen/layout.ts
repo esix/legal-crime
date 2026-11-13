@@ -21,8 +21,11 @@ export const NG_BUTTONS = [
     },
 ];
 
-// The rows of NG_BUTTONS. handleMouseDown returns button + 1 for START and BACK, 0 for KICK (NEW_GAME_RESULT in
-// application/menuScreens.ts).
+/**
+ * The rows of NG_BUTTONS.
+ *
+ * handleMouseDown returns button + 1 for START and BACK, 0 for KICK (NEW_GAME_RESULT in application/menuScreens.ts).
+ */
 export const NG_BUTTON = { KICK: 0, START: 1, BACK: 2 } as const;
 
 // Source rectangles of buttons 0 and 1 drawn while the button is usable and not hovered (RECT[2] at 0x480d4c).
