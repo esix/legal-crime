@@ -88,8 +88,10 @@ function setOwnUnitButtons(character: CCharacter, shiftHeld: number) {
     setSlotIfShown(character, 5, UNIT_COMMAND.PATROL, UNIT_COMMAND.PATROL, G.commandLabelPatrol);
 }
 /**
- * UNIT_COMMAND.ASK_COPS_TO_ARREST on a rival unit (canExecuteCommand and hasCommandButton): 1 if the local player has
- * the favours for this unit type's arrest.
+ * Returns 1 if the local player has the favours for this unit type's arrest: UNIT_COMMAND.ASK_COPS_TO_ARREST on a rival
+ * unit.
+ *
+ * Split from: canExecuteCommand (sub_42caf0) and hasCommandButton (sub_42cce5), which each have a copy.
  */
 function canAskCopsToArrest(character: CCharacter): 0 | 1 {
     let type = character.unitType;
@@ -101,7 +103,11 @@ function canAskCopsToArrest(character: CCharacter): 0 | 1 {
     if (!(character.world.getLocalPlayer() as CLocalPlayer).hasFavoursFor(FAVOUR.ARREST_HIGH)) return 0;
     return 1;
 }
-/** UNIT_COMMAND.DISGUISE (canExecuteCommand, hasCommandButton): 1 if the owner has the favour and no disguise runs. */
+/**
+ * Returns 1 if the owner has the favour and no disguise runs: UNIT_COMMAND.DISGUISE.
+ *
+ * Split from: canExecuteCommand (sub_42caf0) and hasCommandButton (sub_42cce5), which each have a copy.
+ */
 function canStartDisguise(character: CCharacter): 0 | 1 {
     if (!(character.owner as CPlayer).hasFavoursFor(FAVOUR.DISGUISE)) return 0;
     // the previous disguise has run out
@@ -139,7 +145,8 @@ export function issueHudCommand(character: CCharacter, commandId: number) {
 
 // Original: sub_42c172 at 0x42c172
 /**
- * 1 if the cell holds an HQ or business, or a unit, of another owner (an ally's and an ownerless one count too).
+ * Returns 1 if the cell holds an HQ or business, or a unit, of another owner (an ally's and an ownerless one count
+ * too).
  *
  * pos is a packed cell position. The building test uses STRUCTURE_KIND; of the units only the cell's first occupant
  * is tested, and only if it is a KIND.CHARACTER.
@@ -404,9 +411,11 @@ export function issueOrderOnTarget(character: CCharacter, target: CMapObject, mo
 }
 
 /**
- * The shared start of canExecuteCommand and hasCommandButton (the original has two copies): 1 if the unit can take a
- * command at all: not a collector, alive, and its host is neither a KIND.CHARACTER (a car) nor a KIND.COP (a police
- * car).
+ * Returns 1 if the unit can take a command at all: not a collector, alive, and its host is neither a KIND.CHARACTER (a
+ * car) nor a KIND.COP (a police car).
+ *
+ * Split from: canExecuteCommand (sub_42caf0) and hasCommandButton (sub_42cce5), which each have a copy of this shared
+ * start.
  */
 function isCommandableUnit(character: CCharacter): 0 | 1 {
   if (character.unitType === UNIT_TYPE.COLLECTOR) return 0;
@@ -575,8 +584,9 @@ export function drawGroupPanel(character: CCharacter, surface: CTileSet, shiftHe
 
 // Original: sub_42d890 at 0x42d890
 /**
- * Commands 0..8 but STAND_GROUND (3) and UNIT_COMMAND.EMPTY (7) need a target cell, if the unit can execute them
- * (canExecuteCommand); the others (STAND_GROUND, DISGUISE, ASK_COPS_TO_ARREST, PAY_SNITCH) are issued at once.
+ * Returns 1 if the command needs a target cell: commands 0..8 but STAND_GROUND (3) and UNIT_COMMAND.EMPTY (7), if the
+ * unit can execute them (canExecuteCommand); the others (STAND_GROUND, DISGUISE, ASK_COPS_TO_ARREST, PAY_SNITCH) are
+ * issued at once.
  */
 export function needsTargetCell(character: CCharacter, commandId: number): 0 | 1 {
   if (!character.canExecuteCommand(commandId)) return 0;
