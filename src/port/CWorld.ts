@@ -426,9 +426,12 @@ export class CWorld {
     }
 
     /**
-     * The static object in the map cell at pos: getObjectById(getCellObjectId(pos)), cast to CStaticObject (the
-     * original makes the same two calls at each site). For an empty cell (EMPTY_CELL_ID) it returns 0 under that cast:
-     * getObjectById returns 0 for an id not below objectCount, and objectCount is at most MAX_OBJECTS = EMPTY_CELL_ID.
+     * Returns the static object in the map cell at pos: getObjectById(getCellObjectId(pos)), cast to CStaticObject.
+     *
+     * For an empty cell (EMPTY_CELL_ID) it returns 0 under that cast: getObjectById returns 0 for an id not below
+     * objectCount, and objectCount is at most MAX_OBJECTS = EMPTY_CELL_ID.
+     *
+     * Helper (not an original function). The original makes the same two calls at each site.
      */
     getStaticObjectAt(pos: PackedPos) {
         return this.getObjectById(this.getCellObjectId(pos)) as CStaticObject;

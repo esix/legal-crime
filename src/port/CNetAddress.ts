@@ -10,10 +10,13 @@ import type { HostEnt } from "./sockets.ts";
 // </imports>
 
 /**
- * memcpy(&item->sin_addr, bytes, length), with a hostent's h_addr_list[0] and h_length.
+ * Copies length bytes to the item's sinAddr: memcpy(&item->sin_addr, bytes, length), with a hostent's h_addr_list[0]
+ * and h_length.
  *
  * The length is 4 for an AF_INET address. The original's 16-byte sockaddr goes on with 8 bytes that no field here
  * holds, then isActive; a length that ends inside sinAddr or isActive throws.
+ *
+ * Helper (not an original function). It stands for the original's memcpy call.
  */
 function setItemSinAddr(item: CNetAddress, bytes: Uint8Array, length: number): void {
     if (length === 0) return;

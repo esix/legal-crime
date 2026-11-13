@@ -1633,8 +1633,9 @@ export function crtMul64(aLow: number, aHigh: number, bLow: number, bHigh: numbe
     return crtLmul(bHigh, aHigh, aLow, bLow);
 }
 
+// Original: sub_46cb48 at 0x46cb48
 /**
- * unsigned 64/64 divide core sub_46cb48 (quotient EDX:EAX, remainder ECX:EBX).
+ * Divides unsigned 64 by 64 bits: the CRT's divide core (quotient EDX:EAX, remainder ECX:EBX).
  *
  * Ported literally. Original quirk: `jcxz` has a 0x67 prefix, so only CX (16 bits) selects the 32-bit-divisor path, and
  * `cwd` (66 99) clears only DX, leaving EDX's upper 16 bits in the quotient register. Returns [quot.lo, quot.hi,
