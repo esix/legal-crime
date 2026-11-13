@@ -371,7 +371,8 @@ const PF_NEAR = 0x2000;         // 'N'
 const PF_FAR = 0x4000;          // 'F'
 const PF_LONGLONG = 0x8000;     // 'll'
 
-/** sub_469e18(flags, isNeg): sign prefix string. */
+// Original: sub_469e18 at 0x469e18
+/** Returns the sign prefix string; the original is sub_469e18(flags, isNeg). */
 function crtSignPrefix(flags: number, isNeg: boolean | number): string {
     if (isNeg) return "-";
     if (flags & PF_PLUS) return "+";
@@ -403,7 +404,12 @@ function crtBitsDbl(lo: number, hi: number): number {
     return dv.getFloat64(0, true);
 }
 
-/** sub_470dac(&sign, &decpt, ndigits, x, buf, mode): returns { digits:[bytes], decpt, sign }. */
+// Original: sub_470dac at 0x470dac
+/**
+ * Returns the decimal digits of x as { digits:[bytes], decpt, sign }.
+ *
+ * The original is sub_470dac(&sign, &decpt, ndigits, x, buf, mode).
+ */
 function crtFloatDigits(x: number, ndigits: number, mode: number): { digits: number[], decpt: number, sign: number } {
     let sign = 0;
     // fld qword x; jae / jp skip (only CF set and PF clear -> x < 0)
@@ -475,7 +481,8 @@ function crtFloatDigits(x: number, ndigits: number, mode: number): { digits: num
     return { digits: buf, decpt: decExp, sign };
 }
 
-/** sub_46d134 float hook: returns { prefix, bytes:[...] }. */
+// Original: sub_46d134 at 0x46d134
+/** Formats a float for printf, the float hook: returns { prefix, bytes:[...] }. */
 function crtFloatHook(conv: number, flags: number, prec: number, x: number): { prefix: string, bytes: number[] } {
     if (!(flags & PF_PRECISION)) prec = 6;
     const [lo, hi] = crtDblBits(x);
