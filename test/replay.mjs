@@ -28,7 +28,10 @@
 //   error differs       the run stopped with an exception (see the stack); the golden keeps no time for its error.
 //   at frame run i      a presented frame differs ([t hash xcount]: equal consecutive frames are one run). Write
 //                       --shots (or --every) at both commits: identical PNGs mean the HTML layer differs (diff the
-//                       .txt files).
+//                       .txt files). When the two frame runs differ only in their count (xN), t is the first frame
+//                       that differs, or only a lower bound (the run's start) when the shorter run is the last of its list.
+//   frame run count     the frame runs agree as far as both lists go, but one is longer: t is its first extra run.
+//   frame count         (--logic) the number of presented frames differs; the time is unknown (t=?).
 //   cursor changes      the cursor shapes differ (only their hash is recorded, so the time is unknown: t=?).
 //   state checkpoint i  [t, state hash, files hash]: game state (or a top-level file) changed in the second before t.
 //                       Dump that checkpoint at both commits and diff, e.g. with the change stashed:
@@ -123,7 +126,8 @@ function compare(g, r, logic, errorAt) {
     for (let i = 0; i < n; i++) {
         const [gt, gh, gc] = g.frames[i], [rt, rh, rc] = r.frames[i];
         if (gt !== rt || gh !== rh || gc !== rc) {
-            // Same start and picture but another length: the first different frame starts the run after the shorter one.
+            // Same start and picture but another length: the first different frame starts the run after the shorter one;
+            // when the shorter run is the last of its list, the time is only a lower bound (the start of that run).
             const t = gt !== rt || gh !== rh ? Math.min(gt, rt) : ((gc < rc ? g : r).frames[i + 1] || [gt])[0];
             add(t, `at frame run ${i}: golden [t=${gt} ${gh} x${gc}], now [t=${rt} ${rh} x${rc}]`);
             framesDiffer = true;
