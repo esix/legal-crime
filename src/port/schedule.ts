@@ -31,7 +31,7 @@ import type { CGameObject, CWorld } from "./classes.ts";
 export function scheduleAfter(world: CWorld, target: CGameObject, eventCode: number, delayMinutes: number) {
     const now = world.getGameTimeValue();
     const due = addGameTime(now, delayMinutes);
-    world.scheduleEvent(target, eventCode, due >>> 0);
+    world.scheduleEvent(target, eventCode, due);
 }
 
 /**
@@ -41,5 +41,5 @@ export function scheduleAfter(world: CWorld, target: CGameObject, eventCode: num
  * Helper (not an original function).
  */
 export function scheduleFrom(world: CWorld, target: CGameObject, eventCode: number, now: number, delayMinutes: number) {
-    world.scheduleEvent(target, eventCode, ((now + delayMinutes) | 0) >>> 0);
+    world.scheduleEvent(target, eventCode, (now + delayMinutes) | 0);
 }

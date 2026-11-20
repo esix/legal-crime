@@ -58,7 +58,7 @@ export class CResidentialBuilding extends CStaticObject {
         const delayValue = this.rollShoppingDelay();
         const weekValue = roundDownToWeek(now);
         const eventTime = addGameTime(weekValue, delayValue);
-        this.world.scheduleEvent(this, RESIDENTIAL_EVENT.SHOPPING, eventTime >>> 0);
+        this.world.scheduleEvent(this, RESIDENTIAL_EVENT.SHOPPING, eventTime);
     }
 
     // Original: sub_402490 at 0x402490
@@ -73,7 +73,7 @@ export class CResidentialBuilding extends CStaticObject {
         const delayValue = this.rollShoppingDelay();
         const weekValue = roundUpToNextWeek(now);
         const eventTime = addGameTime(weekValue, delayValue);
-        this.world.scheduleEvent(this, RESIDENTIAL_EVENT.SHOPPING, eventTime >>> 0);
+        this.world.scheduleEvent(this, RESIDENTIAL_EVENT.SHOPPING, eventTime);
         return 1;
     }
 

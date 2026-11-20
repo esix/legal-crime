@@ -181,7 +181,7 @@ export class CScheduler {
     /**
      * Queues an event (target, code) at the given minute time, creating day storage.
      *
-     * `code` is int16; `time` is an unsigned game time in minutes.
+     * `code` is int16; `time` is a game time in minutes, read as an unsigned 32-bit value.
      */
     scheduleEvent(target: CGameObject, code: number, time: number) {
         // minutes -> seconds (32-bit multiply)

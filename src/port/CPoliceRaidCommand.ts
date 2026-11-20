@@ -197,7 +197,7 @@ export class CPoliceRaidCommand extends CMovementCommand {
         if (this.raidPhase === RAID_PHASE.DRIVE_TO_TARGET) {
             this.raidPhase = RAID_PHASE.AT_TARGET;
             const now = this.world.getGameTimeValue();
-            this.world.scheduleEvent(this, POLICE_RAID_EVENT.ARRIVED, now >>> 0);
+            this.world.scheduleEvent(this, POLICE_RAID_EVENT.ARRIVED, now);
             return;
         }
         super.finishCommand();

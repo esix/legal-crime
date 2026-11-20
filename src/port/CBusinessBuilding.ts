@@ -650,7 +650,7 @@ export class CBusinessBuilding extends CStaticObject {
         const nextSlotTime = (weekStart + slotOffset) | 0;
         const jitter = randomBelow(incomeSlotLength());
         const wakeTime = (nextSlotTime + int16(jitter)) | 0;
-        this.world.scheduleEvent(this, BUSINESS_EVENT.INCOME_SLOT, wakeTime >>> 0);
+        this.world.scheduleEvent(this, BUSINESS_EVENT.INCOME_SLOT, wakeTime);
     }
 
     // Original: sub_422224 at 0x422224

@@ -129,7 +129,7 @@ export class CRecruitCommand extends CCommand {
             this.endTime.setValue(endValue >>> 0);
             this.recruitSite.setCurrentCommand(this);
             const end = this.endTime.getValue();
-            this.world.scheduleEvent(this, RECRUIT_EVENT.READY, (end >>> 0));
+            this.world.scheduleEvent(this, RECRUIT_EVENT.READY, end);
             return 1;
         }
         if (code !== RECRUIT_EVENT.READY) {
