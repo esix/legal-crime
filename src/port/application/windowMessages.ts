@@ -117,8 +117,8 @@ function applySoundVolume(app: CApp) {
 }
 
 /**
- * Opens a new main menu (WM_KEYDOWN while the video plays, and MCIWNDM_NOTIFYMODE), then
- * applyMusicVolumeAndWelcome; on failure posts WM_CLOSE first.
+ * Opens a new main menu (after the intro video: a WM_KEYDOWN or a click while it plays, and MCIWNDM_NOTIFYMODE when
+ * it ends), then applyMusicVolumeAndWelcome; on failure posts WM_CLOSE first.
  */
 function openMainMenuWithWelcome(app: CApp, hwnd: Hwnd) {
     openMainMenuOrClose(app, hwnd);
