@@ -2,7 +2,8 @@
 // sequence of presented frames (hashes of the canvas picture and the HTML layer), the cursor changes, the audio events
 // and game-state checkpoints with the recorded golden run. The state checkpoints (one per second of virtual time, src
 // runs only) hash every game object reachable from the globals, so they stay comparable when the rendering changes.
-// Needs Node >= 22.18: it imports src/*.ts directly (Node's built-in type stripping).
+// Needs Node 22.18+ or 23.6+: it imports src/*.ts directly, with the type stripping those versions do by default
+// (older ones report: error differs ... Unknown file extension ".ts").
 // The goldens come from the reference, the earlier address-named port (sub_XXXXXX functions, data_XXXXXX globals) that
 // this code was converted from (not in this repo), some re-recorded from this port after equivalence was checked.
 //
