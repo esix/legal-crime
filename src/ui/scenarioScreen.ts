@@ -5,7 +5,8 @@
 import { addToFrame, makeElement, setText } from "../host/overlay.ts";
 import { joinLines } from "./prose.ts";
 
-export interface ScenarioText {
+/** A ScenarioText record (runtime/globals.ts) as JS strings, a missing text as "". */
+export interface ScenarioScreenText {
     name: string;
     storyLines: string[];       // 14 lines as the episode file breaks them ("" is an empty line)
     objectiveLines: string[];   // 3 lines
@@ -28,7 +29,7 @@ function build(): HTMLElement {
 }
 
 /** Puts the scenario screen text into the frame being drawn; the story and objectives are wrapped to their boxes. */
-export function showScenarioText(text: ScenarioText): void {
+export function showScenarioText(text: ScenarioScreenText): void {
     screen ??= build();
     setText(name, text.name);
     setText(story, joinLines(text.storyLines));
