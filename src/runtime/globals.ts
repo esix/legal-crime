@@ -16,7 +16,9 @@
 // instances of a class that port/classes.ts exports, except the Windows SDK structs (Rect, Point, WinMsg, WndClass).
 // A plain object ({ ... }, class Object) counts as a host object: it is hashed as "host" and its contents are never
 // compared (the entries of mapObjectTagTable are such objects). So new state must be a class instance, an array, a
-// typed array or a primitive, never a plain {}.
+// typed array or a primitive, never a plain {}. A typed array is not always hashed whole: one longer than 0x10000
+// hashes only as "big", and an Int8Array (or a Uint8Array in one of the harness's text globals) as a C string, up to
+// its first zero byte.
 import type { HostModule, MainWindow } from "../host/state.ts";
 import type * as Classes from "../port/classes.ts";
 import type {
