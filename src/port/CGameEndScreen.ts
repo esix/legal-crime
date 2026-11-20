@@ -53,8 +53,21 @@ const GRAPH = {
     height: 280,
     bottom: 465,
     top: 185,
-    incomeStartValue: -90000,   // start value of every income line (graph mode 0)
     unitStartValue: 2,          // start value of every unit-count line (graph mode 2)
+};
+// History graph x positions and legend rows (ints): the y axis is at axisX, and the zero line and the range-end lines
+// run from axisX to rightX. Every player line starts at lineStartX; its sample n is at firstSampleX + n * sampleStep.
+// The legend line of player n runs from legendLeft to legendRight at y legendFirstY + n * legendRowStep.
+const GRAPH_LAYOUT = {
+    axisX: 241,
+    rightX: 490,
+    lineStartX: 242,
+    firstSampleX: 250,
+    sampleStep: 8,
+    legendLeft: 145,
+    legendRight: 175,
+    legendFirstY: 187,
+    legendRowStep: 15,
 };
 
 // The graph's axis and zero line: solid.
@@ -62,8 +75,9 @@ const AXIS_COLOR = 0x848c7b;
 
 /** CGameEndScreen.graphMode: which history the graph shows (the tab strip). */
 const GRAPH_MODE = { INCOME: 0, CASH: 1, UNITS: 2 };
-// The starting range of the income graph is INCOME_GRAPH_MIN..0; the cash graph starts at 0..starting money, or
-// 0..DEFAULT_CASH_GRAPH_MAX when that is not positive.
+// The starting range of the income graph is INCOME_GRAPH_MIN..0, and every income line starts at INCOME_GRAPH_MIN
+// (graphStartY), the bottom of that range; the cash graph starts at 0..starting money, or 0..DEFAULT_CASH_GRAPH_MAX
+// when that is not positive.
 const INCOME_GRAPH_MIN = -90000;
 const DEFAULT_CASH_GRAPH_MAX = 200000;
 
@@ -419,7 +433,7 @@ export class CGameEndScreen {
             const startY = this.graphStartY(graphMin, rangeD);
             const hasComm = commObj !== 0;
             // legend row y
-            let legendY = (Math.imul(cur, 15) + 187) | 0;
+            let legendY = (Math.imul(cur, GRAPH_LAYOUT.legendRowStep) + GRAPH_LAYOUT.legendFirstY) | 0;
             do {
                 this.drawPlayerLine(backBuffer, stats, cur, legendY, startY, graphMin, rangeD, text);
                 if (hasComm) {
@@ -435,7 +449,7 @@ export class CGameEndScreen {
                         text.connected.push(stats.getPlayerName(cur));
                     }
                 }
-                legendY = (legendY - 15) | 0;
+                legendY = (legendY - GRAPH_LAYOUT.legendRowStep) | 0;
                 cur = (cur - 1) | 0;
             } while (cur >= 0);
         }
@@ -502,7 +516,7 @@ export class CGameEndScreen {
     private drawGraphAxis(backBuffer: Surface, graphMin: number, graphMax: number, text: GameEndText) {
         text.axisMin = format("%ld", graphMin);
         text.axisMax = format("%ld", graphMax);
-        drawLine(backBuffer, 241, GRAPH.top, 241, GRAPH.bottom, AXIS_COLOR);
+        drawLine(backBuffer, GRAPH_LAYOUT.axisX, GRAPH.top, GRAPH_LAYOUT.axisX, GRAPH.bottom, AXIS_COLOR);
     }
 
     /**
@@ -524,13 +538,13 @@ export class CGameEndScreen {
             const zeroLineY = crtFtol(zeroLineY80);
             // the line's right end rounds the stored double, its left end the 80-bit value (they can differ by one)
             const zeroLineY2 = crtFtolOf(zeroLineD);
-            drawLine(backBuffer, 241, zeroLineY, 490, zeroLineY2, AXIS_COLOR);
+            drawLine(backBuffer, GRAPH_LAYOUT.axisX, zeroLineY, GRAPH_LAYOUT.rightX, zeroLineY2, AXIS_COLOR);
         } else {
             if (graphMin === 0) {
-                drawLine(backBuffer, 241, GRAPH.bottom, 490, GRAPH.bottom, AXIS_COLOR);
+                drawLine(backBuffer, GRAPH_LAYOUT.axisX, GRAPH.bottom, GRAPH_LAYOUT.rightX, GRAPH.bottom, AXIS_COLOR);
             }
             if (graphMax === 0) {
-                drawLine(backBuffer, 241, GRAPH.top, 490, GRAPH.top, AXIS_COLOR);
+                drawLine(backBuffer, GRAPH_LAYOUT.axisX, GRAPH.top, GRAPH_LAYOUT.rightX, GRAPH.top, AXIS_COLOR);
             }
         }
     }
@@ -546,7 +560,7 @@ export class CGameEndScreen {
         let lineY: number;
         if (this.graphMode === GRAPH_MODE.INCOME) {
             lineY = toDouble(sub(fromDouble(GRAPH.bottom),
-                div(mul(sub(fromDouble(GRAPH.incomeStartValue), fromDouble(minD)), fromDouble(GRAPH.height)), fromDouble(rangeD))));
+                div(mul(sub(fromDouble(INCOME_GRAPH_MIN), fromDouble(minD)), fromDouble(GRAPH.height)), fromDouble(rangeD))));
         } else if (this.graphMode === GRAPH_MODE.CASH) {
             lineY = toDouble(sub(fromDouble(GRAPH.bottom),
                 div(mul(sub(fromInt32(this.graphMaxValue), fromDouble(minD)), fromDouble(GRAPH.height)), fromDouble(rangeD))));
@@ -588,13 +602,14 @@ export class CGameEndScreen {
         }
         // the original: the name in ARIAL14 yellow at (54, legendY - 7), at most 90 wide
         text.legend.push({ name: stats.getPlayerName(player), y: (legendY - 7) | 0 });
-        drawLine(backBuffer, 145, legendY, 175, legendY, lineColor, lineStyle, gapColor);
-        // The graph is a polyline starting at (242, startY).
-        let penX = 242;
+        drawLine(backBuffer, GRAPH_LAYOUT.legendLeft, legendY, GRAPH_LAYOUT.legendRight, legendY, lineColor, lineStyle,
+            gapColor);
+        // The graph is a polyline starting at (lineStartX, startY).
+        let penX = GRAPH_LAYOUT.lineStartX;
         let penY = startY;
         let sample = 0;
         if ((stats.getCounter(STATS_COUNTER.SAMPLE_COLUMN) | 0) > sample) {
-            let sampleX = 250;
+            let sampleX = GRAPH_LAYOUT.firstSampleX;
             do {
                 const plotMode = this.graphMode;
                 if (plotMode === GRAPH_MODE.INCOME || plotMode === GRAPH_MODE.CASH || plotMode === GRAPH_MODE.UNITS) {
@@ -617,7 +632,7 @@ export class CGameEndScreen {
                     penX = sampleX;
                     penY = sampleY;
                 }
-                sampleX = (sampleX + 8) | 0;
+                sampleX = (sampleX + GRAPH_LAYOUT.sampleStep) | 0;
                 sample = (sample + 1) | 0;
             } while ((stats.getCounter(STATS_COUNTER.SAMPLE_COLUMN) | 0) > sample);
         }
