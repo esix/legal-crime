@@ -173,9 +173,10 @@ async function runChild(name, { shots, every, dist, dumpState, dumpAt }) {
         const entry = dist ? join(ROOT, "dist", readFileSync(join(ROOT, "dist", "index.html"), "utf8").match(/<script type="module"[^>]* src="\.?\/?([^"]+)"/)[1]) : join(ROOT, "src", "port_main.ts");
         await import(pathToFileURL(entry).href);
         // The game attaches window.cheat while it loads; a cheat step it lacks is a scenario error, not a game error.
-        const badCheat = sc.steps.find((s) => s.cheat && typeof globalThis.window.cheat?.[s.cheat] !== "function");
+        const cheats = globalThis.window.cheat || {};
+        const badCheat = sc.steps.find((s) => s.cheat && !(Object.hasOwn(cheats, s.cheat) && typeof cheats[s.cheat] === "function"));
         if (badCheat) {
-            process.stderr.write(`scenario step: unknown cheat ${badCheat.cheat} (src/dev/cheat.ts has ${Object.keys(globalThis.window.cheat || {}).join(", ")})\n`);
+            process.stderr.write(`scenario step: unknown cheat ${badCheat.cheat} (src/dev/cheat.ts has ${Object.keys(cheats).join(", ")})\n`);
             process.exit(1);
         }
         const G = dist ? null : (await import(pathToFileURL(join(ROOT, "src", "runtime", "globals.ts")).href)).G;
