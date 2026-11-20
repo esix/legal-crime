@@ -2,9 +2,8 @@
 // sequence of presented frames (hashes), the audio events and game-state checkpoints with the recorded golden run.
 // The state checkpoints (one per second of virtual time, src runs only) hash every game object reachable from the
 // globals, so they stay comparable when the rendering changes.
-// "The reference" below is the earlier address-named port (sub_XXXXXX functions, data_XXXXXX globals) that this code
-// was converted from; it is not in this repo. The goldens come from it, some re-recorded from this port after
-// equivalence was checked.
+// The goldens come from the reference, the earlier address-named port (sub_XXXXXX functions, data_XXXXXX globals) that
+// this code was converted from (not in this repo), some re-recorded from this port after equivalence was checked.
 //
 //   node test/replay.mjs                    run every scenario in test/scenarios, compare with test/golden
 //   node test/replay.mjs --record           (re)write the golden files
@@ -140,47 +139,24 @@ async function runChild(name, { shots, every, dist }) {
 // exports) and arrays, in property order, collecting numbers, strings and booleans. Host objects (surfaces, DCs, audio,
 // plain objects) and the Windows SDK structs (Rect, Point, WinMsg, WndClass) are skipped, so the digest does not depend
 // on how the game is drawn.
-// Globals that only held Windows plumbing (the DirectSound format, buffer description and primary buffer), the
-// constant string table and the globals no game code uses are left out, so the port can drop them. The name sets
-// list both the reference's address names (data_XXXXXX) and the port's names.
+// The constant string table (G.stringTable) is left out.
 // A code pointer held as a function (tagged with codePointer) hashes as the original code address it stands for.
-// Text is compared as text, so C strings can become JS strings: a char array (Int8Array, or a Uint8Array in one of
-// the text globals) hashes as its C string (cp1251, up to the NUL), the same as the equal JS string; in the
-// string-pointer globals a number is an address of a string in the exe image and hashes as that string.
+// Text is compared as text, so C strings can become JS strings: a char array (Int8Array) hashes as its C string
+// (cp1251, up to the NUL), the same as the equal JS string.
 function stateDigest(G, gamePrototypes) {
-    const SKIP_GLOBALS = new Set(["data_4a0f78", "data_4a0f8c", "data_4a0f90", "data_4a0cc0", "stringTable"]);
-    // Globals the port dropped because no game code uses them (the reference still has them).
-    const UNUSED_GLOBALS = new Set(["data_47ca94", "data_48d6f8", "data_48d8cc", "data_491738", "data_4919f0", "data_49f11c", "data_49f560",
-        "data_49f564", "data_49f9f8", "data_49f9fc", "data_49fa00", "data_49fa04", "data_49fa58", "data_4a03fc",
-        "data_4a0400", "data_4a0404", "data_4a042c", "data_4a0434", "data_4a0478", "data_4a0488", "data_4a048c",
-        "data_4a0492", "data_4a0496", "data_4a049a", "data_4a04c9", "data_4a04cd", "data_4a04d1", "data_4a04f7",
-        "data_4a0527", "data_4a0570", "data_4a062c", "data_4a0660", "data_4a0664", "data_4a0ab0", "data_4a0ab4",
-        "data_4a0ab8", "data_4a0bbc", "data_4e46e0", "data_4e48ac", "data_4e48b4", "data_4e48b8", "data_4e48bc",
-        "data_4e48c0", "data_4e49d4", "data_4e49d8", "data_4e49dc", "data_4e49e0", "data_4e4a6c", "data_4e4b84",
-        "data_4e4c9c", "data_4e4db5", "data_4e4db8", "data_4e4dbc", "data_4e4dc0", "data_4e4dc4", "data_4e4dea"]);
-    const TEXT_GLOBALS = new Set(["commandLinePlayerName", "data_4a0dec", "data_4a0e78", "data_4a13b4", "data_4e341c", "data_4e3a2c",
-        "data_4e4068", "data_4e4dcc", "helpTipLines", "infoTipLines", "lastFormattedNumber", "netTickerText",
-        "scenarioTexts", "selectedMapPath"]);
-    const STRING_POINTER_GLOBALS = new Set(["illegalKindNames", "commandLabelAskCopsToArrest", "commandLabelAttack", "commandLabelDisguise",
-        "commandLabelEmpty", "commandLabelExtort", "commandLabelForceAttack", "commandLabelForceGoTo",
-        "commandLabelFrenzy", "commandLabelGoTo", "commandLabelPatrol", "commandLabelPaySnitch",
-        "commandLabelStandGround", "commandLabelUnload", "creditLines", "data_476744", "data_488c10", "data_4a1368",
-        "data_4a136c", "data_4a1370", "data_4a1374", "data_4a1378", "data_4a137c", "data_4a1380", "data_4a1384",
-        "data_4a1388", "data_4a138c", "data_4a1390", "data_4a1394", "data_4a1398", "data_4a139c", "data_4e3a08",
-        "gameTypeNames", "tickerMessages"]);
+    const SKIP_GLOBALS = new Set(["stringTable"]);
     let h = 0x811c9dc5;
     const mix = (v) => { const s = String(v); for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 0x01000193); h = Math.imul(h ^ 0x7c, 0x01000193); };
     const HOST_CLASSES = new Set(["Object", "Display", "Surface", "AudioSystem", "Sound", "Rect", "Point", "WinMsg", "WndClass"]);
     const seen = new Map();
-    const visit = (v, text, pointers) => {
+    const visit = (v) => {
         const t = typeof v;
         if (t === "string") { mix('"' + v); return; }
-        if (t === "number" && pointers && v !== 0) { mix('"' + imageString(v)); return; }
         if (t === "number" || t === "boolean") { mix(v); return; }
         if (t === "function" && typeof v.codeAddress === "number") { mix(v.codeAddress); return; }   // a code pointer
         if (v === null || v === undefined || t !== "object") { mix(t); return; }
         if (ArrayBuffer.isView(v)) {
-            if (v instanceof Int8Array || (text && v instanceof Uint8Array)) { mix('"' + cString(v)); return; }
+            if (v instanceof Int8Array) { mix('"' + cString(v)); return; }
             if (v.length > 0x10000) { mix("big"); return; }
             mix(Array.prototype.join.call(v, ",")); return;
         }
@@ -193,10 +169,10 @@ function stateDigest(G, gamePrototypes) {
         }
         if (seen.has(v)) { mix("#" + seen.get(v)); return; }
         seen.set(v, seen.size);
-        if (Array.isArray(v)) { mix("[" + v.length); for (const x of v) visit(x, text, pointers); return; }
-        for (const k of Object.keys(v)) { if (k === "vtable") continue; visit(v[k], text, pointers); }
+        if (Array.isArray(v)) { mix("[" + v.length); for (const x of v) visit(x); return; }
+        for (const k of Object.keys(v)) { if (k === "vtable") continue; visit(v[k]); }
     };
-    for (const k of Object.keys(G)) if (!SKIP_GLOBALS.has(k) && !UNUSED_GLOBALS.has(k)) visit(G[k], TEXT_GLOBALS.has(k), STRING_POINTER_GLOBALS.has(k));
+    for (const k of Object.keys(G)) if (!SKIP_GLOBALS.has(k)) visit(G[k]);
     return (h >>> 0).toString(16);
 }
 
@@ -216,40 +192,26 @@ function cString(bytes) {
     return new TextDecoder("windows-1251").decode(end < 0 ? b : b.subarray(0, end));
 }
 
-// The NUL-terminated string at an address in the exe's data sections. Only the reference tree keeps string pointers
-// as numbers; it ships the sections as assets/Capone.data.
-function imageString(va) {
-    const imageBytes = imageString.bytes ??= readFileSync(join(ROOT, "assets", "Capone.data"));
-    const SECTIONS = [[0x401000, 0x1000, 0x0, 0x1000], [0x473000, 0x72000, 0x1000, 0x2dc00], [0x4e5000, 0xc00, 0x2ec00, 0xc00]];
-    for (const [base, vsize, off, rsize] of SECTIONS) {
-        if (va < base || va >= base + vsize || va - base >= rsize) continue;
-        const start = off + va - base;
-        return cString(imageBytes.subarray(start, imageBytes.indexOf(0, start)));
-    }
-    throw new Error("state digest: string pointer outside the image: " + va);
-}
-
-// Digest of the files in the game directory itself (Capone.config, lc.err, LCData.bin, Chicago.tile): the ones
-// the game writes. Names are compared case-insensitively; Capone.data (only in the reference tree) is skipped.
+// Digest of the top-level files of the game directory, not those in subdirectories (the game writes Capone.config,
+// lc.err and LCData.bin). Names are compared case-insensitively.
 function filesDigest(files) {
     const h = createHash("sha1");
-    const entries = Object.entries(files || {}).filter(([k]) => !k.includes("\\") && k.toLowerCase() !== "capone.data")
+    const entries = Object.entries(files || {}).filter(([k]) => !k.includes("\\"))
         .map(([k, v]) => [k.toLowerCase(), v]).sort((a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0));
     for (const [k, v] of entries) { h.update(k + ":" + v.length + ":"); h.update(v); }
     return h.digest("hex").slice(0, 16);
 }
 
-// A CSS cursor value reduced to the hash of its picture's pixels plus the hotspot, so a data URL (reference tree) and
-// a file under assets/ (now) compare equal when they show the same cursor.
+// A CSS cursor value (url(assets/cursors/....png) x y, auto, from host/cursor.ts) reduced to the hash of its picture's
+// pixels plus the hotspot: the reference showed its cursors as data URLs, so the goldens identify a cursor by its
+// pixels, not by its file name.
 function cursorKey(css) {
     const keys = cursorKey.keys ??= new Map();
     if (!keys.has(css)) {
         const m = /^url\((.*)\) (\d+ \d+), auto$/.exec(css);
         if (!m) keys.set(css, hashStr(css));
         else {
-            const src = m[1];
-            const png = src.startsWith("data:") ? Buffer.from(src.slice(src.indexOf(",") + 1), "base64") : readFileSync(join(ROOT, src));
-            keys.set(css, hashStr(pngPixels(png).toString("base64")) + " " + m[2]);
+            keys.set(css, hashStr(pngPixels(readFileSync(join(ROOT, m[1]))).toString("base64")) + " " + m[2]);
         }
     }
     return keys.get(css);

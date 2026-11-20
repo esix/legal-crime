@@ -1,9 +1,9 @@
 // Mutable global variables of the original executable with their initial values; each member's description in
 // Globals ends with its original address.
 // They all live in the one object G, which the replay digest walks (in property order) as the root of the game state,
-// so initGlobals must assign them in a fixed order. Unlike a field name, a global's name matters to the replay harness:
-// test/replay.mjs names globals in its SKIP_GLOBALS, UNUSED_GLOBALS, TEXT_GLOBALS and STRING_POINTER_GLOBALS sets, so
-// renaming one listed there means renaming it in those sets too.
+// so initGlobals must assign them in a fixed order. Unlike a field name, one global's name matters to the replay
+// harness: test/replay.mjs leaves stringTable out of the digest by name (its SKIP_GLOBALS set), so renaming that
+// global means renaming it there too.
 // New state has a price: the digest hashes values, not names, so one more member of G changes every state checkpoint
 // of every scenario, and one more field of a game class every checkpoint that reaches an object of that class, even
 // while nothing uses them. A setting that must leave the game unchanged while it is off (a speed or pause switch)
