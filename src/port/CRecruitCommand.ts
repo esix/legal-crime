@@ -149,20 +149,18 @@ export class CRecruitCommand extends CCommand {
                 player.spendMoney(UNIT_TYPES[this.recruitUnitType].cost);
                 let unit;
                 if (this.recruitUnitType !== UNIT_TYPE.CADILLAC) {
-                    let newUnit = new CCharacter();
+                    const newUnit = new CCharacter();
                     const owner = this.getIssuingPlayer() as CPlayer;
                     // type, read before the cell search
                     const type = this.recruitUnitType;
                     const road =
                         this.world.findFreeRoadCellNearObject(this.recruitSite as CHotelHQ | CBusinessBuilding);
-                    newUnit = newUnit.initCharacter(this.world, road, type, owner);
-                    unit = newUnit;
+                    unit = newUnit.initCharacter(this.world, road, type, owner);
                 } else {
-                    let newUnit = new CCadillac();
+                    const newUnit = new CCadillac();
                     const owner = this.getIssuingPlayer() as CPlayer;
                     const road = this.world.findFreeUnrestrictedRoadCellNearObject(this.recruitSite as CHotelHQ | CBusinessBuilding);
-                    newUnit = newUnit.initCadillac(this.world, road, owner);
-                    unit = newUnit;
+                    unit = newUnit.initCadillac(this.world, road, owner);
                 }
                 this.world.registerObject(unit);
                 if (this.world.getLocalPlayer() === player) {

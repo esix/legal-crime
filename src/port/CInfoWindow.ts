@@ -90,9 +90,8 @@ export class CInfoWindow {
     // Original: sub_447c10 at 0x447c10
     /** Loads the window bitmap; returns 1 on success, 0 on failure. */
     openWindow(): 0 | 1 {
-        let loaded = this.loadWindowBitmap();
-        loaded = (loaded === 0) ? 0 : 1;
-        return loaded;
+        const loaded = this.loadWindowBitmap();
+        return loaded !== 0 ? 1 : 0;   // (the loader returns 0 or 1)
     }
 
     // Original: sub_447c36 at 0x447c36

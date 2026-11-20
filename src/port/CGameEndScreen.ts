@@ -412,18 +412,16 @@ export class CGameEndScreen {
     private drawHistoryGraph(backBuffer: Surface, stats: CAppStats, commObj: GameCommunication | 0, text: GameEndText) {
         const { graphMin, graphMax } = this.graphValueRange(stats);
         this.drawGraphAxis(backBuffer, graphMin, graphMax, text);
-        const maxD = graphMax;                            // double max
-        const minD = graphMin;                            // double min
         const rangeD = graphMax - graphMin;               // double range (max - min)
-        this.drawGraphZeroLine(backBuffer, graphMin, graphMax, minD, maxD, text);
+        this.drawGraphZeroLine(backBuffer, graphMin, graphMax, text);
         let cur = (stats.getCounter(STATS_COUNTER.PLAYER_COUNT) - 1) | 0;
         if (cur >= 0) {
-            const startY = this.graphStartY(minD, rangeD);
+            const startY = this.graphStartY(graphMin, rangeD);
             const hasComm = commObj !== 0;
             // legend row y
             let legendY = (Math.imul(cur, 15) + 187) | 0;
             do {
-                this.drawPlayerLine(backBuffer, stats, cur, legendY, startY, minD, rangeD, text);
+                this.drawPlayerLine(backBuffer, stats, cur, legendY, startY, graphMin, rangeD, text);
                 if (hasComm) {
                     const pingPlayer = stats.getPlayer(cur);
                     // The original passes the stats table's CPlayer pointer where getPlayerPing expects a player id, so
@@ -452,23 +450,21 @@ export class CGameEndScreen {
         let graphMin = 0;
         let graphMax = 10;
         // the starting range (any other mode keeps 0..10)
-        {
-            const rangeMode = this.graphMode;
-            if (rangeMode === GRAPH_MODE.INCOME) {
-                graphMin = INCOME_GRAPH_MIN;
-                graphMax = 0;
-            } else if (rangeMode === GRAPH_MODE.CASH) {
-                graphMin = 0;
-                const maxValue = this.graphMaxValue;
-                if (maxValue > 0) {
-                    graphMax = maxValue;
-                } else {
-                    graphMax = DEFAULT_CASH_GRAPH_MAX;
-                }
-            } else if (rangeMode === GRAPH_MODE.UNITS) {
-                graphMin = 0;
-                graphMax = 5;
+        const rangeMode = this.graphMode;
+        if (rangeMode === GRAPH_MODE.INCOME) {
+            graphMin = INCOME_GRAPH_MIN;
+            graphMax = 0;
+        } else if (rangeMode === GRAPH_MODE.CASH) {
+            graphMin = 0;
+            const maxValue = this.graphMaxValue;
+            if (maxValue > 0) {
+                graphMax = maxValue;
+            } else {
+                graphMax = DEFAULT_CASH_GRAPH_MAX;
             }
+        } else if (rangeMode === GRAPH_MODE.UNITS) {
+            graphMin = 0;
+            graphMax = 5;
         }
         // widened to every sample of every player (the getter is called again for each test and store)
         let cur = 0;
@@ -488,11 +484,9 @@ export class CGameEndScreen {
             }
             cur = (cur + 1) | 0;
         }
-        {
-            const minPlus5 = (graphMin + 5) | 0;
-            if (minPlus5 > graphMax) {
-                graphMax = minPlus5;
-            }
+        const minPlus5 = (graphMin + 5) | 0;
+        if (minPlus5 > graphMax) {
+            graphMax = minPlus5;
         }
         return { graphMin, graphMax };
     }
@@ -516,17 +510,16 @@ export class CGameEndScreen {
      *
      * Split from: CGameEndScreen.drawScreen (sub_43ccd0), by way of drawHistoryGraph.
      */
-    private drawGraphZeroLine(backBuffer: Surface, graphMin: number, graphMax: number, minD: number, maxD: number,
-        text: GameEndText) {
+    private drawGraphZeroLine(backBuffer: Surface, graphMin: number, graphMax: number, text: GameEndText) {
         if (graphMin < 0 && graphMax > 0) {
             // 457.0 - (-min * 280.0) / (max - min)
             const zeroLabelY80 = sub(fromDouble(GRAPH.zeroLabelBaseY),
-                div(mul(neg(fromDouble(minD)), fromDouble(GRAPH.height)), sub(fromDouble(maxD), fromDouble(minD))));
+                div(mul(neg(fromDouble(graphMin)), fromDouble(GRAPH.height)), sub(fromDouble(graphMax), fromDouble(graphMin))));
             const zeroLabelY = crtFtol(zeroLabelY80);
             text.zeroLabelY = zeroLabelY;   // the original: "0" like the axis labels, at y zeroLabelY
             // 465.0 - (-min * 280.0) / (max - min)
             const zeroLineY80 = sub(fromDouble(GRAPH.bottom),
-                div(mul(neg(fromDouble(minD)), fromDouble(GRAPH.height)), sub(fromDouble(maxD), fromDouble(minD))));
+                div(mul(neg(fromDouble(graphMin)), fromDouble(GRAPH.height)), sub(fromDouble(graphMax), fromDouble(graphMin))));
             const zeroLineD = toDouble(zeroLineY80);
             const zeroLineY = crtFtol(zeroLineY80);
             // the line's right end rounds the stored double, its left end the 80-bit value (they can differ by one)
