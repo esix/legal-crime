@@ -132,7 +132,8 @@ export function onDestroyed(character: CCharacter, killer: CMapObject | 0): void
             const moneyStr = formatNumberWithSpaces(character.carriedMoney);
             const victimOwner = character.owner as CPlayer;
             const nameStr = victimOwner.getName();
-            const fmt = G.stringTable.getString(TEXT_GROUP.CHARACTER, 0x10);   // "$%s stolen from %s."
+            // "%s потерял $%s." (<name> lost $<amount>)
+            const fmt = G.stringTable.getString(TEXT_GROUP.CHARACTER, 0x10);
             const message = format(fmt, nameStr, moneyStr);
             const pos = killer.getPosition();
             postGameMessage(MESSAGE_KIND.INFO, pos, message);

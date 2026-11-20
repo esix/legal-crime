@@ -142,7 +142,8 @@ export class CStealCommand extends CUnitOrderCommand {
         const amountText = formatNumberWithSpaces(amount);
         const victimOwner = destination.getOwner() as CPlayer;
         const victimName = victimOwner.getName();
-        const fmt = G.stringTable.getString(TEXT_GROUP.CHARACTER, 0x14);   // "$%s stolen from %s."
+        // "%s потерял $%s." (<name> lost $<amount>)
+        const fmt = G.stringTable.getString(TEXT_GROUP.CHARACTER, 0x14);
         const message = format(fmt, victimName, amountText);
         playGameSound(SOUND.THIEF_STEAL, 0);
         const pos = destination.getPosition();

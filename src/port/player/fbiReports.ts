@@ -248,7 +248,8 @@ function reportRivalMarketShares(player: CPlayer) {
             const dbl = toDouble(mul(fromDouble(p), fromDouble(PERCENT)));
             const name = item.getName();
             const str = G.illegalKindNames[kindNameIdx];
-            const fmt = G.stringTable.getString(TEXT_GROUP.PLAYER, 0xd);   // "%s's market share in %s is ..."
+            // "%s: %s имеет долю в %3.0f %%" (<kind>: <name> has a share of <percent> %)
+            const fmt = G.stringTable.getString(TEXT_GROUP.PLAYER, 0xd);
             // Original bug: the unbounded sprintf with player names can overflow the 0x100-byte message buffer; the
             // port formats into a JS string, so nothing is overwritten.
             const message = format(fmt, str, name, dbl);

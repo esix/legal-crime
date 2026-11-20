@@ -6,7 +6,9 @@
  * Source of truth: GAME_TEXT (gameText.ts), 37 groups. The original keeps one group per source file, so most groups
  * hold the texts of one class; a group is named after that class, or after its content when it has no single reader.
  * "No reader" means no getString call in the port reads the group. Individual messages stay numbers: write
- * getString(TEXT_GROUP.X, 3) with the English text in a trailing comment where it helps.
+ * getString(TEXT_GROUP.X, 3) with the English text in a trailing comment where it helps. Where the English text takes
+ * its arguments in another order than the Russian text the game shows (and the call passes), quote the Russian text,
+ * with an English gloss.
  */
 export const TEXT_GROUP = {
     /** Lobby ticker lines ("Welcome to Byte Enchanters gamers heaven!"): CTickerTextList. */

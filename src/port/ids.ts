@@ -254,7 +254,7 @@ export const FAVOUR = {
     REPORT_INCOME: 0x9,
     /** Report: "%s has %d gangsters." */
     REPORT_GANG_SIZE: 0xa,
-    /** Report: "%s's market share in %s is ...". */
+    /** Report: "%s: %s имеет долю в %3.0f %%" (<kind>: <name> has a share of <percent> %). */
     REPORT_MARKET_SHARE: 0xb,
     /** Report: "%s has a gangster at ...". */
     REVEAL_GANGSTER: 0xd,
