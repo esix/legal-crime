@@ -23,7 +23,9 @@
 // The replays (test/env.mjs) fake the DOM: createElement makes only div and span elements (and canvases, and a stub for
 // Vite's link preload check), which have className, hidden, textContent, style, appendChild and removeChild, and no
 // classList, innerHTML, setAttribute or insertBefore. The tags, classes, inline styles and texts of the shown elements
-// are hashed with the frame, so a change of the visible text changes the frame hashes (re-record the goldens). Never
+// are hashed with the frame, so a change of the visible text changes the frame hashes (re-record the goldens). The
+// stylesheet is not: the replays never load ui/ui.css, so a change there (a font, a colour, a position) passes every
+// replay; check it in the browser. A position or colour set inline (setStyle: a label, ui/labels.ts) is hashed. Never
 // store an element on a game object: the state digest (test/replay.mjs) throws on an object that is neither of a
 // classes.ts class nor a known host class (a plain { ... } object counts as a host object: it is hashed as "host",
 // without its contents, so a plain object holding game state goes unchecked; runtime/globals.ts header).
