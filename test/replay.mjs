@@ -40,30 +40,39 @@ if (child !== null) {
     const every = opt("--every");
     const dist = flag("--dist");
     const logic = flag("--logic");
+    const verbose = flag("--verbose");
     const names = args.length ? args : readdirSync(join(HERE, "scenarios")).filter((f) => f.endsWith(".json")).map((f) => f.slice(0, -5)).sort();
     let failed = 0;
     for (const name of names) {
         const extra = [...(shots !== null ? ["--shots", shots] : []), ...(every !== null ? ["--every", every] : []), ...(dist ? ["--dist"] : [])];
         const r = spawnSync(process.execPath, [fileURLToPath(import.meta.url), "--child", name, ...extra], { encoding: "utf8", maxBuffer: 1 << 28 });
-        if (r.status !== 0) { console.log(`${name}: CRASH\n${r.stderr}`); failed++; continue; }
-        const run = JSON.parse(r.stdout);
+        if (r.status !== 0) { console.log(`${name}: CRASH`); printStderr(r.stderr); failed++; continue; }
+        const { run, errorAt } = JSON.parse(r.stdout);
         const goldenPath = join(HERE, "golden", name + ".json");
         if (record) {
             mkdirSync(dirname(goldenPath), { recursive: true });
             writeFileSync(goldenPath, JSON.stringify(run, null, 0).replace(/\],\[/g, "],\n["));
-            console.log(`${name}: recorded ${run.frames.length} frame runs, ${run.audio.length} audio events${run.error ? ", error: " + run.error : ""}`);
+            console.log(`${name}: recorded ${run.frames.length} frame runs, ${run.audio.length} audio events${run.error ? `, error at t=${errorAt}: ${run.error}` : ""}`);
+            if (verbose) printStderr(r.stderr);
             continue;
         }
         if (!existsSync(goldenPath)) { console.log(`${name}: no golden (run with --record)`); failed++; continue; }
-        const diff = compare(JSON.parse(readFileSync(goldenPath, "utf8")), run, logic);
+        const diff = compare(JSON.parse(readFileSync(goldenPath, "utf8")), run, logic, errorAt);
         if (diff) { console.log(`${name}: FAIL ${diff}`); failed++; }
         else console.log(`${name}: ok (${run.frames.length} frame runs, ${run.audio.length} audio events)`);
+        if (diff || verbose) printStderr(r.stderr);
     }
     process.exit(failed ? 1 : 0);
 }
 
-function compare(g, r, logic) {
-    if ((g.error || null) !== (r.error || null)) return `error differs: golden ${g.error || "none"}, now ${r.error || "none"}`;
+// The child's stderr: the game's console output (console.log and friends are redirected there) and the stack of an
+// error that stopped the run.
+function printStderr(text) {
+    if (text) for (const line of text.replace(/\n$/, "").split("\n")) console.log("    | " + line);
+}
+
+function compare(g, r, logic, errorAt) {
+    if ((g.error || null) !== (r.error || null)) return `error differs: golden ${g.error || "none"}, now ${r.error ? `${r.error} (at t=${errorAt})` : "none"}`;
     const count = (fs) => fs.reduce((a, f) => a + f[2], 0);
     if (logic && count(g.frames) !== count(r.frames)) return `frame count: golden ${count(g.frames)}, now ${count(r.frames)}`;
     const n = logic ? 0 : Math.min(g.frames.length, r.frames.length);
@@ -100,6 +109,7 @@ async function runChild(name, { shots, every, dist }) {
     const watchCursor = () => { const c = env.screen.style.cursor; if (c !== lastCursor) { lastCursor = c; cursor.push([env.clock.now, cursorKey(String(c))]); } };
 
     const out = { name, frames: [], cursor: "", audio: [], state: dist ? null : [], error: null };
+    let errorAt = null;     // the virtual time of the error (not recorded: the goldens hold only its message)
     try {
         const entry = dist ? join(ROOT, "dist", readFileSync(join(ROOT, "dist", "index.html"), "utf8").match(/<script type="module"[^>]* src="\.?\/?([^"]+)"/)[1]) : join(ROOT, "src", "port_main.ts");
         await import(pathToFileURL(entry).href);
@@ -121,7 +131,8 @@ async function runChild(name, { shots, every, dist }) {
         }
     } catch (e) {
         out.error = String(e && e.message || e);
-        process.stderr.write(String(e && e.stack || e) + "\n");
+        errorAt = env.clock.now;
+        process.stderr.write(`error at t=${errorAt}: ${String(e && e.stack || e)}\n`);
     }
     // Consecutive identical frames are collapsed into [t of first, hash, count].
     for (const f of env.frames) {
@@ -131,7 +142,7 @@ async function runChild(name, { shots, every, dist }) {
     }
     out.cursor = hashStr(JSON.stringify(cursor));
     out.audio = env.audio;
-    process.stdout.write(JSON.stringify(out));
+    process.stdout.write(JSON.stringify({ run: out, errorAt }));
     process.exit(0);
 }
 
