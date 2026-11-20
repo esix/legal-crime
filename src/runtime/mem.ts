@@ -86,7 +86,7 @@ export function deadCode(name: string): never {
  * is the constructor's to replace (`list: CList = NULL;`). A field typed `T | 0` is simply `= 0`.
  */
 export const NULL = 0 as never;
-/** A C string: a JS string or a cp1251 byte view (read with cbyte). host/draw.ts re-exports it. */
+/** A C string: a JS string or a cp1251 byte view (read with cbyte). */
 export type CText = string | Uint8Array | Int8Array;
 /** A char* operand of the CRT string functions (port/crt.ts): a JS string or any typed array (read as its bytes). */
 export type CharPtr = string | ArrayBufferView;
