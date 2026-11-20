@@ -38,6 +38,9 @@ export const DIRECTION_DX = [-1, 0, 1, 0];
 export const DIRECTION_DY = [0, 1, 0, -1];
 // The direction table stepInDirection copies onto the stack: the y steps of directions 0..3, then the x steps.
 const DIRECTION_STEPS = [...DIRECTION_DY, ...DIRECTION_DX];
+// stepInDirection's result: a step takes 60 game minutes (CMovementCommand schedules the next step that much later).
+// Only a CCop, which has no stepInDirection of its own, gets it; CCharacter and CPoliceCar return their own durations.
+const MOBILE_STEP_MINUTES = 60;
 
 /**
  * The facing of a car (CPoliceCar.facing, CCadillac's walking actionState - 1), named by the axis it moves along:
@@ -284,7 +287,8 @@ export abstract class CMobileObject extends CMapObject {
 
     // Original: sub_439690 at 0x439690
     /**
-     * Moves one cell in a DIRECTION, re-attaching to the new host; returns 60.
+     * Moves one cell in a DIRECTION, re-attaching to the new host; returns the step's duration in game minutes
+     * (MOBILE_STEP_MINUTES).
      *
      * Leaves the host's occupants, steps mobileCellPos by the direction table and joins the occupants of the static
      * object at the new position. The step countdown is set by the overrides (CCharacter, CPoliceCar), not here.
@@ -310,7 +314,7 @@ export abstract class CMobileObject extends CMapObject {
         this.hostObject = newHost;
         // attach to new host
         newHost.addOccupant(this);
-        return 60;
+        return MOBILE_STEP_MINUTES;
     }
 
     // Original: sub_439710 at 0x439710

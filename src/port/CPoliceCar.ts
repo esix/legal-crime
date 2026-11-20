@@ -14,6 +14,9 @@ import type { CMapObject, CTileSet, CWorld } from "./classes.ts";
 // getSpriteId: the sprite for facing 0..3 (a jump table in the original); other facings use the facing-1 sprite.
 const FACING_SPRITES = [0xacd, 0xacc, 0xacf, 0xace];
 const OTHER_FACING_SPRITE = 0xacc;
+// stepInDirection's result: one step of a police car takes 20 game minutes (CMovementCommand schedules the next step
+// that much later).
+const POLICE_CAR_STEP_MINUTES = 20;
 
 // vtable 0x48d928
 export class CPoliceCar extends CMobileObject {
@@ -56,7 +59,13 @@ export class CPoliceCar extends CMobileObject {
     }
 
     // Original: sub_445bf6 at 0x445bf6
-    /** Moves one step in a direction (only the low 16 bits of direction are used, signed). */
+    /**
+     * Starts one step in a DIRECTION; returns its duration in game minutes (POLICE_CAR_STEP_MINUTES).
+     *
+     * Only the low 16 bits of direction are used, signed. Sets the facing and starts the step countdown at the app's
+     * ticks per second (another direction: facing X_PLUS, countdown 0), then moves to the next cell
+     * (CMobileObject.stepInDirection). unused is only passed on.
+     */
     stepInDirection(direction: number, unused: number) {
         const dir = int16(direction);
         // (A jump table for directions 0..3 in the original.) The facing is 3 - direction.
@@ -83,7 +92,7 @@ export class CPoliceCar extends CMobileObject {
                 break;
         }
         super.stepInDirection(direction, unused);
-        return 20;
+        return POLICE_CAR_STEP_MINUTES;
     }
 
     // Original: sub_445c80 at 0x445c80
