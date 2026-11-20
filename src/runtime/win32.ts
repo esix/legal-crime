@@ -53,6 +53,13 @@ export { htons } from "../host/wsock.ts";
 export { ntohl } from "../host/wsock.ts";
 export { ntohs } from "../host/wsock.ts";
 
+/**
+ * Whether the host can run the network code: false while the WinSock placeholders below and the mutex / handle calls
+ * of host/kernel32.ts throw. With false, the multiplayer path stops before the first of them (menuScreens.ts
+ * openStartNetWithListServer).
+ */
+export const NETWORK_SUPPORTED: boolean = false;
+
 // WinSock 1.1 (WSOCK32), which the exe imports by ordinal (kept in each placeholder's error text): the OS calls are not
 // implemented, so the network code that calls them cannot run ("What stops it running", CGameCommunication.ts). The
 // signatures are the contract for implementing them, as the callers use them: a socket is a number (-1 for none), an

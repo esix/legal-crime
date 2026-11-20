@@ -61,13 +61,8 @@ export function CloseHandle(hObject: unknown): never {
 
 // ---- network synchronisation ----
 // CreateMutexA, ReleaseMutex and WaitForSingleObject are called only by the three network comms
-// (CCListCommunication etc.). OS calls not implemented (see "What stops it running", CGameCommunication.ts).
-
-/**
- * Whether the host can run the network code: false while the calls below throw. With false, the multiplayer path
- * stops before the first of them (menuScreens.ts openStartNetWithListServer).
- */
-export const NETWORK_SUPPORTED: boolean = false;
+// (CCListCommunication etc.). OS calls not implemented (see "What stops it running", CGameCommunication.ts;
+// runtime/win32.ts NETWORK_SUPPORTED keeps the port from reaching them).
 
 export function CreateMutexA(..._args: unknown[]): number { throw new Error("unported CreateMutexA"); }
 export function ReleaseMutex(..._args: unknown[]): number { throw new Error("unported ReleaseMutex"); }

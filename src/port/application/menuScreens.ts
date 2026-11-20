@@ -2,9 +2,8 @@
 // the old one) and the polling of the start-net screen. handleGameScreenClick is the game screen's entry in the same
 // click dispatch (onLButtonDownMessage in windowMessages.ts); it forwards to CGameScreen.onLeftButtonDown.
 // <imports>
-import { NETWORK_SUPPORTED } from "../../host/kernel32.ts";
 import { G } from "../../runtime/globals.ts";
-import { Sleep } from "../../runtime/win32.ts";
+import { NETWORK_SUPPORTED, Sleep } from "../../runtime/win32.ts";
 import {
     CCListCommunication, CCreditsScreen, CGameEndScreen, CGameScreen, CInfoWindow, CJoinGameScreen, CLicenceScreen,
     CMainMenuScreen, CNewGameScreen, CPacket, CPreferencesScreen, CScenarioScreen, CStartNetScreen, CWorld,
@@ -132,7 +131,7 @@ function showNoListServerWindow(app: CApp, hwnd: Hwnd) {
  *
  * On any failure posts WM_CLOSE to hwnd.
  *
- * Divergence: when the host cannot run the network code (NETWORK_SUPPORTED, host/kernel32.ts), it closes the current
+ * Divergence: when the host cannot run the network code (NETWORK_SUPPORTED, runtime/win32.ts), it closes the current
  * screen and shows the "Game list server doesn't answer!" box, whose OK opens the main menu; otherwise the first
  * unported call would stop the game with a frozen screen.
  *

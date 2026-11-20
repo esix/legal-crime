@@ -68,7 +68,7 @@
 // CTurnSyncTimer's sync interval runs out).
 //
 // What stops it running: menuScreens.openStartNetWithListServer stops the multiplayer path while
-// host/kernel32.ts NETWORK_SUPPORTED is false (a message box, then the main menu). Past it, the first throw would be
+// runtime/win32.ts NETWORK_SUPPORTED is false (a message box, then the main menu). Past it, the first throw would be
 // CreateMutexA (initListCommunication), not a socket. Four families of stubs stand in the way:
 //  - sockets: the WSOCK32 placeholders in runtime/win32.ts;
 //  - byte swaps: the stand-ins of winsock.ts (initStartNetScreen calls one);
