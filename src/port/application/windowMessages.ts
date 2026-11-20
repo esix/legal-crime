@@ -40,8 +40,8 @@ import type { CApp, CTextWidget } from "../classes.ts";
 const LEFT_GAME_NOTICE_FLUSH_MS = 1000;
 // The wait between shutting down the audio and opening Final.avi (INFO_WINDOW_MODE.FINAL_VIDEO).
 const FINAL_VIDEO_DELAY_MS = 1000;
-// The original's __LINE__ values that onInfoWindowClick logs to lc.err with its errors: the failed episode restart
-// (startSinglePlayerEpisode's logLine) and the failed Final.avi window.
+// The original's __LINE__ values that onInfoWindowClick's cases log to lc.err with their errors: the failed episode
+// restart (restartEpisode, startSinglePlayerEpisode's logLine) and the failed Final.avi window (playFinalVideo).
 const RESTART_EPISODE_LOG_LINE = 2224;
 const FINAL_VIDEO_LOG_LINE = 2240;
 // retuneFrameTimer: the sample counts it waits for, its clamps, and the 1011 "milliseconds per second" the original
@@ -567,95 +567,169 @@ function onInfoWindowClick(app: CApp, hwnd: Hwnd, lParam: number, mouseY: number
     // (infoWindowMode is an int32: replaceInfoWindow stores mode | 0. The original tests mode - 1 > 11 unsigned, then
     // switches on mode - 1.)
     switch (app.infoWindowMode) {
-        case INFO_WINDOW_MODE.START_NET_TO_MAIN_MENU: {
-            app.clearScreen(1, 0, 0);
-            const netScreen = app.startNetScreen;
-            if (netScreen !== 0) {
-                netScreen.destroyStartNetScreen();
-                crtOperatorDelete(app.startNetScreen);
-            }
-            app.startNetScreen = 0;
-            openMainMenuOrClose(app, hwnd);
+        case INFO_WINDOW_MODE.START_NET_TO_MAIN_MENU:
+            closeStartNetToMainMenu(app, hwnd);
             return;
-        }
         case INFO_WINDOW_MODE.BACK_TO_GAME_LIST:
-            teardownGameSession(app, 0);
-            setCdMusicMode(MUSIC_MODE.MENU, 1);
-            openStartNetScreen(app);
+            returnToGameList(app);
             return;
         case INFO_WINDOW_MODE.JOIN_FAILED:
-            teardownGameSession(app, 0);
-            app.isJoinPending = 0;
-            app.joinViaServer = 0;
-            openStartNetScreen(app);
+            dropFailedJoin(app);
             return;
         case INFO_WINDOW_MODE.QUIT:
             postCloseToMainWindow();
             return;
-        case INFO_WINDOW_MODE.LEAVE_GAME: {
+        case INFO_WINDOW_MODE.LEAVE_GAME:
             if (clickResult !== INFO_CLICK.OK) {
                 return;
             }
-            if (app.gameComm !== 0) {
-                const packet = new CPacket().initPacket();
-                const str = G.stringTable.getString(TEXT_GROUP.APP, 2);   // "I left game!"
-                const playerName = app.config.getPlayerName();
-                packet.writeNoticeMessage(playerName, str as string, 0);
-                const sent = app.gameComm.sendPacket(packet);
-                if (!sent) {
-                    packet.destroy(1);
-                }
-                Sleep(LEFT_GAME_NOTICE_FLUSH_MS);
-            }
-            teardownGameSession(app, 0);
-            openMainMenuOrClose(app, hwnd);
+            leaveGame(app, hwnd);
             return;
-        }
-        case INFO_WINDOW_MODE.GAME_OVER: {
-            const startingMoney = (app.world as CWorld).getStartingMoney();
-            teardownGameSession(app, 1);
-            const newEndScreen = new CGameEndScreen().initGameEndScreen(startingMoney);
-            app.gameEndScreen = newEndScreen;
-            if (newEndScreen.openScreen()) {
-                return;
-            }
-            postCloseToHwnd(hwnd);
+        case INFO_WINDOW_MODE.GAME_OVER:
+            openGameEndScreen(app, hwnd);
             return;
-        }
-        case INFO_WINDOW_MODE.BACK_TO_MAIN_MENU: {
-            teardownGameSession(app, 0);
-            const netScreen = app.startNetScreen;
-            if (netScreen !== 0) {
-                netScreen.destroyStartNetScreen();
-                crtOperatorDelete(app.startNetScreen);
-                app.startNetScreen = 0;
-                deleteListCommunication(app);
-            }
-            openMainMenuOrClose(app, hwnd);
+        case INFO_WINDOW_MODE.BACK_TO_MAIN_MENU:
+            returnToMainMenu(app, hwnd);
             return;
-        }
-        case INFO_WINDOW_MODE.RESTART_EPISODE: {
+        case INFO_WINDOW_MODE.RESTART_EPISODE:
             if (clickResult !== INFO_CLICK.OK) {
                 return;
             }
-            teardownGameSession(app, 0);
-            startSinglePlayerEpisode(app, hwnd, RESTART_EPISODE_LOG_LINE);
+            restartEpisode(app, hwnd);
             return;
-        }
-        case INFO_WINDOW_MODE.FINAL_VIDEO: {
-            (app.world as CWorld).getStartingMoney();          // (result unused; kept: the original calls it)
-            teardownGameSession(app, 1);
-            shutdownAudio(app);
-            Sleep(FINAL_VIDEO_DELAY_MS);
-            const player = new CVideoPlayer().initVideoPlayer("Final.avi");
-            app.videoPlayer = player;
-            if (player.openVideoWindow(G.mainWindow, G.hInstance)) {
-                return;
-            }
-            appendErrorLog("Out of memory while allocation memory to video display!", FINAL_VIDEO_LOG_LINE);
+        case INFO_WINDOW_MODE.FINAL_VIDEO:
+            playFinalVideo(app);
             return;
-        }
     }
+}
+
+/**
+ * INFO_WINDOW_MODE.START_NET_TO_MAIN_MENU: clears the screen, deletes the start-net screen and opens the main menu
+ * (openMainMenuOrClose).
+ *
+ * Split from: CApp.windowProc (sub_41adb0), by way of onInfoWindowClick: the case at 0x41bd80.
+ */
+function closeStartNetToMainMenu(app: CApp, hwnd: Hwnd) {
+    app.clearScreen(1, 0, 0);
+    const netScreen = app.startNetScreen;
+    if (netScreen !== 0) {
+        netScreen.destroyStartNetScreen();
+        crtOperatorDelete(app.startNetScreen);
+    }
+    app.startNetScreen = 0;
+    openMainMenuOrClose(app, hwnd);
+}
+
+/**
+ * INFO_WINDOW_MODE.BACK_TO_GAME_LIST: ends the session, sets the CD music mode to MUSIC_MODE.MENU (restart 1) and
+ * opens a new start-net screen.
+ *
+ * Split from: CApp.windowProc (sub_41adb0), by way of onInfoWindowClick: the case at 0x41bdf0.
+ */
+function returnToGameList(app: CApp) {
+    teardownGameSession(app, 0);
+    setCdMusicMode(MUSIC_MODE.MENU, 1);
+    openStartNetScreen(app);
+}
+
+/**
+ * INFO_WINDOW_MODE.JOIN_FAILED: ends the session, clears isJoinPending and joinViaServer and opens a new start-net
+ * screen.
+ *
+ * Split from: CApp.windowProc (sub_41adb0), by way of onInfoWindowClick: the case at 0x41c1e7.
+ */
+function dropFailedJoin(app: CApp) {
+    teardownGameSession(app, 0);
+    app.isJoinPending = 0;
+    app.joinViaServer = 0;
+    openStartNetScreen(app);
+}
+
+/**
+ * INFO_WINDOW_MODE.LEAVE_GAME, after its OK test: with a comm object, queues the "I left game!" NOTICE (deleting the
+ * packet if sendPacket refuses it) and waits LEFT_GAME_NOTICE_FLUSH_MS; then ends the session and opens the main menu
+ * (openMainMenuOrClose).
+ *
+ * Split from: CApp.windowProc (sub_41adb0), by way of onInfoWindowClick: the case at 0x41be58.
+ */
+function leaveGame(app: CApp, hwnd: Hwnd) {
+    if (app.gameComm !== 0) {
+        const packet = new CPacket().initPacket();
+        const str = G.stringTable.getString(TEXT_GROUP.APP, 2);   // "I left game!"
+        const playerName = app.config.getPlayerName();
+        packet.writeNoticeMessage(playerName, str as string, 0);
+        const sent = app.gameComm.sendPacket(packet);
+        if (!sent) {
+            packet.destroy(1);
+        }
+        Sleep(LEFT_GAME_NOTICE_FLUSH_MS);
+    }
+    teardownGameSession(app, 0);
+    openMainMenuOrClose(app, hwnd);
+}
+
+/**
+ * INFO_WINDOW_MODE.GAME_OVER: reads the world's starting money, ends the session (keeping the comm object) and opens
+ * a game-end screen with it; on failure posts WM_CLOSE to hwnd.
+ *
+ * Split from: CApp.windowProc (sub_41adb0), by way of onInfoWindowClick: the case at 0x41bf1c.
+ */
+function openGameEndScreen(app: CApp, hwnd: Hwnd) {
+    const startingMoney = (app.world as CWorld).getStartingMoney();
+    teardownGameSession(app, 1);
+    const newEndScreen = new CGameEndScreen().initGameEndScreen(startingMoney);
+    app.gameEndScreen = newEndScreen;
+    if (newEndScreen.openScreen()) {
+        return;
+    }
+    postCloseToHwnd(hwnd);
+}
+
+/**
+ * INFO_WINDOW_MODE.BACK_TO_MAIN_MENU: ends the session; if a start-net screen is open, deletes it and the list server
+ * link; then opens the main menu (openMainMenuOrClose).
+ *
+ * Split from: CApp.windowProc (sub_41adb0), by way of onInfoWindowClick: the case at 0x41bf7c.
+ */
+function returnToMainMenu(app: CApp, hwnd: Hwnd) {
+    teardownGameSession(app, 0);
+    const netScreen = app.startNetScreen;
+    if (netScreen !== 0) {
+        netScreen.destroyStartNetScreen();
+        crtOperatorDelete(app.startNetScreen);
+        app.startNetScreen = 0;
+        deleteListCommunication(app);
+    }
+    openMainMenuOrClose(app, hwnd);
+}
+
+/**
+ * INFO_WINDOW_MODE.RESTART_EPISODE, after its OK test: ends the session and starts the single-player episode again.
+ *
+ * Split from: CApp.windowProc (sub_41adb0), by way of onInfoWindowClick: the case at 0x41c046.
+ */
+function restartEpisode(app: CApp, hwnd: Hwnd) {
+    teardownGameSession(app, 0);
+    startSinglePlayerEpisode(app, hwnd, RESTART_EPISODE_LOG_LINE);
+}
+
+/**
+ * INFO_WINDOW_MODE.FINAL_VIDEO: ends the session (keeping the comm object), shuts down the audio, waits
+ * FINAL_VIDEO_DELAY_MS and plays Final.avi; logs an error if its window does not open.
+ *
+ * Split from: CApp.windowProc (sub_41adb0), by way of onInfoWindowClick: the case at 0x41c131.
+ */
+function playFinalVideo(app: CApp) {
+    (app.world as CWorld).getStartingMoney();          // (result unused; kept: the original calls it)
+    teardownGameSession(app, 1);
+    shutdownAudio(app);
+    Sleep(FINAL_VIDEO_DELAY_MS);
+    const player = new CVideoPlayer().initVideoPlayer("Final.avi");
+    app.videoPlayer = player;
+    if (player.openVideoWindow(G.mainWindow, G.hInstance)) {
+        return;
+    }
+    appendErrorLog("Out of memory while allocation memory to video display!", FINAL_VIDEO_LOG_LINE);
 }
 
 /** WM_LBUTTONUP: to the game screen or the open menu screens (ignored while an info window is open). */
