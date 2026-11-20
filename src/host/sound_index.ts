@@ -1,5 +1,6 @@
 // Hand-maintained; originally generated from assets/Sound/*.wav by a sound sprite build that is not in the repo
-// (keep it in step with assets/sounds.ogg by hand). For each original wave file: where it sits in
+// (keep it in step with assets/sounds.ogg by hand). The sprite is the waves placed at their starts on one silent mono
+// 22050 Hz track (stereo waves downmixed), encoded by ffmpeg as Opus at 24 kbit/s. For each original wave file: where it sits in
 // assets/sounds.ogg (start and frames at SOUND_SPRITE_RATE), its original data size in bytes and its 16-byte
 // 'fmt ' chunk (hex), which the game reads back.
 export interface SoundEntry {
