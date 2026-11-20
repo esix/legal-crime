@@ -33,33 +33,44 @@ const REFUSE_SOUNDS = [SOUND.BUSINESS_REFUSE1, SOUND.BUSINESS_REFUSE2, SOUND.BUS
     SOUND.BUSINESS_REFUSE5];
 // Base capture chance by business income: piecewise linear over {income, chance} points (table at 0x47fcac).
 const CAPTURE_CHANCE_CURVE = [{ income: 0, chance: 100 }, { income: 25000, chance: 90 }, { income: 100000, chance: 15 }, { income: 1000000, chance: 0 }, { income: 2147483647, chance: 0 }];
+// getAttemptsBeforeAlarm: the attempts by the business's district class (any other class: 0), plus those by the
+// attacker's unit type (any other type: 0).
+const ALARM_ATTEMPTS_BY_DISTRICT: Readonly<Partial<Record<number, number>>> = {
+    [DISTRICT_CLASS.SLUM]: 10,
+    [DISTRICT_CLASS.MIDDLE_CLASS]: 5,
+};
+const ALARM_ATTEMPTS_BY_UNIT_TYPE: Readonly<Partial<Record<number, number>>> = {
+    [UNIT_TYPE.PISTOL_MAN]: 1,
+    [UNIT_TYPE.SHOTGUN_MAN]: 1,
+    [UNIT_TYPE.THOMPSON_MAN]: 3,
+    [UNIT_TYPE.TERRORIST]: 5,
+    [UNIT_TYPE.HITMAN]: 5,
+    [UNIT_TYPE.SNIPER]: -2,
+};
+// getUnitCaptureInfluence: the weight of a character by its unit type (any other type: 0).
+const CAPTURE_INFLUENCE_BY_UNIT_TYPE: Readonly<Partial<Record<number, number>>> = {
+    [UNIT_TYPE.THUG]: 5,
+    [UNIT_TYPE.PISTOL_MAN]: 6,
+    [UNIT_TYPE.SHOTGUN_MAN]: 6,
+    [UNIT_TYPE.THOMPSON_MAN]: 10,
+    [UNIT_TYPE.TERRORIST]: 20,
+    [UNIT_TYPE.HITMAN]: 20,
+};
 
 // Original: sub_422f50 at 0x422f50
 /**
  * Attempt count (by district and unit type) at which a capture raises an alarm.
  *
- * Base by district class (slum → 10, middle class → 5, else 0) plus a bonus by unit type; negative (as int16) → 0.
- * (The original adds the bonus to the low word only; the upper half is 0 and the sum stays small, so a plain add
- * gives the same int16.)
+ * ALARM_ATTEMPTS_BY_DISTRICT of the building's district class plus ALARM_ATTEMPTS_BY_UNIT_TYPE of the attacker's unit
+ * type; negative (as int16) → 0. (The original compares the district class and switches on the unit type through a
+ * jump table, and adds the unit type's attempts to the low word only: the upper half is 0 and the sum stays small, so
+ * a plain add gives the same int16.)
  */
 function getAttemptsBeforeAlarm(building: CBusinessBuilding, unitType: number) {
     const blk = building.parentBlock as CCityBlock;
     const districtClass = blk.getDistrictClass();
-    let attempts;
-    if (districtClass === DISTRICT_CLASS.SLUM) {
-        attempts = 10;
-    } else if (districtClass === DISTRICT_CLASS.MIDDLE_CLASS) {
-        attempts = 5;
-    } else {
-        attempts = 0;
-    }
-    switch (unitType) {
-        case UNIT_TYPE.PISTOL_MAN: case UNIT_TYPE.SHOTGUN_MAN: attempts = attempts + 1; break;
-        case UNIT_TYPE.THOMPSON_MAN: attempts = attempts + 3; break;
-        case UNIT_TYPE.TERRORIST: case UNIT_TYPE.HITMAN: attempts = attempts + 5; break;
-        case UNIT_TYPE.SNIPER: attempts = attempts - 2; break;
-        default: break;
-    }
+    let attempts = ALARM_ATTEMPTS_BY_DISTRICT[districtClass] ?? 0;
+    attempts = attempts + (ALARM_ATTEMPTS_BY_UNIT_TYPE[unitType] ?? 0);
     let result = 0;
     if (int16(attempts) >= 0) {
         result = attempts;
@@ -147,25 +158,17 @@ export function attemptBusinessCapture(building: CBusinessBuilding, attacker: CC
 }
 
 // Original: sub_4232c1 at 0x4232c1
-/** Capture-chance weight of a character by its unit type (0 if not a character). */
+/**
+ * Capture-chance weight of a character by its unit type (CAPTURE_INFLUENCE_BY_UNIT_TYPE; 0 if not a character).
+ *
+ * (The original tests the unit types one after the other.)
+ */
 function getUnitCaptureInfluence(building: CBusinessBuilding, unit: CMobileObject) {
     if (unit.getKind() !== KIND.CHARACTER) {
         return 0;
     }
     const unitType = (unit as CCharacter).getUnitType();
-    if (unitType === UNIT_TYPE.THUG) {
-        return 5;
-    }
-    if (unitType === UNIT_TYPE.PISTOL_MAN || unitType === UNIT_TYPE.SHOTGUN_MAN) {
-        return 6;
-    }
-    if (unitType === UNIT_TYPE.THOMPSON_MAN) {
-        return 10;
-    }
-    if (unitType === UNIT_TYPE.TERRORIST || unitType === UNIT_TYPE.HITMAN) {
-        return 20;
-    }
-    return 0;
+    return CAPTURE_INFLUENCE_BY_UNIT_TYPE[unitType] ?? 0;
 }
 
 // Original: sub_423330 at 0x423330
