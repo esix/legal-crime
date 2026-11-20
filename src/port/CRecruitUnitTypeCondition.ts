@@ -31,7 +31,7 @@ export class CRecruitUnitTypeCondition extends CVictoryCondition {
             return 0;
         }
         while (unit !== 0) {
-            if ((unit.getUnitType() | 0) === this.unitType) {
+            if (unit.getUnitType() === this.unitType) {
                 return 1;
             }
             unit = objList.seek(LIST_OP.NEXT, 0);

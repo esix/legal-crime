@@ -30,7 +30,7 @@ export class CUnitTypeEliminatedCondition extends CVictoryCondition {
             return 1;
         }
         while (unit !== 0) {
-            if ((unit.getUnitType() | 0) === this.unitType && unit.isAlive()) {
+            if (unit.getUnitType() === this.unitType && unit.isAlive()) {
                 return 0;
             }
             unit = objList.seek(LIST_OP.NEXT, 0);

@@ -35,8 +35,8 @@ export class CCaptureInDistrictCondition extends CVictoryCondition {
         while (obj !== 0) {
             if (obj.getKind() === KIND.BUSINESS && obj.getOwner() === this.player) {
                 if ((obj as CBusinessBuilding).getIllegalKind() !== ILLEGAL_KIND.LEGAL &&
-                    ((obj as CBusinessBuilding).getIllegalKind() | 0) !== ILLEGAL_KIND.SUPPORT &&
-                    (obj.getDistrictClass() | 0) === this.districtClass) {
+                    (obj as CBusinessBuilding).getIllegalKind() !== ILLEGAL_KIND.SUPPORT &&
+                    obj.getDistrictClass() === this.districtClass) {
                     return 1;
                 }
             }

@@ -549,7 +549,7 @@ export class CWorld {
             const list = this.getCategoryList(WORLD_LIST.BUILDINGS);
             let object = list.seek(LIST_OP.FIRST, 0);
             while (object !== 0) {
-                if ((object.getKind() | 0) === KIND.HQ) {
+                if (object.getKind() === KIND.HQ) {
                     const owner = object.getOwner();
                     if (owner === this.getLocalPlayer()) {
                         hqPos = object.getPosition();
@@ -1143,7 +1143,7 @@ export class CWorld {
                                 const road = this.getStaticObjectAt(pos);
                                 // The grid holds only static map objects, and of those only CRoad / CRoad_S return
                                 // STRUCTURE_KIND.ROAD.
-                                if ((road.getStructureKind() | 0) === STRUCTURE_KIND.ROAD && road.getFirstOccupant() === 0 &&
+                                if (road.getStructureKind() === STRUCTURE_KIND.ROAD && road.getFirstOccupant() === 0 &&
                                     (!unrestrictedOnly || !(road as CRoad).isRestrictedRoad())) {
                                     return road as CRoad;
                                 }

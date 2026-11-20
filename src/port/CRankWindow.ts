@@ -181,7 +181,7 @@ function countUnits(world: CWorld, player: CPlayer | 0) {
     let count = 0;
     const units = world.getCategoryList(WORLD_LIST.CHARACTERS);
     for (let unit = units.seek(LIST_OP.FIRST, 0); unit !== 0; unit = units.seek(LIST_OP.NEXT, 0)) {
-        if (unit.getOwner() === player && (unit.getUnitType() | 0) !== UNIT_TYPE.COLLECTOR) {
+        if (unit.getOwner() === player && unit.getUnitType() !== UNIT_TYPE.COLLECTOR) {
             count = (count + 1) | 0;
         }
     }
@@ -214,16 +214,16 @@ function scanStatRanges(rank: CRankWindow, world: CWorld, mm: Int32Array) {
     const playerList = world.getCategoryList(WORLD_LIST.PLAYERS);
     for (let player = playerList.seek(LIST_OP.FIRST, 0); player !== 0; player = playerList.seek(LIST_OP.NEXT, 0)) {
         if (player.isAlive()) {
-            if ((player.getNetIncome() | 0) > mm[RANK_MM.NET_INCOME_MAX]) {
+            if (player.getNetIncome() > mm[RANK_MM.NET_INCOME_MAX]) {
                 mm[RANK_MM.NET_INCOME_MAX] = player.getNetIncome();
             }
-            if ((player.getNetIncome() | 0) < mm[RANK_MM.NET_INCOME_MIN]) {
+            if (player.getNetIncome() < mm[RANK_MM.NET_INCOME_MIN]) {
                 mm[RANK_MM.NET_INCOME_MIN] = player.getNetIncome();
             }
-            if ((player.getCash() | 0) > mm[RANK_MM.CASH_MAX]) {
+            if (player.getCash() > mm[RANK_MM.CASH_MAX]) {
                 mm[RANK_MM.CASH_MAX] = player.getCash();
             }
-            if ((player.getCash() | 0) < mm[RANK_MM.CASH_MIN]) {
+            if (player.getCash() < mm[RANK_MM.CASH_MIN]) {
                 mm[RANK_MM.CASH_MIN] = player.getCash();
             }
             const unitCount = countUnits(world, player);
@@ -267,14 +267,14 @@ function setBarLengths(rank: CRankWindow, world: CWorld, mm: Int32Array) {
         if (range > 0) {
             switch (stat) {
                 case RANK_STAT.CASH: {
-                    const cash = (localPlayer as CLocalPlayer).getCash() | 0;
+                    const cash = (localPlayer as CLocalPlayer).getCash();
                     // float result truncated to int32
                     const offset = crtFtol(div(mul(sub(fromInt32(cash), fromInt32(mm[RANK_MM.CASH_MIN])), fromDouble(barMax)), fromInt32(range)));
                     rank.rankBarLengths[RANK_STAT.CASH] = (barMax - offset) | 0;
                     break;
                 }
                 case RANK_STAT.NET_INCOME: {
-                    const netIncome = (localPlayer as CLocalPlayer).getNetIncome() | 0;
+                    const netIncome = (localPlayer as CLocalPlayer).getNetIncome();
                     // float result truncated to int32
                     const offset = crtFtol(div(mul(sub(fromInt32(netIncome), fromInt32(mm[RANK_MM.NET_INCOME_MIN])), fromDouble(barMax)), fromInt32(range)));
                     rank.rankBarLengths[RANK_STAT.NET_INCOME] = (barMax - offset) | 0;

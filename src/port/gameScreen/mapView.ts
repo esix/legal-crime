@@ -90,10 +90,10 @@ export function findObjectAtScreen(screen: CGameScreen, screenX: number, screenY
     }
     // a cell's static object, then the mobiles in it
     let obj: CStaticObject | CMobileObject | 0 = screen.world.getStaticObjectAt(pos);
-    if ((obj.getKind() | 0) === KIND.HQ && (obj.getLocalRelation() | 0) !== RELATION.UNSEEN) {
+    if (obj.getKind() === KIND.HQ && obj.getLocalRelation() !== RELATION.UNSEEN) {
         candidate = obj;
     }
-    if (obj.getKind() === KIND.BUSINESS && (obj.getLocalRelation() | 0) !== RELATION.UNSEEN) {
+    if (obj.getKind() === KIND.BUSINESS && obj.getLocalRelation() !== RELATION.UNSEEN) {
         candidate = obj;
     }
     cellObj = obj;
@@ -101,8 +101,8 @@ export function findObjectAtScreen(screen: CGameScreen, screenX: number, screenY
         const occupants = obj.getOccupantList();
         obj = occupants.seek(LIST_OP.FIRST, 0);
         while (obj !== 0) {
-            if ((obj.getLocalRelation() | 0) !== RELATION.UNSEEN && (obj.getKind() | 0) === KIND.CHARACTER) {
-                if (((obj as CCharacter).getUnitType() | 0) !== UNIT_TYPE.COLLECTOR) {
+            if (obj.getLocalRelation() !== RELATION.UNSEEN && obj.getKind() === KIND.CHARACTER) {
+                if ((obj as CCharacter).getUnitType() !== UNIT_TYPE.COLLECTOR) {
                     return obj;
                 }
                 candidate = obj;
@@ -129,11 +129,11 @@ export function findObjectAtScreen(screen: CGameScreen, screenX: number, screenY
         if (screen.world.isCellInMapBounds(pos)) {
             obj = screen.world.getStaticObjectAt(pos);
             ({ x: cellScreenX, y: cellScreenY } = cellToScreen(screen, pos));
-            if ((obj.getPickHeight() | 0) > ((Math.imul(step, TILE.halfHeight) + yOffset) | 0)) {
-                if ((obj.getKind() | 0) === KIND.HQ && (obj.getLocalRelation() | 0) !== RELATION.UNSEEN && candidate === 0) {
+            if (obj.getPickHeight() > ((Math.imul(step, TILE.halfHeight) + yOffset) | 0)) {
+                if (obj.getKind() === KIND.HQ && obj.getLocalRelation() !== RELATION.UNSEEN && candidate === 0) {
                     candidate = obj;
                 }
-                if (obj.getKind() === KIND.BUSINESS && (obj.getLocalRelation() | 0) !== RELATION.UNSEEN && candidate === 0) {
+                if (obj.getKind() === KIND.BUSINESS && obj.getLocalRelation() !== RELATION.UNSEEN && candidate === 0) {
                     candidate = obj;
                 }
             }
@@ -142,13 +142,13 @@ export function findObjectAtScreen(screen: CGameScreen, screenX: number, screenY
                 const occupants = obj.getOccupantList();
                 obj = occupants.seek(LIST_OP.FIRST, 0);
                 while (obj !== 0) {
-                    if ((obj.getPickHeight() | 0) > ((Math.imul(step, TILE.halfHeight) + yOffset) | 0)
-                        && (obj.getLocalRelation() | 0) !== RELATION.UNSEEN
+                    if (obj.getPickHeight() > ((Math.imul(step, TILE.halfHeight) + yOffset) | 0)
+                        && obj.getLocalRelation() !== RELATION.UNSEEN
                         && stepCellObj.isVisible()) {
-                        if ((obj.getKind() | 0) !== KIND.CHARACTER) {
+                        if (obj.getKind() !== KIND.CHARACTER) {
                             return obj;
                         }
-                        if (((obj as CCharacter).getUnitType() | 0) !== UNIT_TYPE.COLLECTOR) {
+                        if ((obj as CCharacter).getUnitType() !== UNIT_TYPE.COLLECTOR) {
                             return obj;
                         }
                         candidate = obj;
