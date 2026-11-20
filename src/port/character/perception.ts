@@ -18,7 +18,9 @@ const CLOSE_ATTACK_DISTANCE = 5;
 // the stack as four dwords holding the int16 values dy[0..3], dx[0..3].)
 
 /**
- * What the scan found: the nearest target unit not in combat, the nearest one in combat, the nearest enemy cell.
+ * What the scan found: the nearest target unit not in combat, the nearest one in combat, the nearest enemy cell, and
+ * their distances. cellObjDist is the running distance of the nearest enemy cell object found so far; it is kept in
+ * the scan result so that scanVisibleCell can update it (scanSurroundings does not read it).
  *
  * A target unit is a living, revealed character that isScanTarget accepts: for a scanner with an owner, an enemy or a
  * unit without an owner; for a scanner without one, a unit with an owner.
@@ -32,7 +34,7 @@ interface ScanTargets {
     nearestCellObj: CStaticObject | 0;        // nearest cell object of an enemy owner
     enemyDist: number;                        // float32 distances; FAR_DISTANCE when none was found
     fighterDist: number;
-    cellObjDist: number;
+    cellObjDist: number;                      // running distance of nearestCellObj, read only by scanVisibleCell
 }
 
 // Original: sub_42aa86 at 0x42aa86..0x42b3bd
@@ -158,6 +160,9 @@ function findTargets(character: CCharacter): ScanTargets {
 /**
  * One cell of the vision mask: if it is on the map, reveals its cell object and occupant (revealIfWatched) and
  * records an enemy cell object or a target unit in found when it is nearer than the nearest one so far.
+ *
+ * found is the scan's accumulator: findTargets creates it, and each call updates its nearest objects and their
+ * distances (cellObjDist included).
  *
  * Split from: scanSurroundings (sub_42aa86), by way of findTargets.
  */

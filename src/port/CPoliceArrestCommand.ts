@@ -198,9 +198,14 @@ export class CPoliceArrestCommand extends CMovementCommand {
     }
 
     /**
-     * Back at the station with the suspect aboard: the suspect's owner may spend a favour (ARREST_RELEASE_TIERS, unless
-     * bypassFavours) for a chance to buy them free, and a freed suspect gets out onto the car's cell; otherwise the
-     * suspect is arrested.
+     * At the end of the RETURN phase, with the suspect aboard: the suspect's owner may spend a favour
+     * (ARREST_RELEASE_TIERS, unless bypassFavours) for a chance to buy them free, and a freed suspect gets out onto the
+     * car's cell; otherwise the suspect is arrested.
+     *
+     * The RETURN phase ends wherever the car is: when the step loop (CMovementCommand.onTimerEvent) ends the movement,
+     * on arrival at the road cell near the station or when stuck (blocked while detouring, blocked at a cell that is
+     * more than once in its position history, or blocked with no detour waypoint found) or when a step returns 0, and
+     * when the command is cancelled (cancelCommand).
      *
      * Split from: CPoliceArrestCommand.finishCommand (sub_4462b4).
      */

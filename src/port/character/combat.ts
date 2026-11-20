@@ -248,8 +248,8 @@ function isAttackAllowed(character: CCharacter, target: CMapObject): boolean {
 
 /**
  * The attack's pacing: a sniper takes a new target as its order target (restarting the count); a count starting at 0
- * resets animFrame; counts attackTickCount and fireAnimCounter (not while a shotgun man reloads); a sniper past half
- * its fire interval is revealed, with its host, when its target is the local player's.
+ * resets animFrame; counts attackTickCount, and fireAnimCounter except while a shotgun man reloads; a sniper past
+ * half its fire interval is revealed, with its host, when its target is the local player's.
  *
  * Split from: attack (sub_42bd15).
  */
