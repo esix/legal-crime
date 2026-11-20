@@ -420,6 +420,7 @@ function parseFaction(f: unknown): (typeof FACTIONS)[number] | null {
 function favourLine(fac: (typeof FACTIONS)[number], points: number): string {
     const shown = Math.floor(points);
     const id = shown > 1.5 ? fac.many : fac.one;                         // compared with the double 1.5 at 0x476e70
+    // these texts exist in all three languages
     return (strings().getString(TEXT_GROUP.GAME_SCREEN, id) as string).replace("%1.0f", String(shown)).replace("%%", "%");
 }
 
