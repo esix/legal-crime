@@ -103,6 +103,9 @@ function applyMusicVolume(app: CApp) {
 /**
  * Applies soundVolume to every sound slot.
  *
+ * The same loop as setSoundVolume (application/sound.ts, sub_41e9c0), but a separate site in the original (inlined in
+ * the window procedure), so it stays separate here.
+ *
  * Split from: CApp.windowProc (sub_41adb0), the shared block at 0x41bcaf.
  */
 function applySoundVolume(app: CApp) {

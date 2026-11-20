@@ -191,7 +191,12 @@ export function stopSound(app: CApp, slotIndex: number) {
 }
 
 // Original: sub_41e9c0 at 0x41e9c0
-/** Applies a volume level to every sound slot. */
+/**
+ * Applies a volume level to every sound slot.
+ *
+ * applySoundVolume (application/windowMessages.ts, the volume keys) is the same loop at a separate site of the
+ * original, inside CApp.windowProc; the two are kept apart.
+ */
 export function setSoundVolume(app: CApp, level: number) {
     let i = 0;
     do {
