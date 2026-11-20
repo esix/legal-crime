@@ -10,7 +10,7 @@ import type { CText } from "../runtime/mem.ts";
  *
  * A byte view without a NUL ends at its last element (cbyte would throw past the end).
  */
-export function cstrBytes(p: CText): Uint8Array {
+function cstrBytes(p: CText): Uint8Array {
     if (typeof p === "string") return encodeCp1251(p);
     const out: number[] = [];
     for (let i = 0; i < p.length; i++) {

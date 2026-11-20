@@ -181,7 +181,7 @@ export function wr32(buf: Uint8Array | Int8Array, off: number, v: number): void 
 // idiv/div raise #DE (a process crash in the original) when the divisor is 0, or for idiv when the quotient
 // overflows (INT_MIN / -1). These helpers throw a visible error instead of JS's silent 0 / NaN. `addr` is the
 // address of the division instruction, for the error message.
-export class DivideError extends Error {
+class DivideError extends Error {
     constructor(addr: number) { super("divide error (#DE) at 0x" + ((addr >>> 0).toString(16))); this.name = "DivideError"; }
 }
 /** Signed 32-bit idiv quotient (truncated toward zero). */

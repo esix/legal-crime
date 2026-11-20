@@ -61,7 +61,7 @@ const NUMPAD: Record<string, [number, number, number]> = {
 };
 
 /** → { vk, sc, ext } or null for an unmapped key (no message, as no VK exists for it in the table). */
-export function mapKey(code: string, key: string): { vk: number, sc: number, ext: number } | null {
+function mapKey(code: string, key: string): { vk: number, sc: number, ext: number } | null {
     const n = NUMPAD[code];
     if (n) {
         const numOn = key.length === 1 && ((key >= "0" && key <= "9") || key === "." || key === ",");
@@ -77,7 +77,7 @@ export function mapKey(code: string, key: string): { vk: number, sc: number, ext
  *
  * Win32 keyboard docs.
  */
-export function keyLParam(sc: number, ext: number, altCtx: boolean, prevDown: boolean, up: boolean): number {
+function keyLParam(sc: number, ext: number, altCtx: boolean, prevDown: boolean, up: boolean): number {
     return (1 | (sc << 16) | (ext ? 1 << 24 : 0) | (altCtx ? 1 << 29 : 0) | (prevDown ? 1 << 30 : 0) | (up ? 1 << 31 : 0)) | 0;
 }
 

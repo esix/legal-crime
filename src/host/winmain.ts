@@ -39,8 +39,8 @@ const F: { msg: WinMsg | null, clientHost: string | 0 } = {
     clientHost: 0,      // the -client host name, or 0
 };
 
-export const PUMP_IDLE = -1;   // GetMessageA would block (yield to the browser)
-export const PUMP_DONE = -2;   // WM_QUIT retrieved; winMainEnd ran; result in winMainResult
+const PUMP_IDLE = -1;   // GetMessageA would block (yield to the browser)
+const PUMP_DONE = -2;   // WM_QUIT retrieved; winMainEnd ran; result in winMainResult
 let winMainResult = 0;
 
 /**
@@ -51,7 +51,7 @@ let winMainResult = 0;
  *
  * Split from: WinMain (sub_41ebd5).
  */
-export function winMainBegin(hInstance: HostModule | 0, hPrevInstance: number, lpCmdLine: Uint8Array, nCmdShow: number): { done: true, ret: number } | { done: false } {
+function winMainBegin(hInstance: HostModule | 0, hPrevInstance: number, lpCmdLine: Uint8Array, nCmdShow: number): { done: true, ret: number } | { done: false } {
     F.msg = new WinMsg();
     F.clientHost = 0;
     G.hInstance = hInstance;
@@ -120,7 +120,7 @@ export function winMainBegin(hInstance: HostModule | 0, hPrevInstance: number, l
  *
  * Split from: WinMain (sub_41ebd5).
  */
-export function winMainPump(): number {
+function winMainPump(): number {
     const msg = F.msg as WinMsg;                        // set by winMainBegin
     // GetMessageA, non-blocking host form
     const status = hostGetMessage(msg);
@@ -140,7 +140,7 @@ export function winMainPump(): number {
  *
  * Split from: WinMain (sub_41ebd5).
  */
-export function winMainEnd(msg: WinMsg): number {
+function winMainEnd(msg: WinMsg): number {
     destroyGlobalApp();
     return msg.wParam as number;                     // MSG.wParam: the WM_QUIT exit code
 }

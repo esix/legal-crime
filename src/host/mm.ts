@@ -113,12 +113,12 @@ export function MCIWndCreateA(hwndParent: MainWindow | 0, hInstance: HostModule 
  *
  * Helper (not an original function).
  */
-export function isMciWnd(hwnd: Hwnd): hwnd is MciWindow {
+function isMciWnd(hwnd: Hwnd): hwnd is MciWindow {
     return typeof hwnd === "object" && hwnd !== null && hwnd.kind === "MCIWnd";
 }
 
 /** Helper for USER32 GetWindowRect: screen rectangle; returns TRUE. */
-export function mciWndGetWindowRect(hwnd: MciWindow, lpRect: Rect): number {
+function mciWndGetWindowRect(hwnd: MciWindow, lpRect: Rect): number {
     lpRect.left = hwnd.x | 0;
     lpRect.top = hwnd.y | 0;
     lpRect.right = (hwnd.x + hwnd.w) | 0;
@@ -127,7 +127,7 @@ export function mciWndGetWindowRect(hwnd: MciWindow, lpRect: Rect): number {
 }
 
 /** Helper for USER32 MoveWindow (called as MoveWindow(mci, X, Y, nWidth, nHeight, FALSE)); returns TRUE. */
-export function mciWndMoveWindow(hwnd: MciWindow, X: number, Y: number, nWidth: number, nHeight: number, bRepaint: number): number {
+function mciWndMoveWindow(hwnd: MciWindow, X: number, Y: number, nWidth: number, nHeight: number, bRepaint: number): number {
     hwnd.x = X | 0;
     hwnd.y = Y | 0;
     hwnd.w = nWidth | 0;
@@ -141,7 +141,7 @@ export function mciWndMoveWindow(hwnd: MciWindow, X: number, Y: number, nWidth: 
  * Only call site: SendMessageA(mci, 0x806, 0, 0) (MCIWndPlay; result ignored). Returns an MCI error because the media
  * is never open here; the video is treated as zero-length and finished (STOP posted at once).
  */
-export function mciWndSendMessage(hwnd: MciWindow, Msg: number, wParam: WParam, lParam: LParam): number {
+function mciWndSendMessage(hwnd: MciWindow, Msg: number, wParam: WParam, lParam: LParam): number {
     if (Msg === MCI_PLAY) {
         // Divergence: the absent .avi is treated as a video of zero length that has finished playing,
         // so the game takes the path it takes after Welcome.avi / Final.avi end: MCIWnd (style 0x10a has
@@ -157,7 +157,7 @@ export function mciWndSendMessage(hwnd: MciWindow, Msg: number, wParam: WParam, 
 }
 
 /** Helper for USER32 DestroyWindow (after the video ends or is skipped by a key); returns TRUE. */
-export function mciWndDestroyWindow(hwnd: MciWindow): number {
+function mciWndDestroyWindow(hwnd: MciWindow): number {
     hwnd.destroyed = true;
     return 1;
 }

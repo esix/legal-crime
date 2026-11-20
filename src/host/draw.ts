@@ -29,7 +29,7 @@ let measureCtx: CanvasRenderingContext2D | null = null;
  *
  * Divergence: canvas widths differ from Windows GDI Arial widths.
  */
-export function advance(font: Font, b: number): number {
+function advance(font: Font, b: number): number {
     if (font.adv === null) font.adv = new Int32Array(256).fill(-1);
     let a = font.adv[b];
     if (a < 0) {

@@ -91,7 +91,7 @@ export function isInFrame(el: HTMLElement): boolean {
 /**
  * A picture covering [left, right) x [top, bottom) was drawn into the frame: the parts added so far are hidden there.
  */
-export function coverInFrame(left: number, top: number, right: number, bottom: number): void {
+function coverInFrame(left: number, top: number, right: number, bottom: number): void {
     for (const part of inFrame) part.covers.push([left, top, right, bottom]);
     stamp++;
 }
