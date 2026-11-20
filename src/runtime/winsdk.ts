@@ -1,6 +1,6 @@
 // Windows SDK constants (winuser.h, wingdi.h, mmsystem.h, vfw.h) that the host layer and the game code share, and
-// the game's display mode. Only values that the port uses are listed, plus the navigation keys VK_NEXT .. VK_DOWN,
-// which the key tables that count from VK_PRIOR name in their comments; each keeps its SDK name.
+// the game's display mode. Only values that the port uses are listed, plus VK_NEXT, VK_END, VK_HOME, VK_UP and
+// VK_DOWN, which the key tables that count from VK_PRIOR name in their comments; each keeps its SDK name.
 
 // ---- the display mode ----
 /** The game's display mode is 800x600; the main window is a popup covering the whole screen. */
