@@ -71,28 +71,50 @@ function printStderr(text) {
     if (text) for (const line of text.replace(/\n$/, "").split("\n")) console.log("    | " + line);
 }
 
+// The first difference of each channel (error, frames, cursor, state, audio), earliest first: a change shows up first
+// where it happens (often a state checkpoint), later in the other channels. Each line starts with the virtual time the
+// difference shows at; a state checkpoint at t=T covers the second before T, and t=? is a channel without times (the
+// cursor and, with --logic, the frame count). null when the runs match.
 function compare(g, r, logic, errorAt) {
-    if ((g.error || null) !== (r.error || null)) return `error differs: golden ${g.error || "none"}, now ${r.error ? `${r.error} (at t=${errorAt})` : "none"}`;
+    const diffs = [];
+    const add = (t, what) => diffs.push({ t, what });
+    if ((g.error || null) !== (r.error || null)) {
+        // The golden keeps no time for its error: its run stopped after the last event it recorded.
+        const gLast = Math.max(0, ...g.frames.map((f) => f[0]), ...(g.state || []).map((s) => s[0]), ...g.audio.map((a) => a[1]));
+        add(r.error ? errorAt : gLast, `error differs: golden ${g.error ? `${g.error} (after t=${gLast})` : "none"}, now ${r.error ? `${r.error} (at t=${errorAt})` : "none"}`);
+    }
     const count = (fs) => fs.reduce((a, f) => a + f[2], 0);
-    if (logic && count(g.frames) !== count(r.frames)) return `frame count: golden ${count(g.frames)}, now ${count(r.frames)}`;
+    if (logic && count(g.frames) !== count(r.frames)) add(null, `frame count: golden ${count(g.frames)}, now ${count(r.frames)}`);
     const n = logic ? 0 : Math.min(g.frames.length, r.frames.length);
+    let framesDiffer = false;
     for (let i = 0; i < n; i++) {
         const [gt, gh, gc] = g.frames[i], [rt, rh, rc] = r.frames[i];
-        if (gt !== rt || gh !== rh || gc !== rc) return `at frame run ${i}: golden [t=${gt} ${gh} x${gc}], now [t=${rt} ${rh} x${rc}]`;
+        if (gt !== rt || gh !== rh || gc !== rc) {
+            // Same start and picture but a different length: the first different frame starts the shorter run's successor.
+            const t = gt !== rt || gh !== rh ? Math.min(gt, rt) : ((gc < rc ? g : r).frames[i + 1] || [gt])[0];
+            add(t, `at frame run ${i}: golden [t=${gt} ${gh} x${gc}], now [t=${rt} ${rh} x${rc}]`);
+            framesDiffer = true;
+            break;
+        }
     }
-    if (!logic && g.frames.length !== r.frames.length) return `frame run count: golden ${g.frames.length}, now ${r.frames.length}`;
-    if (g.cursor !== r.cursor) return "cursor changes differ";
+    if (!framesDiffer && !logic && g.frames.length !== r.frames.length) {
+        add((g.frames[n] || r.frames[n])[0], `frame run count: golden ${g.frames.length}, now ${r.frames.length}`);
+    }
+    if (g.cursor !== r.cursor) add(null, "cursor changes differ (only their hash is recorded)");
     if (g.state && r.state) {
         for (let i = 0; i < Math.max(g.state.length, r.state.length); i++) {
             const a = JSON.stringify(g.state[i]), b = JSON.stringify(r.state[i]);
-            if (a !== b) return `state checkpoint ${i}: golden ${a}, now ${b}`;
+            if (a !== b) { add((g.state[i] || r.state[i])[0], `state checkpoint ${i}: golden ${a}, now ${b}`); break; }
         }
     }
     for (let i = 0; i < Math.max(g.audio.length, r.audio.length); i++) {
         const a = JSON.stringify(g.audio[i]), b = JSON.stringify(r.audio[i]);
-        if (a !== b) return `audio event ${i}: golden ${a}, now ${b}`;
+        if (a !== b) { add(Math.min(...[g.audio[i], r.audio[i]].filter(Boolean).map((e) => e[1])), `audio event ${i}: golden ${a}, now ${b}`); break; }
     }
-    return null;
+    if (!diffs.length) return null;
+    const key = (d) => (d.t === null ? Infinity : d.t);
+    diffs.sort((a, b) => key(a) - key(b));      // stable: on a tie the order above
+    return diffs.map((d) => `t=${d.t === null ? "?" : d.t} ${d.what}`).join("\n    then ");
 }
 
 async function runChild(name, { shots, every, dist }) {
