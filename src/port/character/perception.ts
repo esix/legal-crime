@@ -289,19 +289,7 @@ function steerByCurrentCommand(character: CCharacter, nearestUnit: CCharacter | 
     if (command === 0) {
         return false;
     }
-    // Only unit order, extort, patrol and steal commands (factory ids compared as bytes) steer the attack.
-    // (The original reads currentCommand again for each test; nothing changes it before the cancel.)
-    let match = command.getFactoryId() === FACTORY_ID.UNIT_ORDER;
-    if (!match) {
-        match = command.getFactoryId() === FACTORY_ID.EXTORT;
-    }
-    if (!match) {
-        match = command.getFactoryId() === FACTORY_ID.PATROL;
-    }
-    if (!match) {
-        match = command.getFactoryId() === FACTORY_ID.STEAL;
-    }
-    if (!match) {
+    if (!isSteeringCommand(command)) {
         return false;
     }
     character.attackTickCount = 0;
@@ -331,51 +319,91 @@ function steerByCurrentCommand(character: CCharacter, nearestUnit: CCharacter | 
             return true;
         }
         case ORDER_ACTION.ATTACK: {
-            attackOrderTarget: {
-                const mobileTarget = character.orderTarget;
-                if (mobileTarget && mobileTarget.isMobileObject() && character.isTargetInRange(character.orderTarget)) {
-                    break attackOrderTarget;
-                }
-                if (nearestUnit && character.isTargetInRange(nearestUnit)) {
-                    engage(character, 1, ORDER_MODE.PURSUE, nearestUnit, false);
-                    return true;
-                }
-                const ownedTarget = character.orderTarget;
-                if (!ownedTarget) {
-                    return true;
-                }
-                if (!ownedTarget.getOwner()) {
-                    return true;
-                }
-                if (!character.isTargetInRange(character.orderTarget)) {
-                    return true;
-                }
-            }
-            engage(character, 1, ORDER_MODE.PURSUE, ORDER_TARGET, false);
+            steerAttack(character, nearestUnit);
             return true;
         }
         case ORDER_ACTION.FRENZY: {
-            if (nearestUnit) {
-                if (character.isTargetInRange(nearestUnit)) {
-                    engage(character, 1, ORDER_MODE.FRENZY, nearestUnit, false);
-                    return true;
-                }
-                engage(character, 1, ORDER_MODE.FRENZY, nearestUnit, true);
-                return true;
-            }
-            if (nearestCellObj === 0) {
-                return true;
-            }
-            if (character.isTargetInRange(nearestCellObj)) {
-                engage(character, 1, ORDER_MODE.FRENZY, nearestCellObj, false);
-                return true;
-            }
-            engage(character, 1, ORDER_MODE.FRENZY, nearestCellObj, true);
+            steerFrenzy(character, nearestUnit, nearestCellObj);
             return true;
         }
         default:
             return false;
     }
+}
+
+/**
+ * True for the commands that steer the attack: unit order, extort, patrol and steal (factory ids compared as bytes).
+ *
+ * Split from: scanSurroundings (sub_42aa86), by way of steerByCurrentCommand.
+ */
+function isSteeringCommand(command: CUnitOrderCommand): boolean {
+    // (The original reads currentCommand again for each test; nothing changes it before the cancel.)
+    let match = command.getFactoryId() === FACTORY_ID.UNIT_ORDER;
+    if (!match) {
+        match = command.getFactoryId() === FACTORY_ID.EXTORT;
+    }
+    if (!match) {
+        match = command.getFactoryId() === FACTORY_ID.PATROL;
+    }
+    if (!match) {
+        match = command.getFactoryId() === FACTORY_ID.STEAL;
+    }
+    return match;
+}
+
+/**
+ * ORDER_ACTION.ATTACK: engages (ORDER_MODE.PURSUE, attacking) a mobile order target in range, else the nearest unit
+ * in range, else an order target with an owner in range; otherwise does nothing.
+ *
+ * Split from: scanSurroundings (sub_42aa86), by way of steerByCurrentCommand.
+ */
+function steerAttack(character: CCharacter, nearestUnit: CCharacter | 0) {
+    attackOrderTarget: {
+        const mobileTarget = character.orderTarget;
+        if (mobileTarget && mobileTarget.isMobileObject() && character.isTargetInRange(character.orderTarget)) {
+            break attackOrderTarget;
+        }
+        if (nearestUnit && character.isTargetInRange(nearestUnit)) {
+            engage(character, 1, ORDER_MODE.PURSUE, nearestUnit, false);
+            return;
+        }
+        const ownedTarget = character.orderTarget;
+        if (!ownedTarget) {
+            return;
+        }
+        if (!ownedTarget.getOwner()) {
+            return;
+        }
+        if (!character.isTargetInRange(character.orderTarget)) {
+            return;
+        }
+    }
+    engage(character, 1, ORDER_MODE.PURSUE, ORDER_TARGET, false);
+}
+
+/**
+ * ORDER_ACTION.FRENZY: engages (ORDER_MODE.FRENZY) the nearest unit or, without one, the nearest enemy cell object:
+ * attacks it when in range, else orders an attack on it (issueAttackOrder). With neither, does nothing.
+ *
+ * Split from: scanSurroundings (sub_42aa86), by way of steerByCurrentCommand.
+ */
+function steerFrenzy(character: CCharacter, nearestUnit: CCharacter | 0, nearestCellObj: CStaticObject | 0) {
+    if (nearestUnit) {
+        if (character.isTargetInRange(nearestUnit)) {
+            engage(character, 1, ORDER_MODE.FRENZY, nearestUnit, false);
+            return;
+        }
+        engage(character, 1, ORDER_MODE.FRENZY, nearestUnit, true);
+        return;
+    }
+    if (nearestCellObj === 0) {
+        return;
+    }
+    if (character.isTargetInRange(nearestCellObj)) {
+        engage(character, 1, ORDER_MODE.FRENZY, nearestCellObj, false);
+        return;
+    }
+    engage(character, 1, ORDER_MODE.FRENZY, nearestCellObj, true);
 }
 
 /**
