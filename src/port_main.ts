@@ -5,7 +5,7 @@
 // from the original binary and the browser stands in for Windows. The source directories:
 //   src/host/     the browser emulation of what the exe imports from Windows: the window, message queue and timers
 //                 (user32.ts, msgqueue.ts), DirectDraw surfaces as canvases (display.ts), text measuring and
-//                 shapes (draw.ts; fonts and stock objects in dc.ts), DirectSound on WebAudio (audio.ts), DOM events as
+//                 shapes (draw.ts; fonts in fonts.ts), DirectSound on WebAudio (audio.ts), DOM events as
 //                 window messages (input.ts), the game directory as an in-memory file store (files.ts; the game
 //                 pictures are decoded separately, pictures.ts), CD audio / video / registry (mm.ts, registry.ts),
 //                 and the boot sequence with the message loop (winmain.ts). Host state is the object H (state.ts);

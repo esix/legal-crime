@@ -1,9 +1,7 @@
-// Fonts and the GDI stock objects. Host helpers, not original functions. No GDI device context is emulated: the
-// game's text is HTML (src/ui/), draw.ts measures text with these fonts and draws shapes straight onto a surface's
-// canvas.
+// The game's fonts. Host helpers, not original functions. No GDI device context is emulated: the game's text is HTML
+// (src/ui/), draw.ts measures text with these fonts and draws shapes straight onto a surface's canvas.
 //
 //   font    { gdi: 'font', cellH, weight, italic, face, css, adv }
-//   brush   { gdi: 'brush', color }
 
 export interface GdiFont {
     gdi: "font";
@@ -13,10 +11,6 @@ export interface GdiFont {
     face: string;
     css: string;
     adv: Int32Array | null;
-}
-export interface GdiBrush {
-    gdi: "brush";
-    color: number;
 }
 
 // ---- fonts (canvas measureText; the widths are not GDI's) ----
@@ -39,6 +33,3 @@ export function makeFont(cellH: number, weight: number, italic: number, face: st
     const css = (italic ? "italic " : "") + weight + " " + emPx + 'px "' + face + '"';
     return { gdi: "font", cellH, weight, italic: italic ? 1 : 0, face, css, adv: null };
 }
-
-// ---- stock objects (GetStockObject indices per the Win32 SDK wingdi.h) ----
-export const STOCK_BLACK_BRUSH: GdiBrush = { gdi: "brush", color: 0x000000 };       // BLACK_BRUSH 4 (the game's window class)

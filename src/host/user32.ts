@@ -24,7 +24,7 @@ import {
 import { cursorCss, loadCursor, loadIcon } from "./cursor.ts";
 import { cp1251Byte, cstrToJs } from "./text.ts";
 import type { CText } from "../runtime/mem.ts";
-import type { GdiBrush } from "./dc.ts";
+import type { GdiBrush } from "./gdi.ts";
 import type {
     ChildWindow, CursorHandle, HostModule, Hwnd, IconHandle, LParam, MainWindow, TimerProc, WParam, WndProc
 } from "./state.ts";

@@ -42,7 +42,7 @@
 //               '/' == '\'). Owned by files.ts, filled by preloadAssets().
 //   registry    host registry: static table, empty, set by registry.ts.
 import type { Surface } from "./display.ts";
-import type { GdiBrush } from "./dc.ts";
+import type { GdiBrush } from "./gdi.ts";
 
 // The host module object given to the game as hInstance (winmain.ts boot()).
 export interface HostModule {

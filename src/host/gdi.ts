@@ -1,8 +1,15 @@
 // The GDI32 call the game still makes: GetStockObject (the window class brush). Text and shapes are drawn with
 // ./draw.ts, pictures are loaded with loadPictureSurface (./display.ts).
 import { BLACK_BRUSH } from "../runtime/winsdk.ts";
-import { STOCK_BLACK_BRUSH } from "./dc.ts";
-import type { GdiBrush } from "./dc.ts";
+
+/** A GDI brush: { gdi: 'brush', color }. */
+export interface GdiBrush {
+    gdi: "brush";
+    color: number;
+}
+
+// ---- stock objects (GetStockObject indices per the Win32 SDK wingdi.h) ----
+const STOCK_BLACK_BRUSH: GdiBrush = { gdi: "brush", color: 0x000000 };       // BLACK_BRUSH 4 (the game's window class)
 
 /** GetStockObject — the game only asks for BLACK_BRUSH (4), for the window class background. */
 export function GetStockObject(i: number): GdiBrush {

@@ -7,12 +7,12 @@
 import { CP1251_CHARS } from "../runtime/cp1251.ts";
 import { cbyte } from "../runtime/mem.ts";
 import { cssFromColorref } from "./colors.ts";
-import { makeFont } from "./dc.ts";
+import { makeFont } from "./fonts.ts";
 import type { CText } from "../runtime/mem.ts";
-import type { GdiFont } from "./dc.ts";
+import type { GdiFont } from "./fonts.ts";
 import type { Surface } from "./display.ts";
 
-/** A font object (dc.ts makeFont): CSS font and lazily measured advance widths. */
+/** A font object (fonts.ts makeFont): CSS font and lazily measured advance widths. */
 export type Font = GdiFont;
 
 /** An Arial font whose character cell is `height` pixels tall, with a CSS font weight (400 regular, 700 bold). */
