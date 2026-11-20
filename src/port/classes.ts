@@ -71,7 +71,8 @@
 //   `palette = 0;   // +0x08 int16, only zeroed by the constructor`. Field order is state: it is the objects' property
 //   order, which the replay digest walks, so never reorder, add or remove a field; only the replays check this.
 //   Renaming a field is safe if every use changes with it: the digest hashes the values in key order, not the names
-//   (only a key named "vtable" is skipped).
+//   (only a key named "vtable" is skipped). A field holding a plain object ({ ... }) is not walked: the digest hashes
+//   it as a host object, so its contents are never compared (runtime/globals.ts header).
 //   A subclass may re-`declare` a base field to narrow its type (CPlayer's `world: CWorld`, CHotelHQ's
 //   `owner: CPlayer`); it must stay `declare`, because a plain field would overwrite the base's value.
 // NULL is 0: a pointer that can be NULL is typed `X | 0`; the target style tests it with `!== 0`, but truthiness

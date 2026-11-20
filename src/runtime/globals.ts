@@ -12,6 +12,11 @@
 // seen before that does not show what else changed: compare() (test/replay.mjs) checks the error, the frames and the
 // cursor first (with --logic only the frame count), then stops at the first state difference, before it reaches the
 // audio events.
+// What the digest sees: numbers, strings, booleans, code pointers (runtime/codePointer.ts), arrays, typed arrays and
+// instances of a class that port/classes.ts exports, except the Windows SDK structs (Rect, Point, WinMsg, WndClass).
+// A plain object ({ ... }, class Object) counts as a host object: it is hashed as "host" and its contents are never
+// compared (the entries of mapObjectTagTable are such objects). So new state must be a class instance, an array, a
+// typed array or a primitive, never a plain {}.
 import type { HostModule, MainWindow } from "../host/state.ts";
 import type * as Classes from "../port/classes.ts";
 import type {

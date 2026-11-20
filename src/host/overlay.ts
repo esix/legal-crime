@@ -25,7 +25,8 @@
 // classList, innerHTML, setAttribute or insertBefore. The tags, classes, inline styles and texts of the shown elements
 // are hashed with the frame, so a change of the visible text changes the frame hashes (re-record the goldens). Never
 // store an element on a game object: the state digest (test/replay.mjs) throws on an object that is neither of a
-// classes.ts class nor a known host class.
+// classes.ts class nor a known host class (a plain { ... } object counts as a host object: it is hashed as "host",
+// without its contents, so a plain object holding game state goes unchecked; runtime/globals.ts header).
 //
 // The layer takes no input (pointer-events: none): clicks reach the canvas and the game's own hit tests, as before.
 import type { RectLike } from "./display.ts";
