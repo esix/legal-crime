@@ -32,6 +32,7 @@ interface ScanTargets {
     nearestCellObj: CStaticObject | 0;        // nearest cell object of an enemy owner
     enemyDist: number;                        // float32 distances; FAR_DISTANCE when none was found
     fighterDist: number;
+    cellObjDist: number;
 }
 
 // Original: sub_42aa86 at 0x42aa86..0x42b3bd
@@ -117,8 +118,10 @@ function updateVisionMask(character: CCharacter) {
  * Split from: scanSurroundings (sub_42aa86).
  */
 function findTargets(character: CCharacter): ScanTargets {
-    const found: ScanTargets = { nearestEnemy: 0, nearestFighter: 0, nearestCellObj: 0, enemyDist: FAR_DISTANCE, fighterDist: FAR_DISTANCE };
-    let cellObjDist = FAR_DISTANCE;
+    const found: ScanTargets = {
+        nearestEnemy: 0, nearestFighter: 0, nearestCellObj: 0, enemyDist: FAR_DISTANCE, fighterDist: FAR_DISTANCE,
+        cellObjDist: FAR_DISTANCE,
+    };
     // The original keeps the radius in a dword with garbage upper bits; every use keeps only the low 16 bits.
     const radius = int16(character.getVisionRadius());
     const centerX = posX(character.mobileCellPos);
@@ -136,77 +139,13 @@ function findTargets(character: CCharacter): ScanTargets {
             const maskStride = 2 * radius + 1;
             do {
                 // inner loop (row y)
-                scanCell: {
-                    // only the low 16 bits are used
-                    const maskX = int16(cellX - posX(character.mobileCellPos) + radius);
-                    const maskY = int16(cellY - posY(character.mobileCellPos) + radius);
-                    // In bounds: the mask holds (2R+1)^2 bytes for the maximum vision radius R, and the current
-                    // radius never exceeds R.
-                    if (character.visionMask[((maskY * maskStride) + maskX)] === 0) {
-                        break scanCell;
-                    }
-                    if (!character.world.isCellInMapBounds(packPos(cellX, cellY))) {
-                        break scanCell;
-                    }
-                    // the cell grid holds static objects
-                    const cellObj = character.world.getStaticObjectAt(packPos(cellX, cellY));
-                    let reveal = character.isOwnedByLocalPlayer();
-                    if (!reveal) {
-                        reveal = !!character.isInformant();
-                    }
-                    if (reveal) {
-                        cellObj.markSeen();
-                        cellObj.updateRelation();
-                    }
-                    if (character.owner !== 0) {
-                        const objOwner = cellObj.getOwner();
-                        if (character.owner.getRelation(objOwner) === RELATION.ENEMY) {
-                            const distance = character.getDistanceTo(cellObj);
-                            if (distance < cellObjDist) {
-                                found.nearestCellObj = cellObj;
-                                cellObjDist = distance;
-                            }
-                        }
-                    }
-                    // mobile standing in the cell object
-                    const unit = cellObj.getFirstOccupant();
-                    if (unit) {
-                        let revealUnit = character.isOwnedByLocalPlayer();
-                        if (!revealUnit) {
-                            revealUnit = !!character.isInformant();
-                        }
-                        if (revealUnit) {
-                            unit.markSeen();
-                            unit.updateRelation();
-                        }
-                    }
-                    if (!unit) {
-                        break scanCell;
-                    }
-                    if (unit.getKind() !== KIND.CHARACTER) {
-                        break scanCell;
-                    }
-                    if (!unit.isAlive()) {
-                        break scanCell;
-                    }
-                    if (!(unit as CCharacter).isRevealed()) {
-                        break scanCell;
-                    }
-                    if (!isScanTarget(character, unit)) {
-                        break scanCell;
-                    }
-                    const unitDist = character.getDistanceTo(unit);
-                    if (unit.isInCombat()) {
-                        if (unitDist < found.fighterDist) {
-                            found.nearestFighter = unit as CCharacter;
-                            found.fighterDist = unitDist;
-                        }
-                    } else {
-                        if (unitDist < found.enemyDist) {
-                            found.nearestEnemy = unit as CCharacter;
-                            found.enemyDist = unitDist;
-                        }
-                    }
+                // only the low 16 bits are used
+                const maskX = int16(cellX - posX(character.mobileCellPos) + radius);
+                const maskY = int16(cellY - posY(character.mobileCellPos) + radius);
+                // In bounds: the mask holds (2R+1)^2 bytes for the maximum vision radius R, and the current
+                // radius never exceeds R.
+                if (character.visionMask[((maskY * maskStride) + maskX)] !== 0) {
+                    scanVisibleCell(character, found, cellX, cellY);
                 }
                 cellY = int16(cellY + 1);
             } while ((posY(character.mobileCellPos) + radius) >= cellY);
@@ -214,6 +153,80 @@ function findTargets(character: CCharacter): ScanTargets {
         cellX = int16(cellX + 1);
     } while ((posX(character.mobileCellPos) + radius) >= cellX);
     return found;
+}
+
+/**
+ * One cell of the vision mask: if it is on the map, reveals its cell object and occupant (revealIfWatched) and
+ * records an enemy cell object or a target unit in found when it is nearer than the nearest one so far.
+ *
+ * Split from: scanSurroundings (sub_42aa86), by way of findTargets.
+ */
+function scanVisibleCell(character: CCharacter, found: ScanTargets, cellX: number, cellY: number) {
+    if (!character.world.isCellInMapBounds(packPos(cellX, cellY))) {
+        return;
+    }
+    // the cell grid holds static objects
+    const cellObj = character.world.getStaticObjectAt(packPos(cellX, cellY));
+    revealIfWatched(character, cellObj);
+    if (character.owner !== 0) {
+        const objOwner = cellObj.getOwner();
+        if (character.owner.getRelation(objOwner) === RELATION.ENEMY) {
+            const distance = character.getDistanceTo(cellObj);
+            if (distance < found.cellObjDist) {
+                found.nearestCellObj = cellObj;
+                found.cellObjDist = distance;
+            }
+        }
+    }
+    // mobile standing in the cell object
+    const unit = cellObj.getFirstOccupant();
+    if (unit) {
+        revealIfWatched(character, unit);
+    }
+    if (!unit) {
+        return;
+    }
+    if (unit.getKind() !== KIND.CHARACTER) {
+        return;
+    }
+    if (!unit.isAlive()) {
+        return;
+    }
+    if (!(unit as CCharacter).isRevealed()) {
+        return;
+    }
+    if (!isScanTarget(character, unit)) {
+        return;
+    }
+    const unitDist = character.getDistanceTo(unit);
+    if (unit.isInCombat()) {
+        if (unitDist < found.fighterDist) {
+            found.nearestFighter = unit as CCharacter;
+            found.fighterDist = unitDist;
+        }
+    } else {
+        if (unitDist < found.enemyDist) {
+            found.nearestEnemy = unit as CCharacter;
+            found.enemyDist = unitDist;
+        }
+    }
+}
+
+/**
+ * Reveals obj (markSeen, updateRelation) if the scanning unit is the local player's or an informant.
+ *
+ * Split from: scanSurroundings (sub_42aa86), by way of findTargets, which has it twice: for the cell object and for
+ * its occupant.
+ */
+function revealIfWatched(character: CCharacter, obj: CMapObject) {
+    let reveal = character.isOwnedByLocalPlayer();
+    if (!reveal) {
+        reveal = !!character.isInformant();
+    }
+    if (reveal) {
+        obj.markSeen();
+        obj.updateRelation();
+    }
 }
 
 /**
