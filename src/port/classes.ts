@@ -107,7 +107,7 @@
 //   Y (sub_b), which each have a copy.` for code the original repeats), with any detail (a block address, a part
 //   number, the piece it comes by way of) in the same paragraph; `Helper (not an original function).` for code of
 //   the port's own, optionally followed by one sentence. A split piece or helper method that only its own class calls
-//   is `private`, or `protected` when a subclass calls it too (CCommand's argument list access,
+//   is `private`, or `protected` when subclasses call it (CCommand's argument list access,
 //   CAddPlayerControl.createPlayerObject); the others are public.
 // Doc comments: a function or method has one descriptive comment, right after its "Original:" line (which stays a
 //   `//` line, first). The target form is a JSDoc: the summary sentence, then, after a blank ` *` line, the details,
