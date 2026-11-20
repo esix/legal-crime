@@ -63,8 +63,10 @@ export class CPoliceCar extends CMobileObject {
      * Starts one step in a DIRECTION; returns its duration in game minutes (POLICE_CAR_STEP_MINUTES).
      *
      * Only the low 16 bits of direction are used, signed. Sets the facing and starts the step countdown at the app's
-     * ticks per second (another direction: facing X_PLUS, countdown 0), then moves to the next cell
-     * (CMobileObject.stepInDirection). unused is only passed on.
+     * ticks per second, then moves to the next cell (CMobileObject.stepInDirection). unused is only passed on.
+     * Another direction sets facing X_PLUS and countdown 0, and then the base step reads outside its direction table
+     * (the Original bug note there): the original steps by whatever it reads, the port throws partway, after the car
+     * has left its host's occupants.
      */
     stepInDirection(direction: number, unused: number) {
         const dir = int16(direction);
