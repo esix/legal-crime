@@ -7,7 +7,7 @@
 //   time and passes it as `now`, before the delay argument (as a local before the delay's own calls, or as the
 //   argument before it, since arguments are evaluated left to right).
 // The original adds with a call of addGameTime (sub_402d20) at some of these places and inline at others. The two
-// give the same uint32 for every input: addGameTime(time, delta) returns (time + delta) | 0, the same expression on
+// give the same 32 bits for every input: addGameTime(time, delta) returns (time + delta) | 0, the same expression on
 // the same two values.
 //
 // Neither order is observable in the port: getGameTimeValue only reads world.gameTime, which only
@@ -23,8 +23,8 @@ import type { CGameObject, CWorld } from "./classes.ts";
 
 /**
  * Reads the game time, adds delayMinutes (addGameTime, a 32-bit add) and schedules eventCode for target at the result
- * as a uint32. Callers compute delayMinutes first, as the original computes it before it reads the time (or the delay
- * is a constant).
+ * (int32-typed bits; the scheduler reads them as a uint32, see CScheduler.scheduleEvent). Callers compute
+ * delayMinutes first, as the original computes it before it reads the time (or the delay is a constant).
  *
  * Helper (not an original function).
  */
@@ -35,8 +35,9 @@ export function scheduleAfter(world: CWorld, target: CGameObject, eventCode: num
 }
 
 /**
- * Schedules eventCode for target at now + delayMinutes (a 32-bit add) as a uint32. `now` is the game time the caller
- * read before it computed delayMinutes, as the original reads it first.
+ * Schedules eventCode for target at now + delayMinutes (a 32-bit add, passed as int32-typed bits that the scheduler
+ * reads as a uint32, see CScheduler.scheduleEvent). `now` is the game time the caller read before it computed
+ * delayMinutes, as the original reads it first.
  *
  * Helper (not an original function).
  */
