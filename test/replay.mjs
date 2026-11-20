@@ -11,8 +11,8 @@
 //   node test/replay.mjs menu --shots out/  one scenario; also write PNGs for its "shot" steps to out/
 //   node test/replay.mjs menu --every 1000 --shots out/   PNG every 1000 virtual ms (exploring a scenario)
 //   node test/replay.mjs --dist             run the production bundle (dist/, after npm run build) instead of src/
-//   node test/replay.mjs --logic            compare everything except the frame pictures (state, audio, cursor and
-//                                           the number of frames), for rendering changes
+//   node test/replay.mjs --logic            compare everything except the frame hashes (picture and HTML layer):
+//                                           state, audio, cursor and the number of frames, for rendering changes
 // Adding a scenario: write test/scenarios/<name>.json (the steps are described above buildInputs), look at it with
 // `node test/replay.mjs <name> --every 1000 --shots out/`, record that name alone, then run all scenarios: the others
 // must still pass. The new golden is whatever the current code does: the harness cannot assert a value (the state is a
@@ -136,9 +136,9 @@ async function runChild(name, { shots, every, dist }) {
 }
 
 // Digest of the game state: a walk from the globals over game objects (instances of a class that src/port/classes.ts
-// exports) and arrays, in property order, collecting numbers, strings and booleans. Host objects (surfaces, DCs, audio,
-// plain objects) and the Windows SDK structs (Rect, Point, WinMsg, WndClass) are skipped, so the digest does not depend
-// on how the game is drawn.
+// exports) and arrays, in property order, collecting numbers, strings and booleans. Host objects (surfaces, audio, plain
+// objects) and the Windows SDK structs (Rect, Point, WinMsg, WndClass) are not walked (each hashes as "host"), so the
+// digest does not depend on how the game is drawn.
 // The constant string table (G.stringTable) is left out.
 // A code pointer held as a function (tagged with codePointer) hashes as the original code address it stands for.
 // Text is compared as text, so C strings can become JS strings: a char array (Int8Array) hashes as its C string
