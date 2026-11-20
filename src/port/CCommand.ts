@@ -249,30 +249,30 @@ export class CCommand extends CFactoryObject {
     // writes the lists it has: its constructor allocates them (allocArgLists) or readFromStream does.
 
     /** Actor id i. */
-    actorId(i: number) {
+    protected actorId(i: number) {
         return (this.actorIds as Int16Array)[i];
     }
 
     /** Target id i. */
-    targetId(i: number) {
+    protected targetId(i: number) {
         return (this.targetIds as Int16Array)[i];
     }
 
     /** Parameter i. */
-    param(i: number) {
+    protected param(i: number) {
         return (this.params as Int32Array)[i];
     }
 
     /** The setters store as the list's element type (int16 ids, int32 params). */
-    setActorId(i: number, id: number) {
+    protected setActorId(i: number, id: number) {
         (this.actorIds as Int16Array)[i] = id;
     }
 
-    setTargetId(i: number, id: number) {
+    protected setTargetId(i: number, id: number) {
         (this.targetIds as Int16Array)[i] = id;
     }
 
-    setParam(i: number, value: number) {
+    protected setParam(i: number, value: number) {
         (this.params as Int32Array)[i] = value;
     }
 
