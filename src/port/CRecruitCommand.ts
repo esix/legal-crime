@@ -106,35 +106,59 @@ export class CRecruitCommand extends CCommand {
         }
         const code = eventCode & 0xffff;
         if (code === FACTORY_EVENT.EXECUTE) {
-            this.recruitSite = this.world.getObjectById(this.actorId(0)) as CHotelHQ | CBusinessBuilding | 0;
-            const player = this.getIssuingPlayer() as CPlayer;   // tested above
-            if (!player.isAlive()) {
-                return 1;
-            }
-            if (!this.recruitSite) {
-                return 1;
-            }
-            if (this.recruitSite.getCurrentCommand() !== 0) {
-                return 1;
-            }
-            this.recruitUnitType = this.param(0) | 0;
-            this.startTime.setValue(this.world.getGameTimeValue());
-            const now = this.world.getGameTimeValue();
-            const duration = UNIT_TYPES[this.recruitUnitType].recruitTime;
-            // (The original asks for the issuing player again.)
-            const bases = int16((this.getIssuingPlayer() as CPlayer).countRecruitSlots());
-            // signed 32-bit division, truncates toward zero
-            const scaledDuration = (duration / bases) | 0;
-            const endValue = (now + scaledDuration) | 0;
-            this.endTime.setValue(endValue >>> 0);
-            this.recruitSite.setCurrentCommand(this);
-            const end = this.endTime.getValue();
-            this.world.scheduleEvent(this, RECRUIT_EVENT.READY, end);
+            this.startRecruiting();
             return 1;
         }
         if (code !== RECRUIT_EVENT.READY) {
             return 1;
         }
+        this.payAndCreateUnit();
+        this.finishCommand();
+        (this.recruitSite as CHotelHQ | CBusinessBuilding).setCurrentCommand(0);
+        return 1;
+    }
+
+    /**
+     * EXECUTE: resolves recruitSite from actorIds[0]; if the player is alive and the site exists and is idle, occupies
+     * the site and schedules RECRUIT_EVENT.READY after the unit type's recruitTime divided by the player's
+     * countRecruitSlots().
+     *
+     * Split from: CRecruitCommand.onTimerEvent (sub_427505).
+     */
+    private startRecruiting() {
+        this.recruitSite = this.world.getObjectById(this.actorId(0)) as CHotelHQ | CBusinessBuilding | 0;
+        const player = this.getIssuingPlayer() as CPlayer;   // tested by onTimerEvent
+        if (!player.isAlive()) {
+            return;
+        }
+        if (!this.recruitSite) {
+            return;
+        }
+        if (this.recruitSite.getCurrentCommand() !== 0) {
+            return;
+        }
+        this.recruitUnitType = this.param(0) | 0;
+        this.startTime.setValue(this.world.getGameTimeValue());
+        const now = this.world.getGameTimeValue();
+        const duration = UNIT_TYPES[this.recruitUnitType].recruitTime;
+        // (The original asks for the issuing player again.)
+        const bases = int16((this.getIssuingPlayer() as CPlayer).countRecruitSlots());
+        // signed 32-bit division, truncates toward zero
+        const scaledDuration = (duration / bases) | 0;
+        const endValue = (now + scaledDuration) | 0;
+        this.endTime.setValue(endValue >>> 0);
+        this.recruitSite.setCurrentCommand(this);
+        const end = this.endTime.getValue();
+        this.world.scheduleEvent(this, RECRUIT_EVENT.READY, end);
+    }
+
+    /**
+     * READY: if the player can pay the unit type's cost and favour (RECRUIT_FAVOURS), pays both and creates the unit
+     * on a road cell near the recruit site, with its arrival sound for the local player.
+     *
+     * Split from: CRecruitCommand.onTimerEvent (sub_427505).
+     */
+    private payAndCreateUnit() {
         const player = this.getIssuingPlayer() as CPlayer;
         if (player.canAfford(UNIT_TYPES[this.recruitUnitType].cost)) {
             // Favour required per unit type; FAVOUR.NONE = none. (The original copies RECRUIT_FAVOURS to
@@ -170,9 +194,6 @@ export class CRecruitCommand extends CCommand {
                 }
             }
         }
-        this.finishCommand();
-        (this.recruitSite as CHotelHQ | CBusinessBuilding).setCurrentCommand(0);
-        return 1;
     }
 
     // Original: sub_427850 at 0x427850
