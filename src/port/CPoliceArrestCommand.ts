@@ -127,83 +127,113 @@ export class CPoliceArrestCommand extends CMovementCommand {
     finishCommand() {
         this.resetPositionHistory();
         if (this.arrestPhase === ARREST_PHASE.DRIVE_TO_SUSPECT) {
-            const distance = (this.policeCar as CPoliceCar).getDistanceTo(this.suspect);
-            if (distance > ARREST_DISTANCE) {
-                stopGameSound(SOUND.POLICE_S);
-                this.arrestPhase = ARREST_PHASE.RETURN;
-                this.destination =
-                    this.world.findFreeUnrestrictedRoadCellNearObject(this.policeStation as CPoliceStation);
-                this.world.scheduleEvent(this, MOVEMENT_EVENT.STEP, this.world.getGameTimeValue());
-                return;
-            }
-            this.arrestPhase = ARREST_PHASE.CLOSE_IN;
-            this.destination = this.suspect;
-            this.phaseStartTime = this.world.getGameTimeValue() | 0;
-            this.world.scheduleEvent(this, MOVEMENT_EVENT.STEP, this.world.getGameTimeValue());
+            this.finishDriveToSuspect();
             return;
         }
         if (this.arrestPhase === ARREST_PHASE.CLOSE_IN) {
+            this.finishCloseIn();
+            return;
+        }
+        if (this.hasSuspectAboard !== 0) {
+            this.arrestOrReleaseSuspect();
+        }
+        super.finishCommand();
+        this.world.unregisterObject(this.policeCar as CPoliceCar);
+        this.world.addToCategoryList(this.policeCar as CPoliceCar, WORLD_LIST.DELETE_QUEUE);
+    }
+
+    /**
+     * End of DRIVE_TO_SUSPECT: within ARREST_DISTANCE of the suspect the car closes in on them (CLOSE_IN), else it
+     * gives up, stops the POLICE_S sound and returns to the station (RETURN).
+     *
+     * Split from: CPoliceArrestCommand.finishCommand (sub_4462b4).
+     */
+    private finishDriveToSuspect() {
+        const distance = (this.policeCar as CPoliceCar).getDistanceTo(this.suspect);
+        if (distance > ARREST_DISTANCE) {
             stopGameSound(SOUND.POLICE_S);
-            const distance = (this.policeCar as CPoliceCar).getDistanceTo(this.suspect);
-            if (1 >= distance) {
-                const suspectOwner = this.suspect.getOwner();
-                const localPlayer = this.world.getLocalPlayer();
-                if (suspectOwner === localPlayer) {
-                    // The original tests tick % 2 (signed), which is non-zero exactly when the tick count is odd.
-                    if ((readTickCount() & 1) !== 0) {
-                        playGameSound(SOUND.POLICE_ARREST1, 0);
-                    } else {
-                        playGameSound(SOUND.POLICE_ARREST2, 0);
-                    }
-                }
-                const host = this.suspect.getHostObject();
-                host.removeOccupant(this.suspect);
-                this.suspect.setHostObject(this.policeCar as CPoliceCar);
-                if (this.suspect.getCurrentCommand() !== 0) {
-                    const cmd = this.suspect.getCurrentCommand() as CUnitOrderCommand;
-                    cmd.cancelCommand();
-                }
-                this.hasSuspectAboard = 1;
-            }
             this.arrestPhase = ARREST_PHASE.RETURN;
             this.destination = this.world.findFreeUnrestrictedRoadCellNearObject(this.policeStation as CPoliceStation);
             this.world.scheduleEvent(this, MOVEMENT_EVENT.STEP, this.world.getGameTimeValue());
             return;
         }
-        if (this.hasSuspectAboard !== 0) {
-            let doArrest = true;
-            const owner = this.suspect.getOwner();
-            if (owner && this.bypassFavours === 0) {
-                // (The original has an if / else-if chain over the three tiers.)
-                for (const tier of ARREST_RELEASE_TIERS) {
-                    if (owner.hasFavoursFor(tier.favour)) {
-                        owner.spendFavoursFor(tier.favour);
-                        if (int16(randomBelow(100)) <= tier.releaseMax) {
-                            doArrest = false;
-                        }
-                        break;
-                    }
+        this.arrestPhase = ARREST_PHASE.CLOSE_IN;
+        this.destination = this.suspect;
+        this.phaseStartTime = this.world.getGameTimeValue() | 0;
+        this.world.scheduleEvent(this, MOVEMENT_EVENT.STEP, this.world.getGameTimeValue());
+    }
+
+    /**
+     * End of CLOSE_IN: stops the POLICE_S sound; within 1 of the suspect the car takes them aboard (with an arrest
+     * sound for the local player's suspect; their command is cancelled); either way it returns to the station (RETURN).
+     *
+     * Split from: CPoliceArrestCommand.finishCommand (sub_4462b4).
+     */
+    private finishCloseIn() {
+        stopGameSound(SOUND.POLICE_S);
+        const distance = (this.policeCar as CPoliceCar).getDistanceTo(this.suspect);
+        if (1 >= distance) {
+            const suspectOwner = this.suspect.getOwner();
+            const localPlayer = this.world.getLocalPlayer();
+            if (suspectOwner === localPlayer) {
+                // The original tests tick % 2 (signed), which is non-zero exactly when the tick count is odd.
+                if ((readTickCount() & 1) !== 0) {
+                    playGameSound(SOUND.POLICE_ARREST1, 0);
+                } else {
+                    playGameSound(SOUND.POLICE_ARREST2, 0);
                 }
             }
-            if (doArrest) {
-                this.suspect.arrest();
-            } else {
-                // the gangster gets out of the car onto the car's cell (the original asks for the car's host twice)
-                this.suspect.setHostObject((this.policeCar as CPoliceCar).getHostObject());
-                (this.policeCar as CPoliceCar).getHostObject().addOccupant(this.suspect);
-                const carPos = (this.policeCar as CPoliceCar).getPosition();
-                this.suspect.setCellPosition(carPos);
-                if (this.world.getLocalPlayer() === owner) {
-                    // "Cops release the gangster."
-                    const msg = G.stringTable.getString(TEXT_GROUP.POLICE_COMMANDS, 1);
-                    const pos = this.suspect.getPosition();
-                    postGameMessage(MESSAGE_KIND.INFO, pos, msg);
+            const host = this.suspect.getHostObject();
+            host.removeOccupant(this.suspect);
+            this.suspect.setHostObject(this.policeCar as CPoliceCar);
+            if (this.suspect.getCurrentCommand() !== 0) {
+                const cmd = this.suspect.getCurrentCommand() as CUnitOrderCommand;
+                cmd.cancelCommand();
+            }
+            this.hasSuspectAboard = 1;
+        }
+        this.arrestPhase = ARREST_PHASE.RETURN;
+        this.destination = this.world.findFreeUnrestrictedRoadCellNearObject(this.policeStation as CPoliceStation);
+        this.world.scheduleEvent(this, MOVEMENT_EVENT.STEP, this.world.getGameTimeValue());
+    }
+
+    /**
+     * Back at the station with the suspect aboard: the suspect's owner may spend a favour (ARREST_RELEASE_TIERS, unless
+     * bypassFavours) for a chance to buy them free, and a freed suspect gets out onto the car's cell; otherwise the
+     * suspect is arrested.
+     *
+     * Split from: CPoliceArrestCommand.finishCommand (sub_4462b4).
+     */
+    private arrestOrReleaseSuspect() {
+        let doArrest = true;
+        const owner = this.suspect.getOwner();
+        if (owner && this.bypassFavours === 0) {
+            // (The original has an if / else-if chain over the three tiers.)
+            for (const tier of ARREST_RELEASE_TIERS) {
+                if (owner.hasFavoursFor(tier.favour)) {
+                    owner.spendFavoursFor(tier.favour);
+                    if (int16(randomBelow(100)) <= tier.releaseMax) {
+                        doArrest = false;
+                    }
+                    break;
                 }
             }
         }
-        super.finishCommand();
-        this.world.unregisterObject(this.policeCar as CPoliceCar);
-        this.world.addToCategoryList(this.policeCar as CPoliceCar, WORLD_LIST.DELETE_QUEUE);
+        if (doArrest) {
+            this.suspect.arrest();
+        } else {
+            // the gangster gets out of the car onto the car's cell (the original asks for the car's host twice)
+            this.suspect.setHostObject((this.policeCar as CPoliceCar).getHostObject());
+            (this.policeCar as CPoliceCar).getHostObject().addOccupant(this.suspect);
+            const carPos = (this.policeCar as CPoliceCar).getPosition();
+            this.suspect.setCellPosition(carPos);
+            if (this.world.getLocalPlayer() === owner) {
+                // "Cops release the gangster."
+                const msg = G.stringTable.getString(TEXT_GROUP.POLICE_COMMANDS, 1);
+                const pos = this.suspect.getPosition();
+                postGameMessage(MESSAGE_KIND.INFO, pos, msg);
+            }
+        }
     }
 
     // Original: sub_4466d0 at 0x4466d0
