@@ -7,7 +7,7 @@ import { int16, ugt } from "../../runtime/mem.ts";
 import { VK_CONTROL, VK_SHIFT } from "../../runtime/winsdk.ts";
 import { playGameSound } from "../app.ts";
 import { CAllyWindow, CMessageSendWindow, CMoneyWindow, CRankWindow } from "../classes.ts";
-import { CURSOR } from "../hudIds.ts";
+import { CURSOR, RECRUIT_SLOT } from "../hudIds.ts";
 import { KIND, LIST_INSERT, LIST_OP, UNIT_TYPE, WORLD_LIST } from "../ids.ts";
 import { isKeyDown } from "../keyState.ts";
 import { SOUND } from "../soundIds.ts";
@@ -28,24 +28,24 @@ const KEY_ACTION = {
     UNIT_GROUP: 1,
     /** 'H': centre the view on the local player's first HQ. */
     CENTER_ON_HQ: 2,
-    /** 'T': recruit slot 0. */
-    RECRUIT_0: 3,
-    /** 'P': recruit slot 1. */
-    RECRUIT_1: 4,
-    /** 'M': Ctrl opens the message window, else recruit slot 2. */
-    MESSAGE_OR_RECRUIT_2: 5,
-    /** 'B': recruit slot 3. */
-    RECRUIT_3: 6,
-    /** 'S': recruit slot 4. */
-    RECRUIT_4: 7,
-    /** 'L': recruit slot 5. */
-    RECRUIT_5: 8,
-    /** 'K': recruit slot 6. */
-    RECRUIT_6: 9,
-    /** 'C': recruit slot 7. */
-    RECRUIT_7: 10,
-    /** 'I': Ctrl opens the rank window, else recruit slot 8. */
-    RANK_OR_RECRUIT_8: 11,
+    /** 'T': recruit slot RECRUIT_SLOT.THUG. */
+    RECRUIT_THUG: 3,
+    /** 'P': recruit slot RECRUIT_SLOT.PISTOL_MAN. */
+    RECRUIT_PISTOL_MAN: 4,
+    /** 'M': Ctrl opens the message window, else recruit slot RECRUIT_SLOT.THOMPSON_MAN. */
+    MESSAGE_OR_RECRUIT_THOMPSON_MAN: 5,
+    /** 'B': recruit slot RECRUIT_SLOT.TERRORIST. */
+    RECRUIT_TERRORIST: 6,
+    /** 'S': recruit slot RECRUIT_SLOT.SNIPER. */
+    RECRUIT_SNIPER: 7,
+    /** 'L': recruit slot RECRUIT_SLOT.SHOTGUN_MAN. */
+    RECRUIT_SHOTGUN_MAN: 8,
+    /** 'K': recruit slot RECRUIT_SLOT.HITMAN. */
+    RECRUIT_HITMAN: 9,
+    /** 'C': recruit slot RECRUIT_SLOT.CADILLAC. */
+    RECRUIT_CADILLAC: 10,
+    /** 'I': Ctrl opens the rank window, else recruit slot RECRUIT_SLOT.THIEF. */
+    RANK_OR_RECRUIT_THIEF: 11,
     /** 'G': Ctrl opens the money window, else arms large button 0. */
     MONEY_OR_BUTTON_0: 12,
     /** 'A': Ctrl opens the ally window, else arms large button 1. */
@@ -63,21 +63,21 @@ const KEY_ACTION = {
 // The action of each letter key, either case. Digits are UNIT_GROUP; every other key has none.
 const LETTER_ACTIONS: { [letter: string]: number } = {
     A: KEY_ACTION.ALLY_OR_BUTTON_1,
-    B: KEY_ACTION.RECRUIT_3,
-    C: KEY_ACTION.RECRUIT_7,
+    B: KEY_ACTION.RECRUIT_TERRORIST,
+    C: KEY_ACTION.RECRUIT_CADILLAC,
     D: KEY_ACTION.ISSUE_BUTTON_4,
     E: KEY_ACTION.BUTTON_2,
     G: KEY_ACTION.MONEY_OR_BUTTON_0,
     H: KEY_ACTION.CENTER_ON_HQ,
-    I: KEY_ACTION.RANK_OR_RECRUIT_8,
-    K: KEY_ACTION.RECRUIT_6,
-    L: KEY_ACTION.RECRUIT_5,
-    M: KEY_ACTION.MESSAGE_OR_RECRUIT_2,
+    I: KEY_ACTION.RANK_OR_RECRUIT_THIEF,
+    K: KEY_ACTION.RECRUIT_HITMAN,
+    L: KEY_ACTION.RECRUIT_SHOTGUN_MAN,
+    M: KEY_ACTION.MESSAGE_OR_RECRUIT_THOMPSON_MAN,
     O: KEY_ACTION.BUTTON_5,
-    P: KEY_ACTION.RECRUIT_1,
+    P: KEY_ACTION.RECRUIT_PISTOL_MAN,
     R: KEY_ACTION.BUSINESS_BUTTON_5,
-    S: KEY_ACTION.RECRUIT_4,
-    T: KEY_ACTION.RECRUIT_0,
+    S: KEY_ACTION.RECRUIT_SNIPER,
+    T: KEY_ACTION.RECRUIT_THUG,
 };
 // Hotkey action by key code - 0x30 ('0'..'t'), the jump table at 0x4770d4.
 const KEY_ACTIONS = new Array<number>(0x45).fill(KEY_ACTION.NONE);
@@ -128,52 +128,52 @@ export function onKeyDown(screen: CGameScreen, keyCode: number, unused1: number)
             centerViewOnFirstHq(screen);
             return;
         }
-        case KEY_ACTION.RECRUIT_0: {                                    // 'T' / 't': recruit slot 0
-            orderRecruitSlot(screen, localPlayer, 0);
+        case KEY_ACTION.RECRUIT_THUG: {                                    // 'T' / 't'
+            orderRecruitSlot(screen, localPlayer, RECRUIT_SLOT.THUG);
             return;
         }
-        case KEY_ACTION.RECRUIT_1: {                                    // 'P' / 'p': recruit slot 1
-            orderRecruitSlot(screen, localPlayer, 1);
+        case KEY_ACTION.RECRUIT_PISTOL_MAN: {                                    // 'P' / 'p'
+            orderRecruitSlot(screen, localPlayer, RECRUIT_SLOT.PISTOL_MAN);
             return;
         }
-        case KEY_ACTION.MESSAGE_OR_RECRUIT_2: {                                    // 'M' / 'm': Ctrl → message window, else recruit slot 2
+        case KEY_ACTION.MESSAGE_OR_RECRUIT_THOMPSON_MAN: {                                    // 'M' / 'm': Ctrl → message window
             if (isKeyDown(VK_CONTROL)) {
                 if (screen.messageSendWindow === 0) {
                     openSubWindow(screen, "messageSendWindow", new CMessageSendWindow().initMessSend(screen.world));
                 }
                 return;
             }
-            orderRecruitSlot(screen, localPlayer, 2);
+            orderRecruitSlot(screen, localPlayer, RECRUIT_SLOT.THOMPSON_MAN);
             return;
         }
-        case KEY_ACTION.RECRUIT_4: {                                    // 'S' / 's': recruit slot 4
-            orderRecruitSlot(screen, localPlayer, 4);
+        case KEY_ACTION.RECRUIT_SNIPER: {                                    // 'S' / 's'
+            orderRecruitSlot(screen, localPlayer, RECRUIT_SLOT.SNIPER);
             return;
         }
-        case KEY_ACTION.RECRUIT_3: {                                    // 'B' / 'b': recruit slot 3
-            orderRecruitSlot(screen, localPlayer, 3);
+        case KEY_ACTION.RECRUIT_TERRORIST: {                                    // 'B' / 'b'
+            orderRecruitSlot(screen, localPlayer, RECRUIT_SLOT.TERRORIST);
             return;
         }
-        case KEY_ACTION.RECRUIT_6: {                                    // 'K' / 'k': recruit slot 6
-            orderRecruitSlot(screen, localPlayer, 6);
+        case KEY_ACTION.RECRUIT_HITMAN: {                                    // 'K' / 'k'
+            orderRecruitSlot(screen, localPlayer, RECRUIT_SLOT.HITMAN);
             return;
         }
-        case KEY_ACTION.RECRUIT_5: {                                    // 'L' / 'l': recruit slot 5
-            orderRecruitSlot(screen, localPlayer, 5);
+        case KEY_ACTION.RECRUIT_SHOTGUN_MAN: {                                    // 'L' / 'l'
+            orderRecruitSlot(screen, localPlayer, RECRUIT_SLOT.SHOTGUN_MAN);
             return;
         }
-        case KEY_ACTION.RECRUIT_7: {                                    // 'C' / 'c': recruit slot 7
-            orderRecruitSlot(screen, localPlayer, 7);
+        case KEY_ACTION.RECRUIT_CADILLAC: {                                    // 'C' / 'c'
+            orderRecruitSlot(screen, localPlayer, RECRUIT_SLOT.CADILLAC);
             return;
         }
-        case KEY_ACTION.RANK_OR_RECRUIT_8: {                                    // 'I' / 'i': Ctrl → rank window, else recruit slot 8
+        case KEY_ACTION.RANK_OR_RECRUIT_THIEF: {                                    // 'I' / 'i': Ctrl → rank window
             if (isKeyDown(VK_CONTROL)) {
                 if (screen.rankWindow === 0) {
                     openSubWindow(screen, "rankWindow", new CRankWindow().initGameRank(screen.world));
                 }
                 return;
             }
-            orderRecruitSlot(screen, localPlayer, 8);
+            orderRecruitSlot(screen, localPlayer, RECRUIT_SLOT.THIEF);
             return;
         }
         case KEY_ACTION.MONEY_OR_BUTTON_0: {                                    // 'G' / 'g': Ctrl → money window, else large button 0
@@ -232,8 +232,8 @@ export function onKeyDown(screen: CGameScreen, keyCode: number, unused1: number)
 // original.
 
 /**
- * Orders the unit of small button FIRST_SMALL_BUTTON + slot unless a recruit is pending (localPlayer is the local
- * player when the key came).
+ * Orders the unit of small button FIRST_SMALL_BUTTON + slot (a RECRUIT_SLOT) unless a recruit is pending (localPlayer
+ * is the local player when the key came).
  *
  * Split from: onKeyDown (sub_410ec3), its recruit hotkeys.
  */
