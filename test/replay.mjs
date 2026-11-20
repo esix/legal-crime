@@ -29,7 +29,7 @@
 //   at frame run i      a presented frame differs ([t hash xcount]: equal consecutive frames are one run). Write
 //                       --shots (or --every) at both commits: identical PNGs mean the HTML layer differs (diff the
 //                       .txt files). When the two frame runs differ only in their count (xN), t is the first frame
-//                       that differs, or only a lower bound (the run's start) when the shorter run is the last of its list.
+//                       that differs, or only a lower bound (the run's start) when the shorter run ends its list.
 //   frame run count     the frame runs agree as far as both lists go, but one is longer: t is its first extra run.
 //   frame count         (--logic) the number of presented frames differs; the time is unknown (t=?).
 //   cursor changes      the cursor shapes differ (only their hash is recorded, so the time is unknown: t=?).
