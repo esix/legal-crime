@@ -94,13 +94,15 @@ class Element {
 const uiEl = new Element("div");
 // The visible part of the layer as text: tag.class, the inline style if any (position, clip), then [text] and the
 // children, hidden elements left out. With indent, the same text one element per line (for --shots), the children
-// below their parent and indented further, instead of in (...).
+// below their parent and indented further, instead of in (...); there a line break or backslash in the head (text,
+// style) is written as \n, \r or \\, so each element stays on one line (the hashed form is not escaped).
 function describe(el, indent = null) {
     if (el.hidden) return "";
     const style = Object.entries(el.style).filter(([, v]) => v !== "").sort().map(([k, v]) => `${k}:${v}`).join(";");
     const head = `${el.tagName}.${el.className}${style ? `{${style}}` : ""}[${el.text}]`;
     if (indent === null) return `${head}(${el.children.map((c) => describe(c)).join("")})`;
-    return `${indent}${head}\n${el.children.map((c) => describe(c, indent + "  ")).join("")}`;
+    const line = head.replace(/[\\\n\r]/g, (ch) => (ch === "\n" ? "\\n" : ch === "\r" ? "\\r" : "\\\\"));
+    return `${indent}${line}\n${el.children.map((c) => describe(c, indent + "  ")).join("")}`;
 }
 // The visible parts of the layer ('' when it shows nothing, so such frames hash as the picture alone).
 const describeLayer = () => uiEl.children.map((c) => describe(c)).join("");
