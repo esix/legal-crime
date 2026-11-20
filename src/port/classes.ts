@@ -178,10 +178,11 @@
 //   game-state checkpoints with test/golden. The replays must match the behaviour of the reference implementation,
 //   the earlier address-named port (sub_XXXXXX functions, data_XXXXXX globals) this code was converted from, which
 //   is not in this repo (some goldens were re-recorded from the port after equivalence was checked; frame pictures
-//   may differ, and --logic leaves them out), so a FAIL means the game now behaves differently. A deliberate
-//   gameplay change fails every scenario that reaches it, often at a state checkpoint long before anything is
-//   drawn: check that the failures are the expected ones, then re-record the goldens with
-//   `node test/replay.mjs --record`. The network code is not covered (see comm above). Before committing run
+//   may differ, and --logic skips the frame hashes, picture and HTML layer), so a FAIL means the game now behaves
+//   differently. A deliberate gameplay change fails every scenario that reaches it, often at a state checkpoint long
+//   before anything is drawn: check that the failures are the expected ones, then re-record only those scenarios by
+//   name (`node test/replay.mjs crime --record`, see the replay.mjs header) and run all of them again. The network
+//   code is not covered (see comm above). Before committing run
 //   `npx tsc -p .`, `node test/replay.mjs`, and `npm run build && node test/replay.mjs --dist`.
 export function setClass(obj: object, cls: abstract new (...args: unknown[]) => unknown): void { Object.setPrototypeOf(obj, cls.prototype); }
 

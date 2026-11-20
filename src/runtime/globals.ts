@@ -7,10 +7,11 @@
 // New state has a price: the digest hashes values, not names, so one more member of G changes every state checkpoint
 // of every scenario, and one more field of a game class every checkpoint that reaches an object of that class, even
 // while nothing uses them. A setting that must leave the game unchanged while it is off (a speed or pause switch)
-// belongs in a module variable or in host state (H, host/state.ts), which the digest does not walk (except H.files,
-// the saved files, hashed with each checkpoint). Real new game state means re-recording the goldens; before that, a
-// replay FAIL lists each channel's first difference, earliest first (compare() in test/replay.mjs), and
-// `--dump-state` shows which paths changed.
+// belongs in a module variable or in host state (H, host/state.ts), which the digest does not walk (except the
+// top-level files of H.files, hashed with each checkpoint: the assets Capone.config, Chicago.tile and lc.err, and
+// whatever the game writes there, such as Capone.config, lc.err or LCData.bin). Real new game state means
+// re-recording the goldens; before that, a replay FAIL lists each channel's first difference, earliest first
+// (compare() in test/replay.mjs), and `--dump-state` shows which paths changed.
 // What the digest sees: numbers, strings, booleans, code pointers (runtime/codePointer.ts), arrays, typed arrays and
 // instances of a class that port/classes.ts exports, except the Windows SDK structs (Rect, Point, WinMsg, WndClass).
 // A plain object ({ ... }, class Object) counts as a host object: it is hashed as "host" and its contents are never
