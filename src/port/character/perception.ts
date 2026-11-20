@@ -215,8 +215,8 @@ function scanVisibleCell(character: CCharacter, found: ScanTargets, cellX: numbe
 /**
  * Reveals obj (markSeen, updateRelation) if the scanning unit is the local player's or an informant.
  *
- * Split from: scanSurroundings (sub_42aa86), by way of findTargets, which has it twice: for the cell object and for
- * its occupant.
+ * Split from: scanSurroundings (sub_42aa86), by way of findTargets and scanVisibleCell, which has it twice: for the
+ * cell object and for its occupant.
  */
 function revealIfWatched(character: CCharacter, obj: CMapObject) {
     let reveal = character.isOwnedByLocalPlayer();
@@ -233,7 +233,7 @@ function revealIfWatched(character: CCharacter, obj: CMapObject) {
  * A unit counts as a target if it is an enemy or ownerless, or, for an ownerless scanner, if it has an owner. (The
  * calls are made in the original's order: getOwner, getRelation, getOwner.)
  *
- * Split from: scanSurroundings (sub_42aa86), by way of findTargets.
+ * Split from: scanSurroundings (sub_42aa86), by way of findTargets and scanVisibleCell.
  */
 function isScanTarget(character: CCharacter, unit: CMapObject): boolean {
     if (character.owner !== 0) {
