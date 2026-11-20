@@ -93,14 +93,21 @@ class Element {
 }
 const uiEl = new Element("div");
 // The visible part of the layer as text: tag.class, the inline style if any (position, clip), then [text] and the
-// children, hidden elements left out.
-function describe(el) {
+// children, hidden elements left out. With indent, the same text one element per line (for --shots), the children
+// below their parent and indented further, instead of in (...).
+function describe(el, indent = null) {
     if (el.hidden) return "";
     const style = Object.entries(el.style).filter(([, v]) => v !== "").sort().map(([k, v]) => `${k}:${v}`).join(";");
-    return `${el.tagName}.${el.className}${style ? `{${style}}` : ""}[${el.text}](${el.children.map(describe).join("")})`;
+    const head = `${el.tagName}.${el.className}${style ? `{${style}}` : ""}[${el.text}]`;
+    if (indent === null) return `${head}(${el.children.map((c) => describe(c)).join("")})`;
+    return `${indent}${head}\n${el.children.map((c) => describe(c, indent + "  ")).join("")}`;
 }
 // The visible parts of the layer ('' when it shows nothing, so such frames hash as the picture alone).
-const describeLayer = () => uiEl.children.map(describe).join("");
+const describeLayer = () => uiEl.children.map((c) => describe(c)).join("");
+let keepLayerText = false;      // set by keepLayerTexts()
+let lastLayerText = "";         // with keepLayerText: the layer of the latest screen frame, one element per line
+// Keeps the HTML layer of each frame as text for snapshotLayer (the replay's --shots).
+export function keepLayerTexts() { keepLayerText = true; }
 
 // The page canvas: a real canvas whose drawImage (the game's Flip) records a frame.
 const screenCanvas = createCanvas(SCREEN_W, SCREEN_H);
@@ -108,6 +115,7 @@ const screenRealCtx = screenCanvas.getContext("2d");
 function recordFrame() {
     const data = screenRealCtx.getImageData(0, 0, SCREEN_W, SCREEN_H).data;
     lastFrame = data;
+    if (keepLayerText) lastLayerText = uiEl.children.map((c) => describe(c, "")).join("");
     frames.push({ t: vnow, hash: createHash("sha1").update(data).update(describeLayer()).digest("hex").slice(0, 16) });
 }
 const screenCtx = new Proxy(screenRealCtx, {
@@ -269,10 +277,16 @@ export async function runUntil(until, inputs, afterTask = () => {}) {
     }
 }
 
-// PNG of the latest screen frame (the canvas only: text in the HTML layer is not in it).
+// PNG of the latest screen frame (the canvas only: the HTML layer is not in it, see snapshotLayer).
 export function snapshotPng() {
     if (!lastFrame) return null;
     const c = createCanvas(SCREEN_W, SCREEN_H);
     c.getContext("2d").putImageData(new ImageData(new Uint8ClampedArray(lastFrame), SCREEN_W, SCREEN_H), 0, 0);
     return c.toBuffer("image/png");
+}
+
+// The HTML layer of the latest screen frame as text, one element per line (after keepLayerTexts; null before the
+// first frame). With the PNG it is what that frame's hash covers.
+export function snapshotLayer() {
+    return lastFrame ? lastLayerText : null;
 }

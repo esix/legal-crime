@@ -126,6 +126,7 @@ async function runChild(name, { shots, every, dist, dumpState, dumpAt }) {
     console.table = () => {};
     const env = await import("./env.mjs");
     env.setRoot(ROOT);
+    if (shots !== null) env.keepLayerTexts();
     const sc = JSON.parse(readFileSync(join(HERE, "scenarios", name + ".json"), "utf8"));
     const { inputs, shotAt } = buildInputs(sc, env);
     if (every) for (let t = every; t <= sc.duration; t += every) shotAt.push({ t, label: String(t).padStart(7, "0") });
@@ -161,6 +162,7 @@ async function runChild(name, { shots, every, dist, dumpState, dumpAt }) {
                 mkdirSync(shots, { recursive: true });
                 const png = env.snapshotPng();
                 if (png) writeFileSync(join(shots, `${name}-${s.label}.png`), png);
+                if (png) writeFileSync(join(shots, `${name}-${s.label}.txt`), env.snapshotLayer());
             }
         }
     } catch (e) {
