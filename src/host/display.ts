@@ -154,7 +154,7 @@ function presentPrimary(surf: Surface): void {
 }
 
 /**
- * A new surface holding the picture `name` ("Pics\\X.bmp", shipped as assets/PICS/X.png, transparency kept), or 0
+ * A new surface holding the picture `name` ("Pics\\X.bmp", shipped as assets/PICS/X.webp, transparency kept), or 0
  * when there is no such picture.
  */
 export function loadPictureSurface(name: string): Surface | 0 {

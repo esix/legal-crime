@@ -1,4 +1,5 @@
-// Game pictures: assets/PICS/*.png (with transparency), decoded once at startup by the browser.
+// Game pictures: assets/PICS/*.webp (lossless WebP, pixel for pixel the original pictures, with transparency), decoded
+// once at startup by the browser.
 // The game asks for them by their original names ("Pics\MainMenu.bmp"); lookup ignores the folder,
 // the extension and the letter case.
 import { PICTURES } from "./asset_manifest.ts";
