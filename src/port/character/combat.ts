@@ -206,17 +206,54 @@ export function adjustHitPoints(character: CCharacter, delta: number, source: CM
  * interval and reload time have passed, then faces the target (actionState 5..8).
  */
 export function attack(character: CCharacter, target: CMapObject): void {
-    let host = character.getHostObject();
-    if (host.getKind() === KIND.CHARACTER && character.canFireFromCar() === 0) {
+    if (!isAttackAllowed(character, target)) {
         return;
+    }
+    paceAttack(character, target);
+    fireWhenReady(character, target);
+    const myX = posX(character.mobileCellPos);
+    const deltaX = int16(myX - posX(target.getPosition()));
+    const myY = posY(character.mobileCellPos);
+    // (The original calls getPosition again for y.)
+    const deltaY = int16(myY - posY(target.getPosition()));
+    // face the target: actionState 5..8
+    character.actionState = attackFacing(deltaX, deltaY);
+    // A terrorist blows himself up on every attack call that gets this far, whether or not the volley fired.
+    if (character.unitType === UNIT_TYPE.TERRORIST) {
+        character.hitPoints = 0;
+        character.onDestroyed(0);
+    }
+}
+
+/**
+ * The attack's gates: false (no attack) in a car the unit cannot fire from, when held by a cop (KIND.COP host), or
+ * when its maximum damage against the target is 0.
+ *
+ * Split from: attack (sub_42bd15).
+ */
+function isAttackAllowed(character: CCharacter, target: CMapObject): boolean {
+    const host = character.getHostObject();
+    if (host.getKind() === KIND.CHARACTER && character.canFireFromCar() === 0) {
+        return false;
     }
     const myHost = character.getHostObject();
     if (myHost.getKind() === KIND.COP) {
-        return;
+        return false;
     }
     if (character.getMaxDamage(target) === 0) {
-        return;
+        return false;
     }
+    return true;
+}
+
+/**
+ * The attack's pacing: a sniper takes a new target as its order target (restarting the count); a count starting at 0
+ * resets animFrame; counts attackTickCount and fireAnimCounter (not while a shotgun man reloads); a sniper past half
+ * its fire interval is revealed, with its host, when its target is the local player's.
+ *
+ * Split from: attack (sub_42bd15).
+ */
+function paceAttack(character: CCharacter, target: CMapObject) {
     if (character.getUnitType() === UNIT_TYPE.SNIPER) {
         const prevTarget = character.orderTarget;
         if (prevTarget === 0 || prevTarget !== target) {
@@ -247,19 +284,29 @@ export function attack(character: CCharacter, target: CMapObject): void {
         if (half < character.attackTickCount) {
             const targetOwner = target.getOwner();
             if (targetOwner === character.world.getLocalPlayer()) {
-                host = character.getHostObject();
+                const host = character.getHostObject();
                 host.markSeen();
                 character.markSeen();
             }
         }
     }
+}
+
+/**
+ * Fires the volley (CMobileObject.attack) once attackTickCount reaches the fire interval and the reload time since
+ * lastShotTime has passed: plays the shot sound if the fight is visible, records lastShotTime, restarts the count
+ * and sets the shot effect.
+ *
+ * Split from: attack (sub_42bd15).
+ */
+function fireWhenReady(character: CCharacter, target: CMapObject) {
     if (int16(character.getFireInterval()) <= character.attackTickCount) {
         const reload = (int16(character.getReloadTime())) >>> 0;
         const readyTime = addGameTime(character.lastShotTime.value, reload);
         const now = character.world.getGameTimeValue();
         if (!ugt(readyTime, now)) {
             CMobileObject.prototype.attack.call(character, target);
-            host = character.getHostObject();
+            const host = character.getHostObject();
             if (isFightVisible(host, target)) {
                 playGameSound(UNIT_SHOT_SOUNDS[character.unitType], 0);
             }
@@ -275,18 +322,6 @@ export function attack(character: CCharacter, target: CMapObject): void {
                 character.shotEffectFrame = SHOT_EFFECT.NONE;
             }
         }
-    }
-    const myX = posX(character.mobileCellPos);
-    const deltaX = int16(myX - posX(target.getPosition()));
-    const myY = posY(character.mobileCellPos);
-    // (The original calls getPosition again for y.)
-    const deltaY = int16(myY - posY(target.getPosition()));
-    // face the target: actionState 5..8
-    character.actionState = attackFacing(deltaX, deltaY);
-    // A terrorist blows himself up on every attack call that gets this far, whether or not the volley fired.
-    if (character.unitType === UNIT_TYPE.TERRORIST) {
-        character.hitPoints = 0;
-        character.onDestroyed(0);
     }
 }
 
