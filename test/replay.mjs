@@ -123,7 +123,7 @@ function compare(g, r, logic, errorAt) {
     for (let i = 0; i < n; i++) {
         const [gt, gh, gc] = g.frames[i], [rt, rh, rc] = r.frames[i];
         if (gt !== rt || gh !== rh || gc !== rc) {
-            // Same start and picture but a different length: the first different frame starts the shorter run's successor.
+            // Same start and picture but another length: the first different frame starts the run after the shorter one.
             const t = gt !== rt || gh !== rh ? Math.min(gt, rt) : ((gc < rc ? g : r).frames[i + 1] || [gt])[0];
             add(t, `at frame run ${i}: golden [t=${gt} ${gh} x${gc}], now [t=${rt} ${rh} x${rc}]`);
             framesDiffer = true;
