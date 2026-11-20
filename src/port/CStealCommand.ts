@@ -70,7 +70,7 @@ export class CStealCommand extends CUnitOrderCommand {
      *
      * Split from: CStealCommand.finishCommand (sub_42f6e0).
      */
-    depositCarriedMoney() {
+    private depositCarriedMoney() {
         const destination = this.destination as CMapObject;
         if (destination.getKind() !== KIND.HQ) {
             if (destination.getKind() !== KIND.BUSINESS) {
@@ -104,7 +104,7 @@ export class CStealCommand extends CUnitOrderCommand {
      *
      * Split from: CStealCommand.finishCommand (sub_42f6e0).
      */
-    stealFromDestination() {
+    private stealFromDestination() {
         let amount = 0;
         const destination = this.destination as CMapObject;
         if (destination.getKind() === KIND.BUSINESS) {

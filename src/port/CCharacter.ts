@@ -450,7 +450,7 @@ export class CCharacter extends CMobileObject {
      *
      * Split from: CCharacter.onTimerEvent (sub_42a535), the CHARACTER_EVENT.PAY_SALARY case.
      */
-    paySalaryAndHeal() {
+    private paySalaryAndHeal() {
         if (this.owner === 0) {
             return;
         }

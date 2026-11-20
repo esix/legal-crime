@@ -105,7 +105,7 @@ export class CCollectorCommand extends CUnitOrderCommand {
      *
      * Split from: CCollectorCommand.finishCommand (sub_428d62), the blocks at 0x428ec2 and 0x428f20, which do the same.
      */
-    scheduleNextBusinessOrRetire() {
+    private scheduleNextBusinessOrRetire() {
         this.destination = this.findNextIncomeBusinessInBlock();
         if (this.destination === 0) {
             this.blockScanIndex = 0;
@@ -123,7 +123,7 @@ export class CCollectorCommand extends CUnitOrderCommand {
      *
      * Split from: CCollectorCommand.finishCommand (sub_428d62), the block at 0x428f90 and its inline copies.
      */
-    scheduleNextStep() {
+    private scheduleNextStep() {
         const now = this.world.getGameTimeValue();
         const interval = getMinutesPerHour();
         scheduleFrom(this.world, this, MOVEMENT_EVENT.STEP, now, interval);
@@ -134,7 +134,7 @@ export class CCollectorCommand extends CUnitOrderCommand {
      *
      * Split from: CCollectorCommand.finishCommand (sub_428d62), the block at 0x428f42.
      */
-    retire() {
+    private retire() {
         const owner = this.actor.getOwner();
         this.collectionBlock.removeCollectorEntry(owner);
         super.finishCommand();
@@ -148,7 +148,7 @@ export class CCollectorCommand extends CUnitOrderCommand {
      *
      * Split from: CCollectorCommand.finishCommand (sub_428d62), the block at 0x428fcc.
      */
-    reportCollectorLost() {
+    private reportCollectorLost() {
         this.collectionBlock.onCollectorLost(this.actor);
         super.finishCommand();
     }
@@ -159,7 +159,7 @@ export class CCollectorCommand extends CUnitOrderCommand {
      *
      * Split from: CCollectorCommand.finishCommand (sub_428d62), the block at 0x428fe6.
      */
-    depositAndStartNextRound() {
+    private depositAndStartNextRound() {
         const money = this.actor.getCarriedMoney();
         const player = this.actor.getOwner() as CPlayer;
         player.addIncome(money);

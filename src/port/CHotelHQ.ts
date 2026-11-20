@@ -497,7 +497,7 @@ export class CHotelHQ extends CStaticObject {
      * Split from: CHotelHQ.onObjectAction (sub_415ff0), a LEGALIZE_* command, the same code for each of the three
      * kinds.
      */
-    legalizeNextLevel(player: CPlayer, entry: LegalizeKind) {
+    private legalizeNextLevel(player: CPlayer, entry: LegalizeKind) {
         for (let level = 0; level < 3; level++) {
             if (this.world.getLegalizationLevel(entry.kind) === level &&
                 player.spendFavoursFor(LEGALIZE_FAVOURS[level])) {
