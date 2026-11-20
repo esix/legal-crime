@@ -2,12 +2,13 @@
 // the old one) and the polling of the start-net screen. handleGameScreenClick is the game screen's entry in the same
 // click dispatch (onLButtonDownMessage in windowMessages.ts); it forwards to CGameScreen.onLeftButtonDown.
 // <imports>
+import { NETWORK_SUPPORTED } from "../../host/kernel32.ts";
 import { G } from "../../runtime/globals.ts";
 import { Sleep } from "../../runtime/win32.ts";
 import {
-    CCListCommunication, CCreditsScreen, CGameEndScreen, CGameScreen, CJoinGameScreen, CLicenceScreen, CMainMenuScreen,
-    CNewGameScreen, CPacket, CPreferencesScreen, CScenarioScreen, CStartNetScreen, CWorld, SCENARIO,
-    prepareStartNetScreen
+    CCListCommunication, CCreditsScreen, CGameEndScreen, CGameScreen, CInfoWindow, CJoinGameScreen, CLicenceScreen,
+    CMainMenuScreen, CNewGameScreen, CPacket, CPreferencesScreen, CScenarioScreen, CStartNetScreen, CWorld,
+    INFO_WINDOW_MODE, SCENARIO, prepareStartNetScreen
 } from "../classes.ts";
 import { crtOperatorDelete, format } from "../crt.ts";
 import { TextFile } from "../gameFiles.ts";
@@ -105,16 +106,45 @@ export function deleteListCommunication(app: CApp) {
 }
 
 /**
+ * Shows the start-net screen's "server unreachable" message box ("Error!" / "Game list server doesn't answer!" /
+ * "Press OK to return to main menu!"); its OK opens the main menu (INFO_WINDOW_MODE.START_NET_TO_MAIN_MENU).
+ *
+ * Helper (not an original function): the box is built as CStartNetScreen.checkServerReachable builds it.
+ */
+function showNoListServerWindow(app: CApp, hwnd: Hwnd) {
+    const infoWindow = new CInfoWindow().initInfoWindow(G.stringTable.getString(TEXT_GROUP.START_NET, 0xf), 1);
+    if (!infoWindow.openWindow()) {
+        infoWindow.destroyInfoWindow();
+        crtOperatorDelete(infoWindow);
+        openMainMenuOrClose(app, hwnd);
+        return;
+    }
+    infoWindow.setBodyLine(0, G.stringTable.getString(TEXT_GROUP.START_NET, 0x10));
+    infoWindow.setBodyLine(2, G.stringTable.getString(TEXT_GROUP.START_NET, 0x11));
+    app.replaceInfoWindow(infoWindow, INFO_WINDOW_MODE.START_NET_TO_MAIN_MENU);
+}
+
+/**
  * Starts the list-server communication (unless it runs already), then replaces the current screen by the start-net
  * screen: creates it, clears the screen, lets closeOldScreen delete the old one and prepares the new one.
  *
  * On any failure posts WM_CLOSE to hwnd.
+ *
+ * Divergence: when the host cannot run the network code (NETWORK_SUPPORTED, host/kernel32.ts), it closes the current
+ * screen and shows the "Game list server doesn't answer!" box, whose OK opens the main menu; otherwise the first
+ * unported call would stop the game with a frozen screen.
  *
  * Split from: handleLicenceScreenClick (sub_41d170), handleMainMenuClick (sub_41a7d6) and handleGameEndScreenClick
  * (sub_41abb0), which each have a copy inline: after the licence screen, the main menu's multiplayer button and a
  * network game's end screen.
  */
 function openStartNetWithListServer(app: CApp, hwnd: Hwnd, closeOldScreen: () => void) {
+    if (!NETWORK_SUPPORTED) {
+        closeOldScreen();
+        app.clearScreen(1, 0, 0);
+        showNoListServerWindow(app, hwnd);
+        return;
+    }
     if (app.listCommunication === 0) {
         const listComm = new CCListCommunication().initListCommunication(NET_PORT.DISCOVERY_SERVER);
         app.listCommunication = listComm;

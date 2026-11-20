@@ -1,5 +1,7 @@
 // The licence-number screen: seven numeric input fields in a focus ring; when the numbers pass the checksum the
-// OK button writes them to LCData.bin; Cancel sets the low word of G.versionAndUnlicensedFlag instead.
+// Save button appears and writes them to LCData.bin; "Not now" sets the low word of G.versionAndUnlicensedFlag
+// instead. Either button goes on to the start-net screen (menuScreens.ts handleLicenceScreenClick); there is no way
+// back to the main menu.
 // Original: size 0x228, no vtable.
 // <imports>
 import { loadPictureSurface } from "../host/display.ts";

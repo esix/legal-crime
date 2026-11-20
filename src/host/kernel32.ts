@@ -83,6 +83,12 @@ export function GlobalHandle(..._args: unknown[]): never { throw new Error("unpo
 // (CCListCommunication etc.); GetCurrentThread and SetThreadPriority by nothing in the port (their caller in the
 // original, sub_4455f2, is not ported). OS calls not implemented (see "What stops it running", CGameCommunication.ts).
 
+/**
+ * Whether the host can run the network code: false while the calls below throw. With false, the multiplayer path
+ * stops before the first of them (menuScreens.ts openStartNetWithListServer).
+ */
+export const NETWORK_SUPPORTED: boolean = false;
+
 export function CreateMutexA(..._args: unknown[]): number { throw new Error("unported CreateMutexA"); }
 export function ReleaseMutex(..._args: unknown[]): number { throw new Error("unported ReleaseMutex"); }
 export function WaitForSingleObject(..._args: unknown[]): number { throw new Error("unported WaitForSingleObject"); }

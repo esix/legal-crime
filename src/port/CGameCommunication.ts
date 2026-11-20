@@ -67,9 +67,9 @@
 // Single player has no comm: there the world starts its own turns (CWorld.markLocalTurnDoneAndBroadcastNext, when
 // CTurnSyncTimer's sync interval runs out).
 //
-// What stops it running: the first throw on the multiplayer path is CreateMutexA (initListCommunication, reached from
-// menuScreens.openStartNetWithListServer), not a socket; topLevelCatch then stops the pump, so the click leaves a
-// frozen canvas and a console error. Four families of stubs stand in the way:
+// What stops it running: menuScreens.openStartNetWithListServer stops the multiplayer path while
+// host/kernel32.ts NETWORK_SUPPORTED is false (a message box, then the main menu). Past it, the first throw would be
+// CreateMutexA (initListCommunication), not a socket. Four families of stubs stand in the way:
 //  - sockets: the WSOCK32 placeholders in runtime/win32.ts;
 //  - byte swaps: the stand-ins of winsock.ts (initStartNetScreen calls one);
 //  - synchronisation: CreateMutexA, ReleaseMutex, WaitForSingleObject and CloseHandle in host/kernel32.ts;
