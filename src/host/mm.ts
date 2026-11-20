@@ -2,7 +2,8 @@
 //
 // Host behaviour:
 //  * CD audio behaves as missing: MCI_OPEN of "cdaudio" fails exactly as with no CD drive (the original then logs
-//    "Couldn't initialize CD Audio.").
+//    "Couldn't initialize CD Audio."), so no music plays: the music volume keys, the preferences' music slider and
+//    every music mode change (CCDAudio) do nothing audible.
 //  * Welcome.avi / Final.avi cannot be opened. MCIWndCreateA still creates the window, and MCI_PLAY treats the
 //    video as zero-length and already finished (see mciWndSendMessage).
 //

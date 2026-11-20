@@ -2,6 +2,9 @@
 // The MCI parameter blocks (MCI_SET_PARMS 0xc, MCI_STATUS_PARMS 0x10, MCI_PLAY_PARMS 0xc) are stack-local raw byte
 // buffers (Uint8Array, written/read with wr32/rd32 at the SDK byte offsets), passed to mciSendCommandA as dwParam;
 // MCI_OPEN_PARMS is an object { deviceId, deviceType }.
+// No music plays in this port: host/mm.ts has no CD drive, so openDevice fails at MCI_OPEN (CApp.initWindowAndDisplay
+// then logs "Couldn't initialize CD Audio.") and isDeviceOpen stays 0. play and stop return at once, so setMusicMode
+// and setMusicLevel change only this object's fields, and no MM_MCINOTIFY (track ended) ever arrives.
 // Original: vtable 0x48e7c8, size 0x20 (inferred), one static instance (G.cdAudio).
 // <imports>
 import { G } from "../runtime/globals.ts";
