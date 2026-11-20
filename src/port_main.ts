@@ -9,7 +9,8 @@
 //                 window messages (input.ts), the game directory as an in-memory file store (files.ts; the game
 //                 pictures are decoded separately, pictures.ts), CD audio / video / registry (mm.ts, registry.ts),
 //                 and the boot sequence with the message loop (winmain.ts). Host state is the object H (state.ts);
-//                 it is not game state.
+//                 it is not game state, except H.files (the game directory), which the replays hash at each state
+//                 checkpoint.
 //   src/runtime/  the machine model the game code is written against: integer widths and memory aliasing (mem.ts),
 //                 x87 80-bit float emulation (x87.ts), the original's global variables in the one object G
 //                 (globals.ts), the Win32 imports (win32.ts:
@@ -79,6 +80,14 @@
 //   simulation, map grid, objects, episodes     port/CWorld.ts (runSchedulerTick, issueCommand) and port/world/ (path
 //                                               search, line of sight, episode files, random names)
 //   in-game drawing and input                   port/CGameScreen.ts and port/gameScreen/
+//   keyboard input, a new shortcut              CApp's own keys (Input, above): onKeyDownMessage and onCharMessage in
+//                                               port/application/windowMessages.ts; the game screen's hotkeys:
+//                                               KEY_ACTIONS in port/gameScreen/keyboard.ts; DOM key to virtual-key
+//                                               code: KEYMAP in host/input.ts. A port-only key that never reaches the
+//                                               game: Alt+Enter (fullscreen, host/input.ts installInput)
+//   sound and music                             effects: port/application/sound.ts (CApp.soundSlots) → CSoundSlot →
+//                                               host/audio.ts; music: CCDAudio → mciSendCommandA → host/mm.ts, which
+//                                               has no CD: no music plays
 //   units / buildings / players / AI            port/CCharacter.ts (and character/), CBusinessBuilding.ts (and
 //                                               business/), CHotelHQ.ts, CPlayer.ts (and player/), CAIPlayer.ts;
 //                                               orders in the C*Command.ts files; victory rules in the
@@ -117,8 +126,13 @@
 //                                               itself (the list in port/random.ts' header)
 //   episode files                               port/world/episodeFile.ts (PLAYER, VCOND, ...), episode.ts (the
 //                                               text sections)
+//   saved files                                 host/files.ts (the file store; the files the game writes are also kept
+//                                               in the browser's IndexedDB and override the assets at the next start:
+//                                               its header) and port/gameFiles.ts (the game's file functions)
 //   class map and conventions                   port/classes.ts
 //   fields of a class, in order                 the class; each field's comment gives its byte offset
+//   port-only state (a setting, a switch)       a module variable or host state (H), never a new field or global: the
+//                                               runtime/globals.ts header says why and what the replay digest walks
 //   static tables, texts, ids                   port/gameData.ts, gameText.ts, ids.ts, hudIds.ts, soundIds.ts,
 //                                               textGroups.ts; fonts, alignment and text colours in textStyle.ts;
 //                                               the menu buttons' row height and press time in uiStyle.ts; Win32
