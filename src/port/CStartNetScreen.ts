@@ -4,8 +4,10 @@
 // G.gameTypeNames holds 6 strings of TEXT_GROUP.START_NET.
 // AREAS (startNetScreen/layout.ts) holds the screen areas and button sprite rectangles { left, top, right, bottom }
 // (inclusive); every compare on it is signed.
-// Never opens in the port: initStartNetScreen throws (unportedHtons, winsock.ts), and the menus' path to it
-// (openStartNetWithListServer) throws earlier, in CreateMutexA ("What stops it running", CGameCommunication.ts).
+// Never opens in the port: initStartNetScreen throws (unportedHtons, winsock.ts), and the menus' path to it stops
+// earlier: while runtime/win32.ts NETWORK_SUPPORTED is false, menuScreens.ts openStartNetWithListServer shows a
+// message box whose OK opens the main menu; past that guard the first throw would be CreateMutexA ("What stops it
+// running", CGameCommunication.ts).
 // Original: size 0x2dc, no vtable.
 // <imports>
 import { loadPictureSurface } from "../host/display.ts";
