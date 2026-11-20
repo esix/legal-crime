@@ -39,7 +39,6 @@ export const byteN  = (v: number, n: number): number => (v >>> (n * 8)) & 0xff;
 // ---------------------------------------------------------------------------------------------------------------
 export const setLo16 = (v: number, x: number): number => ((v & 0xffff0000) | (x & 0xffff)) | 0;
 export const setHi16 = (v: number, x: number): number => ((v & 0x0000ffff) | ((x & 0xffff) << 16)) | 0;
-export const setByteN = (v: number, n: number, x: number): number => ((v & ~(0xff << (n * 8))) | ((x & 0xff) << (n * 8))) | 0;
 
 /** Two 16-bit values packed in one 32-bit stack slot or field (lo at the lower address). */
 export const pack16 = (lo: number, hi: number): number => ((lo & 0xffff) | ((hi & 0xffff) << 16)) | 0;

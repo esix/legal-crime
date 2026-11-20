@@ -42,7 +42,7 @@
 //               '/' == '\'). Owned by files.ts, filled by preloadAssets().
 //   registry    host registry: static table, empty, set by registry.ts.
 import type { Surface } from "./display.ts";
-import type { GdiBrush, GdiFont, GdiPen } from "./dc.ts";
+import type { GdiBrush } from "./dc.ts";
 
 // The host module object given to the game as hInstance (winmain.ts boot()).
 export interface HostModule {
@@ -103,7 +103,7 @@ export interface WndClassInfo {
     hInstance: HostModule | 0;
     hIcon: IconHandle | 0;
     hCursor: CursorHandle | 0;
-    hbrBackground: GdiBrush | GdiPen | GdiFont;
+    hbrBackground: GdiBrush;
 }
 
 // A queued message record (msgqueue.ts header).

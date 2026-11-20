@@ -4,7 +4,6 @@
 //
 //   font    { gdi: 'font', cellH, weight, italic, face, css, adv }
 //   brush   { gdi: 'brush', color }
-//   pen     { gdi: 'pen', style, width, color }
 
 export interface GdiFont {
     gdi: "font";
@@ -17,12 +16,6 @@ export interface GdiFont {
 }
 export interface GdiBrush {
     gdi: "brush";
-    color: number;
-}
-export interface GdiPen {
-    gdi: "pen";
-    style: number;
-    width: number;
     color: number;
 }
 
@@ -48,8 +41,4 @@ export function makeFont(cellH: number, weight: number, italic: number, face: st
 }
 
 // ---- stock objects (GetStockObject indices per the Win32 SDK wingdi.h) ----
-export const STOCK_WHITE_BRUSH: GdiBrush = { gdi: "brush", color: 0xffffff };       // WHITE_BRUSH 0
 export const STOCK_BLACK_BRUSH: GdiBrush = { gdi: "brush", color: 0x000000 };       // BLACK_BRUSH 4 (the game's window class)
-export const STOCK_BLACK_PEN: GdiPen = { gdi: "pen", style: 0, width: 0, color: 0x000000 };  // BLACK_PEN 7
-// SYSTEM_FONT 13. Assumption: the "System" raster font's metrics (cell 16, bold) are not derivable from the binary.
-export const STOCK_SYSTEM_FONT = makeFont(16, 700, 0, "System");

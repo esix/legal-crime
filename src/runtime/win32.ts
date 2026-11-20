@@ -1,7 +1,11 @@
 // The Windows imports of the original game (KERNEL32, USER32, GDI32, ADVAPI32, WinMM / MSVFW32, WinSock) that the port
-// keeps, in one module. Each one a src/host module implements is re-exported from it (some of those have no caller in
-// the port); the WinSock placeholders at the end throw when called. The rest of the original's import table is left
-// out: it served the C runtime's own code (port/crt.ts stands in for the C runtime) and dead or unported code.
+// keeps, in one module. Each one a src/host module implements is re-exported from it; the WinSock placeholders at the
+// end throw when called. The rest of the original's import table is left out: it served the C runtime's own code
+// (port/crt.ts stands in for the C runtime) and dead or unported code.
+// Dropped because nothing in the port calls them: GlobalAlloc / GlobalFree / GlobalLock / GlobalUnlock / GlobalHandle,
+// GetCurrentThread, SetThreadPriority, InterlockedExchange, OutputDebugStringA, timeSetEvent / timeKillEvent /
+// timeBeginPeriod / timeEndPeriod (host/kernel32.ts names their callers in the original) and GetMessageA (WinMain's
+// loop is inverted, host/winmain.ts).
 // DirectDraw, DirectSound and the GDI text calls are not here: the port calls host/display.ts, audio.ts and draw.ts
 // directly.
 import { unported } from "./mem.ts";
@@ -12,25 +16,12 @@ import type { SockAddrIn } from "../port/structs.ts";
 export { Beep } from "../host/audio.ts";
 export { GetStockObject } from "../host/gdi.ts";
 export { CreateMutexA } from "../host/kernel32.ts";
-export { GetCurrentThread } from "../host/kernel32.ts";
 export { CloseHandle } from "../host/kernel32.ts";
 export { GetLastError } from "../host/kernel32.ts";
 export { GetTickCount } from "../host/kernel32.ts";
-export { GlobalAlloc } from "../host/kernel32.ts";
-export { GlobalFree } from "../host/kernel32.ts";
-export { GlobalHandle } from "../host/kernel32.ts";
-export { GlobalLock } from "../host/kernel32.ts";
-export { GlobalUnlock } from "../host/kernel32.ts";
-export { InterlockedExchange } from "../host/kernel32.ts";
-export { OutputDebugStringA } from "../host/kernel32.ts";
 export { ReleaseMutex } from "../host/kernel32.ts";
-export { SetThreadPriority } from "../host/kernel32.ts";
 export { Sleep } from "../host/kernel32.ts";
 export { WaitForSingleObject } from "../host/kernel32.ts";
-export { timeBeginPeriod } from "../host/kernel32.ts";
-export { timeEndPeriod } from "../host/kernel32.ts";
-export { timeKillEvent } from "../host/kernel32.ts";
-export { timeSetEvent } from "../host/kernel32.ts";
 export { GetWindowRect } from "../host/mm.ts";
 export { MCIWndCreateA } from "../host/mm.ts";
 export { MoveWindow } from "../host/mm.ts";
@@ -43,7 +34,6 @@ export { DestroyWindow } from "../host/user32.ts";
 export { DispatchMessageA } from "../host/user32.ts";
 export { GetCursorPos } from "../host/user32.ts";
 export { GetKeyState } from "../host/user32.ts";
-export { GetMessageA } from "../host/user32.ts";
 export { GetSystemMetrics } from "../host/user32.ts";
 export { KillTimer } from "../host/user32.ts";
 export { LoadCursorA } from "../host/user32.ts";

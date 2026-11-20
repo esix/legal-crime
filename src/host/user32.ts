@@ -24,7 +24,7 @@ import {
 import { cursorCss, loadCursor, loadIcon } from "./cursor.ts";
 import { cp1251Byte, cstrToJs } from "./text.ts";
 import type { CText } from "../runtime/mem.ts";
-import type { GdiBrush, GdiFont, GdiPen } from "./dc.ts";
+import type { GdiBrush } from "./dc.ts";
 import type {
     ChildWindow, CursorHandle, HostModule, Hwnd, IconHandle, LParam, MainWindow, TimerProc, WParam, WndProc
 } from "./state.ts";
@@ -64,7 +64,7 @@ export function RegisterClassA(wc: WndClass): number {
         hInstance: wc.hInstance,
         hIcon: wc.hIcon,
         hCursor: wc.hCursor,
-        hbrBackground: wc.hbrBackground as GdiBrush | GdiPen | GdiFont,
+        hbrBackground: wc.hbrBackground as GdiBrush,
     };
     H.wndProc = wc.lpfnWndProc;                              // called by hostSend
     // Assumption: the ATOM value; registered class atoms lie in 0xC000..0xFFFF (Win32 RegisterClass). Never read.
@@ -170,16 +170,6 @@ export function DefWindowProcA(hWnd: Hwnd, Msg: number, wParam: WParam, lParam: 
         return 0;
     }
     return 0;
-}
-
-/**
- * GetMessageA — called only by WinMain.
- *
- * Replaced by the inverted loop in src/host/winmain.ts (hostGetMessage in msgqueue.ts); a direct call cannot block on
- * the main thread.
- */
-export function GetMessageA(lpMsg: WinMsg, hWnd: Hwnd, wMsgFilterMin: number, wMsgFilterMax: number): never {
-    throw new Error("GetMessageA: use winmain pump");
 }
 
 /**

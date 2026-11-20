@@ -1,7 +1,7 @@
 // The Win32 and WinSock structs the game fills in. new Rect() is the zero-filled struct.
 // <imports>
 // </imports>
-import type { GdiBrush, GdiFont, GdiPen } from "../host/dc.ts";
+import type { GdiBrush } from "../host/dc.ts";
 import type { CursorHandle, HostModule, Hwnd, IconHandle, LParam, WParam, WndProc } from "../host/state.ts";
 import type { CText } from "../runtime/mem.ts";
 
@@ -38,7 +38,7 @@ export class WndClass {
     hInstance: HostModule | 0 = 0;                        // +0x10
     hIcon: IconHandle | 0 = 0;                            // +0x14
     hCursor: CursorHandle | 0 = 0;                        // +0x18
-    hbrBackground: GdiBrush | GdiPen | GdiFont | 0 = 0;   // +0x1c
+    hbrBackground: GdiBrush | 0 = 0;                      // +0x1c
     lpszMenuName: CText | 0 = 0;                          // +0x20
     lpszClassName: CText | 0 = 0;                         // +0x24
 }
