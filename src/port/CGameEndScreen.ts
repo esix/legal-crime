@@ -53,6 +53,9 @@ const GRAPH = {
     height: 280,
     bottom: 465,
     top: 185,
+    // incomeStartValue and INCOME_GRAPH_MIN are both -90000 but separate constants in the original: this is the double
+    // at 0x48d5a4 (beside unitStartValue's 2.0 at 0x48d5ac), INCOME_GRAPH_MIN the int start of the range.
+    incomeStartValue: -90000,   // start value of every income line (graph mode 0)
     unitStartValue: 2,          // start value of every unit-count line (graph mode 2)
 };
 // History graph x positions and legend rows (ints): the y axis is at axisX, and the zero line and the range-end lines
@@ -75,9 +78,9 @@ const AXIS_COLOR = 0x848c7b;
 
 /** CGameEndScreen.graphMode: which history the graph shows (the tab strip). */
 const GRAPH_MODE = { INCOME: 0, CASH: 1, UNITS: 2 };
-// The starting range of the income graph is INCOME_GRAPH_MIN..0, and every income line starts at INCOME_GRAPH_MIN
-// (graphStartY), the bottom of that range; the cash graph starts at 0..starting money, or 0..DEFAULT_CASH_GRAPH_MAX
-// when that is not positive.
+// The starting range of the income graph is INCOME_GRAPH_MIN..0 (an int in the original; GRAPH.incomeStartValue, where
+// the income lines start, is also -90000 but a separate constant); the cash graph starts at 0..starting money, or
+// 0..DEFAULT_CASH_GRAPH_MAX when that is not positive.
 const INCOME_GRAPH_MIN = -90000;
 const DEFAULT_CASH_GRAPH_MAX = 200000;
 
@@ -560,7 +563,7 @@ export class CGameEndScreen {
         let lineY: number;
         if (this.graphMode === GRAPH_MODE.INCOME) {
             lineY = toDouble(sub(fromDouble(GRAPH.bottom),
-                div(mul(sub(fromDouble(INCOME_GRAPH_MIN), fromDouble(minD)), fromDouble(GRAPH.height)), fromDouble(rangeD))));
+                div(mul(sub(fromDouble(GRAPH.incomeStartValue), fromDouble(minD)), fromDouble(GRAPH.height)), fromDouble(rangeD))));
         } else if (this.graphMode === GRAPH_MODE.CASH) {
             lineY = toDouble(sub(fromDouble(GRAPH.bottom),
                 div(mul(sub(fromInt32(this.graphMaxValue), fromDouble(minD)), fromDouble(GRAPH.height)), fromDouble(rangeD))));
