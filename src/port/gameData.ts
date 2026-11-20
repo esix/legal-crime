@@ -134,7 +134,8 @@ export const UNIT_TYPES: UnitType[] = [
       hitChance: 99,  maxHitPoints: 160, range: 2,   stepDuration: 60,
       cost: 90000,  salary: 90000,  recruitTime: 1200,
       attackRadius: 2, scatterChance: 0,  visionRadius: 8, walkVisionRadius: 8, reloadTime: 300, canFireFromCar: 0 },
-    // 9 HITMAN
+    // 9 HITMAN: minDamageVsPerson..maxDamageVsPerson (always 161) only for a shot fired at least RECENT_SHOT_HOURS
+    // (CCharacter.ts) after its last one; within that window it deals 20..29 (getMinDamage / getMaxDamage, combat.ts).
     { fireRate: 1,                 minDamageVsPerson: 161, maxDamageVsPerson: 162, minDamage: 1,   maxDamage: 2,
       hitChance: 95,  maxHitPoints: 120, range: 1,   stepDuration: 60,
       cost: 100000, salary: 100000, recruitTime: 1200,

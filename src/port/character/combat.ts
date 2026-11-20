@@ -19,9 +19,12 @@ import { posX, posY } from "../world/pos.ts";
 // </imports>
 import type { CCharacter, CMapObject, CPlayer, CStaticObject, TypeTable } from "../classes.ts";
 
-// The fixed damage of a UNIT_TYPE.HITMAN that fired within RECENT_SHOT_HOURS, against units on foot.
-const HITMAN_FIXED_MIN_DAMAGE = 20;
-const HITMAN_FIXED_MAX_DAMAGE = 30;
+// The damage range of a UNIT_TYPE.HITMAN against units on foot while it counts as having fired recently
+// (recentShotWindowEnd: within RECENT_SHOT_HOURS after its last shot at anything), in place of its UNIT_TYPES row's:
+// CMapObject.attack deals min + randomBelow(max - min), so 20..29. The row's 161 is the damage of a shot fired after a
+// quiet spell (lastShotTime is set after the volley).
+const HITMAN_RECENT_SHOT_MIN_DAMAGE = 20;
+const HITMAN_RECENT_SHOT_MAX_DAMAGE = 30;
 // Shot sound per unit type 0..12.
 const UNIT_SHOT_SOUNDS = [
     SOUND.HIT, SOUND.GUN, SOUND.MACHGUN, SOUND.BANG, SOUND.RIFLE, SOUND.CAR_GO, SOUND.MACHGUN, SOUND.HIT,
@@ -315,7 +318,11 @@ function attackFacing(deltaX: number, deltaY: number): number {
 }
 
 // Original: sub_42c890 at 0x42c890
-/** A recently-fired UNIT_TYPE.HITMAN uses a fixed value against units on foot. */
+/**
+ * Returns the lower end of the damage range against target: the UNIT_TYPES row's minDamageVsPerson against a unit on
+ * foot, else its minDamage; a UNIT_TYPE.HITMAN that fired recently gets HITMAN_RECENT_SHOT_MIN_DAMAGE against a unit
+ * on foot.
+ */
 export function getMinDamage(character: CCharacter, target: CMapObject) {
     if (target && target.getKind() === KIND.CHARACTER && (target as CCharacter).getUnitType() !== UNIT_TYPE.CADILLAC) {
         if (character.getUnitType() === UNIT_TYPE.HITMAN) {
@@ -323,7 +330,7 @@ export function getMinDamage(character: CCharacter, target: CMapObject) {
             const now = character.world.getGameTimeValue();
             const windowEnd = recentShotWindowEnd(character) >>> 0;
             if (isUnsignedGreater(windowEnd, now)) {
-                return HITMAN_FIXED_MIN_DAMAGE;
+                return HITMAN_RECENT_SHOT_MIN_DAMAGE;
             }
         }
         return UNIT_TYPES[character.unitType].minDamageVsPerson;
@@ -332,7 +339,11 @@ export function getMinDamage(character: CCharacter, target: CMapObject) {
 }
 
 // Original: sub_42c960 at 0x42c960
-/** A recently-fired UNIT_TYPE.HITMAN uses a fixed value against units on foot. */
+/**
+ * Returns the upper end (exclusive) of the damage range against target: the UNIT_TYPES row's maxDamageVsPerson against
+ * a unit on foot, else its maxDamage; a UNIT_TYPE.HITMAN that fired recently gets HITMAN_RECENT_SHOT_MAX_DAMAGE against
+ * a unit on foot.
+ */
 export function getMaxDamage(character: CCharacter, target: CMapObject) {
     if (target && target.getKind() === KIND.CHARACTER && (target as CCharacter).getUnitType() !== UNIT_TYPE.CADILLAC) {
         if (character.getUnitType() === UNIT_TYPE.HITMAN) {
@@ -340,7 +351,7 @@ export function getMaxDamage(character: CCharacter, target: CMapObject) {
             const now = character.world.getGameTimeValue();
             const windowEnd = recentShotWindowEnd(character) >>> 0;
             if (isUnsignedGreater(windowEnd, now)) {
-                return HITMAN_FIXED_MAX_DAMAGE;
+                return HITMAN_RECENT_SHOT_MAX_DAMAGE;
             }
         }
         return UNIT_TYPES[character.unitType].maxDamageVsPerson;

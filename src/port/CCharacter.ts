@@ -129,7 +129,9 @@ export const ORDER_MODE = {
 } as const;
 
 // Game hours (getMinutesPerHour() each) after its last shot during which a unit counts as having fired recently: a
-// disguised unit (and a hit man, always) can be seen, and a hit man deals fixed damage to units on foot.
+// disguised unit (and a hit man, always) can be seen, and a hit man deals its recent-shot damage to units on foot
+// (HITMAN_RECENT_SHOT_MIN_DAMAGE..MAX in character/combat.ts, not its UNIT_TYPES row's). lastShotTime starts at 0, so
+// every unit also counts as having fired recently during the game's first RECENT_SHOT_HOURS.
 const RECENT_SHOT_HOURS = 30;
 // Game hours a disguise lasts.
 const DISGUISE_HOURS = 60;
