@@ -5,7 +5,7 @@
 // Values start as 0/null/empty; the owning module fills them during bootstrap or at the
 // first call of the owning import. NULL handles are 0.
 //
-// Owner: core (user32.ts / kernel32.ts / msgqueue.ts / input.ts / cursor.ts / winmain.ts)
+// Owner: core (user32.ts / kernel32.ts / msgqueue.ts / input.ts / winmain.ts; cursor.ts owns no key)
 //   hInstance   host module object { kind: 'module', name } passed as WinMain hInstance; non-zero,
 //               also the resource module for LoadCursorA/LoadIconA (set by winmain.ts boot()).
 //   hwnd        the main game window created by CreateWindowExA (a MainWindow below), 0 before.
@@ -28,11 +28,12 @@
 //   lastError   value returned by GetLastError (kernel32.ts); nothing sets it.
 //
 // Owner: display.ts
-//   canvas      HTMLCanvasElement passed to boot(canvas) (set by winmain.ts, read by display.ts/input).
+//   canvas      HTMLCanvasElement passed to boot(canvas) (set by winmain.ts, read by display.ts and by user32.ts
+//               SetCursor; input.ts gets the canvas as an argument instead).
 //   ctx2d       canvas 2D context (display.ts).
 //   primary     primary (front) surface (display.ts).
 //
-// Owner: audio (audio.ts) and MCI / MCIWnd (mm.ts)
+// Owner: audio (audio.ts; the MCI / MCIWnd module mm.ts owns no key)
 //   audioCtx    WebAudio AudioContext (audio.ts; created on the first user gesture).
 //
 // Owner: files (file store / registry: files.ts, registry.ts)
