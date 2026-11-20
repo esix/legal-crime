@@ -26,6 +26,9 @@ import type { CApp } from "../classes.ts";
 // sendPacket only queues the end-of-game NOTICE: this wait is all the time the comm's thread has to send it before
 // stop() and destroy.
 const LEAVE_NOTICE_FLUSH_MS = 500;
+// The original's __LINE__ that the scenario screen's start button logs to lc.err with a failed episode start
+// (startSinglePlayerEpisode's logLine; the game menu's restart passes windowMessages.ts RESTART_EPISODE_LOG_LINE).
+const SCENARIO_START_LOG_LINE = 3599;
 
 /** CMainMenuScreen.handleMouseDown: the button clicked (0 = none). */
 export const MAIN_MENU_BUTTON = {
@@ -226,7 +229,7 @@ export function handleScenarioScreenClick(app: CApp, hwnd: Hwnd, x: number, y: n
             crtOperatorDelete(app.scenarioScreen);
         }
         app.scenarioScreen = 0;
-        startSinglePlayerEpisode(app, hwnd, 3599);
+        startSinglePlayerEpisode(app, hwnd, SCENARIO_START_LOG_LINE);
         return;
     }
     if (res === SCENARIO_SCREEN_RESULT.BACK) {
