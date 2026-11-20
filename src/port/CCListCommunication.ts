@@ -821,7 +821,7 @@ export class CCListCommunication {
      * Split from: CCListCommunication.sendToListServers (sub_441ab6), sendToLocalListServer (sub_441c40) and
      * sendToDiscoveryOrLicenceServer (sub_441d74), the step they repeat for every destination.
      */
-    sendWhole(message: CDatagram, to: SockAddrIn): 0 | 1 {
+    private sendWhole(message: CDatagram, to: SockAddrIn): 0 | 1 {
         const len = message.getPayloadLength();
         const buf = message.getPayloadBytes();
         const sent = sendto(this.socket, buf, len, 0, to, 0x10);

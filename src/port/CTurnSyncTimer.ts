@@ -126,7 +126,7 @@ export class CTurnSyncTimer extends CGameObject {
      *
      * Split from: CTurnSyncTimer.onTimerEvent (sub_437000), which has two copies.
      */
-    sendTurnAckOnce() {
+    private sendTurnAckOnce() {
         if (this.hasSentTurnAck === 0 && this.world.getLocalPlayer() !== 0) {
             const ack = new CTurnAckControl();
             const syncPhase = this.world.getSyncPhase();

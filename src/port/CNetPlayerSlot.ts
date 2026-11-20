@@ -669,7 +669,7 @@ export class CNetPlayerSlot extends CRefItem {
      * Split from: CNetPlayerSlot.initNetPlayerSlotFromHost (sub_45aa34) and initNetPlayerSlot (sub_45ab40), which each
      * have a copy.
      */
-    initSlotBegin(id: number, senderId: number) {
+    private initSlotBegin(id: number, senderId: number) {
         this.initRefItem(0);                               // CRefItem ctor
         this.outgoingQueue.initList();                        // CList ctor
         this.unackedList.initList();
@@ -691,7 +691,7 @@ export class CNetPlayerSlot extends CRefItem {
      * Split from: CNetPlayerSlot.initNetPlayerSlotFromHost (sub_45aa34) and initNetPlayerSlot (sub_45ab40), which each
      * have a copy.
      */
-    initSlotEnd() {
+    private initSlotEnd() {
         this.inGameFlag = 1;
         this.connectedFlag = 1;
         this.dropNoticeCount = 0;

@@ -488,7 +488,7 @@ export class CPacket extends CRefItem {
      * Split from: CPacket.readPingMessage (sub_443752) and readPingReplyMessage (sub_443814), which each have an
      * identical copy.
      */
-    readIdAndTick(type: number): { ok: number; playerId?: number; tick?: number } {
+    private readIdAndTick(type: number): { ok: number; playerId?: number; tick?: number } {
         let playerId: number | undefined;
         let tick: number | undefined;
         if (this.getControlMessageType() !== type) {
