@@ -26,7 +26,7 @@ export class CGameOutput_Text extends CGameOutput {
     }
 
     /** Stores text at the cursor (see storeText) and moves the cursor past it; returns the new cursor. */
-    appendText(text: string) {
+    private appendText(text: string) {
         this.writeCursor = (this.writeCursor + storeText(this.packetText, this.writeCursor, text)) | 0;
         return this.writeCursor;
     }

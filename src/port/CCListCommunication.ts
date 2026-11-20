@@ -365,7 +365,7 @@ export class CCListCommunication {
      * The handshake's end with a message for the screens: waits for the mutex as long as it takes, then queues msg on
      * the incoming queue and releases the mutex.
      */
-    postAndFinish(msg: CDatagram) {
+    private postAndFinish(msg: CDatagram) {
         let locked;
         do {
             locked = this.lockQueues();
@@ -375,14 +375,14 @@ export class CCListCommunication {
     }
 
     /** The same with a new LICENCE_UNVERIFIED message (no licence server answered). */
-    postUnverifiedAndFinish() {
+    private postUnverifiedAndFinish() {
         const msg = new CDatagram().initDatagram();
         msg.buildLicenceUnverified();
         this.postAndFinish(msg);
     }
 
     /** Queues msg on the incoming queue when the mutex can be taken; else deletes it. */
-    postIfLocked(msg: CDatagram) {
+    private postIfLocked(msg: CDatagram) {
         if (this.lockQueues()) {
             this.incomingQueue.insertItem(LIST_INSERT.BACK, msg);
             this.unlockQueues();

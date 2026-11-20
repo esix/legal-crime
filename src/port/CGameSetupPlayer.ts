@@ -152,7 +152,7 @@ export class CGameSetupPlayer extends CRefItem {
     }
 
     /** Stores the fields a player-info message reached (a field it did not reach keeps its value). */
-    applyPlayerInfo(info: ReturnType<CPacket["readPlayerInfoMessage"]>) {
+    private applyPlayerInfo(info: ReturnType<CPacket["readPlayerInfoMessage"]>) {
         this.playerId = info.playerSlot ?? this.playerId;
         this.readyFlag = info.readyFlag ?? this.readyFlag;
         this.playerName = info.playerName ?? this.playerName;

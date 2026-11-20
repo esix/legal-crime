@@ -951,7 +951,7 @@ export class CDatagram extends CRefItem {
      *
      * The readers below read their text fields this way (memmove or strcpy, then a NUL at the field end).
      */
-    payloadText(start: number, maxLength = 0x100) {
+    private payloadText(start: number, maxLength = 0x100) {
         return cString(this.payload.subarray(start, start + Math.max(maxLength, 0)));
     }
 
