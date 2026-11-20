@@ -368,8 +368,8 @@ export function GetSystemMetrics(nIndex: number): number {
 }
 
 /**
- * MessageBoxA — used on WinMain's error paths: MessageBoxA(0, string-table text 9 / 0x44..0x47, caption, MB_OK 0);
- * result ignored.
+ * MessageBoxA — used on WinMain's error paths: MessageBoxA(0, string-table text 0x44..0x47 of group 9
+ * (TEXT_GROUP.APP), caption, MB_OK 0); result ignored.
  *
  * Shown with window.alert (blocking) using the cp1251-decoded text; returns IDOK (1).
  * Divergence: alert() has no caption; the caption string is not shown.
