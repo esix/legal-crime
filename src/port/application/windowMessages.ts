@@ -38,6 +38,12 @@ import type { CApp, CTextWidget } from "../classes.ts";
 // sendPacket only queues the "I left game!" NOTICE: this wait is all the time the comm's thread has to send it before
 // teardownGameSession stops the comm.
 const LEFT_GAME_NOTICE_FLUSH_MS = 1000;
+// The wait between shutting down the audio and opening Final.avi (INFO_WINDOW_MODE.FINAL_VIDEO).
+const FINAL_VIDEO_DELAY_MS = 1000;
+// The original's __LINE__ values that onInfoWindowClick logs to lc.err with its errors: the failed episode restart
+// (startSinglePlayerEpisode's logLine) and the failed Final.avi window.
+const RESTART_EPISODE_LOG_LINE = 2224;
+const FINAL_VIDEO_LOG_LINE = 2240;
 // retuneFrameTimer: the sample counts it waits for, its clamps, and the 1011 "milliseconds per second" the original
 // uses (1011, not 1000) to turn a period into ticks per second and back.
 const MIN_SYNC_SAMPLES = 15;
@@ -633,20 +639,20 @@ function onInfoWindowClick(app: CApp, hwnd: Hwnd, lParam: number, mouseY: number
                 return;
             }
             teardownGameSession(app, 0);
-            startSinglePlayerEpisode(app, hwnd, 2224);
+            startSinglePlayerEpisode(app, hwnd, RESTART_EPISODE_LOG_LINE);
             return;
         }
         case INFO_WINDOW_MODE.FINAL_VIDEO: {
             (app.world as CWorld).getStartingMoney();          // (result unused; kept: the original calls it)
             teardownGameSession(app, 1);
             shutdownAudio(app);
-            Sleep(1000);
+            Sleep(FINAL_VIDEO_DELAY_MS);
             const player = new CVideoPlayer().initVideoPlayer("Final.avi");
             app.videoPlayer = player;
             if (player.openVideoWindow(G.mainWindow, G.hInstance)) {
                 return;
             }
-            appendErrorLog("Out of memory while allocation memory to video display!", 2240);
+            appendErrorLog("Out of memory while allocation memory to video display!", FINAL_VIDEO_LOG_LINE);
             return;
         }
     }
