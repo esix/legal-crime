@@ -1,18 +1,46 @@
 // Replay harness: boots the game headless on a virtual clock, plays a scripted input scenario and compares the
-// sequence of presented frames (hashes), the audio events and game-state checkpoints with the recorded golden run.
-// The state checkpoints (one per second of virtual time, src runs only) hash every game object reachable from the
-// globals, so they stay comparable when the rendering changes.
+// sequence of presented frames (hashes of the canvas picture and the HTML layer), the cursor changes, the audio events
+// and game-state checkpoints with the recorded golden run. The state checkpoints (one per second of virtual time, src
+// runs only) hash every game object reachable from the globals, so they stay comparable when the rendering changes.
+// Needs Node >= 22.18: it imports src/*.ts directly (Node's built-in type stripping).
 // The goldens come from the reference, the earlier address-named port (sub_XXXXXX functions, data_XXXXXX globals) that
 // this code was converted from (not in this repo), some re-recorded from this port after equivalence was checked.
 //
-//   node test/replay.mjs                    run every scenario in test/scenarios, compare with test/golden
-//   node test/replay.mjs --record           (re)write the golden files
-//   node test/replay.mjs menu --record      (re)write one golden only (npm run test:record -- menu)
-//   node test/replay.mjs menu --shots out/  one scenario; also write PNGs for its "shot" steps to out/
-//   node test/replay.mjs menu --every 1000 --shots out/   PNG every 1000 virtual ms (exploring a scenario)
-//   node test/replay.mjs --dist             run the production bundle (dist/, after npm run build) instead of src/
+//   node test/replay.mjs                    run every scenario in test/scenarios, compare with test/golden (npm test)
+//   node test/replay.mjs menu crime         run only these scenarios (names of test/scenarios/*.json)
+//   node test/replay.mjs --dist             run the production bundle (dist/, after npm run build) instead of src/;
+//                                           npm run test:dist builds and runs it
 //   node test/replay.mjs --logic            compare everything except the frame hashes (picture and HTML layer):
 //                                           state, audio, cursor and the number of frames, for rendering changes
+//   node test/replay.mjs menu --verbose     also print each scenario's console output (a FAIL prints it anyway)
+//   node test/replay.mjs menu --shots out/  also write a PNG and the HTML layer as text (.txt) for its "shot" steps
+//   node test/replay.mjs menu --every 1000 --shots out/   the same every 1000 virtual ms (exploring a scenario)
+//   node test/replay.mjs menu --dump-state out/ --dump-at 6000,7000
+//                                           write the state walk of the checkpoints at t=6000 and 7000 (without
+//                                           --dump-at: of every checkpoint) to out/menu.state.txt; src runs only
+//   node test/replay.mjs --record           (re)write the golden files
+//   node test/replay.mjs menu --record      (re)write one golden only (npm run test:record -- menu)
+//
+// Reading a failure. A scenario prints "ok", "CRASH" (the harness failed, e.g. on a bad step or an unknown cheat) or
+// "FAIL" with the first difference of each channel, earliest first, as "t=<virtual ms> <what>"; the game's console
+// output and the stack of an error follow, prefixed "| ". The earliest one is usually the cause, the rest its effects.
+//   error differs       the run stopped with an exception (see the stack); the golden keeps no time for its error.
+//   at frame run i      a presented frame differs ([t hash xcount]: equal consecutive frames are one run). Write
+//                       --shots (or --every) at both commits: identical PNGs mean the HTML layer differs (diff the
+//                       .txt files).
+//   cursor changes      the cursor shapes differ (only their hash is recorded, so the time is unknown: t=?).
+//   state checkpoint i  [t, state hash, files hash]: game state (or a top-level file) changed in the second before t.
+//                       Dump that checkpoint at both commits and diff, e.g. with the change stashed:
+//                         node test/replay.mjs crime --dump-state /tmp/a --dump-at 3000   (base)
+//                         node test/replay.mjs crime --dump-state /tmp/b --dump-at 3000   (changed)
+//                         diff /tmp/a/crime.state.txt /tmp/b/crime.state.txt | head
+//                       Lines are "path = value" in the digest's order; an object is listed under the first path that
+//                       reaches it, later ones print "#n, see <that path>". A mission checkpoint is about 20 MB.
+//   audio event i       a sound started or stopped differently (["start", t, sound, offset, loop, gains] etc.).
+// Re-recording: a golden is whatever the code did when it was recorded, so --record only when behaviour is meant to
+// change (a gameplay fix, a new scenario) and every failure is an expected one; record those scenarios by name, then
+// run all of them. Never re-record to make a refactor pass: a refactor keeps every golden. Never record with --dist
+// (its runs have no state checkpoints, so the golden would lose them).
 // Adding a scenario: write test/scenarios/<name>.json (the steps are described above buildInputs), look at it with
 // `node test/replay.mjs <name> --every 1000 --shots out/`, record that name alone, then run all scenarios: the others
 // must still pass. The new golden is whatever the current code does: the harness cannot assert a value (the state is a
