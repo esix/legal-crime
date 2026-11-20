@@ -4,12 +4,16 @@
   "description": "Legal Crime (Capone) TypeScript port",
   "private": true,
   "type": "module",
+  "engines": {
+    "node": ">=22.18"
+  },
   "scripts": {
     "start": "vite",
     "build": "vite build",
     "preview": "vite preview",
     "test": "node test/replay.mjs",
     "test:record": "node test/replay.mjs --record",
+    "test:dist": "npm run build && node test/replay.mjs --dist",
     "typecheck": "tsc -p ."
   },
   "devDependencies": {
