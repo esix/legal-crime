@@ -65,7 +65,13 @@ export class CPoliceArrestCommand extends CMovementCommand {
     }
 
     // Original: sub_446123 at 0x446123
-    /** Returns the police station (WORLD_LIST.POLICE_STATIONS) nearest the target, within 10000. */
+    /**
+     * Returns the police station (WORLD_LIST.POLICE_STATIONS) nearest the command's destination (below FAR_DISTANCE),
+     * or 0.
+     *
+     * Its only caller, FACTORY_EVENT.EXECUTE, runs while the destination is the road cell the constructor picked near
+     * the suspect.
+     */
     findNearestPoliceStation() {
         return findNearestPoliceStation(this.world, this.destination as CMapObject);
     }

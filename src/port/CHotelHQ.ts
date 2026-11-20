@@ -172,8 +172,7 @@ export class CHotelHQ extends CStaticObject {
 
     // Original: sub_415160 at 0x415160
     /**
-     * Periodic event: the local player's HQ scans its surroundings, then the event is rescheduled after the base
-     * interval.
+     * Periodic event: the local player's HQ scans its surroundings, then the event is rescheduled after one game hour.
      *
      * The event code is not read.
      */
