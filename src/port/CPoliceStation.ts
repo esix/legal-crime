@@ -261,7 +261,7 @@ export class CPoliceStation extends CStaticObject {
      */
     private sendCop(cop: CCop, destination: CMapObject) {
         const command = new CCopMoveCommand().initCopMoveCommand(this.world, destination, cop);
-        const now = this.world.getGameTimeValue() >>> 0;
+        const now = this.world.getGameTimeValue();
         this.world.scheduleEvent(command, FACTORY_EVENT.EXECUTE, now);
     }
 

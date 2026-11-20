@@ -459,7 +459,7 @@ function issueAttackOrder(character: CCharacter, target: CMapObject) {
     } else {
         command = new CUnitOrderCommand().initUnitOrderCommand(character.world, target, character, ORDER_ACTION.ATTACK);
     }
-    const when = character.world.getGameTimeValue() >>> 0;
+    const when = character.world.getGameTimeValue();
     character.world.scheduleEvent(command, FACTORY_EVENT.EXECUTE, when);
 }
 

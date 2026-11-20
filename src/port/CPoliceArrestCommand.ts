@@ -133,13 +133,13 @@ export class CPoliceArrestCommand extends CMovementCommand {
                 this.arrestPhase = ARREST_PHASE.RETURN;
                 this.destination =
                     this.world.findFreeUnrestrictedRoadCellNearObject(this.policeStation as CPoliceStation);
-                this.world.scheduleEvent(this, MOVEMENT_EVENT.STEP, this.world.getGameTimeValue() >>> 0);
+                this.world.scheduleEvent(this, MOVEMENT_EVENT.STEP, this.world.getGameTimeValue());
                 return;
             }
             this.arrestPhase = ARREST_PHASE.CLOSE_IN;
             this.destination = this.suspect;
             this.phaseStartTime = this.world.getGameTimeValue() | 0;
-            this.world.scheduleEvent(this, MOVEMENT_EVENT.STEP, this.world.getGameTimeValue() >>> 0);
+            this.world.scheduleEvent(this, MOVEMENT_EVENT.STEP, this.world.getGameTimeValue());
             return;
         }
         if (this.arrestPhase === ARREST_PHASE.CLOSE_IN) {
@@ -167,7 +167,7 @@ export class CPoliceArrestCommand extends CMovementCommand {
             }
             this.arrestPhase = ARREST_PHASE.RETURN;
             this.destination = this.world.findFreeUnrestrictedRoadCellNearObject(this.policeStation as CPoliceStation);
-            this.world.scheduleEvent(this, MOVEMENT_EVENT.STEP, this.world.getGameTimeValue() >>> 0);
+            this.world.scheduleEvent(this, MOVEMENT_EVENT.STEP, this.world.getGameTimeValue());
             return;
         }
         if (this.hasSuspectAboard !== 0) {

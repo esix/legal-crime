@@ -608,7 +608,7 @@ export class CBusinessBuilding extends CStaticObject {
      * Split from: CBusinessBuilding.onTimerEvent (sub_420ed5), from 0x42101f, split out only for readability.
      */
     private onIncomeSlotEvent() {
-        const nowValue = this.world.getGameTimeValue() >>> 0;
+        const nowValue = this.world.getGameTimeValue();
         const minutesPerWeek = getMinutesPerWeek();
         const minuteOfWeek = nowValue % minutesPerWeek;
         const slot = (minuteOfWeek / incomeSlotLength()) | 0;
