@@ -14,6 +14,7 @@ import { appendErrorLog } from "./textLog.ts";
 import { showMoneyWindowText } from "../ui/moneyWindow.ts";
 import type { Surface } from "../host/display.ts";
 // </imports>
+import type { CWorld } from "./classes.ts";
 
 // The amount step of the slider: slider value v sends (v + 1) * MONEY_STEP.
 const MONEY_STEP = 50000;
@@ -21,7 +22,6 @@ const MONEY_STEP = 50000;
 // picture is drawn at its left, top.
 const OK_BUTTON = { left: 250, top: 418, right: 350, bottom: 443 };
 const CANCEL_BUTTON = { left: 450, top: 418, right: 550, bottom: 443 };
-import type { CWorld } from "./classes.ts";
 
 // The recipients' check boxes: RECIPIENT_COLUMN_ROWS to a column, filled column by column; further recipients have
 // none. hitLeft and hitRight are exclusive (handleMouseDown); the first column's hit area is wider, as in the original.

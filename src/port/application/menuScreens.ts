@@ -20,12 +20,12 @@ import { onWorldLoadNotifyPtr, postCloseToHwnd, postCloseToMainWindow, teardownG
 import { createNetworkGameWorld, startNetSession } from "./netSession.ts";
 import { playSound, setSoundVolume } from "./sound.ts";
 // </imports>
+import type { Hwnd } from "../../host/state.ts";
+import type { CApp } from "../classes.ts";
 
 // sendPacket only queues the end-of-game NOTICE: this wait is all the time the comm's thread has to send it before
 // stop() and destroy.
 const LEAVE_NOTICE_FLUSH_MS = 500;
-import type { Hwnd } from "../../host/state.ts";
-import type { CApp } from "../classes.ts";
 
 /** CMainMenuScreen.handleMouseDown: the button clicked (0 = none). */
 export const MAIN_MENU_BUTTON = {
