@@ -430,6 +430,8 @@ export class CNewGameScreen {
      *
      * x and y are used as unsigned 16-bit values; compares against the int32 tables are signed.
      * Returns 0, or (button index + 1) for the buttons 1 and 2 of the 3-entry button RECT table.
+     *
+     * The result is a NEW_GAME_RESULT (application/menuScreens.ts, which acts on it).
      */
     handleMouseDown(x: number, y: number) {
         const clickY = uint16(y);

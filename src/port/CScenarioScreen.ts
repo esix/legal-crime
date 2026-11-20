@@ -271,6 +271,8 @@ export class CScenarioScreen {
      * episode. Down area: decrements it while > 0. Button areas: blits the pressed button; button 0 also stores
      * selectedScenario into the config and writes "Capone.config". Then sleeps 250 ms and returns button index + 1.
      * Otherwise returns 0.
+     *
+     * The result is a SCENARIO_SCREEN_RESULT (application/menuScreens.ts, which acts on it).
      */
     handleMouseDown(x: number, y: number) {
         const mx = uint16(x);

@@ -157,6 +157,8 @@ export class CMainMenuScreen {
      *
      * x and y are read as unsigned 16-bit values; the comparisons against the int32 table are signed.
      * On a button: blits the pressed button, plays ButtonClick.wav and sleeps 250 ms.
+     *
+     * The result is a MAIN_MENU_BUTTON (application/menuScreens.ts, which acts on it).
      */
     handleMouseDown(x: number, y: number) {
         const my = uint16(y);

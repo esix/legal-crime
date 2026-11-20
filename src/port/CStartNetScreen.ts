@@ -334,6 +334,8 @@ export class CStartNetScreen {
      *
      * Returns 3 when the back buffer or a surface is missing, else chosenButton when leaveState < 0 after
      * stepLobbyLeave, else 0.
+     *
+     * The result is a START_NET_RESULT (application/menuScreens.ts, which acts on it).
      */
     updateAndDraw() {
         const backBuffer = G.app.getBackBuffer();
