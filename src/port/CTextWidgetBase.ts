@@ -7,7 +7,7 @@ import { setClass } from "./classes.ts";
 
 // vtable 0x476648
 export class CTextWidgetBase {
-    widgetKind = 0;                       // +0x07
+    widgetKind = 0;                       // +0x07 WIDGET_KIND
     nextWidget: CTextWidgetBase = NULL;   // +0x0b set by the constructor (a lone widget links to itself)
     prevWidget: CTextWidgetBase = NULL;   // +0x0f
     isFocused = 0;                        // +0x13 uint8

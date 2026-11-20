@@ -16,7 +16,7 @@ import {
 import { CTYPE, cString, crtOperatorDelete, ctypeFlags } from "../crt.ts";
 import { CHAT_TARGET } from "../gameScreen/chatEntry.ts";
 import { readTickCount } from "../gameTime.ts";
-import { INFO_CLICK } from "../ids.ts";
+import { INFO_CLICK, WIDGET_KIND } from "../ids.ts";
 import { isKeyDown } from "../keyState.ts";
 import { MENU_SOUND } from "../soundIds.ts";
 import { TEXT_GROUP } from "../textGroups.ts";
@@ -296,7 +296,7 @@ function tickMenuScreens(app: CApp) {
  */
 export function onCharMessage(app: CApp, keyCode: number, lParam: number) {
     const focused = app.focusedWidget;
-    if (focused && focused.getWidgetKind() === 0 && (ctypeFlags(keyCode) & CTYPE.CONTROL) === 0) {
+    if (focused && focused.getWidgetKind() === WIDGET_KIND.TEXT_BOX && (ctypeFlags(keyCode) & CTYPE.CONTROL) === 0) {
         (app.focusedWidget as CTextWidget).handleKey(keyCode, lParam);
         return;
     }
@@ -339,7 +339,7 @@ export function onKeyDownMessage(app: CApp, hwnd: Hwnd, keyCode: number, lParam:
         }
     }
     const focused = app.focusedWidget;
-    if (focused && focused.getWidgetKind() === 0 &&
+    if (focused && focused.getWidgetKind() === WIDGET_KIND.TEXT_BOX &&
         ((ctypeFlags(keyCode) & CTYPE.CONTROL) !== 0 || (lParam & KEY_EXTENDED_FLAG) !== 0)) {
         const keyHandled = (app.focusedWidget as CTextWidget).handleKey(keyCode, lParam);
         if (keyHandled) {

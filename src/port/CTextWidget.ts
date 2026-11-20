@@ -11,6 +11,7 @@ import { KEY_EXTENDED_FLAG, VK_BACK, VK_LEFT, VK_RIGHT, VK_TAB } from "../runtim
 import { CTextWidgetBase, setClass } from "./classes.ts";
 import { CTYPE, cString, crtOperatorDelete, ctypeFlags } from "./crt.ts";
 import { readTickCount } from "./gameTime.ts";
+import { WIDGET_KIND } from "./ids.ts";
 import { TEXT_BOX_ALT_COLOR, fontClass } from "./textStyle.ts";
 import { showTextBox } from "../ui/textBox.ts";
 import type { Font } from "../host/draw.ts";
@@ -41,7 +42,7 @@ export class CTextWidget extends CTextWidgetBase {
     // Original: sub_4060a1 at 0x4060a1
     /** Constructor (CTextWidget). */
     initTextWidget(): this {
-        this.initTextWidgetBase(0);
+        this.initTextWidgetBase(WIDGET_KIND.TEXT_BOX);
         setClass(this, CTextWidget);
         this.text = 0;
         this.capacity = 0;
@@ -303,7 +304,7 @@ export class CTextWidget extends CTextWidgetBase {
 
     // Original: sub_41ef90 at 0x41ef90
     /**
-     * Returns the widget kind tag.
+     * Returns the widget kind tag (a WIDGET_KIND).
      *
      * Called on the app's focused widget.
      */

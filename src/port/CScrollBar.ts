@@ -6,6 +6,7 @@
 import { G } from "../runtime/globals.ts";
 import { CTextWidgetBase, setClass } from "./classes.ts";
 import { readTickCount } from "./gameTime.ts";
+import { WIDGET_KIND } from "./ids.ts";
 // </imports>
 import type { Surface } from "../host/display.ts";
 
@@ -73,7 +74,7 @@ export class CScrollBar extends CTextWidgetBase {
     // Original: sub_406996 at 0x406996
     /** Constructor (CScrollBar). */
     initScrollBar(): this {
-        this.initTextWidgetBase(1);
+        this.initTextWidgetBase(WIDGET_KIND.SCROLL_BAR);
         setClass(this, CScrollBar);
         this.minValue = 0;
         this.maxValue = 10;

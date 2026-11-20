@@ -1,6 +1,7 @@
 // Named game ids: the numbers the original uses for object kinds, unit types, business categories, favour actions,
-// command/control factory ids, world lists and the message box buttons. Each value is exactly the number the code
-// compares or passes; a constant only names it. Sound ids are in soundIds.ts, string table groups in textGroups.ts.
+// command/control factory ids, world lists, the message box buttons and the widget kinds. Each value is exactly the
+// number the code compares or passes; a constant only names it. Sound ids are in soundIds.ts, string table groups in
+// textGroups.ts.
 // Timer event codes belong to the class that handles them and stay in that class's file.
 
 // ---- Object kinds ----
@@ -629,3 +630,16 @@ export const INFO_CLICK = {
     CANCEL: 2,
 } as const;
 
+// ---- Widget kinds ----
+/**
+ * getWidgetKind() values: the kind tag that the CTextWidgetBase constructor stores.
+ *
+ * Source of truth: initTextWidget and initScrollBar (the kind each passes to initTextWidgetBase), and the key handlers
+ * of application/windowMessages.ts, which send keys to the focused widget only when it is a TEXT_BOX.
+ */
+export const WIDGET_KIND = {
+    /** CTextWidget: a text box. */
+    TEXT_BOX: 0,
+    /** CScrollBar. */
+    SCROLL_BAR: 1,
+} as const;
