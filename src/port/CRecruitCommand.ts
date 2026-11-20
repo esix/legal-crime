@@ -1,4 +1,5 @@
-// Command that recruits a unit at a HQ: waits the unit type's recruit time, then pays and creates the unit.
+// Command that recruits a unit at an HQ or a training centre: waits the unit type's recruit time, then pays and
+// creates the unit.
 // Factory id 0x16. Base CCommand. actorIds[0] is the recruit site's id, params[0] the unit type
 // (an index into UNIT_TYPES).
 // Original: vtable 0x4839d4, size 0x38.
@@ -89,8 +90,10 @@ export class CRecruitCommand extends CCommand {
     /**
      * Execute.
      *
-     * The event code is read as a word. The recruit time and the price are the unit type's recruitTime and cost
-     * (UNIT_TYPES).
+     * The event code is read as a word. FACTORY_EVENT.EXECUTE occupies the idle recruit site for the unit type's
+     * recruitTime (UNIT_TYPES) divided by the issuing player's countRecruitSlots() (1 plus its training centres);
+     * RECRUIT_EVENT.READY then, if the player can pay the cost and the unit type's favour, pays both and creates the
+     * unit near the site; either way the command finishes and frees the site.
      */
     onTimerEvent(eventCode: number) {
         // getObjectById reads only the low word of the id
