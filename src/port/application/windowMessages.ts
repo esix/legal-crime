@@ -91,8 +91,9 @@ function finishTimerTick(app: CApp) {
 }
 
 /**
- * Applies musicVolume to the CD music level. No music plays here: host/mm.ts has no CD, so this only stores the level
- * (CCDAudio.ts).
+ * Applies musicVolume to the CD music level.
+ *
+ * No music plays here: host/mm.ts has no CD, so this only stores the level (CCDAudio.ts).
  *
  * Split from: CApp.windowProc (sub_41adb0), the shared block at 0x41b349.
  */
@@ -424,7 +425,9 @@ const ARROW_SCROLL_DIRECTIONS = [3, 0, 1, 2];
 
 /**
  * Extended keys: the arrow keys scroll the map; PageUp / PageDown / End / Home set the sound / music volume with Ctrl /
- * Shift, else the map view size. The music volume changes nothing audible: host/mm.ts has no CD (CCDAudio.ts).
+ * Shift, else the map view size.
+ *
+ * The music volume changes nothing audible: host/mm.ts has no CD (CCDAudio.ts).
  */
 function onNavigationKey(app: CApp, keyCode: number) {
     // index into VK_PRIOR, VK_NEXT, VK_END, VK_HOME, VK_LEFT, VK_UP, VK_RIGHT, VK_DOWN
