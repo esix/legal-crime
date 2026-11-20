@@ -29,7 +29,7 @@ import type {
 } from "./classes.ts";
 
 // The 16 hotel names (char* table at 0x4775d0), indexed by hotelNameIndex 0..15.
-const HOTEL_NAMES = [
+const HOTEL_NAMES: readonly string[] = [
     "Лексингтон Инн", "Хоуторн Инн", "Никита Клаб", "Метрополь", "Карнеги Холл", "Лайон Инн", "Отель Моррис", "Каунти Инн", "Три Туза", "Клуб Двадцати", "Сабмарин Клаб", "Кафе Монмари",
     "Кафе Корлеоне", "Бар Колосимо", "Адонис Бар", "Коттон Бар",
 ];
@@ -140,7 +140,7 @@ export class CHotelHQ extends CStaticObject {
         this.auxFlag = 1;                       // written, never read (getAuxFlag has no caller)
         this.owner = ownerPlayer;
         this.isNameRevealed = 0;
-        const nameIndex = randomBelow(16);
+        const nameIndex = randomBelow(HOTEL_NAMES.length);
         this.hotelNameIndex = int16(nameIndex);
         return this;
     }

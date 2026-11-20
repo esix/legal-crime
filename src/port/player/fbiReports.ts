@@ -22,7 +22,7 @@ export const NEVER_FIRED = 0xffffffff;
 const GANGSTER_REVEAL_HOURS = 30;
 
 // Timed favour effects, slots 0..7: the favour action (= event code) each slot fires and its interval in days.
-const TIMED_EFFECT_ACTIONS = [            // action 12 has no effect
+const TIMED_EFFECT_ACTIONS: readonly number[] = [   // action 12 has no effect
     FAVOUR.REVEAL_BUSINESS, FAVOUR.REPORT_FUNDS, FAVOUR.REPORT_INCOME, FAVOUR.REPORT_GANG_SIZE,
     FAVOUR.REPORT_MARKET_SHARE, 12, FAVOUR.REVEAL_GANGSTER, FAVOUR.REVEAL_HQ
 ];
@@ -38,23 +38,22 @@ const TIMED_EFFECT_DAYS = [28, 7, 7, 7, 7, 7, 7, 7];
  * the run, so at most one effect fires per call.
  */
 export function runTimedFavourEffects(player: CPlayer) {
-    for (let slot = 7; slot >= 0; slot--) {
-        const slotIdx = slot;
-        if (player.hasFavoursFor(TIMED_EFFECT_ACTIONS[slotIdx])) {
+    for (let slot = TIMED_EFFECT_ACTIONS.length - 1; slot >= 0; slot--) {
+        if (player.hasFavoursFor(TIMED_EFFECT_ACTIONS[slot])) {
             let fire;
-            const lastTime = player.timedEffectTimes[slotIdx];
+            const lastTime = player.timedEffectTimes[slot];
             if (isGameTimeEqual(lastTime.value, NEVER_FIRED)) {
                 fire = true;
             } else {
                 const now = player.world.getGameTimeValue();
-                const delay = Math.imul(getMinutesPerDay(), TIMED_EFFECT_DAYS[slotIdx]) >>> 0;  // low dword of the unsigned product
+                const delay = Math.imul(getMinutesPerDay(), TIMED_EFFECT_DAYS[slot]) >>> 0;  // low dword of the unsigned product
                 const due = addGameTime(lastTime.value, delay) >>> 0;
                 fire = isUnsignedLess(due, now) !== 0;
             }
             if (fire) {
                 const nowVal = player.world.getGameTimeValue();
-                player.timedEffectTimes[slotIdx].setValue(nowVal);
-                const action = TIMED_EFFECT_ACTIONS[slotIdx];
+                player.timedEffectTimes[slot].setValue(nowVal);
+                const action = TIMED_EFFECT_ACTIONS[slot];
                 switch (action) {
                     case FAVOUR.REVEAL_BUSINESS:
                         revealRivalBusiness(player);
