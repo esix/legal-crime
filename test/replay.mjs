@@ -218,9 +218,9 @@ async function runChild(name, { shots, every, dist, dumpState, dumpAt }) {
 }
 
 // Digest of the game state: a walk from the globals over game objects (instances of a class that src/port/classes.ts
-// exports) and arrays, in property order, collecting numbers, strings and booleans. Host objects (surfaces, audio, plain
-// objects) and the Windows SDK structs (Rect, Point, WinMsg, WndClass) are not walked (each hashes as "host"), so the
-// digest does not depend on how the game is drawn.
+// exports) and arrays, in property order, collecting numbers, strings and booleans. Host objects (surfaces, audio,
+// plain objects) and the Windows SDK structs (Rect, Point, WinMsg, WndClass) are not walked (each hashes as "host"),
+// so the digest does not depend on how the game is drawn.
 // The constant string table (G.stringTable) is left out.
 // A code pointer held as a function (tagged with codePointer) hashes as the original code address it stands for.
 // Text is compared as text, so C strings can become JS strings: a char array (Int8Array) hashes as its C string
