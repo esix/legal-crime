@@ -600,7 +600,8 @@ export const INFO_BUTTONS = {
 } as const;
 
 /**
- * CInfoWindow.hoveredButton: the button under the mouse. NONE is 0, unlike the other screens' hoveredButton (-1).
+ * CInfoWindow.hoveredButton: the button under the mouse. NONE is 0, as in CMoneyWindow; the other screens and windows
+ * use -1 for none.
  *
  * Source of truth: CInfoWindow.handleMouseMove (the stores) and drawWindow (the hovered button's position).
  */
