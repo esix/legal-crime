@@ -101,7 +101,7 @@ export class CAddPlayerControl extends CControl {
      * Split from: CAddPlayerControl.onTimerEvent (sub_404098) and CAddEpisodePlayerControl.onTimerEvent (sub_4043d0),
      * which each have a copy.
      */
-    createPlayerObject(isLocal: boolean): CPlayer | 0 {
+    protected createPlayerObject(isLocal: boolean): CPlayer | 0 {
         let player: CPlayer | 0 = 0;
         if (!isLocal) {
             const obj = new CPlayer();
@@ -139,7 +139,7 @@ export class CAddPlayerControl extends CControl {
      * Split from: CAddPlayerControl.onTimerEvent (sub_404098) and CAddEpisodePlayerControl.onTimerEvent (sub_4043d0),
      * which each have a copy.
      */
-    createStartingHqAndUnits(startPos: PackedPos, newPlayer: CPlayer) {
+    protected createStartingHqAndUnits(startPos: PackedPos, newPlayer: CPlayer) {
         const hq = new CHotelHQ().initHotelHQ(this.world, startPos, newPlayer);
         this.world.registerObject(hq);
         let firstUnit = new CCharacter();
