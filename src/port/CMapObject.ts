@@ -479,7 +479,8 @@ export abstract class CMapObject extends CGameObject {
                             let scatterX = 0;                   // x of the candidate cell
                             let scatterY = 0;                   // y of the candidate cell
                             do {
-                                scatterX = int16(randomBelow(3) + aimPos - 1);
+                                // (the original adds the whole packed point; int16 keeps only the low half, x)
+                                scatterX = int16(randomBelow(3) + posX(aimPos) - 1);
                                 scatterY = int16(randomBelow(3) + posY(aimPos) - 1);
                                 if (this.world.isCellInMapBounds(packPos(scatterX, scatterY))) {
                                     const ownPos = this.getPosition();
