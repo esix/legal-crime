@@ -2,15 +2,23 @@
 //
 // README
 // ======
-// Attached as `window.cheat` by src/port_main.ts. Open the browser console during a mission and type e.g.
-//     cheat.help()
+// Attached as `window.cheat` by src/port_main.ts. Open the browser console during a mission (unlockEpisodes before
+// one, on the main menu) and type e.g.
+//     cheat.help()                     // every cheat with its arguments
 //     cheat.addMoney(1000000)          // alias: cheat.money(1000000)
 //     cheat.troopTypes()               // unit type index -> name
 //     cheat.addTroop(9, 5)             // 5 hit men next to the selected own object, else next to the HQ
 //     cheat.win()                      // eliminate every rival through the game's own HQ-destroyed path
+//     cheat.killEnemyUnits()           // kill every unit of the other players; cheat.heal() heals your own
+//     cheat.revealMap()                // keep the whole map revealed ((false) stops)
+//     cheat.instantBuild()             // finish recruits, conversions and repairs on the next tick ((false) stops)
+//     cheat.goals()                    // this episode's goals and whether they are met
 //     cheat.influence()                // favour with army / FBI / politician (Mayor) / police
 //     cheat.addInfluence('police', 50) // +50 favour points (and the matching bribe level); cheat.maxInfluence()
 //     cheat.addInfluence(1000)         // +1000 favour points with each of the four factions
+//     cheat.ownSelected()              // the selected objects become yours (to test owned buildings' panels)
+//     cheat.unlockEpisodes(20)         // the campaign screen can select every episode up to the 21st
+// The replay scenarios (test/scenarios) call them in "cheat" steps.
 //
 // Rules this module follows:
 //   * It never edits src/port or src/host. It only calls game methods from src/port in the same order the original
@@ -500,6 +508,8 @@ function help() {
         "  cheat.addInfluence(f, pts)    add favour points to a faction ('army'|'fbi'|'politician'|'police' or 1..4)",
         "  cheat.addInfluence(pts)       add favour points to each of the four factions",
         "  cheat.maxInfluence()          raise every faction to the highest level/points the game ever checks",
+        "  cheat.ownSelected()           give the local player every selected object",
+        "  cheat.unlockEpisodes(n=20)    let the campaign screen select episodes 1..n+1 (config.highestEpisode = n)",
         "  cheat.help()                  this list",
     ].join("\n"));
 }
