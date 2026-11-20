@@ -17,7 +17,7 @@
 // `node test/replay.mjs <name> --every 1000 --shots out/`, record that name alone, then run all scenarios: the others
 // must still pass. The new golden is whatever the current code does: the harness cannot assert a value (the state is a
 // hash, and steps have no expectations), so it only detects a later change. Check the shots before recording.
-import { mkdirSync, readdirSync, readFileSync, writeFileSync, existsSync } from "node:fs";
+import { appendFileSync, mkdirSync, readdirSync, readFileSync, writeFileSync, existsSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { spawnSync } from "node:child_process";
@@ -33,7 +33,7 @@ const flag = (name) => { const i = args.indexOf(name); if (i < 0) return false; 
 // Each scenario runs in its own process (module state is global). The child mode is --child <name>.
 const child = opt("--child");
 if (child !== null) {
-    await runChild(child, { shots: opt("--shots"), every: Number(opt("--every") || 0), dist: flag("--dist") });
+    await runChild(child, { shots: opt("--shots"), every: Number(opt("--every") || 0), dist: flag("--dist"), dumpState: opt("--dump-state"), dumpAt: opt("--dump-at") });
 } else {
     const record = flag("--record");
     const shots = opt("--shots");
@@ -41,10 +41,14 @@ if (child !== null) {
     const dist = flag("--dist");
     const logic = flag("--logic");
     const verbose = flag("--verbose");
+    const dumpState = opt("--dump-state");
+    const dumpAt = opt("--dump-at");
+    if (dumpState !== null && dist) { console.log("--dump-state needs the src run (the --dist run has no state checkpoints)"); process.exit(1); }
     const names = args.length ? args : readdirSync(join(HERE, "scenarios")).filter((f) => f.endsWith(".json")).map((f) => f.slice(0, -5)).sort();
     let failed = 0;
     for (const name of names) {
-        const extra = [...(shots !== null ? ["--shots", shots] : []), ...(every !== null ? ["--every", every] : []), ...(dist ? ["--dist"] : [])];
+        const extra = [...(shots !== null ? ["--shots", shots] : []), ...(every !== null ? ["--every", every] : []), ...(dist ? ["--dist"] : []),
+            ...(dumpState !== null ? ["--dump-state", dumpState] : []), ...(dumpAt !== null ? ["--dump-at", dumpAt] : [])];
         const r = spawnSync(process.execPath, [fileURLToPath(import.meta.url), "--child", name, ...extra], { encoding: "utf8", maxBuffer: 1 << 28 });
         if (r.status !== 0) { console.log(`${name}: CRASH`); printStderr(r.stderr); failed++; continue; }
         const { run, errorAt } = JSON.parse(r.stdout);
@@ -117,7 +121,7 @@ function compare(g, r, logic, errorAt) {
     return diffs.map((d) => `t=${d.t === null ? "?" : d.t} ${d.what}`).join("\n    then ");
 }
 
-async function runChild(name, { shots, every, dist }) {
+async function runChild(name, { shots, every, dist, dumpState, dumpAt }) {
     console.log = console.info = console.error;     // stdout carries only the result JSON
     console.table = () => {};
     const env = await import("./env.mjs");
@@ -132,6 +136,9 @@ async function runChild(name, { shots, every, dist }) {
 
     const out = { name, frames: [], cursor: "", audio: [], state: dist ? null : [], error: null };
     let errorAt = null;     // the virtual time of the error (not recorded: the goldens hold only its message)
+    const dumpPath = dumpState !== null ? join(dumpState, name + ".state.txt") : null;
+    if (dumpPath) { mkdirSync(dumpState, { recursive: true }); writeFileSync(dumpPath, ""); }
+    const dumpTimes = dumpAt !== null ? new Set(dumpAt.split(",").map(Number)) : null;     // null: every checkpoint
     try {
         const entry = dist ? join(ROOT, "dist", readFileSync(join(ROOT, "dist", "index.html"), "utf8").match(/<script type="module"[^>]* src="\.?\/?([^"]+)"/)[1]) : join(ROOT, "src", "port_main.ts");
         await import(pathToFileURL(entry).href);
@@ -144,7 +151,12 @@ async function runChild(name, { shots, every, dist }) {
         for (const s of stops) {
             await env.runUntil(s.t, inputs, watchCursor);
             watchCursor();
-            if (s.state) out.state.push([s.t, stateDigest(G, gamePrototypes), filesDigest(H.files)]);
+            if (s.state) {
+                const lines = dumpPath && (!dumpTimes || dumpTimes.has(s.t)) ? [] : null;
+                const checkpoint = [s.t, stateDigest(G, gamePrototypes, lines), filesDigest(H.files, lines)];
+                out.state.push(checkpoint);
+                if (lines) appendFileSync(dumpPath, `== checkpoint ${out.state.length - 1}: ${JSON.stringify(checkpoint)}\n${lines.join("\n")}\n`);
+            }
             if (s.label !== null && shots !== null) {
                 mkdirSync(shots, { recursive: true });
                 const png = env.snapshotPng();
@@ -176,20 +188,29 @@ async function runChild(name, { shots, every, dist }) {
 // A code pointer held as a function (tagged with codePointer) hashes as the original code address it stands for.
 // Text is compared as text, so C strings can become JS strings: a char array (Int8Array) hashes as its C string
 // (cp1251, up to the NUL), the same as the equal JS string.
-function stateDigest(G, gamePrototypes) {
+// With dump (an array, --dump-state), each hashed value is also pushed as a line `path = value` (strings in JSON
+// quotes, an object seen before as `#n, see <its first path>`); the hash does not change.
+function stateDigest(G, gamePrototypes, dump = null) {
     const SKIP_GLOBALS = new Set(["stringTable"]);
     let h = 0x811c9dc5;
-    const mix = (v) => { const s = String(v); for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 0x01000193); h = Math.imul(h ^ 0x7c, 0x01000193); };
+    let path = "";      // with dump: the path of the value being visited
+    const mix = (v, shown = v) => {
+        const s = String(v); for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 0x01000193); h = Math.imul(h ^ 0x7c, 0x01000193);
+        if (dump) dump.push(path + " = " + shown);
+    };
     const HOST_CLASSES = new Set(["Object", "Display", "Surface", "AudioSystem", "Sound", "Rect", "Point", "WinMsg", "WndClass"]);
     const seen = new Map();
-    const visit = (v) => {
+    const firstPath = dump ? new Map() : null;
+    const field = (base, k) => (/^[A-Za-z_$][\w$]*$/.test(k) ? base + "." + k : base + "[" + JSON.stringify(k) + "]");
+    const visit = (v, p) => {
+        if (dump) path = p;
         const t = typeof v;
-        if (t === "string") { mix('"' + v); return; }
+        if (t === "string") { mix('"' + v, JSON.stringify(v)); return; }
         if (t === "number" || t === "boolean") { mix(v); return; }
-        if (t === "function" && typeof v.codeAddress === "number") { mix(v.codeAddress); return; }   // a code pointer
+        if (t === "function" && typeof v.codeAddress === "number") { mix(v.codeAddress, "code 0x" + v.codeAddress.toString(16)); return; }   // a code pointer
         if (v === null || v === undefined || t !== "object") { mix(t); return; }
         if (ArrayBuffer.isView(v)) {
-            if (v instanceof Int8Array) { mix('"' + cString(v)); return; }
+            if (v instanceof Int8Array) { const c = cString(v); mix('"' + c, JSON.stringify(c)); return; }
             if (v.length > 0x10000) { mix("big"); return; }
             mix(Array.prototype.join.call(v, ",")); return;
         }
@@ -197,15 +218,21 @@ function stateDigest(G, gamePrototypes) {
         if (!isGame) {
             const className = Object.getPrototypeOf(v)?.constructor?.name;
             if (!HOST_CLASSES.has(className)) throw new Error("state digest: " + className + " is neither a port/classes.ts export nor a known host class");
-            mix("host");
+            mix("host", "host " + className);
             return;
         }
-        if (seen.has(v)) { mix("#" + seen.get(v)); return; }
+        if (seen.has(v)) { mix("#" + seen.get(v), "#" + seen.get(v) + ", see " + firstPath?.get(v)); return; }
         seen.set(v, seen.size);
-        if (Array.isArray(v)) { mix("[" + v.length); for (const x of v) visit(x); return; }
-        for (const k of Object.keys(v)) { if (k === "vtable") continue; visit(v[k]); }
+        if (dump) firstPath.set(v, p);
+        if (Array.isArray(v)) {
+            mix("[" + v.length, "[" + v.length + "]");
+            let i = 0;
+            for (const x of v) visit(x, dump ? p + "[" + i++ + "]" : null);
+            return;
+        }
+        for (const k of Object.keys(v)) { if (k === "vtable") continue; visit(v[k], dump ? field(p, k) : null); }
     };
-    for (const k of Object.keys(G)) if (!SKIP_GLOBALS.has(k)) visit(G[k]);
+    for (const k of Object.keys(G)) if (!SKIP_GLOBALS.has(k)) visit(G[k], dump ? "G." + k : null);
     return (h >>> 0).toString(16);
 }
 
@@ -227,11 +254,15 @@ function cString(bytes) {
 
 // Digest of the top-level files of the game directory, not those in subdirectories (the game writes Capone.config,
 // lc.err and LCData.bin). Names are compared case-insensitively.
-function filesDigest(files) {
+// With dump, each file is also pushed as a line `H.files["name"] = length bytes, sha1 ...`.
+function filesDigest(files, dump = null) {
     const h = createHash("sha1");
     const entries = Object.entries(files || {}).filter(([k]) => !k.includes("\\"))
         .map(([k, v]) => [k.toLowerCase(), v]).sort((a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0));
-    for (const [k, v] of entries) { h.update(k + ":" + v.length + ":"); h.update(v); }
+    for (const [k, v] of entries) {
+        h.update(k + ":" + v.length + ":"); h.update(v);
+        if (dump) dump.push(`H.files[${JSON.stringify(k)}] = ${v.length} bytes, sha1 ${createHash("sha1").update(v).digest("hex").slice(0, 16)}`);
+    }
     return h.digest("hex").slice(0, 16);
 }
 
