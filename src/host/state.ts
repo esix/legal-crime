@@ -14,8 +14,8 @@
 //               hostRegisterChildWindow(parent, child) and must provide
 //               { hostWndProc(hwnd, msg, wParam, lParam), hostDestroy(hwnd) }; the core then routes
 //               SendMessageA / DispatchMessageA / DestroyWindow for them, and fills hostId/kind/parent/destroyed.
-//               Notifications to the game (MCIWNDM_NOTIFYMODE 0x4c8, MM_MCINOTIFY 0x3b9) are posted with
-//               user32.ts PostMessageA(H.hwnd, ...).
+//               The one notification to the game, MCIWNDM_NOTIFYMODE 0x4c8, is posted by mm.ts with user32.ts
+//               PostMessageA(hwnd.parent, ...). Nothing posts MM_MCINOTIFY 0x3b9: there is no CD (CCDAudio.ts).
 //   wndProc     lpfnWndProc from RegisterClassA (mainWindowProc); hostSend calls it.
 //   wndClass    the class registered by RegisterClassA (WndClassInfo below), null before.
 //   msgQueue    { posted: [], input: [], quitPending: false, exitCode: 0 }; records are QueuedMessage below.
