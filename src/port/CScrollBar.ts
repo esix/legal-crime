@@ -293,7 +293,7 @@ export class CScrollBar extends CTextWidgetBase {
      * Split from: CScrollBar.setBarRect (sub_406d24), setThumbSrcRect (sub_406db0), setDecButtonSrcRects (sub_406e32)
      * and setIncButtonSrcRects (sub_406ed0), which each have a copy.
      */
-    recomputeTrack() {
+    private recomputeTrack() {
         let value, trackLen;
         if (this.isVertical !== 0) {
             value = (this.decButtonSrcRect.bottom - this.decButtonSrcRect.top) | 0;

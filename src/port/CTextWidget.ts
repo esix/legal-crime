@@ -198,7 +198,7 @@ export class CTextWidget extends CTextWidgetBase {
      *
      * Split from: CTextWidget.handleKey (sub_406470), which has three copies inline.
      */
-    scrollToCaret(font: Font) {
+    private scrollToCaret(font: Font) {
         const text = this.text || "";
         let pos = textWidth(font, text.slice(this.scrollOffset), (this.caretPos - this.scrollOffset) | 0);
         for (;;) {

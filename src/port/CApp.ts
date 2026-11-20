@@ -764,7 +764,7 @@ export class CApp {
      * Split from: CApp.setCursor (sub_41e970) and windowProc's WM_SETCURSOR (sub_41adb0), which each have a copy
      * inline.
      */
-    cursorHandle(cursorIndex: number) {
+    private cursorHandle(cursorIndex: number) {
         if (cursorIndex > CURSOR.EXTORT) {
             return this.arrowCursor;
         }
