@@ -57,7 +57,7 @@ import { cString, crtOperatorDelete, crtVecCtor, strlen } from "./crt.ts";
 import { showLoadingMessage } from "../ui/screenMessages.ts";
 import { readTickCount } from "./gameTime.ts";
 import { CURSOR } from "./hudIds.ts";
-import { MESSAGE_KIND, NOTIFY } from "./ids.ts";
+import { INFO_BUTTONS, MESSAGE_KIND, NOTIFY } from "./ids.ts";
 import { NET_PORT } from "./sockets.ts";
 import { copyTextLine, translateCharCode } from "./text.ts";
 import { TEXT_GROUP } from "./textGroups.ts";
@@ -699,7 +699,7 @@ export class CApp {
             this.gameEndMessage = " ";
             const newWindow = new CInfoWindow();
             const str = G.stringTable.getString(TEXT_GROUP.APP, 0x25);   // "Game Over!"
-            const infoWin = newWindow.initInfoWindow(str, 1);
+            const infoWin = newWindow.initInfoWindow(str, INFO_BUTTONS.OK);
             this.infoWindow = infoWin;
             if (!infoWin.openWindow()) {
                 const failedWindow = this.infoWindow;

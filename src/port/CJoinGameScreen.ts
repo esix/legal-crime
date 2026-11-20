@@ -15,6 +15,7 @@ import {
 } from "./classes.ts";
 import { crtOperatorDelete } from "./crt.ts";
 import { readTickCount } from "./gameTime.ts";
+import { INFO_BUTTONS } from "./ids.ts";
 import {
     drawGameInfo, drawLeaveButtonAndReadyMark, drawPlayerRows, drawReadyMarks, prunePlayersWithoutPing,
     updatePlayerScrollRange
@@ -307,7 +308,7 @@ export class CJoinGameScreen {
                 if (this.playerSlotId !== kickedId) break;
                 const kickWindow = new CInfoWindow();
                 const str = G.stringTable.getString(TEXT_GROUP.JOIN_GAME, 8);   // "Info"
-                infoWin = kickWindow.initInfoWindow(str, 1);
+                infoWin = kickWindow.initInfoWindow(str, INFO_BUTTONS.OK);
                 if (!infoWin.openWindow()) {
                     discardPacketInfoWindow(infoWin);
                     break;
@@ -325,7 +326,7 @@ export class CJoinGameScreen {
             case CONTROL_MSG.GAME_FULL: {
                 const fullWindow = new CInfoWindow();
                 const str = G.stringTable.getString(TEXT_GROUP.JOIN_GAME, 0xd);   // "Info"
-                infoWin = fullWindow.initInfoWindow(str, 1);
+                infoWin = fullWindow.initInfoWindow(str, INFO_BUTTONS.OK);
                 if (!infoWin.openWindow()) {
                     discardPacketInfoWindow(infoWin);
                     break;
@@ -457,7 +458,8 @@ function pollForHostAddressOrGiveUp(screen: CJoinGameScreen, listComm: CCListCom
         if (G.app.hasInfoWindow()) {
             return;
         }
-        const errorWindow = new CInfoWindow().initInfoWindow(G.stringTable.getString(TEXT_GROUP.JOIN_GAME, 0x11), 1);   // "Error"
+        const errorWindow = new CInfoWindow().initInfoWindow(G.stringTable.getString(TEXT_GROUP.JOIN_GAME, 0x11),   // "Error"
+            INFO_BUTTONS.OK);
         if (!errorWindow.openWindow()) {
             discardHandshakeInfoWindow(errorWindow);
             return;
@@ -529,7 +531,8 @@ function sendJoinRequestOrGiveUp(screen: CJoinGameScreen, comm: GameCommunicatio
             return;
         }
         // the packet is not deleted on this path
-        const errorWindow = new CInfoWindow().initInfoWindow(G.stringTable.getString(TEXT_GROUP.JOIN_GAME, 0x15), 1);   // "Error"
+        const errorWindow = new CInfoWindow().initInfoWindow(G.stringTable.getString(TEXT_GROUP.JOIN_GAME, 0x15),   // "Error"
+            INFO_BUTTONS.OK);
         if (!errorWindow.openWindow()) {
             discardHandshakeInfoWindow(errorWindow);
             return;

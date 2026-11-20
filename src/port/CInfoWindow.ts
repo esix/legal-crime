@@ -1,5 +1,5 @@
 // Modal message box drawn from Pics\InfoWin.bmp: a title, up to 10 body lines or one of the TIPTEXT tips, and
-// an OK button (buttonMode 1) or two buttons (buttonMode 2).
+// an OK button (INFO_BUTTONS.OK) or two buttons (INFO_BUTTONS.OK_CANCEL).
 // The shared TIPTEXT table G.infoTipLines is char*[21][18]; row r, column j is G.infoTipLines[r][j]
 // (byte offset r*0x48 + j*4 in the original).
 // Original: size 0x6c4, no vtable.
@@ -10,6 +10,7 @@ import { G } from "../runtime/globals.ts";
 import { uint16 } from "../runtime/mem.ts";
 import { cString, crtChkstk } from "./crt.ts";
 import { readEpisodeSection } from "./episode.ts";
+import { INFO_BUTTONS, INFO_CLICK, INFO_HOVER } from "./ids.ts";
 import { textLines } from "./text.ts";
 import { TEXT_GROUP } from "./textGroups.ts";
 import { appendErrorLog } from "./textLog.ts";
@@ -27,7 +28,8 @@ const EPISODE_FILE_NAME_PTRS = [
 ];
 
 // The buttons { left, top, right, bottom } on the screen (compared exclusively); a hovered button's picture is drawn at
-// its left, top. buttonMode 1 has one button in the middle, buttonMode 2 one on the left (1) and one on the right (2).
+// its left, top. INFO_BUTTONS.OK has one button in the middle, OK_CANCEL one on the left (OK) and one on the right
+// (Cancel).
 const MIDDLE_BUTTON = { left: 350, top: 418, right: 450, bottom: 443 };
 const LEFT_BUTTON = { left: 250, top: 418, right: 350, bottom: 443 };
 const RIGHT_BUTTON = { left: 450, top: 418, right: 550, bottom: 443 };
@@ -35,11 +37,10 @@ const RIGHT_BUTTON = { left: 450, top: 418, right: 550, bottom: 443 };
 // CInfoWindow has no vtable; its member functions are methods of this class (create one with new CInfoWindow()).
 export class CInfoWindow {
     surface: Surface | 0 = 0;                       // +0x00
-    buttonMode = 0;                                 // +0x04
+    buttonMode = 0;                                 // +0x04 INFO_BUTTONS
     title = "";                                     // +0x08 int8[256]
     bodyLines: string[] = new Array(10).fill("");   // +0x108 int8[10][81]
-    // 0 none, 1..3 a button (unlike the other screens, which use -1 for none)
-    hoveredButton = 0;                              // +0x6bc
+    hoveredButton: number = INFO_HOVER.NONE;        // +0x6bc INFO_HOVER
     tipIndex = 0;                                   // +0x6c0
 
     // Original: sub_447a41 at 0x447a41
@@ -47,7 +48,7 @@ export class CInfoWindow {
     initInfoWindow(title: CText | 0, buttonMode: number): this {
         this.surface = 0;
         this.buttonMode = buttonMode | 0;
-        this.hoveredButton = 0;
+        this.hoveredButton = INFO_HOVER.NONE;
         this.title = cString(title);
         this.bodyLines.fill("");
         this.tipIndex = -1;
@@ -67,7 +68,7 @@ export class CInfoWindow {
         crtChkstk();
         this.surface = 0;
         this.buttonMode = buttonMode | 0;
-        this.hoveredButton = 0;
+        this.hoveredButton = INFO_HOVER.NONE;
         this.title = cString(title);
         this.tipIndex = tipIndex | 0;
         if (G.tipTableLoaded === 0) {
@@ -130,13 +131,13 @@ export class CInfoWindow {
         backBuffer.drawSurface(this.surface, srcRect, 200, 150);
         coverBlit(srcRect, 200, 150);   // the window hides HTML text drawn before it
         const mode = this.buttonMode;
-        if (mode === 1) {
+        if (mode === INFO_BUTTONS.OK) {
             srcRect.left = 0;
             srcRect.top = 300;
             srcRect.right = 400;
             srcRect.bottom = 340;
             backBuffer.drawSurface(this.surface, srcRect, 200, 410);
-        } else if (mode === 2) {
+        } else if (mode === INFO_BUTTONS.OK_CANCEL) {
             srcRect.left = 0;
             srcRect.top = 340;
             srcRect.right = 400;
@@ -144,19 +145,19 @@ export class CInfoWindow {
             backBuffer.drawSurface(this.surface, srcRect, 200, 410);
         }
         const hovered = this.hoveredButton;
-        if (hovered === 1) {
+        if (hovered === INFO_HOVER.MIDDLE) {
             srcRect.left = 0;
             srcRect.top = 380;
             srcRect.right = 100;
             srcRect.bottom = 405;
             backBuffer.drawSurface(this.surface, srcRect, MIDDLE_BUTTON.left, MIDDLE_BUTTON.top);
-        } else if (hovered === 2) {
+        } else if (hovered === INFO_HOVER.LEFT) {
             srcRect.left = 0;
             srcRect.top = 380;
             srcRect.right = 100;
             srcRect.bottom = 405;
             backBuffer.drawSurface(this.surface, srcRect, LEFT_BUTTON.left, LEFT_BUTTON.top);
-        } else if (hovered === 3) {
+        } else if (hovered === INFO_HOVER.RIGHT) {
             srcRect.left = 0;
             srcRect.top = 380;
             srcRect.right = 100;
@@ -165,14 +166,14 @@ export class CInfoWindow {
         }
         // The text goes into the HTML layer (ui/infoWindow.ts) instead of the frame. The original draws it here with
         // sub_41a648 (showShadowedTextAligned): the title in ARIAL24_BOLD at (205, 152), at most 290 wide; the button
-        // labels (TEXT_GROUP.INFO_WINDOW) in ARIAL24_BOLD at (380, 418) for buttonMode 1, in ARIAL16 at (280, 422)
-        // and (465, 422) for buttonMode 2; the lines in ARIAL16_BOLD green from (210, 180), 15 apart, at most
+        // labels (TEXT_GROUP.INFO_WINDOW) in ARIAL24_BOLD at (380, 418) for INFO_BUTTONS.OK, in ARIAL16 at (280, 422)
+        // and (465, 422) for OK_CANCEL; the lines in ARIAL16_BOLD green from (210, 180), 15 apart, at most
         // 380 wide; everything else yellow.
         // Divergence: the button labels are centred on their buttons (ui.css), not drawn left-aligned at these x.
         let buttonLabels: (string | 0)[] = [];
-        if (this.buttonMode === 1) {
+        if (this.buttonMode === INFO_BUTTONS.OK) {
             buttonLabels = [G.stringTable.getString(TEXT_GROUP.INFO_WINDOW, 0)];   // "OK"
-        } else if (this.buttonMode === 2) {
+        } else if (this.buttonMode === INFO_BUTTONS.OK_CANCEL) {
             buttonLabels = [G.stringTable.getString(TEXT_GROUP.INFO_WINDOW, 1),    // "OK"
                 G.stringTable.getString(TEXT_GROUP.INFO_WINDOW, 2)];               // "Cancel"
         }
@@ -194,67 +195,67 @@ export class CInfoWindow {
 
     // Original: sub_448010 at 0x448010
     /**
-     * Hit-tests the buttons for a click, plays click sound; returns 1, 2 or 0.
+     * Hit-tests the buttons for a click, plays click sound; returns an INFO_CLICK.
      *
-     * x and y are compared as unsigned 16-bit values. 1 is OK (the first button), 2 the second button. Plays sound 0 on
-     * a hit. The window opens both in the menus and in the game, so the id stays a number: it plays ButtonClick.wav
-     * (MENU_SOUND.BUTTON_CLICK) in the menus and Click.wav (SOUND.CLICK) in the game.
+     * x and y are compared as unsigned 16-bit values. Plays sound 0 on a hit. The window opens both in the menus and in
+     * the game, so the id stays a number: it plays ButtonClick.wav (MENU_SOUND.BUTTON_CLICK) in the menus and Click.wav
+     * (SOUND.CLICK) in the game.
      */
     handleMouseDown(x: number, y: number) {
         const mx = uint16(x);
         const my = uint16(y);
         const mode = this.buttonMode;
-        if (mode === 1) {
+        if (mode === INFO_BUTTONS.OK) {
             if (mx > MIDDLE_BUTTON.left && mx < MIDDLE_BUTTON.right && my > MIDDLE_BUTTON.top && my < MIDDLE_BUTTON.bottom) {
                 G.app.playSound(0, 0);
-                return 1;
+                return INFO_CLICK.OK;
             }
-            return 0;
+            return INFO_CLICK.NONE;
         }
-        if (mode === 2) {
+        if (mode === INFO_BUTTONS.OK_CANCEL) {
             if (mx > LEFT_BUTTON.left && mx < LEFT_BUTTON.right && my > LEFT_BUTTON.top && my < LEFT_BUTTON.bottom) {
                 G.app.playSound(0, 0);
-                return 1;
+                return INFO_CLICK.OK;
             }
             if (mx > RIGHT_BUTTON.left && mx < RIGHT_BUTTON.right &&
                 my > RIGHT_BUTTON.top && my < RIGHT_BUTTON.bottom) {
                 G.app.playSound(0, 0);
-                return 2;
+                return INFO_CLICK.CANCEL;
             }
-            return 0;
+            return INFO_CLICK.NONE;
         }
-        return 0;
+        return INFO_CLICK.NONE;
     }
 
     // Original: sub_4480c1 at 0x4480c1
     /**
      * Sets the hovered button from the mouse position, playing a sound when it changes.
      *
-     * x and y are compared as unsigned 16-bit values. Sets hoveredButton (0..3); plays sound 9 when it becomes a
-     * different non-zero value.
+     * x and y are compared as unsigned 16-bit values. Sets hoveredButton (an INFO_HOVER); plays sound 9 when it becomes
+     * a different button (not NONE).
      * Sound 9 is OverButton.wav in the menus and select.wav (SOUND.SELECT) in the game.
      */
     handleMouseMove(x: number, y: number) {
         const mx = uint16(x);
         const my = uint16(y);
         const prevHover = this.hoveredButton;
-        this.hoveredButton = 0;
+        this.hoveredButton = INFO_HOVER.NONE;
         const mode = this.buttonMode;
-        if (mode === 1) {
+        if (mode === INFO_BUTTONS.OK) {
             if (mx > MIDDLE_BUTTON.left && mx < MIDDLE_BUTTON.right && my > MIDDLE_BUTTON.top && my < MIDDLE_BUTTON.bottom) {
-                this.hoveredButton = 1;
+                this.hoveredButton = INFO_HOVER.MIDDLE;
             }
-        } else if (mode === 2) {
+        } else if (mode === INFO_BUTTONS.OK_CANCEL) {
             if (mx > LEFT_BUTTON.left && mx < LEFT_BUTTON.right && my > LEFT_BUTTON.top && my < LEFT_BUTTON.bottom) {
-                this.hoveredButton = 2;
+                this.hoveredButton = INFO_HOVER.LEFT;
             }
             if (mx > RIGHT_BUTTON.left && mx < RIGHT_BUTTON.right &&
                 my > RIGHT_BUTTON.top && my < RIGHT_BUTTON.bottom) {
-                this.hoveredButton = 3;
+                this.hoveredButton = INFO_HOVER.RIGHT;
             }
         }
         const hover = this.hoveredButton;
-        if (hover > 0 && hover !== prevHover) {
+        if (hover > INFO_HOVER.NONE && hover !== prevHover) {
             G.app.playSound(9, 0);
         }
     }

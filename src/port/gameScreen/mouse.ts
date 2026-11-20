@@ -12,7 +12,7 @@ import {
 import { crtOperatorDelete } from "../crt.ts";
 import { readTickCount } from "../gameTime.ts";
 import { BUILDING_COMMAND, CURSOR } from "../hudIds.ts";
-import { KIND, LIST_OP, UNIT_TYPE, WORLD_LIST } from "../ids.ts";
+import { INFO_BUTTONS, INFO_CLICK, KIND, LIST_OP, UNIT_TYPE, WORLD_LIST } from "../ids.ts";
 import { isKeyDown } from "../keyState.ts";
 import { SOUND } from "../soundIds.ts";
 import { TEXT_GROUP } from "../textGroups.ts";
@@ -61,7 +61,8 @@ function markTargetCell(screen: CGameScreen, clickPos: PackedPos) {
  * Split from: onLeftButtonDown (sub_411f84), by way of clickGameMenu; the original has two copies.
  */
 function openExitConfirmWindow(mode: number): number {
-    const confirmWindow = new CInfoWindow().initInfoWindow(G.stringTable.getString(TEXT_GROUP.GAME_SCREEN, 0x52), 2);   // "Exit game"
+    const confirmWindow = new CInfoWindow().initInfoWindow(G.stringTable.getString(TEXT_GROUP.GAME_SCREEN, 0x52),   // "Exit game"
+        INFO_BUTTONS.OK_CANCEL);
     if (!confirmWindow.openWindow()) {
         return discardInfoWindow(confirmWindow);
     }
@@ -146,7 +147,7 @@ const MENU_HOVER_ZONES = [
  */
 function clickOpenWindow(screen: CGameScreen, mouseX: number, mouseY: number): boolean {
     if (screen.infoWindow !== 0) {
-        if (screen.infoWindow.handleMouseDown(mouseX, mouseY) !== 0) {
+        if (screen.infoWindow.handleMouseDown(mouseX, mouseY) !== INFO_CLICK.NONE) {
             if (screen.infoWindow) {
                 screen.infoWindow.destroyInfoWindow();
                 crtOperatorDelete(screen.infoWindow);

@@ -16,6 +16,7 @@ import {
 import { CTYPE, cString, crtOperatorDelete, ctypeFlags } from "../crt.ts";
 import { CHAT_TARGET } from "../gameScreen/chatEntry.ts";
 import { readTickCount } from "../gameTime.ts";
+import { INFO_CLICK } from "../ids.ts";
 import { isKeyDown } from "../keyState.ts";
 import { MENU_SOUND } from "../soundIds.ts";
 import { TEXT_GROUP } from "../textGroups.ts";
@@ -548,7 +549,7 @@ export function onLButtonDownMessage(app: CApp, hwnd: Hwnd, lParam: number, mous
 /** A click while an info window is open: when the window closes, acts on infoWindowMode (INFO_WINDOW_MODE). */
 function onInfoWindowClick(app: CApp, hwnd: Hwnd, lParam: number, mouseY: number) {
     const clickResult = (app.infoWindow as CInfoWindow).handleMouseDown(lParam, mouseY);
-    if (clickResult === 0) {
+    if (clickResult === INFO_CLICK.NONE) {
         return;
     }
     const oldWindow = app.infoWindow;
@@ -586,7 +587,7 @@ function onInfoWindowClick(app: CApp, hwnd: Hwnd, lParam: number, mouseY: number
             postCloseToMainWindow();
             return;
         case INFO_WINDOW_MODE.LEAVE_GAME: {
-            if (clickResult !== 1) {
+            if (clickResult !== INFO_CLICK.OK) {
                 return;
             }
             if (app.gameComm !== 0) {
@@ -628,7 +629,7 @@ function onInfoWindowClick(app: CApp, hwnd: Hwnd, lParam: number, mouseY: number
             return;
         }
         case INFO_WINDOW_MODE.RESTART_EPISODE: {
-            if (clickResult !== 1) {
+            if (clickResult !== INFO_CLICK.OK) {
                 return;
             }
             teardownGameSession(app, 0);

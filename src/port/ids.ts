@@ -1,6 +1,6 @@
 // Named game ids: the numbers the original uses for object kinds, unit types, business categories, favour actions,
-// command/control factory ids and world lists. Each value is exactly the number the code compares or passes; a
-// constant only names it. Sound ids are in soundIds.ts, string table groups in textGroups.ts.
+// command/control factory ids, world lists and the message box buttons. Each value is exactly the number the code
+// compares or passes; a constant only names it. Sound ids are in soundIds.ts, string table groups in textGroups.ts.
 // Timer event codes belong to the class that handles them and stay in that class's file.
 
 // ---- Object kinds ----
@@ -582,3 +582,50 @@ export const PLACEMENT_KIND = {
     /** CMobileObject: stands in a host object; unregisterObject removes it from the host's occupants. */
     MOBILE: 2,
 } as const;
+
+// ---- Message box ----
+/**
+ * CInfoWindow.buttonMode: the buttons of the message box (the initInfoWindow / initTipWindow argument). Any other value
+ * shows no button, and no click closes the window.
+ *
+ * Source of truth: CInfoWindow.drawWindow (the button strip and the labels, TEXT_GROUP.INFO_WINDOW messages 0..2),
+ * handleMouseDown and handleMouseMove.
+ */
+export const INFO_BUTTONS = {
+    /** One button in the middle: "OK". */
+    OK: 1,
+    /** Two buttons: "OK" on the left, "Cancel" on the right. */
+    OK_CANCEL: 2,
+} as const;
+
+/**
+ * CInfoWindow.hoveredButton: the button under the mouse. NONE is 0, unlike the other screens' hoveredButton (-1).
+ *
+ * Source of truth: CInfoWindow.handleMouseMove (the stores) and drawWindow (the hovered button's position).
+ */
+export const INFO_HOVER = {
+    /** No button. */
+    NONE: 0,
+    /** The middle button (INFO_BUTTONS.OK). */
+    MIDDLE: 1,
+    /** The left button (INFO_BUTTONS.OK_CANCEL). */
+    LEFT: 2,
+    /** The right button (INFO_BUTTONS.OK_CANCEL). */
+    RIGHT: 3,
+} as const;
+
+/**
+ * CInfoWindow.handleMouseDown results: the button clicked. Any button closes the window (its callers).
+ *
+ * Source of truth: CInfoWindow.handleMouseDown, and onInfoWindowClick, where LEAVE_GAME and RESTART_EPISODE act only on
+ * OK.
+ */
+export const INFO_CLICK = {
+    /** No button: the window stays open. */
+    NONE: 0,
+    /** "OK": the middle button (INFO_BUTTONS.OK) or the left one (INFO_BUTTONS.OK_CANCEL). */
+    OK: 1,
+    /** "Cancel": the right button (INFO_BUTTONS.OK_CANCEL). */
+    CANCEL: 2,
+} as const;
+

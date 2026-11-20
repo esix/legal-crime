@@ -2,12 +2,13 @@
 // hovered button are still drawn into the frame (CInfoWindow.drawWindow), which calls showInfoWindowText each time it
 // draws the window. Positions, fonts and colours are in ui.css (.info-window).
 import { addToFrame, isInFrame, makeElement, setClass, setText, setTexts } from "../host/overlay.ts";
+import { INFO_BUTTONS } from "../port/ids.ts";
 import { joinLines } from "./prose.ts";
 
 export interface InfoWindowText {
-    buttonMode: number;       // 1: one button; 2: two buttons; anything else: no buttons
+    buttonMode: number;       // INFO_BUTTONS: OK one button, OK_CANCEL two; anything else: no buttons
     title: string;
-    buttonLabels: string[];   // mode 1: [the button]; mode 2: [left, right]
+    buttonLabels: string[];   // OK: [the button]; OK_CANCEL: [left, right]
     lines: string[];          // the body, one line each, top to bottom ("" leaves the line blank)
     isTip: boolean;           // the lines are a tip from an episode file: wrapped to the box as prose
 }
@@ -42,12 +43,12 @@ export function showInfoWindowText(text: InfoWindowText): void {
         box = build();
         boxes.push(box);
     }
-    setClass(box.el, "info-window buttons-" + text.buttonMode);
+    setClass(box.el, "info-window buttons-" + text.buttonMode);   // ui.css: buttons-1 is OK, buttons-2 OK_CANCEL
     setText(box.title, text.title);
     const [first = "", second = ""] = text.buttonLabels;
-    setText(box.buttons[0], text.buttonMode === 1 ? first : "");
-    setText(box.buttons[1], text.buttonMode === 2 ? first : "");
-    setText(box.buttons[2], text.buttonMode === 2 ? second : "");
+    setText(box.buttons[0], text.buttonMode === INFO_BUTTONS.OK ? first : "");
+    setText(box.buttons[1], text.buttonMode === INFO_BUTTONS.OK_CANCEL ? first : "");
+    setText(box.buttons[2], text.buttonMode === INFO_BUTTONS.OK_CANCEL ? second : "");
     setTexts(box.lines, text.isTip ? [] : text.lines);
     setText(box.prose, text.isTip ? joinLines(text.lines) : "");
     addToFrame(box.el);

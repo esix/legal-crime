@@ -13,7 +13,7 @@ import {
 } from "../classes.ts";
 import { NO_MESSAGE_POS } from "../app.ts";
 import { cString, crtOperatorDelete, crtSleep, format } from "../crt.ts";
-import { MESSAGE_KIND } from "../ids.ts";
+import { INFO_BUTTONS, MESSAGE_KIND } from "../ids.ts";
 import { TEXT_GROUP } from "../textGroups.ts";
 import { appendErrorLog } from "../textLog.ts";
 import { NET_PORT } from "../sockets.ts";
@@ -214,7 +214,7 @@ function showKickedFromGameWindow(app: CApp): number {
     // CInfoWindow with the APP strings 9..0xd
     const newWindow = new CInfoWindow();
     const str = G.stringTable.getString(TEXT_GROUP.APP, 9);   // "Error!"
-    const infoWin = newWindow.initInfoWindow(str, 1);
+    const infoWin = newWindow.initInfoWindow(str, INFO_BUTTONS.OK);
     if (!infoWin.openWindow()) {
         return discardFailedInfoWindow(infoWin);
     }
@@ -235,7 +235,7 @@ function showKickedFromGameWindow(app: CApp): number {
 function showVersionMismatchWindow(app: CApp) {
     const newWindow = new CInfoWindow();
     const str = G.stringTable.getString(TEXT_GROUP.APP, 0xe);   // "Error!"
-    const infoWin = newWindow.initInfoWindow(str, 1);
+    const infoWin = newWindow.initInfoWindow(str, INFO_BUTTONS.OK);
     if (!infoWin.openWindow()) {
         return discardFailedInfoWindow(infoWin);
     }
@@ -293,7 +293,8 @@ export function tryJoinByAddress(app: CApp): void {
             // connect failed
             app.isJoinPending = 0;
             app.joinViaServer = 0;
-            const infoWin = new CInfoWindow().initInfoWindow(G.stringTable.getString(TEXT_GROUP.APP, 0x15), 1);   // "Error!"
+            const infoWin = new CInfoWindow().initInfoWindow(G.stringTable.getString(TEXT_GROUP.APP, 0x15),   // "Error!"
+                INFO_BUTTONS.OK);
             if (infoWin.openWindow()) {
                 textBuf = format(G.stringTable.getString(TEXT_GROUP.APP, 0x16), app.hostAddress);   // "Target game in address %s do not answer!"
                 infoWin.setBodyLine(0, textBuf);
@@ -313,7 +314,8 @@ export function tryJoinByAddress(app: CApp): void {
     }
     app.isJoinPending = 0;
     app.joinViaServer = 0;
-    const infoWin = new CInfoWindow().initInfoWindow(G.stringTable.getString(TEXT_GROUP.APP, 0x18), 1);   // "Error!"
+    const infoWin = new CInfoWindow().initInfoWindow(G.stringTable.getString(TEXT_GROUP.APP, 0x18),   // "Error!"
+        INFO_BUTTONS.OK);
     if (infoWin.openWindow()) {
         infoWin.setBodyLine(0, G.stringTable.getString(TEXT_GROUP.APP, 0x19));   // "Can't get game address!"
         infoWin.setBodyLine(2, G.stringTable.getString(TEXT_GROUP.APP, 0x1a));   // "Game list server might be busy!"
@@ -404,7 +406,7 @@ export function startNetworkFromCommandLine(app: CApp, hostAddress: string | 0):
     app.joinRetryCount = 0;
     const newWindow = new CInfoWindow();
     const str = G.stringTable.getString(TEXT_GROUP.APP, 0x22);   // "Error!"
-    const infoWin = newWindow.initInfoWindow(str, 1);
+    const infoWin = newWindow.initInfoWindow(str, INFO_BUTTONS.OK);
     if (infoWin.openWindow()) {
         msgBuf = format(G.stringTable.getString(TEXT_GROUP.APP, 0x23), app.hostAddress);   // "Target game in address %s do not answer!"
         infoWin.setBodyLine(0, msgBuf);

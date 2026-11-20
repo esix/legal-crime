@@ -14,6 +14,7 @@ import {
 } from "./classes.ts";
 import { cString, crtOperatorDelete, format, strlen } from "./crt.ts";
 import { readTickCount } from "./gameTime.ts";
+import { INFO_BUTTONS } from "./ids.ts";
 import {
     clampMaxPlayersToMap, drawAlliedVictoryTick, drawButtons, drawGameSettings, drawMapRows, drawPlayerRows,
     drawReadyMarks, prunePlayersWithoutPing, updateButtonFlags, updateListScrollRanges
@@ -657,7 +658,7 @@ function showListServerLostWindow() {
     }
     const newWindow = new CInfoWindow();             // new memory is zero-filled
     const msgText = G.stringTable.getString(TEXT_GROUP.NEW_GAME, 7);   // "Error!"
-    const infoWin = newWindow.initInfoWindow(msgText, 1);
+    const infoWin = newWindow.initInfoWindow(msgText, INFO_BUTTONS.OK);
     if (!infoWin.openWindow()) {
         infoWin.destroyInfoWindow();
         crtOperatorDelete(infoWin);

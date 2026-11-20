@@ -10,6 +10,7 @@ import {
 } from "../classes.ts";
 import { crtOperatorDelete, format } from "../crt.ts";
 import { readTickCount } from "../gameTime.ts";
+import { INFO_BUTTONS } from "../ids.ts";
 import { writeSockAddr } from "../sockets.ts";
 import { TEXT_GROUP } from "../textGroups.ts";
 // </imports>
@@ -204,7 +205,7 @@ function deleteInfoWindow(app: CApp) {
  * Split from: dispatchListCommPackets (sub_41d8f0).
  */
 function newInfoWindow(strId: number) {
-    return new CInfoWindow().initInfoWindow(G.stringTable.getString(TEXT_GROUP.APP, strId), 1);
+    return new CInfoWindow().initInfoWindow(G.stringTable.getString(TEXT_GROUP.APP, strId), INFO_BUTTONS.OK);
 }
 
 /**

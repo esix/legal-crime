@@ -18,6 +18,7 @@ import {
 } from "./classes.ts";
 import { cString, crtOperatorDelete, format } from "./crt.ts";
 import { readTickCount } from "./gameTime.ts";
+import { INFO_BUTTONS } from "./ids.ts";
 import {
     addChatLine, addOrUpdatePlayer, addPendingPacket, countPendingPackets, destroyChatLineList, destroyPlayerList,
     destroyReliableMessageList, hasChatMessageId, initChatLineList, initPlayerList, initReliableMessageList,
@@ -650,7 +651,7 @@ export class CStartNetScreen {
         this.isUnreachableWindowShown = 1;
         const newWindow = new CInfoWindow();
         const titleText = G.stringTable.getString(TEXT_GROUP.START_NET, 0xf);   // "Error!"
-        const infoWindow = newWindow.initInfoWindow(titleText, 1);
+        const infoWindow = newWindow.initInfoWindow(titleText, INFO_BUTTONS.OK);
         if (!infoWindow.openWindow()) {
             infoWindow.destroyInfoWindow();
             crtOperatorDelete(infoWindow);

@@ -50,7 +50,7 @@ import { drawSelectionInfo } from "./gameScreen/selectionInfo.ts";
 import { SUB_WINDOW_FIELDS, closeSubWindow } from "./gameScreen/subWindows.ts";
 import { readTickCount } from "./gameTime.ts";
 import { CURSOR } from "./hudIds.ts";
-import { LIST_OP, WORLD_LIST } from "./ids.ts";
+import { INFO_BUTTONS, LIST_OP, WORLD_LIST } from "./ids.ts";
 import { TEXT_GROUP } from "./textGroups.ts";
 import { appendErrorLog } from "./textLog.ts";
 import type { PackedPos } from "./world/pos.ts";
@@ -599,12 +599,12 @@ export class CGameScreen {
             const episode = config.getCurrentEpisode();
             const tipIndex = EPISODE_TIP_INDEX[episode];
             const str = G.stringTable.getString(TEXT_GROUP.GAME_SCREEN, 0x55);   // "Tip of the Lesson"
-            wnd = wnd.initTipWindow(str, 1, tipIndex);
+            wnd = wnd.initTipWindow(str, INFO_BUTTONS.OK, tipIndex);
             this.infoWindow = wnd;
         } else {
             let wnd = new CInfoWindow();
             const str = G.stringTable.getString(TEXT_GROUP.GAME_SCREEN, 0x55);   // "Tip of the Lesson"
-            wnd = wnd.initInfoWindow(str, 1);
+            wnd = wnd.initInfoWindow(str, INFO_BUTTONS.OK);
             this.infoWindow = wnd;
         }
         // (the original tests the new window for NULL here and below; it always exists)

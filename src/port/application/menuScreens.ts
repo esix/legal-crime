@@ -12,6 +12,7 @@ import {
 } from "../classes.ts";
 import { crtOperatorDelete, format } from "../crt.ts";
 import { TextFile } from "../gameFiles.ts";
+import { INFO_BUTTONS } from "../ids.ts";
 import { NET_PORT } from "../sockets.ts";
 import { MENU_SOUND } from "../soundIds.ts";
 import { TEXT_GROUP } from "../textGroups.ts";
@@ -112,7 +113,8 @@ export function deleteListCommunication(app: CApp) {
  * Helper (not an original function): the box is built as CStartNetScreen.checkServerReachable builds it.
  */
 function showNoListServerWindow(app: CApp, hwnd: Hwnd) {
-    const infoWindow = new CInfoWindow().initInfoWindow(G.stringTable.getString(TEXT_GROUP.START_NET, 0xf), 1);
+    const infoWindow = new CInfoWindow().initInfoWindow(G.stringTable.getString(TEXT_GROUP.START_NET, 0xf),
+        INFO_BUTTONS.OK);
     if (!infoWindow.openWindow()) {
         infoWindow.destroyInfoWindow();
         crtOperatorDelete(infoWindow);
