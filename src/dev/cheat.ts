@@ -36,11 +36,12 @@
 import { NO_MESSAGE_POS, playGameSound, postGameMessage } from "../port/app.ts";
 import {
     CBusinessCountCondition, CBusinessesInAreaCondition, CCadillac, CCaptureInDistrictCondition, CCharacter,
-    CGameTimeValue, CHotelHQ, CLastPlayerStandingCondition, CLocalPlayerDeadCondition, CMapObject,
+    CHotelHQ, CLastPlayerStandingCondition, CLocalPlayerDeadCondition, CMapObject,
     CMarketShareCondition, CNetIncomeCondition, CPlayerEliminatedCondition, CReachLocationCondition, CRecruitCommand,
     CRecruitUnitTypeCondition, CRepairCommand, CUnitTypeBelowCountCondition, CUnitTypeEliminatedCondition,
     CUpgradeBusinessCommand
 } from "../port/classes.ts";
+import type { CApp, CLocalPlayer, CObjectRef, CPlayer, CStringTable, CWorld, WorldListItems } from "../port/classes.ts";
 import { readEpisodeSection } from "../port/episode.ts";
 import {
     EPISODE_FILE_NAMES, FAVOUR_ACTIONS, FAVOUR_POINT_PRICE, POLICE_RELIEF_CURVE, UNIT_TYPES
@@ -54,12 +55,9 @@ import { G } from "../runtime/globals.ts";
 import { int16 } from "../runtime/mem.ts";
 // </imports>
 
-// The CApp and the string table under the port's global names, or under the reference tree's address names, so the
-// cheats run in both trees. For the same reason the game objects in this module are typed any: the cheats are
-// duck-typed over both trees (whose names and return types differ, e.g. getEventTime below).
-
-const appObj = (): any => G.app ?? (G as any).data_477994;
-const strings = (): any => G.stringTable ?? (G as any).data_4a0cc0;
+// The CApp (0 before WinMain creates it and after shutdown) and the string table.
+const appObj = (): CApp | 0 => G.app;
+const strings = (): CStringTable => G.stringTable;
 
 const TAG = "[cheat]";
 const log = (...args: unknown[]): void => console.log(TAG, ...args);
@@ -70,13 +68,15 @@ const err = (...args: unknown[]): false => { console.error(TAG, ...args); return
 // State access
 // ---------------------------------------------------------------------------------------------------------------
 
+type Game = { app: CApp, world: CWorld, local: CLocalPlayer };
+
 /**
  * Finds the running mission's app, world and local player.
  *
  * appObj() is the CApp. Returns { app, world, local } or null (after printing why) when no mission is
  * running.
  */
-function game(needAliveLocal = true): { app: any, world: any, local: any } | null {
+function game(needAliveLocal = true): Game | null {
     const app = appObj();
     if (!app || typeof app !== "object") { err("the game is not initialised yet"); return null; }
     const world = app.world;
@@ -92,9 +92,9 @@ function game(needAliveLocal = true): { app: any, world: any, local: any } | nul
  *
  * Returns a JS array snapshot so callers may change the world.
  */
-function worldList(world: any, k: number): any[] {
+function worldList<K extends keyof WorldListItems>(world: CWorld, k: K): WorldListItems[K][] {
     const list = world.getCategoryList(k);
-    const out: any[] = [];
+    const out: WorldListItems[K][] = [];
     for (let o = list.seek(LIST_OP.FIRST, 0); o; o = list.seek(LIST_OP.NEXT, 0)) out.push(o);
     return out;
 }
@@ -116,7 +116,7 @@ const unitCost = (t: number) => UNIT_TYPES[t].cost;
  */
 function unitTypeName(t: number): string {
     const idx = t > 0xc ? 0xb : UNIT_NAME_TEXT[t];
-    return strings().getString(TEXT_GROUP.GAME_SCREEN, idx);
+    return strings().getString(TEXT_GROUP.GAME_SCREEN, idx) as string;   // these texts exist in all three languages
 }
 
 function parseType(type: unknown): number {
@@ -167,7 +167,7 @@ function troopTypes() {
  * Anchor for new troops: the first selected object owned by the local player (CGameScreen = CApp +0x4c, selection
  * CObList at +0x8b8), else the player's HQ (as the HQ recruit panel finds it).
  */
-function troopAnchor(g: { app: any, world: any, local: any }): { obj: any, what: string } | null {
+function troopAnchor(g: Game): { obj: CMapObject, what: string } | null {
     const scr = g.app.gameScreen;
     if (scr && scr.selectionList) {
         const sel = scr.selectionList;
@@ -190,7 +190,7 @@ function addTroop(type: unknown, count: unknown = 1) {
     // Creation = the completion branch of the HQ recruit command (CRecruitCommand Execute(0x3e8), sub_427505),
     // without its cost / requirement checks.
     for (let i = 0; i < count; i++) {
-        let unit: any;
+        let unit: CCharacter;
         if (t !== UNIT_TYPE.CADILLAC) {
             unit = new CCharacter();
             const host = world.findFreeRoadCellNearObject(anchor.obj);      // free road cell near the anchor
@@ -198,7 +198,7 @@ function addTroop(type: unknown, count: unknown = 1) {
         } else {
             unit = new CCadillac();
             const host = world.findFreeUnrestrictedRoadCellNearObject(anchor.obj);      // free road cell (car variant)
-            unit = unit.initCadillac(world, host, local);
+            unit = (unit as CCadillac).initCadillac(world, host, local);
         }
         world.registerObject(unit);                             // insert into the world
     }
@@ -250,13 +250,13 @@ function win() {
 }
 
 /** Characters/cars (WORLD_LIST.CHARACTERS, KIND.CHARACTER = CCharacter/CCadillac) owned by a player. */
-function ownedUnits(world: any, pred: (owner: any) => any): any[] {
+function ownedUnits(world: CWorld, pred: (owner: CPlayer | 0) => unknown): CCharacter[] {
     return worldList(world, WORLD_LIST.CHARACTERS).filter((u) => u.getKind() === KIND.CHARACTER && u.isAlive() && pred(u.getOwner()));
 }
 
 function killEnemyUnits() {
     const g = game(false); if (!g) return false;
-    const victims = ownedUnits(g.world, (owner: any) => owner && owner !== g.local);
+    const victims = ownedUnits(g.world, (owner) => owner && owner !== g.local);
     for (const u of victims) {
         // The unit's own damage path; at 0 HP it dies (killer 0 is handled there).
         let guard = 4;
@@ -268,7 +268,7 @@ function killEnemyUnits() {
 
 function heal() {
     const g = game(); if (!g) return false;
-    const units = ownedUnits(g.world, (owner: any) => owner === g.local);
+    const units = ownedUnits(g.world, (owner) => owner === g.local);
     let n = 0;
     for (const u of units) {
         const max = u.getMaxHitPoints();
@@ -293,7 +293,7 @@ function revealPass(quiet: boolean): boolean {
     const world = app && app.world;
     if (!world || !world.getLocalPlayer()) { if (!quiet) err("revealMap: no mission is running"); return false; }
     const seen = new Set();   // multi-cell buildings: the vision loop would call them once per cell; once is enough
-    const touch = (o: any) => { if (!o || seen.has(o)) return; seen.add(o); o.markSeen(); o.updateRelation(); };
+    const touch = (o: CMapObject | 0) => { if (!o || seen.has(o)) return; seen.add(o); o.markSeen(); o.updateRelation(); };
     const W = int16(world.mapWidth), H = int16(world.mapHeight);   // map bounds used by isCellInMapBounds
     for (let y = 0; y < H; y++) {
         for (let x = 0; x < W; x++) {
@@ -345,10 +345,9 @@ function buildPass(quiet: boolean): number {
         sched.removeEventsFor(cmd);                                         // drop its pending event(s)
         const head = sched.getCurrentEvent();                                  // first record of the due bucket
         if (!head) { if (!quiet) err("instantBuild: the scheduler is empty"); return n; }
-        const time = head.getEventTime(new CGameTimeValue());               // a number here; a CGameTimeValue (CPtr) in the reference tree
-        const when = (typeof time === "number" ? time : time.value) >>> 0;  // its time
-        if (Object.getPrototypeOf(cmd) !== CRepairCommand.prototype) cmd.endTime.setValue(when);   // end stamp (+0x34)
-        world.scheduleEvent(cmd, TIMED.get(Object.getPrototypeOf(cmd)), when);
+        const when = head.getEventTime() >>> 0;                             // its time
+        if (Object.getPrototypeOf(cmd) !== CRepairCommand.prototype) (cmd as CRecruitCommand | CUpgradeBusinessCommand).endTime.setValue(when);   // end stamp (+0x34)
+        world.scheduleEvent(cmd, TIMED.get(Object.getPrototypeOf(cmd)) as number, when);
         rushed.set(cmd, when);
         n++;
     }
@@ -378,7 +377,7 @@ const GOAL_DESC = new Map<object, string>([
 ]);
 function goals() {
     const g = game(false); if (!g) return false;
-    const rows = worldList(g.world, WORLD_LIST.VICTORY_CONDITIONS).map((c: any) => ({
+    const rows = worldList(g.world, WORLD_LIST.VICTORY_CONDITIONS).map((c) => ({
         class: Object.getPrototypeOf(c).constructor.name,
         goal: GOAL_DESC.get(Object.getPrototypeOf(c)) || "?",
         reachedNow: c.isEpisodeEndMet(g.world),
@@ -421,7 +420,7 @@ function parseFaction(f: unknown): (typeof FACTIONS)[number] | null {
 function favourLine(fac: (typeof FACTIONS)[number], points: number): string {
     const shown = Math.floor(points);
     const id = shown > 1.5 ? fac.many : fac.one;                         // compared with the double 1.5 at 0x476e70
-    return strings().getString(TEXT_GROUP.GAME_SCREEN, id).replace("%1.0f", String(shown)).replace("%%", "%");
+    return (strings().getString(TEXT_GROUP.GAME_SCREEN, id) as string).replace("%1.0f", String(shown)).replace("%%", "%");
 }
 
 function influence() {
@@ -524,7 +523,7 @@ function ownSelected() {
     const app = appObj(), world = app && app.world, local = world && world.localPlayer;
     if (!local || !app.gameScreen) return err("no mission is running");
     let n = 0;
-    for (let node = app.gameScreen.selectionList.items.head; node; node = node.next) { node.item.target.owner = local; n++; }
+    for (let node = app.gameScreen.selectionList.items.head; node; node = node.next) { ((node.item as CObjectRef).target as CMapObject).owner = local; n++; }
     log("the local player now owns " + n + " selected object(s)");
     return true;
 }
