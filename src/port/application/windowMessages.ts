@@ -40,10 +40,9 @@ import type { CApp, CTextWidget } from "../classes.ts";
 const LEFT_GAME_NOTICE_FLUSH_MS = 1000;
 // The wait between shutting down the audio and opening Final.avi (INFO_WINDOW_MODE.FINAL_VIDEO).
 const FINAL_VIDEO_DELAY_MS = 1000;
-// The original's __LINE__ values that onInfoWindowClick's cases log to lc.err with their errors: the failed episode
-// restart (restartEpisode, startSinglePlayerEpisode's logLine) and the failed Final.avi window (playFinalVideo).
+// The original's __LINE__ that onInfoWindowClick's restart case logs to lc.err with a failed episode restart
+// (restartEpisode, startSinglePlayerEpisode's logLine).
 const RESTART_EPISODE_LOG_LINE = 2224;
-const FINAL_VIDEO_LOG_LINE = 2240;
 // retuneFrameTimer: the sample counts it waits for, its clamps, and the 1011 "milliseconds per second" the original
 // uses (1011, not 1000) to turn a period into ticks per second and back.
 const MIN_SYNC_SAMPLES = 15;
@@ -736,7 +735,7 @@ function playFinalVideo(app: CApp) {
     if (player.openVideoWindow(G.mainWindow, G.hInstance)) {
         return;
     }
-    appendErrorLog("Out of memory while allocation memory to video display!", FINAL_VIDEO_LOG_LINE);
+    appendErrorLog("Out of memory while allocation memory to video display!", 2240);
 }
 
 /** WM_LBUTTONUP: to the game screen or the open menu screens (ignored while an info window is open). */
