@@ -169,6 +169,12 @@ async function runChild(name, { shots, every, dist, dumpState, dumpAt }) {
     const dumpPath = dumpState !== null ? join(dumpState, name + ".state.txt") : null;
     if (dumpPath) { mkdirSync(dumpState, { recursive: true }); writeFileSync(dumpPath, ""); }
     const dumpTimes = dumpAt !== null ? new Set(dumpAt.split(",").map(Number)) : null;     // null: every checkpoint
+    // The checkpoints are at t = 1000, 2000, ... below the duration (the loop over stops below).
+    const notCheckpoint = [...(dumpTimes || [])].filter((t) => !(Number.isInteger(t) && t % 1000 === 0 && t >= 1000 && t < sc.duration));
+    if (dumpPath && notCheckpoint.length) {
+        process.stderr.write(`--dump-at ${notCheckpoint.join(",")}: not a checkpoint of ${name} (one every 1000 ms, t=1000..${Math.ceil(sc.duration / 1000) * 1000 - 1000})\n`);
+        process.exit(1);
+    }
     try {
         const entry = dist ? join(ROOT, "dist", readFileSync(join(ROOT, "dist", "index.html"), "utf8").match(/<script type="module"[^>]* src="\.?\/?([^"]+)"/)[1]) : join(ROOT, "src", "port_main.ts");
         await import(pathToFileURL(entry).href);
