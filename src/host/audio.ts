@@ -154,7 +154,7 @@ export class Sound {
      * Advances the state machine to `now`: a non-looping sound stops at startTick + (len - pos) / byteRate; at that
      * moment pos resets to 0.
      */
-    currentPos(now: number): number {
+    private currentPos(now: number): number {
         if (!this.playing) return this.pos;
         const align = this.blockAlign || 1;
         const elapsed = (now - this.startTick) >>> 0;
@@ -239,7 +239,7 @@ export class Sound {
     }
 
     /** Renders the state machine: starts a source at pos when the context runs; otherwise drops. */
-    render(): void {
+    private render(): void {
         this.stopSource();
         if (this.released || this.len === 0) return;
         const ctx = audioContextIfRunning();
