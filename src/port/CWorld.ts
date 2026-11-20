@@ -560,7 +560,8 @@ export class CWorld {
         }
         const localPlayer = this.getLocalPlayer();
         const playerName = (localPlayer as CLocalPlayer).getName();
-        const fmt = G.stringTable.getString(TEXT_GROUP.WORLD, 5);   // "Welcome to %s, %s !"
+        // "Добро пожаловать в Чикаго!" (Welcome to Chicago!): the Russian text has no %s, so both arguments are unused
+        const fmt = G.stringTable.getString(TEXT_GROUP.WORLD, 5);
         const message = format(fmt, GAME_TITLE, playerName);
         postGameMessage(MESSAGE_KIND.INFO, hqPos, message);
         return;
