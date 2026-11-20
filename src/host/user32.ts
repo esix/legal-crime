@@ -132,7 +132,8 @@ export function UpdateWindow(hWnd: Hwnd): number {
  *
  * Main window → sends WM_DESTROY synchronously (the game's handler clears its HWND global, stops the CD and calls
  * PostQuitMessage(0)), destroys child windows, marks it destroyed, returns 1.
- * MCIWnd window → its host module stops and removes the video overlay (child.hostDestroy), returns 1.
+ * MCIWnd window → its host module marks it destroyed (child.hostDestroy; nothing plays or is shown for it), then it is
+ * removed from its parent's children and its timers are killed; returns 1.
  */
 export function DestroyWindow(hWnd: Hwnd): number {
     if (hWnd === 0 || hWnd.destroyed) return 0;            // invalid window handle → FALSE

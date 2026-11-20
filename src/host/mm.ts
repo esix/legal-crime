@@ -178,7 +178,7 @@ export function GetWindowRect(hWnd: Hwnd, lpRect: Rect): number {
  * MoveWindow (USER32) — sole call site CVideoPlayer.openVideoWindow:
  * MoveWindow(mci, 0x190 - w/2, 0x12c - h/2, w, h, FALSE).
  *
- * Sets the overlay rect; returns 1 (0 for an invalid HWND).
+ * Sets the window rect (nothing is drawn for it); returns 1 (0 for an invalid HWND).
  */
 export function MoveWindow(hWnd: Hwnd, X: number, Y: number, nWidth: number, nHeight: number, bRepaint: number): number {
     if (hWnd === 0 || hWnd.destroyed) return 0;           // invalid HWND -> 0
