@@ -127,8 +127,9 @@
 //   episode files                               port/world/episodeFile.ts (PLAYER, VCOND, ...), episode.ts (the
 //                                               text sections)
 //   saved files                                 host/files.ts (the file store; the files the game writes are also kept
-//                                               in the browser's IndexedDB and override the assets at the next start:
-//                                               its header) and port/gameFiles.ts (the game's file functions)
+//                                               in the browser's IndexedDB and, at the next start, override the assets
+//                                               or, like LCData.bin, are added: its header) and port/gameFiles.ts (the
+//                                               game's file functions)
 //   class map and conventions                   port/classes.ts
 //   fields of a class, in order                 the class; each field's comment gives its byte offset
 //   port-only state (a setting, a switch)       a module variable or host state (H), never a new field or global: the
