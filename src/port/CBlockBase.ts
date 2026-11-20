@@ -63,7 +63,15 @@ export class CBlockBase extends CStaticObject {
     }
 
     // Original: sub_41fc15 at 0x41fc15
-    /** Registers the building owner's money collector, spawning a UNIT_TYPE.COLLECTOR unit from HQ if absent. */
+    /**
+     * Registers the building owner's money collector, spawning a UNIT_TYPE.COLLECTOR unit from HQ if absent.
+     *
+     * Does nothing for a building without an owner, or for an owner without an HQ: then no record is made, and if the
+     * block has none for the owner yet, the owner's businesses in the block still accrue income
+     * (getCollectorStatusFor gives 1 without a record) that no collector picks up, until a later setOwner of a
+     * business of this block to the owner finds it with an HQ (onTimerEvent only respawns the collectors of existing
+     * records).
+     */
     ensureCollectorFor(building: CBusinessBuilding) {
         if (building.getOwner() === 0) {
             return;

@@ -318,6 +318,10 @@ export class CBusinessBuilding extends CStaticObject {
     /**
      * Updates WORLD_LIST.LOCAL_BUILDINGS and posts the loss message for the local player, then registers the owner's
      * money collector with the block.
+     *
+     * The accrued income (accumulatedIncome) is cleared here only when an unowned business gets an owner. A business
+     * that changes hands keeps it for the new owner; one released to no owner keeps it until the weekly reset of an
+     * unowned business throws it away (rerollAndRelease collects it before releasing).
      */
     setOwner(owner: CPlayer | 0) {
         const oldOwner = this.owner;
