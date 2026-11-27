@@ -7,10 +7,10 @@
 //
 // So in the browser a file saved in an earlier session replaces the asset of the same name: Capone.config (the
 // volumes, the highest episode reached, ...) and lc.err, which grows by a line at every start at least ("Couldn't
-// initialize CD Audio.", as host/mm.ts has no CD) and is never truncated. LCData.bin (the licence numbers) is not an
-// asset: a saved one is added to the store. The replays have no IndexedDB and always start from assets/. To get back
-// to the assets, delete the IndexedDB database "capone-files" (in the browser's developer tools, or by clearing the
-// site's data) and reload the page; this also removes the saved licence numbers.
+// open registry key ...": the host registry has no video directory, registry.ts) and is never truncated. LCData.bin
+// (the licence numbers) is not an asset: a saved one is added to the store. The replays have no IndexedDB and always
+// start from assets/. To get back to the assets, delete the IndexedDB database "capone-files" (in the browser's
+// developer tools, or by clearing the site's data) and reload the page; this also removes the saved licence numbers.
 import { H } from "./state.ts";
 import { ASSET_MANIFEST } from "./asset_manifest.ts";
 

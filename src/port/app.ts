@@ -64,8 +64,6 @@ export function stopGameSound(slotIndex: number): void {
 // Original: sub_408be2 at 0x408be2
 /**
  * Sets the CD audio music mode (restart read as int16).
- *
- * No music plays here: host/mm.ts has no CD (CCDAudio.ts).
  */
 export function setCdMusicMode(mode: number, restart: number) {
     const restartFlag = int16(restart);

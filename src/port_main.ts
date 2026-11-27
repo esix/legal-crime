@@ -7,7 +7,8 @@
 //                 (user32.ts, msgqueue.ts), DirectDraw surfaces as canvases (display.ts), text measuring and
 //                 shapes (draw.ts; fonts in fonts.ts), DirectSound on WebAudio (audio.ts), DOM events as
 //                 window messages (input.ts), the game directory as an in-memory file store (files.ts; the game
-//                 pictures are decoded separately, pictures.ts), CD audio / video / registry (mm.ts, registry.ts),
+//                 pictures are decoded separately, pictures.ts), CD audio / video / registry (mm.ts, played in the
+//                 page by media.ts; registry.ts),
 //                 and the boot sequence with the message loop (winmain.ts). Host state is the object H (state.ts);
 //                 it is not game state, except H.files (the game directory), which the replays hash at each state
 //                 checkpoint.
@@ -58,7 +59,7 @@
 // editing keys. CApp handles these keys itself: any key while the intro video plays (skips it); Enter and Esc (chat
 // entry; Esc in the main menu quits); Tab (selects the next own unit in a game, unless Ctrl is held); the arrow keys
 // (scroll the game view); PageUp, PageDown, End, Home (with Ctrl: sound volume, with Shift: music volume, otherwise the
-// map view size; the music volume changes nothing audible: no music plays, because host/mm.ts has no CD); F1..F8
+// map view size; the music volume only turns the CD music off and on, CCDAudio.setMusicLevel); F1..F8
 // (CVoiceMessageCommand; F1 without a comm object opens an info window instead); F9, F11, F12 (private chat entry);
 // Scroll Lock (switches the keyboard layout translation of typed characters).
 // Game tick: the game logic runs as scheduled events: objects schedule events for themselves (CWorld.scheduleEvent)
@@ -86,8 +87,10 @@
 //                                               code: KEYMAP in host/input.ts. A port-only key that never reaches the
 //                                               game: Alt+Enter (fullscreen, host/input.ts installInput)
 //   sound and music                             effects: port/application/sound.ts (CApp.soundSlots) → CSoundSlot →
-//                                               host/audio.ts; music: CCDAudio → mciSendCommandA → host/mm.ts, which
-//                                               has no CD: no music plays
+//                                               host/audio.ts; music: CCDAudio → mciSendCommandA → host/mm.ts (the
+//                                               CD drive; the tracks play through host/media.ts, their table is
+//                                               host/media_index.ts); the intro and final videos: CVideoPlayer →
+//                                               MCIWndCreateA → host/mm.ts → host/media.ts
 //   units / buildings / players / AI            port/CCharacter.ts (and character/), CBusinessBuilding.ts (and
 //                                               business/), CHotelHQ.ts, CPlayer.ts (and player/), CAIPlayer.ts;
 //                                               orders in the C*Command.ts files; victory rules in the

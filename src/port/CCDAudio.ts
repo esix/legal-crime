@@ -2,9 +2,14 @@
 // The MCI parameter blocks (MCI_SET_PARMS 0xc, MCI_STATUS_PARMS 0x10, MCI_PLAY_PARMS 0xc) are stack-local raw byte
 // buffers (Uint8Array, written/read with wr32/rd32 at the SDK byte offsets), passed to mciSendCommandA as dwParam;
 // MCI_OPEN_PARMS is an object { deviceId, deviceType }.
-// No music plays in this port: host/mm.ts has no CD drive, so openDevice fails at MCI_OPEN (CApp.initWindowAndDisplay
-// then logs "Couldn't initialize CD Audio.") and isDeviceOpen stays 0. play and stop return at once, so setMusicMode
-// and setMusicLevel change only this object's fields, and no MM_MCINOTIFY (track ended) ever arrives.
+// The music is the game CD's audio tracks 2-14, played by host/mm.ts (files and track table: host/media_index.ts).
+// play asks MCI to post MM_MCINOTIFY when the track ends; CApp.windowProc then calls setMusicMode(MUSIC_MODE.MENU, 1),
+// which picks and plays the next track. A failed play or stop closes the device but leaves isDeviceOpen at 1, so every
+// later command goes to a closed device and fails: the music stays off for the rest of the session (pickNextTrack).
+// With the host media switch off (host/state.ts H.media: the replay scenarios without media) there is no CD drive:
+// openDevice fails at MCI_OPEN (CApp.initWindowAndDisplay then logs "Couldn't initialize CD Audio.") and isDeviceOpen
+// stays 0, so play and stop return at once, setMusicMode and setMusicLevel change only this object's fields, and no
+// MM_MCINOTIFY arrives.
 // Original: vtable 0x48e7c8, size 0x20 (inferred), one static instance (G.cdAudio).
 // <imports>
 import { G } from "../runtime/globals.ts";
@@ -90,8 +95,8 @@ export class CCDAudio {
         wr32(playParms, 8, 0);                                            // dwTo
         wr32(playParms, 4, byteN(this.currentTrack, 0));                  // dwFrom = TMSF track
         wr32(playParms, 8, (byteN(this.currentTrack, 0) + 1) & 0xff);     // dwTo = next track
-        // dwCallback = the main HWND. Divergence: a host window is an object, so the bytes written are 0 (the host's CD
-        // audio fails at MCI_OPEN, so this is not reached).
+        // dwCallback = the main HWND. Divergence: a host window is an object, so the bytes written are 0; host/mm.ts
+        // posts the notification to the main window regardless.
         wr32(playParms, 0, G.mainWindow as unknown as number);
         const err = mciSendCommandA(this.deviceId, MCI_PLAY, MCI_NOTIFY | MCI_FROM | MCI_TO, playParms);
         if (err === 0) {
@@ -167,6 +172,10 @@ export class CCDAudio {
      * Chooses the track: 2 in MUSIC_MODE.VICTORY, else 1 or a random track in 1..trackCount-1.
      *
      * Called from setMusicMode.
+     *
+     * Original quirk: the random pick includes track 1, the game CD's data track (one clock value in 13), and never
+     * the last track (14). Playing the data track fails (host/mm.ts cdPlay), play closes the device, and the music is
+     * off until the game restarts.
      */
     pickNextTrack() {
         const mode = this.musicMode;

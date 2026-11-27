@@ -65,7 +65,8 @@ export const TIMER_MS_PER_SECOND = 1011;
 // 0x41b063: WM_CLOSE to hwnd (postCloseToHwnd); 0x41be41: WM_CLOSE to the main window (postCloseToMainWindow).
 
 /**
- * Sets the CD music level from the config (inaudible: host/mm.ts has no CD, CCDAudio.ts), then plays Welcome.wav.
+ * Sets the CD music level from the config (from 0: plays the current track, CCDAudio.setMusicLevel), then plays
+ * Welcome.wav.
  *
  * Split from: CApp.windowProc (sub_41adb0), the shared block at 0x41bb74.
  */
@@ -90,9 +91,8 @@ function finishTimerTick(app: CApp) {
 }
 
 /**
- * Applies musicVolume to the CD music level.
- *
- * No music plays here: host/mm.ts has no CD, so this only stores the level (CCDAudio.ts).
+ * Applies musicVolume to the CD music level: 0 stops the music, a level from 0 plays the current track again, other
+ * changes only store the level (CCDAudio.setMusicLevel: the level is never applied as a volume).
  *
  * Split from: CApp.windowProc (sub_41adb0), the shared block at 0x41b349.
  */
@@ -426,7 +426,7 @@ const ARROW_SCROLL_DIRECTIONS = [3, 0, 1, 2];
  * Extended keys: the arrow keys scroll the map; PageUp / PageDown / End / Home set the sound / music volume with Ctrl /
  * Shift, else the map view size.
  *
- * The music volume changes nothing audible: host/mm.ts has no CD (CCDAudio.ts).
+ * The music volume only turns the music off (0) and on (from 0); its other levels sound alike (applyMusicVolume).
  */
 function onNavigationKey(app: CApp, keyCode: number) {
     // index into VK_PRIOR, VK_NEXT, VK_END, VK_HOME, VK_LEFT, VK_UP, VK_RIGHT, VK_DOWN
@@ -722,6 +722,8 @@ function restartEpisode(app: CApp, hwnd: Hwnd) {
 /**
  * INFO_WINDOW_MODE.FINAL_VIDEO: ends the session (keeping the comm object), shuts down the audio, waits
  * FINAL_VIDEO_DELAY_MS and plays Final.avi; logs an error if its window does not open.
+ *
+ * Original quirk: shutdownAudio stops the sound effects only; the CD music goes on playing over the video's sound.
  *
  * Split from: CApp.windowProc (sub_41adb0), by way of onInfoWindowClick: the case at 0x41c131.
  */

@@ -2,9 +2,9 @@
 // functions).
 //
 // The game reads exactly one value: HKLM\SOFTWARE\Byte Enchanters Oy Inc.\Legal Crime, value VIDEOLOC (REG_SZ),
-// in the video player. Video behaves as missing in the port, so the host registry is a static table with the key
-// absent: RegOpenKeyA returns ERROR_FILE_NOT_FOUND and the video player logs "Couldn't open registry key ..." to
-// lc.err, exactly as with the key absent.
+// in the video player. The host registry is a static table with the key absent: RegOpenKeyA returns
+// ERROR_FILE_NOT_FOUND and the video player logs "Couldn't open registry key ..." to lc.err, exactly as with the key
+// absent, then opens the bare file name ("Welcome.avi"), which host/mm.ts finds among its videos (media_index.ts).
 //
 // Owns the H key `registry` (src/host/state.ts).
 import { H } from "./state.ts";
