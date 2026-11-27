@@ -31,6 +31,10 @@
 // without its contents, so a plain object holding game state goes unchecked; runtime/globals.ts header).
 //
 // The layer takes no input (pointer-events: none): clicks reach the canvas and the game's own hit tests, as before.
+//
+// A host window is not a part of a frame: the MCIWnd video window (media.ts, a <video> element) is in the layer from
+// its creation to its DestroyWindow, whatever the frames draw (showWindowElement, removeWindowElement), above the parts
+// (ui.css .mciwnd), as a child window covers the DirectDraw picture. In the replays it is hashed like the parts.
 import type { RectLike } from "./display.ts";
 
 type Rect = [left: number, top: number, right: number, bottom: number];
@@ -47,6 +51,7 @@ let root: HTMLElement | null = null;
 let frameCount = 0;                           // frames presented so far
 let stamp = 0;                                // counts addToFrame and coverInFrame calls
 const presentHooks: (() => void)[] = [];
+const windows = new Set<HTMLElement>();       // host window elements in the layer (showWindowElement)
 
 /** Adds el to the frame being drawn (and to the layer the first time). */
 export function addToFrame(el: HTMLElement): void {
@@ -62,6 +67,20 @@ export function addToFrame(el: HTMLElement): void {
     }
     if (!inFrame.includes(part)) inFrame.push(part);
     stamp++;
+}
+
+/** Adds a host window's element to the layer, until removeWindowElement. */
+export function showWindowElement(el: HTMLElement): void {
+    root ??= document.getElementById("ui");
+    if (root === null) throw new Error("overlay: the page has no #ui element");
+    root.appendChild(el);
+    windows.add(el);
+}
+
+/** Removes a host window's element from the layer. */
+export function removeWindowElement(el: HTMLElement): void {
+    if (!windows.delete(el)) return;
+    root!.removeChild(el);
 }
 
 /** The number of frames presented so far: it changes when a new frame starts. */

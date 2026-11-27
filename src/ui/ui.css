@@ -172,3 +172,7 @@
 .text-box.arial28-bold { font: var(--arial28-bold); }
 .text-box .caret { background: #808080; }
 .text-box .caret.end { display: inline-block; width: 10px; height: 1lh; vertical-align: top; }
+
+/* The MCIWnd video window (host/media.ts): placed by inline left, top, width and height (its window rectangle, the
+   WS_BORDER line included), above the frame's parts, as a child window covers the game's picture. */
+#ui > .mciwnd { position: absolute; z-index: 1; box-sizing: border-box; border: 1px solid #000; background: #000; object-fit: fill; }
