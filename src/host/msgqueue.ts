@@ -6,6 +6,11 @@
 // `hostPeekMessage()` and `hostNextTimerDelay()` for that scheduler. These are host helpers, not original
 // functions.
 //
+// Host events (hostScheduleAt): something the host itself does at a given host tick, such as the end of a CD track or
+// of a video (mm.ts), which posts a message to the game. They run when message retrieval sees their tick come (before
+// the posted queue is read), and the scheduler wakes for them as for a timer; so they run on the host clock that the
+// replays drive, never on a browser media event.
+//
 // Queue records (host objects, not game structs):
 //   { hwnd, message, wParam, lParam, time, x, y, key, ctrl, alt }
 //   time = GetTickCount at enqueue, (x, y) = cursor position at enqueue (MSG.pt, never read by the game),
@@ -74,6 +79,43 @@ export function enqueueInput(rec: InputRecord): void {
         q.push(rec as QueuedMessage);
     }
     wakeHost();
+}
+
+// ---- host events ----
+interface HostEvent {
+    due: number;                // the host tick at which it runs
+    run: () => void;
+}
+let hostEvents: HostEvent[] = [];      // scheduled, not yet run, in scheduling order
+
+/**
+ * Schedules run() for host tick due (hostTickMs); returns a handle for hostCancel.
+ *
+ * Called from the game's MCI calls, which run inside the pump: when the pump yields, the scheduler (winmain.ts
+ * armTimer) waits for the earliest timer or host event, so no wake is needed here.
+ */
+export function hostScheduleAt(due: number, run: () => void): object {
+    const ev: HostEvent = { due: due >>> 0, run };
+    hostEvents.push(ev);
+    return ev;
+}
+
+/** Cancels a scheduled host event (no effect once it ran). */
+export function hostCancel(handle: object): void {
+    hostEvents = hostEvents.filter((ev) => ev !== handle);
+}
+
+/** Runs the host events due at now, earliest first (scheduling order on a tie). */
+function runDueHostEvents(now: number): void {
+    for (;;) {
+        let next: HostEvent | null = null;
+        for (const ev of hostEvents) {
+            if (((now - ev.due) | 0) >= 0 && (next === null || ((ev.due - next.due) | 0) < 0)) next = ev;
+        }
+        if (next === null) return;
+        hostEvents = hostEvents.filter((ev) => ev !== next);
+        next.run();
+    }
 }
 
 // ---- timers: {hwnd, id, period, proc, nextDue, ready} (state.ts HostTimer), keyed by window and id ----
@@ -155,6 +197,7 @@ export function hostGetMessage(msg: WinMsg): number {
     const q = H.msgQueue;
     const now = hostTickMs();
     // Step 1: input is already in q.input (DOM handlers enqueue directly on the main thread).
+    if (hostEvents.length > 0) runDueHostEvents(now);         // host events (they may post)
     updateTimers(now);                                        // step 2
     if (q.posted.length > 0) {                                // step 3: posted
         const rec = q.posted.shift() as QueuedMessage;
@@ -200,17 +243,28 @@ export function hostGetMessage(msg: WinMsg): number {
 export function hostPeekMessage(): boolean {
     const q = H.msgQueue;
     if (q.posted.length > 0 || q.quitPending || q.input.length > 0) return true;
-    updateTimers(hostTickMs());
+    const now = hostTickMs();
+    if (hostEvents.length > 0) {
+        runDueHostEvents(now);
+        if (q.posted.length > 0) return true;
+    }
+    updateTimers(now);
     for (const t of H.timers.values()) if (t.ready) return true;
     return false;
 }
 
-/** Milliseconds until the earliest timer falls due (0 if one is ready), or -1 if there is no timer. */
+/**
+ * Milliseconds until the earliest timer or host event falls due (0 if one is ready), or -1 if there is neither.
+ */
 export function hostNextTimerDelay(): number {
     const now = hostTickMs();
     let best = -1;
     for (const t of H.timers.values()) {
         const d = t.ready ? 0 : Math.max(0, (t.nextDue - now) | 0);
+        if (best < 0 || d < best) best = d;
+    }
+    for (const ev of hostEvents) {
+        const d = Math.max(0, (ev.due - now) | 0);
         if (best < 0 || d < best) best = d;
     }
     return best;
