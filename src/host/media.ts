@@ -17,9 +17,9 @@ import { hostTickMs } from "../runtime/hosttime.ts";
 import { onFirstGesture, userGestureSeen } from "./audio.ts";
 import { removeWindowElement, showWindowElement } from "./overlay.ts";
 
-// The music volume (element volume 0..1), set through mm.ts setCdMusicVolume from the game's music level
-// (CCDAudio.setMusicLevel); it applies to the track that plays and to the next ones.
-let musicVolume = 1;
+// The volume of the music and the videos (element volume 0..1), set through mm.ts setMediaVolume from the game's
+// music level; it applies to the elements that play and to the next ones.
+let mediaVolume = 1;
 // A playing element further than this from the host position (seconds) is moved to it when it (re)starts playing.
 const MAX_DRIFT_S = 0.25;
 
@@ -78,7 +78,7 @@ function dropMediaElement(el: HTMLMediaElement): void {
 export function musicPlay(file: string, startTick: number): void {
     musicStop();
     const el = makeMediaElement("audio", file);
-    el.volume = musicVolume;
+    el.volume = mediaVolume;
     const p: Playing = { el, startTick };
     music = p;
     el.addEventListener("playing", () => resync(p));
@@ -86,10 +86,11 @@ export function musicPlay(file: string, startTick: number): void {
     else onFirstGesture(() => { if (music === p) startAtHostPosition(p); });
 }
 
-/** Sets the music volume (0..1) of the track that plays and of the next ones. */
-export function musicSetVolume(volume: number): void {
-    musicVolume = volume;
+/** Sets the volume (0..1) of the music and the video that play and of the next ones. */
+export function mediaSetVolume(volume: number): void {
+    mediaVolume = volume;
     if (music !== null) music.el.volume = volume;
+    if (video !== null) video.el.volume = volume;
 }
 
 /** Stops the CD music, if any. */
@@ -109,6 +110,7 @@ export function videoCreate(file: string, x: number, y: number, w: number, h: nu
     const el = makeMediaElement("video", file) as HTMLVideoElement;
     el.className = "mciwnd";
     el.playsInline = true;
+    el.volume = mediaVolume;
     el.muted = !userGestureSeen();
     const p: Playing = { el, startTick: -1 };
     video = p;

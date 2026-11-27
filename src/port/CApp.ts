@@ -31,7 +31,7 @@ import { G } from "../runtime/globals.ts";
 import { cadd, cbyte, highUint16, int16, uint16 } from "../runtime/mem.ts";
 import {
     CreateWindowExA, DefWindowProcA, GetStockObject, GetSystemMetrics, LoadCursorA, LoadIconA, PostMessageA,
-    PostQuitMessage, RegisterClassA, SetCursor, SetTimer, ShowWindow, Sleep, UpdateWindow
+    PostQuitMessage, RegisterClassA, SetCursor, SetTimer, setMediaVolume, ShowWindow, Sleep, UpdateWindow
 } from "../runtime/win32.ts";
 import {
     BLACK_BRUSH, CS_HREDRAW, CS_VREDRAW, MCIWNDM_NOTIFYMODE, MCI_NOTIFY_SUCCESSFUL, MM_MCINOTIFY, SCREEN_H, SCREEN_W,
@@ -51,7 +51,7 @@ import {
     CAppConfig, CAppStats, CCListCommunication, CCreditsScreen, CGameEndScreen, CGameList, CGameScreen,
     CGameSetupPlayerList, CInfoWindow, CJoinGameScreen, CKickedGameList, CLicenceScreen, CListServerLink,
     CMainMenuScreen, CNewGameScreen, CONFIG_FILE_PATH, CPreferencesScreen, CScenarioScreen, CServerList, CSoundSlot,
-    CStartNetScreen, CVideoPlayer, CWorld, destroySoundSlotArray, MUSIC_MODE, WndClass
+    CStartNetScreen, CVideoPlayer, CWorld, destroySoundSlotArray, MUSIC_MODE, musicVolumeOfLevel, WndClass
 } from "./classes.ts";
 import { cString, crtOperatorDelete, crtVecCtor, strlen } from "./crt.ts";
 import { showLoadingMessage } from "../ui/screenMessages.ts";
@@ -495,6 +495,9 @@ export class CApp {
         }
         this.musicVolume = this.config.getMusicVolume();
         this.soundVolume = this.config.getSoundVolume();
+        // Divergence: the music level also sets the videos' volume (CCDAudio.setMusicLevel), and the game applies the
+        // saved level only after the intro, so the host gets it here, before the intro starts. No game state changes.
+        setMediaVolume(musicVolumeOfLevel(this.musicVolume));
         if (!G.cdAudio.openDevice()) {
             appendErrorLog("Couldn't initialize CD Audio.", 0);
         }

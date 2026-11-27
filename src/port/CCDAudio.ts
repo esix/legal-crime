@@ -14,7 +14,7 @@
 // <imports>
 import { G } from "../runtime/globals.ts";
 import { byteN, rd32, wr32 } from "../runtime/mem.ts";
-import { mciSendCommandA, setCdMusicVolume } from "../runtime/win32.ts";
+import { mciSendCommandA, setMediaVolume } from "../runtime/win32.ts";
 import {
     MCI_CLOSE, MCI_FORMAT_TMSF, MCI_FROM, MCI_NOTIFY, MCI_OPEN, MCI_OPEN_TYPE, MCI_PLAY, MCI_SET, MCI_SET_TIME_FORMAT,
     MCI_STATUS, MCI_STATUS_ITEM, MCI_STATUS_NUMBER_OF_TRACKS, MCI_STOP, MCI_TO
@@ -28,11 +28,22 @@ const MAX_TRACK_COUNT = 20;
 
 // Port-only (the Divergence in setMusicLevel): the music volume of levels 0..15 (MAX_VOLUME_LEVEL), in hundredths of
 // a dB. 2.5 dB steps from full volume at 15 down to level 8, steeper steps below, so level 1 (-45 dB) is just
-// audible; level 12, the shipped Capone.config's, is -7.5 dB. Level 0 stops the music and is never applied. The sound
-// effects' table (CSoundSlot.ts) is not used: its levels 1..8 (-95..-50 dB) cannot be heard under music.
+// audible; level 12, the shipped Capone.config's, is -7.5 dB; level 0 (music off) is silence. The sound effects'
+// table (CSoundSlot.ts) is not used: its levels 1..8 (-95..-50 dB) cannot be heard under music. The videos' sound
+// follows it too (CApp.initWindowAndDisplay).
 const MUSIC_VOLUME_LEVELS = [
     -10000, -4500, -4050, -3600, -3200, -2800, -2400, -2050, -1750, -1500, -1250, -1000, -750, -500, -250, 0
 ];
+
+/**
+ * The music volume of a music level, in hundredths of a dB (MUSIC_VOLUME_LEVELS); a level past the table, which no
+ * caller passes, gives full volume.
+ *
+ * Helper (not an original function), for the port-only music volume (setMusicLevel, CApp.initWindowAndDisplay).
+ */
+export function musicVolumeOfLevel(level: number): number {
+    return (level >>> 0) > 15 ? 0 : MUSIC_VOLUME_LEVELS[level];
+}
 
 /**
  * CCDAudio.musicMode, the first argument of setMusicMode / setCdMusicMode.
@@ -222,16 +233,15 @@ export class CCDAudio {
      */
     setMusicLevel(level: number) {
         const newLevel = level | 0;
+        // Divergence: the original never applies the level as a volume (the jump table below only exits), so every
+        // level from 1 plays the CD as loud as the system mixer lets it. Here every level sets the volume of the music
+        // and of the videos (level 0 silences them). No game state changes.
+        setMediaVolume(musicVolumeOfLevel(newLevel));
         if (newLevel === 0) {
             this.musicLevel = newLevel;
             this.stop();
             return;
         }
-        // Divergence: the original never applies the level as a volume (the jump table above only exits), so every
-        // level from 1 plays the CD as loud as the system mixer lets it. Here a level sets the music volume
-        // (MUSIC_VOLUME_LEVELS; a level past the table, which no caller passes, plays at full volume). No game state
-        // changes.
-        setCdMusicVolume((newLevel >>> 0) > 15 ? 0 : MUSIC_VOLUME_LEVELS[newLevel]);
         if (this.musicLevel === 0) {
             this.musicLevel = newLevel;
             this.play(0);

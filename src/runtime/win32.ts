@@ -26,7 +26,7 @@ export { GetWindowRect } from "../host/mm.ts";
 export { MCIWndCreateA } from "../host/mm.ts";
 export { MoveWindow } from "../host/mm.ts";
 export { mciSendCommandA } from "../host/mm.ts";
-export { setCdMusicVolume } from "../host/mm.ts";
+export { setMediaVolume } from "../host/mm.ts";
 export { RegOpenKeyA } from "../host/registry.ts";
 export { RegQueryValueExA } from "../host/registry.ts";
 export { CreateWindowExA } from "../host/user32.ts";

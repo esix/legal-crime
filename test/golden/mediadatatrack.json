@@ -97,6 +97,7 @@
 [31183,"6fe4965b56c2d7a9",3],
 [31486,"40b204a1f750092e",3],
 [31789,"d561ea7026003036",3]],"cursor":"519e389","audio":[["media",0,"src","video","assets/video/welcome.mp4",""],
+["media",0,"volume","video","assets/video/welcome.mp4",0.421697],
 ["media",0,"muted","video","assets/video/welcome.mp4",1],
 ["media",0,"seek","video","assets/video/welcome.mp4",0],
 ["media",0,"play","video","assets/video/welcome.mp4",0],
