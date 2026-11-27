@@ -22,5 +22,5 @@
   {"down": "ShiftLeft", "t": 11500},
   {"key": "PageUp", "char": "PageUp", "t": 11700},
   {"up": "ShiftLeft", "t": 12000},
-  {"note": "music off, then on again at level 1 (-95 dB)", "shot": "level1", "t": 12500}
+  {"note": "music off, then on again at level 1 (-45 dB)", "shot": "level1", "t": 12500}
 ] }

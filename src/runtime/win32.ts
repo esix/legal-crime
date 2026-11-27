@@ -1,7 +1,9 @@
 // The Windows imports of the original game (KERNEL32, USER32, GDI32, ADVAPI32, WinMM / MSVFW32, WinSock) that the port
 // keeps, in one module. Each one a src/host module implements is re-exported from it; the WinSock placeholders at the
 // end throw when called. The rest of the original's import table is left out: it served the C runtime's own code
-// (port/crt.ts stands in for the C runtime) and dead or unported code.
+// (port/crt.ts stands in for the C runtime) and dead or unported code. One port-only host call sits with them:
+// setMediaVolume (host/mm.ts), the volume of the music and the videos from the game's music level (a Divergence,
+// CCDAudio.setMusicLevel).
 // Dropped because nothing in the port calls them: GlobalAlloc / GlobalFree / GlobalLock / GlobalUnlock / GlobalHandle,
 // GetCurrentThread, SetThreadPriority, InterlockedExchange, OutputDebugStringA, timeSetEvent / timeKillEvent /
 // timeBeginPeriod / timeEndPeriod (host/kernel32.ts names their callers in the original) and GetMessageA (WinMain's
