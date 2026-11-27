@@ -1,6 +1,7 @@
 // The assets/ files the game opens. Hand-maintained; originally produced from `find assets -type f | sort`
 // minus the PICS pictures, which are listed separately in PICTURES (decoded by src/host/pictures.ts), the sound
-// sprite sounds.ogg (src/host/audio.ts), and the cursors and icon (CSS and the page icon, src/host/cursor.ts).
+// sprite sounds.ogg (src/host/audio.ts), the cursors and icon (CSS and the page icon, src/host/cursor.ts), and the CD
+// music and the videos (music/, video/: src/host/media_index.ts), which are not preloaded but loaded when they play.
 // Paths use '/' (URL form, relative to assets/); files.ts turns them into file-store keys with '\\'.
 // Add a file here when one is added to assets/.
 export const ASSET_MANIFEST: string[] = [
