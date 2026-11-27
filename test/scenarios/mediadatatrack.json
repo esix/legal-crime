@@ -1,4 +1,4 @@
-{ "description": "Media on: a click skips the intro video; the single-player game opens at a clock value for which CCDAudio.pickNextTrack picks the data track 1, MCI_PLAY fails and CCDAudio closes the device, so the music keys (Shift+End, Shift+Home) and every later track change play nothing for the rest of the session.",
+{ "description": "Media on: a click skips the intro video; the single-player game opens at a clock value for which CCDAudio.pickNextTrack picks the data track 1. The original's MCI_PLAY failed there and CCDAudio closed the device for the session; the port's CD drive plays track 2 instead (a Divergence, host/mm.ts cdPlay), and the music keys (Shift+End, Shift+Home) stop and restart the music.",
   "media": true,
   "duration": 32000, "steps": [
   {"note": "skips the intro", "click": [60, 580], "t": 3000},

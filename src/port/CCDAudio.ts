@@ -5,7 +5,8 @@
 // The music is the game CD's audio tracks 2-14, played by host/mm.ts (files and track table: host/media_index.ts).
 // play asks MCI to post MM_MCINOTIFY when the track ends; CApp.windowProc then calls setMusicMode(MUSIC_MODE.MENU, 1),
 // which picks and plays the next track. A failed play or stop closes the device but leaves isDeviceOpen at 1, so every
-// later command goes to a closed device and fails: the music stays off for the rest of the session (pickNextTrack).
+// later command goes to a closed device and fails: the music stays off for the rest of the session (in the original,
+// after pickNextTrack picks the data track; the port's CD drive plays track 2 then, host/mm.ts cdPlay).
 // With the host media switch off (host/state.ts H.media: the replay scenarios without media) there is no CD drive:
 // openDevice fails at MCI_OPEN (CApp.initWindowAndDisplay then logs "Couldn't initialize CD Audio.") and isDeviceOpen
 // stays 0, so play and stop return at once, setMusicMode and setMusicLevel change only this object's fields, and no
@@ -193,8 +194,8 @@ export class CCDAudio {
      * Called from setMusicMode.
      *
      * Original quirk: the random pick includes track 1, the game CD's data track (one clock value in 13), and never
-     * the last track (14). Playing the data track fails (host/mm.ts cdPlay), play closes the device, and the music is
-     * off until the game restarts.
+     * the last track (14). In the original, playing the data track fails, play closes the device, and the music is
+     * off until the game restarts; the port's CD drive plays track 2 instead (a Divergence, host/mm.ts cdPlay).
      */
     pickNextTrack() {
         const mode = this.musicMode;

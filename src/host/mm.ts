@@ -183,9 +183,12 @@ function tmsfToAddress(tmsf: number): number {
  *  * a position on no track (track 0 or past the last: the game's track 14 to "track 15"), or dwTo before dwFrom:
  *    MCIERR_OUTOFRANGE. Assumption: Wine's mcicda returns this for an end on no track (its TMSF conversion gives
  *    frame 0, before the start); what Windows returns is not recorded, and the game tests only for nonzero.
- *  * a range starting on the data track 1: MCIERR_HARDWARE. Assumption: the drive refuses to play audio from a data
- *    track and Windows' driver reports that as a hardware error; nothing records it (Wine instead skips forward to
- *    the next audio track). CCDAudio.pickNextTrack can pick track 1; CCDAudio.play then closes the device.
+ *  * Divergence (the user's choice): a range starting on the data track 1 plays the next audio track, 2, whole.
+ *    CCDAudio.pickNextTrack can pick track 1 (one clock value in 13). Assumption about the original: the drive
+ *    refused to play audio from a data track and Windows' driver reported a nonzero error (MCIERR_HARDWARE is the
+ *    likely value; nothing records it), after which CCDAudio.play closes the device and the music is off for the
+ *    rest of the session. Wine's mcicda skips forward to the next audio track, as the port does now. The game code
+ *    is unchanged: the play succeeds, so the device stays open and the track's end picks the next one.
  * A play in progress whose notification is pending is replaced; that notification is posted as MCI_NOTIFY_SUPERSEDED
  * when the new play ends at the same position, else MCI_NOTIFY_ABORTED (MM_MCINOTIFY documentation: a play that
  * keeps the end position does not abort the earlier notification, and a new command asking for notification
@@ -198,11 +201,17 @@ function tmsfToAddress(tmsf: number): number {
  * Helper (not an original function).
  */
 function cdPlay(dev: CdDevice, parms: Uint8Array): number {
-    const from = tmsfToAddress(rd32(parms, 4));               // MCI_PLAY_PARMS.dwFrom
-    const to = tmsfToAddress(rd32(parms, 8));                 // MCI_PLAY_PARMS.dwTo
+    let from = tmsfToAddress(rd32(parms, 4));                 // MCI_PLAY_PARMS.dwFrom
+    let to = tmsfToAddress(rd32(parms, 8));                   // MCI_PLAY_PARMS.dwTo
     if (from < 0 || to < 0 || to < from) return MCIERR_OUTOFRANGE;
-    const track = rd32(parms, 4) & 0xff;
-    if (!CD_TRACK_AUDIO[track]) return MCIERR_HARDWARE;
+    let track = rd32(parms, 4) & 0xff;
+    if (!CD_TRACK_AUDIO[track]) {
+        // Divergence: skip the data track (see above): play the next audio track whole.
+        while (track <= CD_TRACK_COUNT && !CD_TRACK_AUDIO[track]) track++;
+        if (track > CD_TRACK_COUNT) return MCIERR_HARDWARE;
+        from = CD_TRACK_START[track];
+        to = track < CD_TRACK_COUNT ? CD_TRACK_START[track + 1] : CD_LEADOUT;
+    }
     const next = track < CD_TRACK_COUNT ? CD_TRACK_START[track + 1] : CD_LEADOUT;
     // Assumption: the game plays one whole track; a range ending in a later track has no game call site.
     if (to > next) throw new Error("mciSendCommandA: MCI_PLAY across tracks is not used by the game");
