@@ -13,17 +13,6 @@ import type { Sound } from "../host/audio.ts";
 // (MAX_VOLUME_LEVEL), which is past the table: setVolumeLevel plays it at full volume (0 dB).
 const VOLUME_LEVELS = [-10000, -9500, -9000, -8500, -8000, -7000, -6000, -5000, -4000, -3000, -2000, -1500, -1000, -500, -250];
 
-/**
- * The volume of a sound volume level, in hundredths of a dB: VOLUME_LEVELS for 0..14, full volume (0) for any other
- * level (unsigned > 14).
- *
- * Helper (not an original function): setVolumeLevel's expression, also used for the CD music
- * (CCDAudio.setMusicLevel).
- */
-export function volumeOfLevel(level: number): number {
-    return (level >>> 0) > 14 ? 0 : VOLUME_LEVELS[level];
-}
-
 export class CSoundSlot {
     wavePath = "";                    // +0x00 int8[256]
     waveFormat: Uint8Array | 0 = 0;   // +0x100 WAVEFORMATEX bytes
@@ -122,7 +111,7 @@ export class CSoundSlot {
         if (this.soundBuffer === 0) {
             return;
         }
-        this.soundBuffer.setVolume(volumeOfLevel(level));
+        this.soundBuffer.setVolume((level >>> 0) > 14 ? 0 : VOLUME_LEVELS[level]);
     }
 
     // Original: sub_408a40 at 0x408a40

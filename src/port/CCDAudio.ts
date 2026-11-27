@@ -19,12 +19,19 @@ import {
     MCI_CLOSE, MCI_FORMAT_TMSF, MCI_FROM, MCI_NOTIFY, MCI_OPEN, MCI_OPEN_TYPE, MCI_PLAY, MCI_SET, MCI_SET_TIME_FORMAT,
     MCI_STATUS, MCI_STATUS_ITEM, MCI_STATUS_NUMBER_OF_TRACKS, MCI_STOP, MCI_TO
 } from "../runtime/winsdk.ts";
-import { setClass, volumeOfLevel } from "./classes.ts";
+import { setClass } from "./classes.ts";
 import { atexit, clock } from "./crt.ts";
 // </imports>
 
 // The highest track count kept (trackCount is clamped to it).
 const MAX_TRACK_COUNT = 20;
+
+// Port-only (the Divergence in setMusicLevel): the music volume of each level, in hundredths of a dB, is
+// (level - MUSIC_FULL_LEVEL) * MUSIC_DB_STEP: even 2.5 dB steps from -35 dB at level 1 to full volume at level 15
+// (the highest, MAX_VOLUME_LEVEL); level 12, the shipped Capone.config's, is -7.5 dB. The sound effects' table
+// (CSoundSlot.ts) is not used: its levels 1..8 (-95..-50 dB) cannot be heard under music.
+const MUSIC_FULL_LEVEL = 15;
+const MUSIC_DB_STEP = 250;
 
 /**
  * CCDAudio.musicMode, the first argument of setMusicMode / setCdMusicMode.
@@ -220,10 +227,10 @@ export class CCDAudio {
             return;
         }
         // Divergence: the original never applies the level as a volume (the jump table above only exits), so every
-        // level from 1 plays the CD as loud as the system mixer lets it. Here a level sets the music volume as the same
-        // level of the sound volume does for the sound effects (CSoundSlot volumeOfLevel: 14 is -2.5 dB, 5 is -80 dB).
-        // No game state changes.
-        setCdMusicVolume(volumeOfLevel(newLevel));
+        // level from 1 plays the CD as loud as the system mixer lets it. Here a level sets the music volume
+        // (MUSIC_DB_STEP per level below MUSIC_FULL_LEVEL; a level above it plays at full volume). No game state
+        // changes.
+        setCdMusicVolume(Math.min(0, (newLevel - MUSIC_FULL_LEVEL) * MUSIC_DB_STEP));
         if (this.musicLevel === 0) {
             this.musicLevel = newLevel;
             this.play(0);
