@@ -14,8 +14,9 @@
 //               hostRegisterChildWindow(parent, child) and must provide
 //               { hostWndProc(hwnd, msg, wParam, lParam), hostDestroy(hwnd) }; the core then routes
 //               SendMessageA / DispatchMessageA / DestroyWindow for them, and fills hostId/kind/parent/destroyed.
-//               The one notification to the game, MCIWNDM_NOTIFYMODE 0x4c8, is posted by mm.ts with user32.ts
-//               PostMessageA(hwnd.parent, ...). Nothing posts MM_MCINOTIFY 0x3b9: there is no CD (CCDAudio.ts).
+//               The MCIWnd window's notification to the game, MCIWNDM_NOTIFYMODE 0x4c8, is posted by mm.ts with
+//               user32.ts PostMessageA(hwnd.parent, ...); the CD device's, MM_MCINOTIFY 0x3b9, by mm.ts to this
+//               window (only with H.media on).
 //   wndProc     lpfnWndProc from RegisterClassA (mainWindowProc); hostSend calls it.
 //   wndClass    the class registered by RegisterClassA (WndClassInfo below), null before.
 //   msgQueue    { posted: [], input: [], quitPending: false, exitCode: 0 }; records are QueuedMessage below.
@@ -33,8 +34,14 @@
 //   ctx2d       canvas 2D context (display.ts).
 //   primary     primary (front) surface (display.ts).
 //
-// Owner: audio (audio.ts; the MCI / MCIWnd module mm.ts owns no key)
+// Owner: audio (audio.ts)
 //   audioCtx    WebAudio AudioContext (audio.ts; created on the first user gesture).
+//
+// Owner: mm.ts (MCI and MCIWnd; set when it loads)
+//   media       the host media switch: true when the host has a CD drive holding the game's CD and the two videos
+//               open (CD music and Welcome.avi / Final.avi play, host/media.ts); false for "no CD drive, the .avi
+//               files missing". On in the browser; the replay harness turns it off (window.hostMedia = false before
+//               the game loads) for every scenario without "media": true.
 //
 // Owner: files (file store / registry: files.ts, registry.ts)
 //   files       the game directory's file store (plain object: key = path relative to the game directory
@@ -167,6 +174,8 @@ export interface HostState {
     primary: Surface | null;
     // audio
     audioCtx: AudioContext | null;
+    // mm
+    media: boolean;
     // files
     files: Record<string, Uint8Array> | null;
     registry: Record<string, RegistryKey> | null;
@@ -191,6 +200,8 @@ export const H: HostState = {
     primary: null,
     // audio
     audioCtx: null,
+    // mm
+    media: false,
     // files
     files: null,
     registry: null,
