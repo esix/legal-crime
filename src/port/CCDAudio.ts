@@ -28,9 +28,9 @@ const MAX_TRACK_COUNT = 20;
 
 // Port-only (the Divergence in setMusicLevel): the music volume of levels 0..15 (MAX_VOLUME_LEVEL), in hundredths of
 // a dB. 2.5 dB steps from full volume at 15 down to level 8, steeper steps below, so level 1 (-45 dB) is just
-// audible; level 12, the shipped Capone.config's, is -7.5 dB; level 0 (music off) is silence. The sound effects'
-// table (CSoundSlot.ts) is not used: its levels 1..8 (-95..-50 dB) cannot be heard under music. The videos' sound
-// follows it too (CApp.initWindowAndDisplay).
+// audible; level 5, the new players' default (assets/Capone.config), is -28 dB; level 0 (music off) is silence. The
+// sound effects' table (CSoundSlot.ts) is not used: its levels 1..8 (-95..-50 dB) cannot be heard under music. The
+// videos' sound follows it too (CApp.initWindowAndDisplay).
 const MUSIC_VOLUME_LEVELS = [
     -10000, -4500, -4050, -3600, -3200, -2800, -2400, -2050, -1750, -1500, -1250, -1000, -750, -500, -250, 0
 ];

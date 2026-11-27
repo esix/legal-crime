@@ -258,12 +258,17 @@ class MediaElement extends Element {
     addEventListener() {}
 }
 
-// fetch: page-relative URLs resolve against the repo root (assets/...).
+// fetch: page-relative URLs resolve against the repo root (assets/...), or dist/ with --dist.
+// Except assets/Capone.config: the replays read test/Capone.config, the settings they were recorded with (sound and
+// music volume 12). The shipped one holds the new players' defaults (sound 9, music 5), which the replays do not fix.
+const TEST_CONFIG = resolve(import.meta.dirname, "Capone.config");
 export function setRoot(root) { globalThis.fetch = makeFetch(root); }
 function makeFetch(root) {
     return async (url) => {
         let bytes;
-        try { bytes = readFileSync(resolve(root, decodeURIComponent(String(url)))); }
+        let path = resolve(root, decodeURIComponent(String(url)));
+        if (path === resolve(root, "assets/Capone.config")) path = TEST_CONFIG;
+        try { bytes = readFileSync(path); }
         catch { return { ok: false, status: 404 }; }
         const buf = bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength);
         return { ok: true, status: 200, arrayBuffer: async () => buf, blob: async () => new Blob([buf]) };

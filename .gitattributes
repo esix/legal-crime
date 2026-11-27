@@ -1,2 +1,3 @@
 # Original game files: keep the exact bytes (CRLF line ends, binary data).
 assets/** -text -diff
+test/Capone.config -text -diff
