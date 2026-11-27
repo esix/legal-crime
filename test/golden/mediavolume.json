@@ -21,7 +21,7 @@
 ["media",10700,"pause","audio","assets/music/track02.ogg",0],
 ["media",10700,"src","audio","",""],
 ["media",11700,"src","audio","assets/music/track02.ogg",""],
-["media",11700,"volume","audio","assets/music/track02.ogg",0.017783],
+["media",11700,"volume","audio","assets/music/track02.ogg",0.005623],
 ["media",11700,"seek","audio","assets/music/track02.ogg",0],
 ["media",11700,"play","audio","assets/music/track02.ogg",0]],"state":[[1000,"f5eb1be5","3a21d08410eb9d87"],
 [2000,"f5eb1be5","3a21d08410eb9d87"],

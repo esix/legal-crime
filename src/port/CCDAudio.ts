@@ -26,12 +26,13 @@ import { atexit, clock } from "./crt.ts";
 // The highest track count kept (trackCount is clamped to it).
 const MAX_TRACK_COUNT = 20;
 
-// Port-only (the Divergence in setMusicLevel): the music volume of each level, in hundredths of a dB, is
-// (level - MUSIC_FULL_LEVEL) * MUSIC_DB_STEP: even 2.5 dB steps from -35 dB at level 1 to full volume at level 15
-// (the highest, MAX_VOLUME_LEVEL); level 12, the shipped Capone.config's, is -7.5 dB. The sound effects' table
-// (CSoundSlot.ts) is not used: its levels 1..8 (-95..-50 dB) cannot be heard under music.
-const MUSIC_FULL_LEVEL = 15;
-const MUSIC_DB_STEP = 250;
+// Port-only (the Divergence in setMusicLevel): the music volume of levels 0..15 (MAX_VOLUME_LEVEL), in hundredths of
+// a dB. 2.5 dB steps from full volume at 15 down to level 8, steeper steps below, so level 1 (-45 dB) is just
+// audible; level 12, the shipped Capone.config's, is -7.5 dB. Level 0 stops the music and is never applied. The sound
+// effects' table (CSoundSlot.ts) is not used: its levels 1..8 (-95..-50 dB) cannot be heard under music.
+const MUSIC_VOLUME_LEVELS = [
+    -10000, -4500, -4050, -3600, -3200, -2800, -2400, -2050, -1750, -1500, -1250, -1000, -750, -500, -250, 0
+];
 
 /**
  * CCDAudio.musicMode, the first argument of setMusicMode / setCdMusicMode.
@@ -228,9 +229,9 @@ export class CCDAudio {
         }
         // Divergence: the original never applies the level as a volume (the jump table above only exits), so every
         // level from 1 plays the CD as loud as the system mixer lets it. Here a level sets the music volume
-        // (MUSIC_DB_STEP per level below MUSIC_FULL_LEVEL; a level above it plays at full volume). No game state
+        // (MUSIC_VOLUME_LEVELS; a level past the table, which no caller passes, plays at full volume). No game state
         // changes.
-        setCdMusicVolume(Math.min(0, (newLevel - MUSIC_FULL_LEVEL) * MUSIC_DB_STEP));
+        setCdMusicVolume((newLevel >>> 0) > 15 ? 0 : MUSIC_VOLUME_LEVELS[newLevel]);
         if (this.musicLevel === 0) {
             this.musicLevel = newLevel;
             this.play(0);
