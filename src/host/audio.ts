@@ -10,7 +10,8 @@
 //
 // Audio unlock: H.audioCtx is created lazily inside the first user gesture (or later, when the page already has
 // user activation) and resumed there; until it runs, play requests are dropped while the state machine behaves as
-// if they played. This module owns H.audioCtx.
+// if they played. This module owns H.audioCtx. The CD music and the videos (media.ts) wait for the same gesture
+// (userGestureSeen, onFirstGesture).
 import { H } from "./state.ts";
 import { hostTickMs } from "../runtime/hosttime.ts";
 import { SOUNDS, SOUND_SPRITE, SOUND_SPRITE_RATE } from "./sound_index.ts";
@@ -65,7 +66,11 @@ function audioContextIfRunning(): AudioContext | null {
 // First-gesture hook, installed at module load so a gesture made before the game starts its sound (e.g. the key
 // that skips the intro) also unlocks audio. Passive: it never consumes the event.
 const GESTURES = ["pointerdown", "mousedown", "keydown", "touchend"];
+let gestureSeen = false;                        // a first-gesture event arrived
+const gestureHooks: (() => void)[] = [];        // onFirstGesture callbacks not run yet
 function onGesture(): void {
+    gestureSeen = true;
+    for (const fn of gestureHooks.splice(0)) fn();
     createAudioContext();
     const ctx = H.audioCtx;
     if (!ctx) return;
@@ -74,6 +79,23 @@ function onGesture(): void {
 }
 if (typeof window !== "undefined" && typeof window.addEventListener === "function") {
     for (const t of GESTURES) window.addEventListener(t, onGesture, { capture: true, passive: true });
+}
+
+/**
+ * Whether the page may start sound: a user gesture arrived (or the page had user activation before this module saw
+ * one). Media elements (media.ts) that start later need no gesture of their own.
+ */
+export function userGestureSeen(): boolean {
+    return gestureSeen || (typeof navigator !== "undefined" && !!navigator.userActivation &&
+        navigator.userActivation.hasBeenActive);
+}
+
+/**
+ * Runs fn inside the first user gesture (in its capture listener, before the game sees the event), where the browser
+ * lets a page start sound. Call it only while userGestureSeen() is false.
+ */
+export function onFirstGesture(fn: () => void): void {
+    gestureHooks.push(fn);
 }
 
 // The game's sound system (its DirectSound object): master volume and shutdown.
