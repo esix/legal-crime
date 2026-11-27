@@ -161,6 +161,8 @@ async function runChild(name, { shots, every, dist, dumpState, dumpAt }) {
     env.setRoot(ROOT);
     if (shots !== null) env.keepLayerTexts();
     const sc = JSON.parse(readFileSync(join(HERE, "scenarios", name + ".json"), "utf8"));
+    // The host media switch (src/host/state.ts H.media): off unless the scenario says "media": true.
+    globalThis.window.hostMedia = sc.media === true;
     const { inputs, shotAt } = buildInputs(sc, env);
     if (every) for (let t = every; t <= sc.duration; t += every) shotAt.push({ t, label: String(t).padStart(7, "0") });
     shotAt.sort((a, b) => a.t - b.t);
@@ -375,8 +377,10 @@ function hashStr(s) {
 // (down at t just before it, up at t + 50 just after it), since the game reads Ctrl with GetKeyState and every event
 // reporting Ctrl released clears its key state (src/host/input.ts). down/up press or release one key on its own; a
 // modifier held that way (Shift/Control/Alt, Left or Right) is reported by every later mouse and key event until its up.
-// A scenario is { duration, steps }. Other keys, at the top or in a step with an action, are not read: the scenarios
-// use "description" and "note".
+// A scenario is { duration, steps }, with "media": true for a host with the CD in its drive and the videos (CD music and
+// Welcome.avi / Final.avi play; their events go to the audio channel, test/env.mjs MediaElement); without it the host
+// has no CD drive and the .avi files cannot be opened (src/host/mm.ts). Other keys, at the top or in a step with an
+// action, are not read: the scenarios use "description" and "note".
 // Most scenarios start a game with the same clicks: [400,170] main menu Single player (CMainMenuScreen, row 0);
 // [750,110] / [750,440] the scenario screen's episode index up / down (CScenarioScreen, SCEN_INDEX_UP / DOWN: next /
 // previous episode; the up arrow stops at config.highestEpisode, which the unlockEpisodes cheat raises); [250,543] its

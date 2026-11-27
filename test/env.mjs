@@ -148,6 +148,7 @@ globalThis.document = {
     createElement: (tag) => {
         if (tag === "link") return { relList: { supports: () => true } };   // dist: Vite's modulepreload check
         if (tag === "div" || tag === "span") return new Element(tag);
+        if (tag === "audio" || tag === "video") return new MediaElement(tag);
         if (tag !== "canvas") throw new Error("env: createElement " + tag);
         return createCanvas(1, 1);
     },
@@ -223,6 +224,37 @@ win.AudioContext = class {
         });
     }
 };
+
+// Media elements (src/host/media.ts: the CD music's <audio>, the MCIWnd video window's <video>): nothing is loaded or
+// played and no element event fires. What would change the sound or the picture is logged into the audio channel as
+// ['media', t, what, tag, src, value]: what = 'src' (src set or removed), 'play' (value: currentTime; a video's play
+// is followed by 'rect', value: its inline left, top, width and height), 'pause', 'seek' (currentTime set; value: the
+// new time), 'muted' (a change; value 1 or 0). A video in the HTML layer is also hashed with the frames like any
+// element (tag, class, inline style), but the game presents no frame while a video plays (CApp.flipPrimarySurface).
+class MediaElement extends Element {
+    constructor(tag) {
+        super(tag);
+        this.mSrc = ""; this.mTime = 0; this.mMuted = false;
+        this.paused = true; this.preload = ""; this.volume = 1; this.playsInline = false;
+    }
+    log(what, value) { audio.push(["media", vnow, what, this.tagName.toLowerCase(), this.mSrc, value]); }
+    get src() { return this.mSrc; }
+    set src(v) { this.mSrc = String(v); this.log("src", ""); }
+    get currentTime() { return this.mTime; }
+    set currentTime(v) { this.mTime = +v; this.log("seek", round(this.mTime)); }
+    get muted() { return this.mMuted; }
+    set muted(v) { if (!!v !== this.mMuted) { this.mMuted = !!v; this.log("muted", this.mMuted ? 1 : 0); } }
+    play() {
+        this.paused = false;
+        this.log("play", round(this.mTime));
+        if (this.tagName === "VIDEO") this.log("rect", [this.style.left, this.style.top, this.style.width, this.style.height].join(" "));
+        return Promise.resolve();
+    }
+    pause() { if (!this.paused) { this.paused = true; this.log("pause", round(this.mTime)); } }
+    load() { this.paused = true; this.mTime = 0; }
+    removeAttribute(name) { if (name === "src" && this.mSrc !== "") { this.mSrc = ""; this.log("src", ""); } }
+    addEventListener() {}
+}
 
 // fetch: page-relative URLs resolve against the repo root (assets/...).
 export function setRoot(root) { globalThis.fetch = makeFetch(root); }
