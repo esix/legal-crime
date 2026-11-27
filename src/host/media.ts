@@ -17,10 +17,9 @@ import { hostTickMs } from "../runtime/hosttime.ts";
 import { onFirstGesture, userGestureSeen } from "./audio.ts";
 import { removeWindowElement, showWindowElement } from "./overlay.ts";
 
-// Assumption: the music volume. The original never applies its music level to the CD (CCDAudio.setMusicLevel's jump
-// table only exits), so the CD plays at whatever the system mixer and the drive give; here every track plays at the
-// element's full volume.
-const MUSIC_VOLUME = 1;
+// The music volume (element volume 0..1), set through mm.ts setCdMusicVolume from the game's music level
+// (CCDAudio.setMusicLevel); it applies to the track that plays and to the next ones.
+let musicVolume = 1;
 // A playing element further than this from the host position (seconds) is moved to it when it (re)starts playing.
 const MAX_DRIFT_S = 0.25;
 
@@ -79,12 +78,18 @@ function dropMediaElement(el: HTMLMediaElement): void {
 export function musicPlay(file: string, startTick: number): void {
     musicStop();
     const el = makeMediaElement("audio", file);
-    el.volume = MUSIC_VOLUME;
+    el.volume = musicVolume;
     const p: Playing = { el, startTick };
     music = p;
     el.addEventListener("playing", () => resync(p));
     if (userGestureSeen()) startAtHostPosition(p);
     else onFirstGesture(() => { if (music === p) startAtHostPosition(p); });
+}
+
+/** Sets the music volume (0..1) of the track that plays and of the next ones. */
+export function musicSetVolume(volume: number): void {
+    musicVolume = volume;
+    if (music !== null) music.el.volume = volume;
 }
 
 /** Stops the CD music, if any. */

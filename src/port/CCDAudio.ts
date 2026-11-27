@@ -14,12 +14,12 @@
 // <imports>
 import { G } from "../runtime/globals.ts";
 import { byteN, rd32, wr32 } from "../runtime/mem.ts";
-import { mciSendCommandA } from "../runtime/win32.ts";
+import { mciSendCommandA, setCdMusicVolume } from "../runtime/win32.ts";
 import {
     MCI_CLOSE, MCI_FORMAT_TMSF, MCI_FROM, MCI_NOTIFY, MCI_OPEN, MCI_OPEN_TYPE, MCI_PLAY, MCI_SET, MCI_SET_TIME_FORMAT,
     MCI_STATUS, MCI_STATUS_ITEM, MCI_STATUS_NUMBER_OF_TRACKS, MCI_STOP, MCI_TO
 } from "../runtime/winsdk.ts";
-import { setClass } from "./classes.ts";
+import { setClass, volumeOfLevel } from "./classes.ts";
 import { atexit, clock } from "./crt.ts";
 // </imports>
 
@@ -219,6 +219,11 @@ export class CCDAudio {
             this.stop();
             return;
         }
+        // Divergence: the original never applies the level as a volume (the jump table above only exits), so every
+        // level from 1 plays the CD as loud as the system mixer lets it. Here a level sets the music volume as the same
+        // level of the sound volume does for the sound effects (CSoundSlot volumeOfLevel: 14 is -2.5 dB, 5 is -80 dB).
+        // No game state changes.
+        setCdMusicVolume(volumeOfLevel(newLevel));
         if (this.musicLevel === 0) {
             this.musicLevel = newLevel;
             this.play(0);

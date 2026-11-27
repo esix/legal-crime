@@ -4,6 +4,7 @@
 //  * CD audio: a CD drive holding the game's CD (media_index.ts: 14 tracks, track 1 data, tracks 2-14 the music).
 //    MCI "cdaudio" opens; a played track is heard through media.ts, and its end is a host event at the host tick its
 //    length gives (msgqueue.ts hostScheduleAt), which posts MM_MCINOTIFY to the main window.
+//    The game's music level sets the music volume (setCdMusicVolume, a Divergence in CCDAudio.setMusicLevel).
 //  * Welcome.avi / Final.avi open as the videos of media_index.ts: MCIWndCreateA gives the window its native size,
 //    MCI_PLAY shows the video (media.ts) and the end of its video stream is a host event that posts
 //    MCIWNDM_NOTIFYMODE MCI_MODE_STOP to the parent.
@@ -14,7 +15,7 @@
 //  * Welcome.avi / Final.avi cannot be opened. MCIWndCreateA still creates the window, and MCI_PLAY treats the
 //    video as zero-length and already finished (see mciWndSendMessage).
 //
-// Exports (Win32 imports): mciSendCommandA, MCIWndCreateA.
+// Exports (Win32 imports): mciSendCommandA, MCIWndCreateA. Port-only: setCdMusicVolume (CCDAudio.setMusicLevel).
 // Exports (USER32 imports whose only call sites, in CVideoPlayer.openVideoWindow, take the MCIWnd window):
 // GetWindowRect, MoveWindow.
 // Helpers: isMciWnd, mciWndGetWindowRect, mciWndMoveWindow, mciWndSendMessage (the window's hostWndProc, reached
@@ -22,7 +23,8 @@
 import { H } from "./state.ts";
 import { PostMessageA, hostRegisterChildWindow } from "./user32.ts";
 import { hostCancel, hostScheduleAt } from "./msgqueue.ts";
-import { musicPlay, musicStop, videoCreate, videoDestroy, videoMove, videoPlay } from "./media.ts";
+import { dbToGain } from "./audio.ts";
+import { musicPlay, musicSetVolume, musicStop, videoCreate, videoDestroy, videoMove, videoPlay } from "./media.ts";
 import {
     CD_FRAMES_PER_SECOND, CD_LEADOUT, CD_TRACK_AUDIO, CD_TRACK_COUNT, CD_TRACK_START, VIDEOS, cdTrackFile
 } from "./media_index.ts";
@@ -225,6 +227,17 @@ function cdPlay(dev: CdDevice, parms: Uint8Array): number {
     // The file holds the track from its TOC address; the play starts (from - track start) frames into it.
     musicPlay(cdTrackFile(track), (now - Math.round((from - CD_TRACK_START[track]) * 1000 / CD_FRAMES_PER_SECOND)) >>> 0);
     return 0;
+}
+
+/**
+ * Sets the CD music volume, in hundredths of a dB (0 = full, -10000 = silence, as the sound volume).
+ *
+ * Port-only host call (not a Win32 import): CCDAudio.setMusicLevel calls it (a Divergence: the original never applies
+ * its music level, see there). The real CD's volume was the system mixer's. With H.media off there is no music
+ * element, so only the stored volume changes.
+ */
+export function setCdMusicVolume(volume: number): void {
+    musicSetVolume(Math.min(1, dbToGain(volume)));
 }
 
 /** MCI_STOP: aborts a pending notification and stops the play in progress. Helper (not an original function). */

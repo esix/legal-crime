@@ -92,7 +92,7 @@ function finishTimerTick(app: CApp) {
 
 /**
  * Applies musicVolume to the CD music level: 0 stops the music, a level from 0 plays the current track again, other
- * changes only store the level (CCDAudio.setMusicLevel: the level is never applied as a volume).
+ * changes only store the level in the original; the port also sets the music's loudness (CCDAudio.setMusicLevel).
  *
  * Split from: CApp.windowProc (sub_41adb0), the shared block at 0x41b349.
  */
@@ -426,7 +426,8 @@ const ARROW_SCROLL_DIRECTIONS = [3, 0, 1, 2];
  * Extended keys: the arrow keys scroll the map; PageUp / PageDown / End / Home set the sound / music volume with Ctrl /
  * Shift, else the map view size.
  *
- * The music volume only turns the music off (0) and on (from 0); its other levels sound alike (applyMusicVolume).
+ * The music volume turns the music off (0) and on (from 0); in the original its other levels sound alike, the port
+ * also sets the loudness (applyMusicVolume).
  */
 function onNavigationKey(app: CApp, keyCode: number) {
     // index into VK_PRIOR, VK_NEXT, VK_END, VK_HOME, VK_LEFT, VK_UP, VK_RIGHT, VK_DOWN

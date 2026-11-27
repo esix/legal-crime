@@ -29,7 +29,7 @@ type WebkitWindow = Window & { webkitAudioContext?: typeof AudioContext };
 type LabelledAudioBuffer = AudioBuffer & { label?: string };
 
 /** Volume in hundredths of a dB (-10000 = silence, as DirectSound) → linear gain 10^(v/2000). */
-function dbToGain(v: number): number {
+export function dbToGain(v: number): number {
     return Math.pow(10, (v | 0) / 2000);
 }
 

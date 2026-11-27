@@ -229,19 +229,21 @@ win.AudioContext = class {
 // played and no element event fires. What would change the sound or the picture is logged into the audio channel as
 // ['media', t, what, tag, src, value]: what = 'src' (src set or removed), 'play' (value: currentTime; a video's play
 // is followed by 'rect', value: its inline left, top, width and height), 'pause', 'seek' (currentTime set; value: the
-// new time), 'muted' (a change; value 1 or 0). A video in the HTML layer is also hashed with the frames like any
+// new time), 'muted' (a change; value 1 or 0), 'volume' (a change; value the new volume). A video in the HTML layer is also hashed with the frames like any
 // element (tag, class, inline style), but the game presents no frame while a video plays (CApp.flipPrimarySurface).
 class MediaElement extends Element {
     constructor(tag) {
         super(tag);
-        this.mSrc = ""; this.mTime = 0; this.mMuted = false;
-        this.paused = true; this.preload = ""; this.volume = 1; this.playsInline = false;
+        this.mSrc = ""; this.mTime = 0; this.mMuted = false; this.mVolume = 1;
+        this.paused = true; this.preload = ""; this.playsInline = false;
     }
     log(what, value) { audio.push(["media", vnow, what, this.tagName.toLowerCase(), this.mSrc, value]); }
     get src() { return this.mSrc; }
     set src(v) { this.mSrc = String(v); this.log("src", ""); }
     get currentTime() { return this.mTime; }
     set currentTime(v) { this.mTime = +v; this.log("seek", round(this.mTime)); }
+    get volume() { return this.mVolume; }
+    set volume(v) { if (+v !== this.mVolume) { this.mVolume = +v; this.log("volume", round(this.mVolume)); } }
     get muted() { return this.mMuted; }
     set muted(v) { if (!!v !== this.mMuted) { this.mMuted = !!v; this.log("muted", this.mMuted ? 1 : 0); } }
     play() {

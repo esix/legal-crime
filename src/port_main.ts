@@ -59,7 +59,7 @@
 // editing keys. CApp handles these keys itself: any key while the intro video plays (skips it); Enter and Esc (chat
 // entry; Esc in the main menu quits); Tab (selects the next own unit in a game, unless Ctrl is held); the arrow keys
 // (scroll the game view); PageUp, PageDown, End, Home (with Ctrl: sound volume, with Shift: music volume, otherwise the
-// map view size; the music volume only turns the CD music off and on, CCDAudio.setMusicLevel); F1..F8
+// map view size; the music volume sets the CD music's loudness, a Divergence, CCDAudio.setMusicLevel); F1..F8
 // (CVoiceMessageCommand; F1 without a comm object opens an info window instead); F9, F11, F12 (private chat entry);
 // Scroll Lock (switches the keyboard layout translation of typed characters).
 // Game tick: the game logic runs as scheduled events: objects schedule events for themselves (CWorld.scheduleEvent)
