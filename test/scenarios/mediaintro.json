@@ -1,0 +1,16 @@
+{ "description": "Media on: the intro video plays to its end, muted (no gesture yet); the main menu opens and CD track 2 starts, heard from the first click on at its host position; it plays to its end and the next track is picked (MM_MCINOTIFY), then the music keys turn the music off and on (Shift+End, Shift+Home).",
+  "media": true,
+  "duration": 262000, "steps": [
+  {"shot": "intro", "t": 30000},
+  {"shot": "menu", "t": 72000},
+  {"note": "the first gesture: a click on no button of the main menu", "click": [60, 580], "t": 75000},
+  {"shot": "music", "t": 76000},
+  {"note": "track 2 ends near t=247000", "shot": "next-track", "t": 250000},
+  {"down": "ShiftLeft", "t": 252000},
+  {"key": "End", "char": "End", "t": 252200},
+  {"up": "ShiftLeft", "t": 252500},
+  {"down": "ShiftLeft", "t": 256000},
+  {"key": "Home", "char": "Home", "t": 256200},
+  {"up": "ShiftLeft", "t": 256500},
+  {"shot": "music-on", "t": 260000}
+] }

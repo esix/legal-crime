@@ -1,0 +1,11 @@
+{ "description": "Media on: a key skips the intro video (the gesture unmutes it first), the music starts at once; a single-player game opens and picks the next track.",
+  "media": true,
+  "duration": 30000, "steps": [
+  {"key": "Space", "char": " ", "t": 3000},
+  {"shot": "menu", "t": 4500},
+  {"note": "main menu: Single player", "click": [400, 170], "t": 5000},
+  {"note": "scenario screen: Start", "click": [250, 543], "t": 7600},
+  {"shot": "tip", "t": 20000},
+  {"click": [400, 430], "t": 20200},
+  {"shot": "game", "t": 25000}
+] }

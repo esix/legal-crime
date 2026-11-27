@@ -1,0 +1,17 @@
+{ "description": "Media on: a click skips the intro video; the single-player game opens at a clock value for which CCDAudio.pickNextTrack picks the data track 1, MCI_PLAY fails and CCDAudio closes the device, so the music keys (Shift+End, Shift+Home) and every later track change play nothing for the rest of the session.",
+  "media": true,
+  "duration": 32000, "steps": [
+  {"note": "skips the intro", "click": [60, 580], "t": 3000},
+  {"shot": "menu", "t": 4500},
+  {"note": "main menu: Single player", "click": [400, 170], "t": 5000},
+  {"note": "scenario screen: Start, timed so that the game screen opens when clock() % 13 == 0", "click": [250, 543], "t": 7606},
+  {"shot": "tip", "t": 20000},
+  {"click": [400, 430], "t": 20200},
+  {"down": "ShiftLeft", "t": 24000},
+  {"key": "End", "char": "End", "t": 24200},
+  {"up": "ShiftLeft", "t": 24500},
+  {"down": "ShiftLeft", "t": 26000},
+  {"key": "Home", "char": "Home", "t": 26200},
+  {"up": "ShiftLeft", "t": 26500},
+  {"shot": "game", "t": 30000}
+] }
